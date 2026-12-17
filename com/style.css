@@ -1017,13 +1017,103 @@ html.dark .docs-products span::before { filter: invert(1); }
   #lex-matches a { padding-inline: 8px; }
 }
 
-@media (max-width: 420px) {
+/* Mintlify adds its assistant on hosted sites. Keep both native actions in one row. */
+@media (min-width: 1024px) {
+  #navbar div:has(> #search-bar-entry):has(> #assistant-entry:not([hidden])) {
+    gap: 6px;
+  }
+  #navbar #search-bar-entry:has(~ #assistant-entry:not([hidden])) {
+    flex: 1;
+    min-width: 0;
+    gap: 6px;
+    padding-inline: 8px 6px;
+  }
+  #navbar #search-bar-entry:has(~ #assistant-entry:not([hidden])) > div { gap: 6px; }
+  #navbar #search-bar-entry:has(~ #assistant-entry:not([hidden])) [data-search-item="trigger-hint"] {
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+  #navbar #search-bar-entry:has(~ #assistant-entry:not([hidden])):focus-visible:not([data-pointer-return]) {
+    padding-inline: 7px 5px;
+  }
+  #navbar #assistant-entry {
+    position: relative;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    gap: 0;
+    padding: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--lex-secondary);
+    filter: none;
+    box-shadow: none;
+    overflow: visible;
+  }
+  #navbar #assistant-entry > svg {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 20px;
+    height: 20px;
+    color: inherit;
+  }
+  #navbar #assistant-entry:is(:hover,:focus-visible) {
+    color: var(--lex-marker);
+    background: var(--lex-active);
+  }
+  #navbar #assistant-entry:focus-visible {
+    outline: 2px solid var(--lex-marker);
+    outline-offset: -2px;
+  }
+
+  /* Show the platform's own label and system shortcut as a single tooltip. */
+  #navbar #assistant-entry > span {
+    position: relative;
+    top: calc(100% + 4px);
+    flex: none;
+    pointer-events: none;
+    visibility: hidden;
+    white-space: nowrap;
+    padding: 5px 10px;
+    background: var(--lex-heading);
+    color: var(--lex-paper);
+    font-size: min(.8125rem, 16px);
+    line-height: 20px;
+    font-weight: 500;
+    border-radius: 6px 0 0 6px;
+  }
+  #navbar #assistant-entry > span:last-child {
+    padding-left: 0;
+    font-size: min(.75rem, 14px);
+    border-radius: 0 6px 6px 0;
+  }
+  #navbar #assistant-entry:is(:hover,:focus-visible):not(:active) > span { visibility: visible; }
+  :root:has(#chat-assistant-textarea:focus) #navbar #assistant-entry > span { visibility: hidden; }
+}
+
+#navbar #search-bar-entry [data-search-item="trigger-label"] { line-height: 22px; }
+@media (max-width: 540px) {
   #navbar div:has(> div > div > #search-bar-entry-mobile) { margin-inline: min(1rem, 16px); }
   #navbar div:has(> #search-bar-entry-mobile) { gap: 8px; }
   #navbar div:has(> div > #search-bar-entry-mobile) { column-gap: 8px; }
   #navbar #search-bar-entry-mobile { width: 40px; max-width: 40px; padding-inline: 4px; }
   #navbar #search-bar-entry-mobile svg { width: 22px; height: 22px; }
   #navbar a:has(img) img { flex-shrink: 0; }
+  #navbar #assistant-entry-mobile {
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+  }
+  #navbar #assistant-entry-mobile svg { width: 20px; height: 20px; }
+}
+@media (max-width: 360px) {
+  #navbar:has(#assistant-entry-mobile) div:has(> div > div > #search-bar-entry-mobile) { margin-inline: 8px; }
+  #navbar div:has(> #assistant-entry-mobile):has(> #search-bar-entry-mobile) { gap: 4px; }
+  #navbar:has(#assistant-entry-mobile) a:has(img) { gap: 4px; }
+  #navbar:has(#assistant-entry-mobile) a:has(img)::after { font-size: 13px; }
 }
 /* Keep inline code decorations inside the reading column even across line breaks. */
 #content :not(pre) > code {

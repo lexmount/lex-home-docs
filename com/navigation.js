@@ -270,7 +270,7 @@
     const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
     const canonical = path.replace(/^\/api(?=\/)/, '');
     const article = local && shared.test(canonical) ? canonical : path;
-    const url = new URL(article + '.md', local ? 'https://lexmount-2d87453f.mintlify.site' : location.origin);
+    const url = new URL(article + '.md', local ? 'https://lexmount-com.mintlify.site' : location.origin);
     const q = 'Read ' + url.href + ' so I can ask questions about it.';
     const links = [
       ['ChatGPT', 'https://chatgpt.com/?' + new URLSearchParams({hints: 'search', q})],
