@@ -4,7 +4,7 @@ description: "Configure a browser proxy."
 sidebarTitle: "Configure a browser proxy"
 ---
 
-## 1. Choose one proxy source {#choose-one-proxy-source}
+## 1\. Choose one proxy source {#choose-one-proxy-source}
 
 Official proxy, external proxy, and SDK local proxy are mutually exclusive session options. They affect browser traffic; do not assume that an SDK's own API requests or a separate Web Fetch call use the same proxy.
 
@@ -31,17 +31,17 @@ const session = await client.sessions.create({
 
 Set `PROXY_SERVER` to the provider's proxy address, including the scheme and port, for example `http://proxy.example.net:8080`. These are alternative creation snippets, not two calls to execute in sequence. Close the created session in `finally`.
 
-## 2. Verify the route {#verify-the-route}
+## 2\. Verify the route {#verify-the-route}
 
 Use an IP-check endpoint you control or trust from inside the browser page. Compare the observed egress with the provider's expected route, then test the actual target site. An HTTP 200 from session creation does not prove proxy authentication or target access succeeded. Never include proxy passwords in screenshots, URLs shared with others, or logs.
 
 For 407, check upstream authentication. For connection failures, verify scheme, port, provider allowlists and network reachability. A successful proxy request does not guarantee access to every website. See [troubleshooting](/en/guides/troubleshooting) and runnable [proxy demos](/en/nodejs-sdk/examples).
 
-## 3. SDK Local Proxy {#sdk-local-proxy}
+## 3\. SDK Local Proxy {#sdk-local-proxy}
 
 To reach company, VPN, or development sites accessible from the SDK machine, open `client.tunnels.open()` and create a normal browser session with `proxy.type=local`. See the [local proxy guide](/en/guides/local-proxy) for complete Node.js/Python examples, region requirements, lifecycle, and troubleshooting.
 
-## 4. What is the official proxy IP pool? {#4-what-is-the-official-proxy-ip-pool}
+## 4\. What is the official proxy IP pool? {#4-what-is-the-official-proxy-ip-pool}
 
 The official proxy IP pool is proxy egress integrated and managed by Lexmount. A Session can use the platform proxy without you supplying a separate upstream proxy account. Current regions, availability, and traffic allowances are shown in the Dashboard.
 
@@ -49,7 +49,7 @@ It does not guarantee a dedicated or permanently fixed IP for every Session, and
 
 Official proxy examples [Node.js](/en/nodejs-sdk/examples#extensions-and-proxies) · [Python](/en/python-sdk/examples#network-region-and-connection)
 
-## 5. Requirements {#5-requirements}
+## 5\. Requirements {#5-requirements}
 
 - These examples use the Node.js or Python SDK **0.12.0** and Playwright **1.63.0**. Set `LEXMOUNT_API_KEY` and `LEXMOUNT_PROJECT_ID` as described in the [Node.js](/en/nodejs-sdk/quickstart) or [Python quickstart](/en/python-sdk/quickstart).
 - The project must have `custom_proxy` capability, and the selected region must have local proxy enabled.
@@ -57,7 +57,7 @@ Official proxy examples [Node.js](/en/nodejs-sdk/examples#extensions-and-proxies
 - Keep the tunnel and browser in the same project, API key, and region. Reuse the same client; optionally set `LEXMOUNT_REGION` to a region ID from `catalogInfo()` / `catalog_info()`.
 - The SDK machine needs outbound access to the service's HTTPS and WSS endpoints and to the target site. No inbound listening port, public IP, or cloud-side hosts entry is needed. Keep the SDK process and VPN running throughout the session.
 
-## 6. Node.js Example {#6-nodejs-example}
+## 6\. Node.js Example {#6-nodejs-example}
 
 Install dependencies and save the TypeScript example as `local-proxy.ts`:
 
@@ -107,7 +107,7 @@ try {
 }
 ```
 
-## 7. Python Example {#7-python-example}
+## 7\. Python Example {#7-python-example}
 
 ```bash
 python3 -m pip install lexmount==0.12.0 playwright==1.63.0
@@ -145,7 +145,7 @@ with Lexmount(region=os.getenv("LEXMOUNT_REGION") or None) as client:
 
 The browser runs in the cloud; these examples connect to it over CDP. A local Chromium installation is not needed for this connection.
 
-## 8. Tunnel Options and Lifecycle {#8-tunnel-options-and-lifecycle}
+## 8\. Tunnel Options and Lifecycle {#8-tunnel-options-and-lifecycle}
 
 | Node.js | Python | Behavior |
 | --- | --- | --- |
@@ -163,14 +163,14 @@ Close the browser connection, then the cloud session, then the tunnel, and final
 
 Reconnect is enabled by default. A disconnect fails existing TCP streams; after reconnection only new connections use the restored tunnel. The connector does not replay requests or form submissions, and does not fall back to cloud DNS or another proxy. Verify the outcome of a write before retrying it. A tunnel expires after seven days and supports up to 128 concurrent TCP streams; that is a tunnel connection limit, not a browser-session quota.
 
-## 9. Scope and Billing {#9-scope-and-billing}
+## 9\. Scope and Billing {#9-scope-and-billing}
 
 - Supported browser traffic includes HTTP, HTTPS, WS, and WSS over TCP. This is not a general UDP/VPN interface, and browser restrictions still apply.
 - Select one of local proxy, external proxy, or `officialProxy` / `official_proxy`; they are mutually exclusive.
 - The tunnel provides network reachability, not a copy of local cookies, logged-in browser state, or certificate trust. Login and private CA handling remain part of the cloud browser workflow.
 - Local egress is accounted for separately from official-proxy traffic. Normal browser time, concurrency, and project capability limits still apply.
 
-## 10. Troubleshooting {#10-troubleshooting}
+## 10\. Troubleshooting {#10-troubleshooting}
 
 | Symptom | Check |
 | --- | --- |
@@ -184,7 +184,7 @@ Reconnect is enabled by default. A disconnect fails existing TCP streams; after 
 
 A ready tunnel or created session proves only that stage succeeded; validate access to the actual target. When a tunnel expires, create a new tunnel and new sessions using its ID.
 
-## 11. Maintained Demos {#11-maintained-demos}
+## 11\. Maintained Demos {#11-maintained-demos}
 
 After the [Node.js examples setup](/en/nodejs-sdk/examples), run:
 

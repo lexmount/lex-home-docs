@@ -6,7 +6,7 @@ sidebarTitle: "Puppeteer"
 
 <div id="download" className="template-cards">入门模板</div>
 
-- <a href="/downloads/puppeteer-node.zip" download="puppeteer-node.zip">Puppeteer Node.js 模板 ↓</a> 包含脚本、依赖、凭据设置和运行说明。
+- <a href="https://raw.githubusercontent.com/lexmount/lex-home-docs/c8b2480c9be28feb081ad3dffc557cb41a0c5255/cn/downloads/puppeteer-node.zip" download="puppeteer-node.zip">Puppeteer Node.js 模板</a> 包含脚本、依赖、凭据设置和运行说明。
 
 ## 一、获取项目凭据 {#credentials}
 
@@ -14,7 +14,7 @@ sidebarTitle: "Puppeteer"
 
 在运行示例的终端中设置以下环境变量。请用同一项目的实际值替换两个占位符。
 
-```bash
+```bash Shell
 export LEXMOUNT_API_KEY='<your-api-key>'
 export LEXMOUNT_PROJECT_ID='<your-project-id>'
 export LEXMOUNT_BASE_URL='https://api.lexmount.cn'
@@ -34,7 +34,7 @@ export LEXMOUNT_BASE_URL='https://api.lexmount.cn'
 
 使用 Node.js 22.12 或更高版本。
 
-```bash
+```bash Shell
 npm install lexmount@0.12.0 puppeteer-core@25.12.0
 ```
 
@@ -46,9 +46,9 @@ npm install lexmount@0.12.0 puppeteer-core@25.12.0
 
 将示例保存为项目目录中的 example.mjs，再运行 `node example.mjs`。
 
-<a href="/downloads/puppeteer-node.zip" download="puppeteer-node.zip">下载 Node.js 模板（ZIP）</a>
+<a href="https://raw.githubusercontent.com/lexmount/lex-home-docs/c8b2480c9be28feb081ad3dffc557cb41a0c5255/cn/downloads/puppeteer-node.zip" download="puppeteer-node.zip">下载 Node.js 模板（ZIP）</a>
 
-```js
+```js JavaScript
 import puppeteer from 'puppeteer-core';
 import { Lexmount } from 'lexmount';
 

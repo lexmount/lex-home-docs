@@ -1,0 +1,199 @@
+`POST /v1/extract`
+
+Use this endpoint when you want a single request to fetch a page and return structured output.
+
+## 1\. Authentication {#authentication}
+
+- External requests must include both `X-API-Key` and `X-Project-Id`
+- Get the API key from [Project keys](https://browser.lexmount.cn/en/settings/api-keys). Find the Project ID under Settings → Project → [Project details](/en/organization#project-id).
+- Use `https://api.lexmount.cn`; the API key and project ID must belong to the same project
+
+## 2\. Request Body {#request-body}
+
+```json
+{
+  "extract": {
+    "url": "https://example.com"
+  }
+}
+```
+
+## 3\. Fields {#fields}
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `extract` | object | Yes | Main extraction request |
+| `extract.url` | string | No | Target page URL |
+| `extract.dom_id` | string | No | Existing DOM snapshot ID |
+| `trace.include_steps` | bool | No | Return workflow steps when set to `true` |
+| `trace.include_raw_dom` | bool | No | Return raw DOM when set to `true` |
+
+Rules:
+
+- At least one of `extract.url` or `extract.dom_id` is required
+- Set `trace.include_steps=true` when you need workflow diagnostics
+
+## 4\. Extraction Options {#extraction-options}
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `extract.options.engine_preference` | string | Defaults to `auto`; see [Dump DOM](/en/webfetch/reference/dump-dom#engines) for engine values |
+| `extract.options.user_agent` | string | Optional fetch User-Agent |
+
+```json
+{
+  "extract": {
+    "url": "https://example.com",
+    "options": {
+      "engine_preference": "chrome_cdp",
+      "user_agent": "MyFetcher/1.0"
+    }
+  },
+  "trace": { "include_steps": true }
+}
+```
+
+When `extract.dom_id` is present, extraction reuses the snapshot instead of fetching the URL. Prefer sending only the returned `dom_id` rather than an unrelated URL. Changing the engine cannot re-render an existing snapshot; fetch the URL again for that.
+
+`/v1/extract` currently uses a service-controlled 30-second extraction deadline. `extract.options.timeout_ms` does not override it, and the legacy `workflow` field does not configure it. The public gateway has its own timeout. Script/style filtering belongs to Dump DOM, not to an extraction output switch. `template_id` is no longer supported; templates are matched automatically. Do not rely on internal template-debug or force-generation fields. Unknown JSON fields are rejected.
+
+## 5\. Minimal Example {#minimal-example}
+
+```bash
+API_KEY='<your-api-key>'
+PROJECT_ID='<your-project-id>'
+
+curl -sS -X POST https://api.lexmount.cn/v1/extract \
+  -H 'Content-Type: application/json' \
+  -H "X-API-Key: $API_KEY" \
+  -H "X-Project-Id: $PROJECT_ID" \
+  -d '{"extract":{"url":"https://example.com"}}'
+```
+
+## 6\. Response Shape {#response-shape}
+
+Top-level response fields:
+
+| Field | Description |
+| --- | --- |
+| `request_id` | Request correlation ID. Also returned in the `X-Request-ID` response header |
+| `result` | Structured extraction result on success |
+| `metadata` | Extra metadata such as `dom_id` and `server_elapsed_ms` |
+| `error` | Error object on failure |
+| `trace` | Workflow trace steps; returned only when `include_steps=true` |
+| `raw_dom` | Raw DOM content; returned only when `include_raw_dom=true` |
+
+Use `request_id` when you need to report a problem or correlate a client-side response with server-side request logs.
+
+Common fields inside `result`:
+
+- `url`
+- `final_url`
+- `status_code`
+- `title`
+- `description`
+- `main_text`
+- `publish_time`
+- `author`
+- `language`
+- `links`
+- `images`
+- `engine`
+- `dom_id`
+
+## 7\. Reuse an Existing `dom_id` {#reuse-an-existing-dom_id}
+
+```bash
+curl -sS -X POST https://api.lexmount.cn/v1/extract \
+  -H 'Content-Type: application/json' \
+  -H "X-API-Key: $API_KEY" \
+  -H "X-Project-Id: $PROJECT_ID" \
+  -d '{
+    "extract": {
+      "dom_id": "123"
+    }
+  }'
+```
+
+<a id="disable-trace" />
+
+## 8\. Enable Trace {#enable-trace}
+
+By default, `POST /v1/extract` does not return `trace`.
+
+To inspect workflow diagnostics, explicitly enable it:
+
+```bash
+curl -sS -X POST https://api.lexmount.cn/v1/extract \
+  -H 'Content-Type: application/json' \
+  -H "X-API-Key: $API_KEY" \
+  -H "X-Project-Id: $PROJECT_ID" \
+  -d '{
+    "extract": {
+      "url": "https://example.com"
+    },
+    "trace": {
+      "include_steps": true
+    }
+  }'
+```
+
+## 9\. Return Raw DOM {#return-raw-dom}
+
+By default, `raw_dom` is not returned.
+
+Enable it only when you actually need the captured DOM in the response:
+
+```bash
+curl -sS -X POST https://api.lexmount.cn/v1/extract \
+  -H 'Content-Type: application/json' \
+  -H "X-API-Key: $API_KEY" \
+  -H "X-Project-Id: $PROJECT_ID" \
+  -d '{
+    "extract": {
+      "url": "https://example.com"
+    },
+    "trace": {
+      "include_raw_dom": true
+    }
+  }'
+```
+
+- `raw_dom` can be very large and is not recommended for normal production calls
+
+## 10\. Debug Mode {#debug-mode}
+
+Turn on both debug fields only when you need to inspect the workflow and the captured page:
+
+```bash
+curl -sS -X POST https://api.lexmount.cn/v1/extract \
+  -H 'Content-Type: application/json' \
+  -H "X-API-Key: $API_KEY" \
+  -H "X-Project-Id: $PROJECT_ID" \
+  -d '{
+    "extract": {
+      "url": "https://example.com"
+    },
+    "trace": {
+      "include_steps": true,
+      "include_raw_dom": true
+    }
+  }'
+```
+
+- `trace` makes responses larger
+- `raw_dom` can be very large and is not recommended for normal production calls
+
+For common failures, see [Common Errors](/en/webfetch/reference/common-errors).
+
+## 11\. Field Types and Optional Output {#field-types-and-optional-output}
+
+- `result.status_code` is the target page's status, not the API response's HTTP status.
+- `result.fetched_at` is a timestamp string; `publish_time`, when present, is also a timestamp string.
+- A `links` entry is `{ "text": "Example", "href": "https://example.com/" }`; an `images` entry is `{ "src": "https://example.com/image.png", "alt": "Example" }`.
+- `description`, `main_text`, `author`, `publish_time`, `language`, `links`, `images`, `debug`, and `extra` may be omitted. Handle absent arrays before iterating them.
+- `extra` may contain Open Graph, JSON-LD, or DOM summaries; its content varies by page and extraction method.
+- `metadata` may contain `dom_id`, an opaque `template_id`, and `server_elapsed_ms`. The template identifier is not a supported input option.
+- Even when requested, `raw_dom` may be omitted if no snapshot content is available. Individual `trace` steps also vary with the processing path.
+
+See [Dump DOM](/en/webfetch/reference/dump-dom#snapshot-reuse) for snapshot reuse and recovery.

@@ -4,11 +4,11 @@ description: "Save a file from a remote browser session and retrieve it in your 
 sidebarTitle: "Retrieve downloaded files"
 ---
 
-## 1. Trigger a download {#1-trigger-a-download}
+## 1\. Trigger a download {#1-trigger-a-download}
 
 Use a project that supports stored downloads. Create a compatible browser session with stored downloads enabled. Configure the browser’s download destination using the SDK quickstart, then connect, open your test page, and trigger the file download. The file is saved in the cloud session.
 
-## 2. Retrieve a file or archive {#2-retrieve-a-file-or-archive}
+## 2\. Retrieve a file or archive {#2-retrieve-a-file-or-archive}
 
 Use the session ID to list completed downloads. Select the file by download ID and retrieve it, or get an archive for the whole session. Write the returned bytes to your local app or approved storage and confirm the file opens before clearing downloads or closing the session.
 
@@ -39,6 +39,6 @@ try {
 
 Save the example as retrieve.mjs. Run node retrieve.mjs SESSION_ID to list downloads. Run it again with SESSION_ID DOWNLOAD_ID output.bin to save one file, or SESSION_ID --archive downloads.zip to save all files. Replace the example destination name with the filename you want.
 
-## 3. Clean up {#3-clean-up}
+## 3\. Clean up {#3-clean-up}
 
 After verifying the local copy, clear cloud downloads if needed, then close the browser connection and the cloud session. A reused Context does not carry the downloaded files into a new session.

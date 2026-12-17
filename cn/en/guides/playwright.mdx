@@ -6,16 +6,16 @@ sidebarTitle: "Playwright"
 
 <div id="download" className="template-cards">Starter templates</div>
 
-- <a href="/downloads/playwright-node.zip" download="playwright-node.zip">Node.js template ↓</a> Script, dependencies, credentials, and run instructions.
-- <a href="/downloads/playwright-python.zip" download="playwright-python.zip">Python template ↓</a> Script, dependencies, credentials, and run instructions.
+- <a href="https://raw.githubusercontent.com/lexmount/lex-home-docs/c8b2480c9be28feb081ad3dffc557cb41a0c5255/cn/downloads/playwright-node.zip" download="playwright-node.zip">Node.js template</a> Script, dependencies, credentials, and run instructions.
+- <a href="https://raw.githubusercontent.com/lexmount/lex-home-docs/c8b2480c9be28feb081ad3dffc557cb41a0c5255/cn/downloads/playwright-python.zip" download="playwright-python.zip">Python template</a> Script, dependencies, credentials, and run instructions.
 
-## 1. Get your credentials {#credentials}
+## 1\. Get your credentials {#credentials}
 
 Get an API key from [Project keys](https://browser.lexmount.cn/en/settings/api-keys) in the Dashboard sidebar. Copy the same project's Project ID from Settings → Project → Project details.
 
 In the terminal where you’ll run the example, set these environment variables. Replace both placeholders with values from the same project.
 
-```bash
+```bash Shell
 export LEXMOUNT_API_KEY='<your-api-key>'
 export LEXMOUNT_PROJECT_ID='<your-project-id>'
 export LEXMOUNT_BASE_URL='https://api.lexmount.cn'
@@ -27,7 +27,7 @@ Keep your API key and authenticated connection URLs private. If you use a differ
 
 The screenshot shows Project keys. Use the key value from the selected project’s list.
 
-## 2. Install dependencies {#install}
+## 2\. Install dependencies {#install}
 
 Select a language and install the SDK and Playwright in your project. The examples connect to remote Chromium over CDP, so no local browser download is needed.
 
@@ -39,7 +39,7 @@ Select a language and install the SDK and Playwright in your project. The exampl
 
 Playwright requires Node.js 20 or later. The downloadable template uses `--env-file`, which requires Node.js 20.6 or later.
 
-```bash
+```bash Shell
 npm install lexmount@0.12.0 playwright@1.63.0
 ```
 
@@ -51,7 +51,7 @@ npm install lexmount@0.12.0 playwright@1.63.0
 
 Use Python 3.10 or later.
 
-```bash
+```bash Shell
 python -m pip install lexmount==0.12.0 playwright==1.63.0
 ```
 
@@ -59,7 +59,7 @@ python -m pip install lexmount==0.12.0 playwright==1.63.0
 
 </Tabs>
 
-## 3. Run a template {#run}
+## 3\. Run a template {#run}
 
 Set your project credentials and install the dependencies from steps 1 and 2. Each template opens `example.com` in remote Chromium, prints the page title, and closes the session.
 
@@ -69,9 +69,9 @@ Set your project credentials and install the dependencies from steps 1 and 2. Ea
 
 Save the script as example.mjs and run `node example.mjs` from the same shell.
 
-<a href="/downloads/playwright-node.zip" download="playwright-node.zip">Download Node.js template (ZIP)</a>
+<a href="https://raw.githubusercontent.com/lexmount/lex-home-docs/c8b2480c9be28feb081ad3dffc557cb41a0c5255/cn/downloads/playwright-node.zip" download="playwright-node.zip">Download Node.js template (ZIP)</a>
 
-```js
+```js JavaScript
 import { chromium } from 'playwright';
 import { Lexmount } from 'lexmount';
 
@@ -107,9 +107,9 @@ try {
 
 Save the script as `example.py` and run `python example.py` from the same shell.
 
-<a href="/downloads/playwright-python.zip" download="playwright-python.zip">Download Python template (ZIP)</a>
+<a href="https://raw.githubusercontent.com/lexmount/lex-home-docs/c8b2480c9be28feb081ad3dffc557cb41a0c5255/cn/downloads/playwright-python.zip" download="playwright-python.zip">Download Python template (ZIP)</a>
 
-```python
+```python Python
 from lexmount import Lexmount
 from playwright.sync_api import sync_playwright
 
@@ -139,7 +139,7 @@ if __name__ == "__main__":
 
 </Tabs>
 
-## 4. Inspect the completed session {#result}
+## 4\. Inspect the completed session {#result}
 
 Open [Sessions](https://browser.lexmount.cn/en/settings/sessions) in the Dashboard and select the latest Chromium session for your project. For Python, you can also search using the session ID printed in your terminal. Open Details to check its final status and available debugging or recording actions. Select Replay if it’s available for that session.
 
@@ -165,6 +165,6 @@ Session ID: <session-id>
 Page title: Example Domain
 ```
 
-## 5. Cleanup {#cleanup}
+## 5\. Cleanup {#cleanup}
 
 The scripts close both the Playwright connection and the Lexmount session, including on failure. In the Dashboard, check the final state under Sessions. If your session is still active, select Stop.

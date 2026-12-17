@@ -1,0 +1,186 @@
+## 1\. Versions and capabilities {#versions}
+
+| Interface | Capabilities |
+| --- | --- |
+| Python · `lexmount==0.12.0` | Manage Agents and use v1 and v2 Runs. |
+| Node.js · `lexmount@0.12.0` | Use `client.browserAgent.v2.runs` for v2 Run control. |
+| HTTP | Agent resources use `/v1/browser-agent`. Use `/v2/browser-agent` for v2 Runs. |
+
+Use `client.browserAgent.agents` in Node.js or `client.browser_agent.agents` in Python to manage saved agents. For runs, select `client.browserAgent.v2.runs` or `client.browser_agent.v2.runs`. Create returns `receipt.id`. Only with `withResponse` or `with_response` do you read `receipt.data.id`. Poll `get` for v2.
+
+[Read a v2 Run from Node.js](/en/agent/integration#read-v2)
+
+## 2\. SDK client configuration {#client}
+
+| Python / Node.js | Source | Meaning |
+| --- | --- | --- |
+| `api_key` / `apiKey` | `LEXMOUNT_API_KEY` | API Key for the selected project. |
+| `project_id` / `projectId` | `LEXMOUNT_PROJECT_ID` | Project ID associated with the key. |
+| `base_url` / `baseURL` | `LEXMOUNT_BASE_URL` | The examples explicitly read the API origin without a path. |
+
+### (1) Routes and methods {#methods}
+
+| HTTP | Node.js | Python |
+| --- | --- | --- |
+| `POST /v2/browser-agent/runs` | `create` | `create` |
+| `GET /v2/browser-agent/runs/{id}` | `get` | `get` |
+| `POST …/{id}/pause` | `pause` | `pause` |
+| `POST …/{id}/resume` | `resume` | `resume` |
+| `POST …/{id}/cancel` | `cancel` | `cancel` |
+| `POST …/{id}/interventions/{intervention_id}/complete` | `completeIntervention` | `complete_intervention` |
+
+<span id="saved-agents" />
+
+| HTTP | Python | Node.js |
+| --- | --- | --- |
+| `POST /v1/browser-agent/agents` | `agents.create(...)` | `agents.create(params)` |
+| `GET /v1/browser-agent/agents` | `agents.list(page=1, limit=20)` | `agents.list({page: 1, limit: 20})` |
+| `GET /v1/browser-agent/agents/{id}` | `agents.get(id)` | `agents.get(id)` |
+| `PATCH /v1/browser-agent/agents/{id}` | `agents.update(id, revision=revision, ...)` | `agents.update(id, {revision, ...changes})` |
+| `DELETE /v1/browser-agent/agents/{id}` | `agents.delete(id)` | `agents.delete(id)` |
+
+### (2) Agent creation parameters {#agent-input}
+
+Give the Agent a `name` and store repeatable rules in `instruction`. Use an absolute HTTP(S) `start_url` without credentials or fragments. An optional `output_schema` must have an `object` root and fit in 16 KiB. Send the latest `revision` when updating. On a conflict, read the latest version and reconcile changes before retrying.
+
+| Field | Meaning |
+| --- | --- |
+| `name` | 1–100 characters. |
+| `instruction` | 1–6,000 characters describing reusable task instructions. |
+| `start_url` | Optional, up to 2,048 characters. |
+| `output_schema` | Optional schema for structured output. |
+
+### (3) Agent response {#agent-response}
+
+| Field | Meaning |
+| --- | --- |
+| `id`, `revision` | Resource ID and current revision. |
+| `name`, `instruction` | Saved name and instructions. |
+| `start_url`, `output_schema` | Optional starting URL and output schema. |
+| `created_at`, `updated_at` | Creation and last update times. |
+
+### (4) v2 Run creation parameters {#run-parameters}
+
+| Field | Use |
+| --- | --- |
+| `agent_id` | Saved Agent ID. If omitted, `query` is required. |
+| `query`, `start_url` | Task input (1–8,000 characters) and an optional starting page overriding the saved URL. |
+| `context_id` | Optional persistent context for reuse. Release other sessions first. |
+| `human_intervention_enabled` | Allow the agent to request help. |
+| `metadata` | Application references such as a ticket ID. Omit personal details and secrets. |
+| `images` | Optional ordered SDK paths. Up to 20 local PNG, JPEG, GIF, or WebP files, up to 5 MiB each. Requires server support. |
+
+For HTTP with images, send multipart form data with a JSON `request` field and one `files` part per image, in order. Never pass local paths in an HTTP JSON body.
+
+### (5) Run creation receipt {#receipt}
+
+| Field | Meaning |
+| --- | --- |
+| `id` | Save the Run ID to check status or control the Run. |
+| `status` | State at creation. |
+| `created_at` | Creation time. |
+
+### (6) GET v2 Run response {#read-the-response}
+
+Save `data.id` on creation (201). Pause, resume, intervention completion and cancellation return 202 when accepted. Keep polling the same Run until the state changes. The v2 SDK has no `wait` or `list` method. Keep run IDs in your application.
+
+| Field | What to check |
+| --- | --- |
+| `created_request_id` | Trace creation separately from the `request_id` of each subsequent call. |
+| `agent_id`, `agent_revision` | Identify the saved configuration used by this run. One-off tasks can have null values. |
+| `actions`, `output` | Follow actions in `seq` order. Validate the output after `succeeded`. Failed runs can still have partial output. |
+| `pause`, `intervention` | Use the ID matching the [current state](/en/agent/runs). These IDs are independent. |
+| `usage` | Null `credits` means unavailable. `duration_ms` measures elapsed time and cannot be converted to credits. |
+| `error` | Keep `code`, `message` and `details`. Share the Run ID and request IDs with support. Remove keys, previews and assistance links. |
+
+| Field | Meaning |
+| --- | --- |
+| `status`, `message`, `stop_reason` | State, progress message and stop reason. |
+| `context_id`, `context_source` | Context and its source, from the Agent, the Run or defaults. |
+| `session_id`, `preview_url`, `replay_url` | Session, preview and replay can be absent. Keep the links private. |
+| `started_at`, `finished_at` | Start and finish times may be null until those events occur. |
+
+### (7) Action object {#action}
+
+| Field | Meaning |
+| --- | --- |
+| `seq`, `actor` | Sequence number and actor (`agent`, `human` or `system`). |
+| `type`, `text`, `status` | Action type, description and state. |
+| `result`, `error` | Optional result or action error. |
+
+### (8) Pause object {#pause}
+
+| Field | Meaning |
+| --- | --- |
+| `id` | Pass the current `pause.id` to resume. |
+| `requested_at`, `paused_at`, `expires_at` | Request, effective pause and expiration times. |
+
+### (9) Intervention object {#intervention}
+
+| Field | Meaning |
+| --- | --- |
+| `id`, `reason` | Intervention ID and reason. |
+| `summary`, `instructions` | Summary and instructions for the operator. |
+| `response_required`, `url` | Whether a text reply is required and the assistance link if available. |
+| `created_at`, `expires_at` | Creation and expiration timestamps. |
+
+### (10) Usage object {#usage}
+
+| Field | Meaning |
+| --- | --- |
+| `credits` | Credits consumed. Null means unavailable. |
+| `duration_ms` | Elapsed time in milliseconds. |
+
+### (11) RunError object {#run-error}
+
+| Field | Meaning |
+| --- | --- |
+| `code` | Use this code for application logic. |
+| `message` | Human-readable explanation. |
+| `details` | Additional context. Redact it before sharing. |
+
+### (12) Update, pagination and assistance completion {#update}
+
+Update an Agent with its `revision` and the changed fields. Lists accept `page` and `limit` and return `items` and `total`. For assistance, set `outcome` to `resolved` or `unresolved` and include `response` when requested. [See examples](/en/guides/browser-agent-takeover).
+
+### (13) v1 Run parameters and version differences {#v1}
+
+v1 uses `/v1/browser-agent/runs` and accepts `agent_id`, `query`, `start_url`, `variables` and `metadata`. When moving to v2, omit `variables`, poll with `get` and use the v2 pause, resume and assistance controls.
+
+### (14) SDK request options {#options}
+
+| Field | Meaning |
+| --- | --- |
+| `with_response` / `withResponse` | Off by default. When enabled, read the resource from `data`. |
+| `request_timeout` / `requestTimeoutMs` | Timeout per request, in seconds for Python and milliseconds for Node.js. |
+| `max_retries` / `maxRetries` | Retry limit. Omit for Agent updates. |
+| `idempotency_key` / `idempotencyKey` | Reuse the same value when retrying the same creation request. |
+
+### (15) States {#states}
+
+| Field | Meaning |
+| --- | --- |
+| `queued`, `running` | Queued or running. Continue polling. |
+| `pausing`, `cancelling` | Wait for the change to take effect. |
+| `paused`, `waiting_for_human` | Handle a pause or an assistance request respectively. |
+| `succeeded`, `failed`, `timed_out`, `cancelled` | Terminal states. Stop polling. |
+
+### (16) Responses and errors {#responses}
+
+Check project access on 403. On 409, reload the run and use the current pause or intervention ID. On rate limiting, back off before retrying. Keep the request ID for support. [SDK examples](/en/agent/integration).
+
+## 3\. Handle task errors {#task-errors}
+
+A successful GET only confirms that the state was retrieved. For `failed` or `timed_out`, inspect `error`, `stop_reason` and the last action. Treat any output as partial.
+
+## 4\. Reliable requests {#errors-and-retries}
+
+For 400 or 422, check the payload and schema. For 401, check your credentials. After a timeout, poll the original run if you have its ID. If creation is uncertain, retry with the exact saved payload and idempotency key. Closing the client leaves the remote task running.
+
+## 5\. Usage and support {#support}
+
+Check project consumption in [Usage API and SDKs](/en/usage). For support, provide the Run ID, request ID and time. Remove credentials and temporary links.
+
+## 6\. Capability notes {#capabilities}
+
+Read actions and output with `get`. Image uploads, assistance and replay depend on server support and project settings.

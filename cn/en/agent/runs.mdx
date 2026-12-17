@@ -4,7 +4,7 @@ description: "Track a run, review its actions and output, and respond when the a
 sidebarTitle: "View and manage Runs"
 ---
 
-## 1. Inspect progress {#1-inspect-progress}
+## 1\. Inspect progress {#1-inspect-progress}
 
 Open a task in [Runs](https://browser.lexmount.cn/en/runs) or retrieve it with SDK get. Use these fields to understand its progress:
 
@@ -20,11 +20,11 @@ Poll GET Run to follow progress. Whether you connect midway through execution or
 
 ![Search tasks and filter by agent and status in Run history](/images/docs/cn/run-history.svg)
 
-## 2. Preview and replay {#2-preview-and-replay}
+## 2\. Preview and replay {#2-preview-and-replay}
 
 When preview_url is available, open it to view the live browser. Use the pause or human-assistance flow for manual interaction. After the task ends, replay_url provides a replay when available. Use the returned URLs directly.
 
-## 3. Pause, resume, and cancel {#3-pause-resume-and-cancel}
+## 3\. Pause, resume, and cancel {#3-pause-resume-and-cancel}
 
 To temporarily stop an active task, call pause and wait for paused. After the operator finishes, resume with the current pause.id, then keep querying the same Run.
 
@@ -58,7 +58,7 @@ with Lexmount() as client:
 
 When a task is no longer needed, call `client.browser_agent.v2.runs.cancel(run_id)` and continue GET until terminal. cancelling means cancellation is in progress; cancelled means it has completed.
 
-## 4. Understand Run states {#4-understand-run-states}
+## 4\. Understand Run states {#4-understand-run-states}
 
 ![Run states and transitions](/images/docs/run-states.png)
 
