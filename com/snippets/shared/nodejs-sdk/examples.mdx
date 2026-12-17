@@ -1,0 +1,78 @@
+The maintained scripts live in the [Node.js quickstart repository](https://github.com/lexmount/lexmount-js-sdk-quickstart). Clone that repository when you need runnable examples; this page is the map, not a second copy of every script.
+
+## 1\. Setup {#setup}
+
+```bash
+git clone https://github.com/lexmount/lexmount-js-sdk-quickstart.git
+cd lexmount-js-sdk-quickstart
+npm install
+cp .env.example .env
+```
+
+Fill in `LEXMOUNT_API_KEY` and `LEXMOUNT_PROJECT_ID`, then start with:
+
+```bash
+npm run demo
+```
+
+## 2\. Browser Agent {#browser-agent}
+
+Use SDK 0.12.0 and a project enabled for Browser Agent. See the [Browser Agent guide](/nodejs-sdk/capabilities#browser-agent) for configuration, idempotency and result handling.
+
+| Command | Purpose |
+| --- | --- |
+| `npm run browser-agent` | Basic Run |
+| `npm run browser-agent-advanced` | Saved Agent and structured output |
+| `npm run browser-agent-recovery` | Recover a known request |
+
+Save Run IDs and idempotency keys; recovery does not require creating a replacement Run.
+
+## 3\. Browser creation and connection {#browser-creation-and-connection}
+
+| Command                     | What it demonstrates                                                      |
+| --------------------------- | ------------------------------------------------------------------------- |
+| `npm run demo`              | Create Chromium, connect with Playwright, navigate, and take a screenshot |
+| `npm run light-demo`        | Create Moli (`browserMode: 'light'`) and extract links                    |
+| `npm run catalog-info`      | Inspect the region catalog and selected endpoint                          |
+| `npm run connection-demo`   | Connect through the direct `/connection` endpoint                         |
+| `npm run custom-image-demo` | Start a session with `customImageId`                                      |
+| `npm run window-size-demo`  | Set and verify the ACE window size                                        |
+| `npm run inspect-url-demo`  | Print Dashboard View URL                                                |
+| `npm run session-list`      | List session status and metadata                                          |
+| `npm run session-targets`   | List page/target metadata from `/json`                                    |
+| `npm run session-downloads` | Trigger a download and save the stored archive                            |
+
+## 4\. Persistent contexts {#persistent-contexts}
+
+| Command                                | What it demonstrates                         |
+| -------------------------------------- | -------------------------------------------- |
+| `npm run context-basic`                | Create a context and mount it read-write     |
+| `npm run context-list-get`             | List contexts and retrieve one detail record |
+| `npm run context-fork -- <context_id>` | Copy an available offline context            |
+| `npm run context-modes`                | Compare read-write and read-only access      |
+| `npm run context-lock-handling`        | Handle locks and retry information           |
+
+## 5\. Extensions and proxies {#extensions-and-proxies}
+
+| Command                       | What it demonstrates                          |
+| ----------------------------- | --------------------------------------------- |
+| `npm run extension-basic`     | Upload and mount an extension archive         |
+| `npm run extension-list-get`  | List uploaded extensions and retrieve details |
+| `npm run proxy-demo`          | Use an authenticated custom upstream proxy    |
+| `npm run official-proxy-demo` | Use the Lexmount official proxy pool          |
+
+Some scripts require additional values documented in `.env.example`, such as an extension path, custom image ID, or proxy credentials. Feature availability depends on the project plan.
+
+## 6\. Cleanup {#cleanup}
+
+The examples close browser connections, sessions, and the SDK client in `finally`. If a process is interrupted, inspect active sessions in Dashboard before rerunning it.
+
+## 7\. Local Network Proxy Demo {#local-network-proxy-demo}
+
+After setting up the repository above, run on a machine that can reach the target:
+
+```bash
+npm run local-proxy-demo -- --url 'https://your-internal-site.example/'
+```
+
+Select a region with `--region` or `LEXMOUNT_REGION` in `.env`. After navigation, press a key to exit and clean up. The project needs `custom_proxy`. See the [local proxy guide](/guides/local-proxy) for SDK versions, tunnel setup, and session options.

@@ -4,11 +4,11 @@ description: "Manage organizations, projects, team permissions, and API keys in 
 sidebarTitle: "Organization"
 ---
 
-## 1. Organizations and projects {#organizations}
+## 1\. Organizations and projects {#organizations}
 
 When a team collaborates or manages several environments, sharing an account or API Key can cause environments to interfere with one another and makes it hard to assign permissions to individual members. Personnel changes or departures can also disrupt running services. Lexmount Browser uses three levels, Personal account → Organization → Project, to manage identity and developer debugging, team members and billing, and business resources and API calls separately. Developers can join multiple organizations with their own account, while teams run their services in isolated project workspaces.
 
-### 1. Account, organization, and project {#1-account-organization-and-project}
+### 1\. Account, organization, and project {#1-account-organization-and-project}
 
 <div className="org-tree">
 <div>Personal account · User ID<small>Personal settings · Personal debug key</small></div>
@@ -24,7 +24,7 @@ When a team collaborates or manages several environments, sharing an account or 
 - Organization: The unit of team collaboration and billing. It manages members and roles, [audit log](#audit)s, and Plan & Usage and billing. Organizations are independent of one another. When you create an organization, the system automatically creates its first project.
 - Project: A workspace for business resources and API calls. Each project has a unique [Project ID](#project-id). Sessions, profiles, extensions, credential connections, Runtime resources, Browser Agent, and playgrounds belong to a project and are shared by authorized team members within it. Projects provide [project keys](#project-keys) for production and shared team services. A project key belongs directly to its project and does not depend on an individual account, so production services can keep running as members change.
 
-### 2. Isolation and sharing at each level {#2-isolation-and-sharing-at-each-level}
+### 2\. Isolation and sharing at each level {#2-isolation-and-sharing-at-each-level}
 
 | Level | What it manages | Isolation and sharing |
 | --- | --- | --- |
@@ -35,7 +35,7 @@ When a team collaborates or manages several environments, sharing an account or 
 | Project | Project resources | Isolated by project. Members of the same project share access and can act within their permissions. See 3. Roles and permissions for the access rules. |
 |  | Project keys | Isolated by project. A project key works only for its project and remains active when an individual member leaves the organization. |
 
-### 3. Create an organization {#3-create-an-organization}
+### 3\. Create an organization {#3-create-an-organization}
 
 When you first open the Dashboard, the system has already created an organization and its first project so you can start without creating them manually. To add an independent workspace, follow these steps:
 
@@ -47,7 +47,7 @@ Your new organization starts with these settings:
 1. The Dashboard switches to the new organization and its first project. The person who created the organization becomes its owner.
 2. The new organization starts on Free with only its creator as a member. The initial project includes an automatically generated read-write project key.
 
-### 4. Where to find controls in the Dashboard {#4-where-to-find-controls-in-the-dashboard}
+### 4\. Where to find controls in the Dashboard {#4-where-to-find-controls-in-the-dashboard}
 
 #### (1) Dashboard locations {#1-dashboard-locations}
 
@@ -75,7 +75,7 @@ When you use the organization switcher in the upper-left corner, the Dashboard d
 - If you are on Personal settings, Project details, or the organization’s General or Members page, the Dashboard keeps you on the corresponding page and refreshes its data for the new organization.
 - If you lack access to the current page in the new organization, the Dashboard automatically takes you to a page you can access there.
 
-### 5. Transfer ownership, leave, or delete an organization {#transfer}
+### 5\. Transfer ownership, leave, or delete an organization {#transfer}
 
 #### (1) Transfer ownership {#1-transfer-ownership}
 
@@ -107,11 +107,11 @@ Only the organization owner can delete it. Follow these steps:
 
 > Warning: Deleting an organization is irreversible. The system starts cleanup in the background after you submit the request. Select View deletion progress at the same location to check its status. Once cleanup finishes, the organization’s projects and all business resources are permanently deleted, all project keys are revoked immediately, and any remaining complimentary allowance is cleared.
 
-## 2. Manage members {#members}
+## 2\. Manage members {#members}
 
 Manage the member list and permissions under Settings → Organization → Members.
 
-### 1. View and search members {#1-view-and-search-members}
+### 1\. View and search members {#1-view-and-search-members}
 
 All organization members can see the member count and list, and filter the list as they type a member name or User ID.
 
@@ -119,7 +119,7 @@ The list shows each member’s name, shortened User ID, organization role, acces
 
 ![Organization settings · Members and roles](/images/docs/organization-2-en.png)
 
-### 2. Add members {#2-add-members}
+### 2\. Add members {#2-add-members}
 
 Add a registered user directly using their User ID. No invitation link is required. The user joins immediately when you submit the change and receives an in-app notification. Follow these steps:
 
@@ -127,7 +127,7 @@ Add a registered user directly using their User ID. No invitation link is requir
 2. Go to Settings → Organization → Members and select Add member in the upper-right corner.
 3. Select an organization role and confirm. For a regular member, also set Accessible projects and Resource permissions. Resource permissions default to Read-only. Choose Read-write to give the member access to the resource Dashboard.
 
-### 3. Edit permissions or remove members {#3-edit-permissions-or-remove-members}
+### 3\. Edit permissions or remove members {#3-edit-permissions-or-remove-members}
 
 Use the actions on the right of the member list to edit a member’s role and permissions or remove them from the organization. When removal is confirmed, the member loses all access to that organization immediately.
 
@@ -139,7 +139,7 @@ These are the member-management actions each role can take:
 | Administrator | Regular members | Regular members only. You cannot manage the owner or other administrators. |
 | Regular member | None | No one. You can only view the member list. |
 
-### 4. View audit logs and export CSV {#audit}
+### 4\. View audit logs and export CSV {#audit}
 
 Owners and administrators can select [Audit log](#audit) in the upper-right corner of Settings → Organization → Members to see the organization’s 200 most recent administrative events. Select Export CSV to download the log. Each entry includes the event time, type, actor, and details of the change. It covers:
 
@@ -148,11 +148,11 @@ Owners and administrators can select [Audit log](#audit) in the upper-right corn
 - Member changes: Add, edit, or remove a member.
 - [Project key](#project-keys) audit: Create, read, or revoke a key.
 
-## 3. Roles and permissions {#permissions}
+## 3\. Roles and permissions {#permissions}
 
 Lexmount Browser uses organization roles and project-level resource permissions to govern what members can access in the Dashboard and through the API.
 
-### 1. Roles and how access is granted {#1-roles-and-how-access-is-granted}
+### 1\. Roles and how access is granted {#1-roles-and-how-access-is-granted}
 
 An organization has three roles: owner, administrator, and regular member. Each role is defined below:
 
@@ -160,7 +160,7 @@ An organization has three roles: owner, administrator, and regular member. Each 
 - Administrator: Manages day-to-day collaboration and operations. Administrators have access to all project resources by default and can manage [project keys](#project-keys), regular members, and [audit log](#audit)s. Their role does not include billing, plan management, or organization ownership actions.
 - Regular member: Uses Lexmount for day-to-day development and operations and has no organization management permissions by default. Access depends on Accessible projects and Resource permissions. A member can enter the resource Dashboard only when they have an assigned project and read-write access. The sidebar hides the resource Dashboard entry for read-only members and members with no assigned project.
 
-### 2. Role permissions matrix {#matrix}
+### 2\. Role permissions matrix {#matrix}
 
 The table shows which Dashboard actions each role can take. ✓ means allowed, and ✕ means unavailable. Both regular-member columns refer to members who have been assigned a project.
 
@@ -195,16 +195,16 @@ The table shows which Dashboard actions each role can take. ✓ means allowed, a
 
 > Regular members without projects: If no projects are assigned, a regular member cannot enter the resource Dashboard or view project details or a [Project ID](#project-id). They can only view basic organization information and the member list, leave the organization, and manage personal account settings.
 
-## 4. API Key and Project ID {#keys}
+## 4\. API Key and Project ID {#keys}
 
 Every Lexmount Browser API call requires the target [Project ID](#project-id) and an API Key. Lexmount provides two types of API Keys: [project keys](#project-keys) and [personal debug keys](#personal-key).
 
-### 1. Project ID {#project-id}
+### 1\. Project ID {#project-id}
 
 - Unique, permanent identifier: The system generates a Project ID when it creates the project. The ID identifies which project a request belongs to. Renaming the project, rotating a key, or revoking a key does not change the Project ID.
 - Pairing a key with a project: A project key and Project ID must belong to the same project. With a personal debug key, change the Project ID to specify which authorized project you want to access.
 
-### 2. Project keys {#project-keys}
+### 2\. Project keys {#project-keys}
 
 A project key belongs to a project and is independent of any member’s account. Use project keys for production and shared services. In Project keys, the Key value is the API key used for requests. Key ID identifies the key for search and management. Find Project ID under Settings → Project → Project details.
 
@@ -235,7 +235,7 @@ To replace a project key for a live service without downtime, follow this sequen
 
 A revoked key cannot be recovered. New requests using that key are rejected immediately, and browser connections established with it close immediately. The project’s existing session records and other active keys are unaffected.
 
-### 3. Personal debug keys {#personal-key}
+### 3\. Personal debug keys {#personal-key}
 
 A [personal debug key](https://browser.lexmount.com/settings/personal-api-key) belongs to your account. Use it to try the cloud platform and debug locally.
 
@@ -259,7 +259,7 @@ Each account can have only one personal debug key that is active and unexpired a
 
 > Note: Avoid using a personal debug key for production. Requests stop working as soon as the key expires or the account’s permissions change. Use project keys for production environments.
 
-### 4. Compare the two key types {#4-compare-the-two-key-types}
+### 4\. Compare the two key types {#4-compare-the-two-key-types}
 
 Use project keys for production services, automated pipelines, and shared team deployments. Personal debug keys are more convenient for trying the cloud platform, debugging locally, and switching between organizations when testing.
 
@@ -274,7 +274,7 @@ Use project keys for production services, automated pipelines, and shared team d
 | Permissions | Fixed at creation as read-write or read-only. They cannot be changed. | Updates immediately with the user’s role and project access in the target organization. |
 | Effect of member changes | Does not expire automatically when an individual’s membership changes. | Changes immediately when the user’s access changes or they leave the organization. |
 
-### 5. Membership changes and security practices {#5-membership-changes-and-security-practices}
+### 5\. Membership changes and security practices {#5-membership-changes-and-security-practices}
 
 #### (1) How membership changes affect keys {#1-how-membership-changes-affect-keys}
 
@@ -295,9 +295,9 @@ The two key types respond differently when someone’s role changes or they leav
 3. Review and rotate keys when a member leaves: If the member used only a personal debug key, removing them from the organization automatically revokes their access. If they were an owner or administrator or had seen a project key value, check their Read Key events in the Audit log after removing them. [Rotate and revoke](#rotate) the affected project keys.
 4. Protect key values: Do not hardcode API Keys or connection URLs containing authentication parameters into frontend code, client bundles, code repositories, or public logs.
 
-## 5. Frequently asked questions {#faq}
+## 5\. Frequently asked questions {#faq}
 
-### 1. When should I create a new organization? {#1-when-should-i-create-a-new-organization}
+### 1\. When should I create a new organization? {#1-when-should-i-create-a-new-organization}
 
 Consider creating a separate organization in these situations:
 
@@ -305,14 +305,14 @@ Consider creating a separate organization in these situations:
 - Bill different business lines separately: Give each team its own plan, shared allowance, and billing permissions.
 - Manage separate teams: Keep separate member lists and [audit log](#audit)s when teams have little overlap.
 
-### 2. How can a read-write member who cannot see project keys debug an API or SDK locally? {#2-how-can-a-read-write-member-who-cannot-see-project-keys-debug-an-api-or-sdk-locally}
+### 2\. How can a read-write member who cannot see project keys debug an API or SDK locally? {#2-how-can-a-read-write-member-who-cannot-see-project-keys-debug-an-api-or-sdk-locally}
 
 Only owners and administrators can manage project keys. Regular members can request a [personal debug key](#personal-key) from Settings → Personal → Personal debug key in the lower-left corner. Pair it with the target [Project ID](#project-id) to try the platform or debug locally. See Personal debug keys for details.
 
-### 3. When do changes to roles or permissions take effect? {#3-when-do-changes-to-roles-or-permissions-take-effect}
+### 3\. When do changes to roles or permissions take effect? {#3-when-do-changes-to-roles-or-permissions-take-effect}
 
 Changes take effect as soon as you save them. Members do not need to sign in again. Access through their personal debug key is updated immediately for the affected project.
 
-### 4. What should I do with my organizations before deleting my account? {#4-what-should-i-do-with-my-organizations-before-deleting-my-account}
+### 4\. What should I do with my organizations before deleting my account? {#4-what-should-i-do-with-my-organizations-before-deleting-my-account}
 
 Before you delete your account under Settings → Personal → Account & security, leave every other organization you have joined. For each organization you own, [transfer ownership](#transfer) or delete the organization.

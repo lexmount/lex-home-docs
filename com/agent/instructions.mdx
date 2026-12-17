@@ -4,7 +4,7 @@ description: "Shape the task with three inputs: instruction defines reusable rul
 sidebarTitle: "Write instructions"
 ---
 
-## 1. Separate reusable rules from per-run input {#1-separate-reusable-rules-from-per-run-input}
+## 1\. Separate reusable rules from per-run input {#1-separate-reusable-rules-from-per-run-input}
 
 | Location | What belongs here | Page reader example |
 | --- | --- | --- |
@@ -15,7 +15,7 @@ sidebarTitle: "Write instructions"
 
 Keep test targets, dates, and fixed counts out of a reusable Agent. Put them in query. A research Agent can be reused while its topic and result count change between Runs. Supply run-time requirements directly in query; template variables are not needed.
 
-## 2. Structure the instruction {#2-structure-the-instruction}
+## 2\. Structure the instruction {#2-structure-the-instruction}
 
 1. Goal and sources: What to accomplish and which pages to use.
 2. Output and validation: Which facts to return and how to verify their source.
@@ -24,12 +24,12 @@ Keep test targets, dates, and fixed counts out of a reusable Agent. Put them in 
 
 Prefer exact pages supplied with the task. For multiple targets, retain each target’s facts and source before moving on. Report missing information rather than guessing to fill a field.
 
-## 3. Choose an output format {#3-choose-an-output-format}
+## 3\. Choose an output format {#3-choose-an-output-format}
 
 Without output_schema, the result is free-form text. Set a JSON Schema when your application needs individual fields; the root type is object. The quickstart includes Page reader’s two-field schema.
 
 Describe each field’s meaning, source, and missing-data behavior. Keep core fields and avoid deep nesting. Put lists in an array within the root object, for example `{ "items": [], "note": "" }`, with gaps or access limits in note. required means a field must be present; it never permits invented values.
 
-## 4. Validate an instruction change {#4-validate-an-instruction-change}
+## 4\. Validate an instruction change {#4-validate-an-instruction-change}
 
 Create a new Run with the same query and starting URL, then compare the result with the source. Check completeness and correctness before comparing speed. A successful state still needs to meet your application’s acceptance criteria.

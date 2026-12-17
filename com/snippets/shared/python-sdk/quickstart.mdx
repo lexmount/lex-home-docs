@@ -1,0 +1,111 @@
+**Prepare credentials first**
+
+Get an API key from [Project keys](https://browser.lexmount.com/settings/api-keys) in the Dashboard sidebar. Copy the same project's Project ID from Settings → Project → [Project details](/organization#project-id). For a tour of the Dashboard, see [Dashboard Quick Start](/console#overview).
+
+## 1\. Install {#1-install}
+
+Use Python 3.10 or later for these pinned Playwright dependencies.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install lexmount==0.12.0 playwright==1.63.0 python-dotenv
+```
+
+## 2\. Configure credentials {#2-configure-credentials}
+
+```bash
+export LEXMOUNT_API_KEY='<your-api-key>'
+export LEXMOUNT_PROJECT_ID='<your-project-id>'
+
+# Optional; defaults to this API base URL
+export LEXMOUNT_BASE_URL=https://api.lexmount.com
+```
+
+Never commit the API Key to source control.
+
+## 3\. Create and control Chromium {#3-create-and-control-chromium}
+
+Save the following as `example.py` and run `python example.py`.
+
+```python
+from lexmount import Lexmount
+from playwright.sync_api import sync_playwright
+
+with Lexmount() as client:
+    with client.sessions.create(browser_mode="normal") as session:
+        print("session:", session.id)
+
+        with sync_playwright() as p:
+            browser = p.chromium.connect_over_cdp(session.connect_url)
+            context = browser.contexts[0]
+            page = context.pages[0] if context.pages else context.new_page()
+
+            page.goto("https://example.com", wait_until="domcontentloaded")
+            print("title:", page.title())
+            browser.close()
+```
+
+The context managers close the HTTP client and session even if browser code raises an exception.
+
+## 4\. Create Moli {#4-create-moli}
+
+Moli is the product name for the stable SDK/API value `light`:
+
+```python
+from lexmount import Lexmount
+
+with Lexmount() as client:
+    with client.sessions.create(browser_mode="light") as session:
+        print(session.id)
+```
+
+Use Moli for lightweight agent browsing and content-oriented tasks. Persistent replay is always disabled for Moli. Use Chromium when a task depends on the full persistent-browser feature set.
+
+## 5\. Know the defaults {#5-know-the-defaults}
+
+| Behavior                   | Current default                                                          |
+| -------------------------- | ------------------------------------------------------------------------ |
+| Session create path        | Async create, polling until `active`                                     |
+| Activation timeout         | 600 seconds                                                              |
+| Stored downloads           | Enabled unless `downloads={"enabled": False}`                            |
+| Chromium persistent replay | Enabled by the current platform unless explicitly disabled               |
+| Moli persistent replay     | Always disabled                                                          |
+| Automatic CAPTCHA processing | Disabled; opt in with `enable_captcha` when creating a session |
+| Region                     | Default catalog region when available; otherwise the configured base URL |
+
+Explicitly disable artifacts that the task does not need:
+
+```python
+session = client.sessions.create(
+    browser_mode="normal",
+    downloads={"enabled": False},
+    recording={"persistent": False},
+)
+```
+
+To request automatic CAPTCHA processing, opt in for the new session. See [automatic CAPTCHA processing](/python-sdk/capabilities#automatic-captcha-processing) for the example and plan allowance requirements.
+
+## 6\. Select a region {#6-select-a-region}
+
+```python
+from lexmount import Lexmount
+
+client = Lexmount(region="<region-id>")
+print(client.region_info())
+print(client.catalog_info())
+client.close()
+```
+
+If catalog lookup or host probing is unavailable, the SDK falls back to `LEXMOUNT_BASE_URL`.
+
+## 7\. Troubleshooting {#troubleshooting}
+
+- **Authentication error:** confirm the API Key and Project ID come from the same project.
+- **Create timeout:** inspect the exception and Dashboard session list before retrying; async create may already have reserved a session ID.
+- **View works but Playwright does not connect:** confirm the session is still active and that your network can reach `session.connect_url`.
+- **Resources remain active:** use nested context managers or close the session in `finally`.
+
+Continue with [Python Capabilities](/python-sdk/capabilities) or run a script from [Python Examples](/python-sdk/examples).
+
+[Browser Agent guide](/python-sdk/capabilities#browser-agent): run a task from a natural-language instruction with SDK 0.12.0.
