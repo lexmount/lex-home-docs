@@ -6,11 +6,11 @@ sidebarTitle: "Getting started"
 
 To try it online first, sign in to the [Web Search Playground](https://browser.lexmount.com/playground/websearch), enter a query, and browse the clickable results.
 
-## 1. Get credentials {#get-credentials}
+## 1\. Get credentials {#get-credentials}
 
 Get the API key from [Project keys](https://browser.lexmount.com/settings/api-keys). Find the same project’s ID under Settings → Project → [Project details](/organization#project-id). Send them in the `X-API-Key` and `X-Project-Id` headers. Both must belong to the same project. Keep API keys on your server, out of browser code and public repositories.
 
-## 2. Search the web {#search-the-web}
+## 2\. Search the web {#search-the-web}
 
 ```bash
 BASE_URL='https://api.lexmount.com'
@@ -32,7 +32,7 @@ This request returns up to 20 deduplicated results. Omitting `limit` sets the ma
 
 Read page URLs, titles, and snippets from `results`; `returned` is the actual count. Results in a `partial` response are usable but may be incomplete. An empty `partial` response does not establish that no relevant pages exist. See the [complete response example](/websearch/reference/search#complete-response-example).
 
-## 3. Set language, region, and domains {#set-language-region-and-domains}
+## 3\. Set language, region, and domains {#set-language-region-and-domains}
 
 ```bash
 curl -sS "$BASE_URL/v1/search" \
@@ -52,7 +52,7 @@ curl -sS "$BASE_URL/v1/search" \
 
 Language and region are preferences, not guarantees about every result. `filters.include_domains` is a strict filter that keeps only matching domains and their subdomains.
 
-## 4. Set a time budget {#set-a-time-budget}
+## 4\. Set a time budget {#set-a-time-budget}
 
 `timeout_ms` defaults to 10000 milliseconds and accepts 1000–60000. Set your client timeout above that budget to allow time for request transmission, network latency, and response transfer.
 
@@ -60,7 +60,7 @@ Read the response body even for HTTP 503. When reporting a problem, retain `requ
 
 For HTTP 401, check the API key. For 403, check that the project matches and the request origin meets service-region restrictions. `region` affects search preferences, not API access restrictions. See [Search API](/websearch/reference/search) for all fields and errors.
 
-## 5. Try in the Playground {#playground}
+## 5\. Try in the Playground {#playground}
 
 Enter a search query, set the available search options, and run it to inspect the returned results. The playground uses the current account’s search allowance. This API does not expose a browser selector.
 

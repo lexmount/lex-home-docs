@@ -6,15 +6,15 @@ sidebarTitle: "Puppeteer"
 
 <div id="download" className="template-cards">Starter templates</div>
 
-- <a href="https://raw.githubusercontent.com/lexmount/lex-home-docs/c8b2480c9be28feb081ad3dffc557cb41a0c5255/com/downloads/puppeteer-node.zip" download="puppeteer-node.zip">Puppeteer Node.js template ↓</a> Script, dependencies, credential setup, and run instructions.
+- <a href="https://raw.githubusercontent.com/lexmount/lex-home-docs/c8b2480c9be28feb081ad3dffc557cb41a0c5255/com/downloads/puppeteer-node.zip" download="puppeteer-node.zip">Puppeteer Node.js template</a> Script, dependencies, credential setup, and run instructions.
 
-## 1. Get your credentials {#credentials}
+## 1\. Get your credentials {#credentials}
 
 Get an API key from [Project keys](https://browser.lexmount.com/settings/api-keys) in the Dashboard sidebar. Copy the same project's Project ID from Settings → Project → Project details.
 
 In the terminal where you’ll run the example, set these environment variables. Replace both placeholders with values from the same project.
 
-```bash
+```bash Shell
 export LEXMOUNT_API_KEY='<your-api-key>'
 export LEXMOUNT_PROJECT_ID='<your-project-id>'
 export LEXMOUNT_BASE_URL='https://api.lexmount.com'
@@ -26,7 +26,7 @@ Keep your API key and authenticated connection URLs private. If you use a differ
 
 The screenshot shows Project keys. Use the key value from the selected project’s list.
 
-## 2. Install dependencies {#install}
+## 2\. Install dependencies {#install}
 
 Install Puppeteer Core and the Lexmount SDK in your Node.js project.
 
@@ -34,11 +34,11 @@ Install Puppeteer Core and the Lexmount SDK in your Node.js project.
 
 Use Node.js 22.12 or later.
 
-```bash
+```bash Shell
 npm install lexmount@0.12.0 puppeteer-core@25.12.0
 ```
 
-## 3. Run the example {#run}
+## 3\. Run the example {#run}
 
 Run the example below from the terminal where you set your project credentials.
 
@@ -48,7 +48,7 @@ Save this example as example.mjs in your project directory, then run `node examp
 
 <a href="https://raw.githubusercontent.com/lexmount/lex-home-docs/c8b2480c9be28feb081ad3dffc557cb41a0c5255/com/downloads/puppeteer-node.zip" download="puppeteer-node.zip">Download Node.js template (ZIP)</a>
 
-```js
+```js JavaScript
 import puppeteer from 'puppeteer-core';
 import { Lexmount } from 'lexmount';
 
@@ -75,7 +75,7 @@ try {
 }
 ```
 
-## 4. Inspect the completed session {#result}
+## 4\. Inspect the completed session {#result}
 
 Open [Sessions](https://browser.lexmount.com/settings/sessions) in the Dashboard and select the latest Chromium session for your project. Open Details to check its final status and available debugging or recording actions. Select Replay if it’s available for that session.
 
@@ -95,6 +95,6 @@ The inline example prints the title of the test page.
 Example Domain
 ```
 
-## 5. Cleanup {#cleanup}
+## 5\. Cleanup {#cleanup}
 
 The script disconnects Puppeteer, closes the Lexmount session, then closes the SDK client. In the Dashboard, check the final state under Sessions. If your session is still active, select Stop.

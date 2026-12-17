@@ -4,7 +4,7 @@ description: "Run JavaScript projects, associate persistent storage, debug execu
 sidebarTitle: "Getting started"
 ---
 
-## 1. Run in the Dashboard {#instances}
+## 1\. Run in the Dashboard {#instances}
 
 1. Open [Instances](https://browser.lexmount.com/runtime/instances), select **Create instance**, and optionally enter a name.
 2. Paste the JavaScript below into the new instance's code tab, set the maximum runtime to 10 seconds, and select **Run**.
@@ -21,7 +21,7 @@ console.log(JSON.stringify({ status: response.status, characters: html.length })
 
 The instance stops automatically after the script finishes. Its code and history remain available for another run. Runtime limits start when code actually begins executing; 0 means unlimited.
 
-## 2. Inspect results and run again {#results}
+## 2\. Inspect results and run again {#results}
 
 [Return to Instances and select an instance](https://browser.lexmount.com/runtime/instances)
 
@@ -35,14 +35,14 @@ The Dashboard example below uses output from a local run. The character count ma
 
 To change the task, open Code, edit it, and select Run again. You can also select Load code in execution history to bring historical code into the editor before editing and running it. Each execution uses a fresh JavaScript environment without global variables from earlier runs.
 
-## 3. Stop, delete, and find instances {#manage}
+## 3\. Stop, delete, and find instances {#manage}
 
 - **Stop:** select Stop in the instance list or on the detail page's Code tab. After cleanup, the instance shows as ended; its code, history, and logs remain available.
 - **Batch stop:** select instances in the list and use Stop selected, or stop all your active instances with Stop all.
 - **Delete:** select Delete in the instance list and confirm. This stops and cleans up the instance before deleting code, execution history, and logs. Associated storage resources and their data are preserved. Deletion cannot be undone. If cleanup is still pending, retry later.
 - **Find:** filter by state or enter a full instance ID for an exact lookup. Open an instance's Overview to edit its name.
 
-## 4. Where to go next {#4-where-to-go-next}
+## 4\. Where to go next {#4-where-to-go-next}
 
 See [Runtime examples](/runtime/examples) for runnable projects and debugging, or use the [CLI tools](/runtime/cli) to deploy a local project.
 

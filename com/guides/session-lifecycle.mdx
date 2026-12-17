@@ -4,7 +4,7 @@ description: "Manage cloud browser sessions throughout their lifecycle."
 sidebarTitle: "Sessions"
 ---
 
-## 1. Find a session {#console-sessions}
+## 1\. Find a session {#console-sessions}
 
 In the Dashboard, open [Sessions](https://browser.lexmount.com/settings/sessions) and filter the list to find a session. Open Details to check its status and the options available for that session. If you know the session ID, enter the full ID in the search field.
 
@@ -14,13 +14,13 @@ Sessions list · Open Details for a completed Chromium session.
 
 <span id="creation-is-asynchronous" />
 
-## 2. Handle an activation timeout {#activation}
+## 2\. Handle an activation timeout {#activation}
 
 The SDK normally waits for the session to become Active. If it reaches the default 600-second timeout, check the error and the Sessions list before trying again. A session may already have been created.
 
 <span id="always-release-both-resources" />
 
-## 3. Verify cleanup {#session-detail}
+## 3\. Verify cleanup {#session-detail}
 
 After disconnecting the automation client and closing the cloud session, check its final state. Shutdown can take time. If the session is still active and you are finished, use Stop. For a session with a persistent Context, wait until the Context is available before reusing it.
 

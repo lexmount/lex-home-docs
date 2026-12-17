@@ -6,7 +6,7 @@ sidebarTitle: "Overview"
 
 Lexmount Web Fetch is the public API for fetching web pages, rendering when needed, and returning structured output without building your own scraping pipeline.
 
-## 1. What It Covers {#what-it-covers}
+## 1\. What It Covers {#what-it-covers}
 
 - `POST /v1/extract` for all-in-one structured extraction
 - `POST /v1/dom/dump` for captured HTML and DOM snapshot reuse
@@ -14,27 +14,27 @@ Lexmount Web Fetch is the public API for fetching web pages, rendering when need
 - trace and raw DOM controls for debugging
 - common HTTP and API error handling patterns
 
-## 2. Authentication {#authentication}
+## 2\. Authentication {#authentication}
 
 - External requests must include both `X-API-Key` and `X-Project-Id`
 - Get the API key from [Project keys](https://browser.lexmount.com/settings/api-keys). Find the Project ID under Settings → Project → [Project details](/organization#project-id).
 - Use `https://api.lexmount.com`; the API key and project ID must belong to the same project
 
-## 3. Start Here {#start-here}
+## 3\. Start Here {#start-here}
 
 - [Quick Start](/webfetch/quickstart) for the first request, response shape, and when to use `dump-dom`
 - [All-in-One Extract](/webfetch/reference/all-in-one-extract) for the full `/v1/extract` request and response contract
 - [Dump DOM](/webfetch/reference/dump-dom) for engine selection, HTML capture, and `dom_id` reuse
 - [Common Errors](/webfetch/reference/common-errors) for integration troubleshooting
 
-## 4. Typical Workflow {#typical-workflow}
+## 4\. Typical Workflow {#typical-workflow}
 
 1. Call `POST /v1/extract` with `extract.url` for the normal production path.
 2. If you need workflow diagnostics, explicitly enable `trace.include_steps`.
 3. If extraction fails or you need to inspect captured HTML, call `POST /v1/dom/dump`.
 4. Reuse the returned `dom_id` in `/v1/extract` to separate fetch problems from extraction problems.
 
-## 5. Common Output Fields {#common-output-fields}
+## 5\. Common Output Fields {#common-output-fields}
 
 The most common `result` fields are:
 
@@ -49,7 +49,7 @@ The most common `result` fields are:
 - `engine`
 - `dom_id`
 
-## 6. Integration Scope and Usage {#integration-scope-and-usage}
+## 6\. Integration Scope and Usage {#integration-scope-and-usage}
 
 The public API exposes the two POST endpoints above. Web Fetch targets public HTTP/HTTPS pages and does not inherit Cloud Browser session cookies, Contexts, or proxy settings. For login, clicks, or company-network access, use [Cloud Browser](/guides/browser-modes); see [SDK local proxy](/guides/local-proxy) for private-network access.
 

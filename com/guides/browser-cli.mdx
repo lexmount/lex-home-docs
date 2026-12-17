@@ -4,7 +4,7 @@ description: "Browser CLI for agents and terminals."
 sidebarTitle: "Browser CLI"
 ---
 
-## 1. Install and authorize {#install-and-authorize}
+## 1\. Install and authorize {#install-and-authorize}
 
 Use the [official CLI and Skill setup](/cli-mcp) for your OS. Run the CLI from the installed skill's bin directory or add that directory to PATH. Check the active project before creating a session.
 
@@ -14,7 +14,7 @@ browser-cli auth login --connect-base-url https://browser.lexmount.com
 browser-cli doctor
 ```
 
-## 2. Create, inspect, and close {#create-inspect-and-close}
+## 2\. Create, inspect, and close {#create-inspect-and-close}
 
 ```bash
 browser-cli session create --browser-mode normal
@@ -36,19 +36,19 @@ trap - EXIT
 
 Save the block as `inspect.sh` and run `bash inspect.sh` after replacing the session ID. Expect the page title `Example Domain`. The EXIT trap closes the session if an action fails; the final close handles success. If your shell or machine is forcibly terminated, inspect Dashboard for abandoned sessions.
 
-## 3. Discover without guessing {#discover-without-guessing}
+## 3\. Discover without guessing {#discover-without-guessing}
 
 Run `browser-cli --help` to list command groups, `browser-cli action --help` to list actions, and `browser-cli action <command> --help` to check the flags for an action. An agent can inspect, act, and inspect again rather than assuming a click succeeded. A snapshot is an observation, not proof of a completed transaction.
 
 Keep CLI/runtime versions with bug reports. Remove authenticated connection URLs before sharing logs. CLI availability does not imply a website grants access or that every action is supported by every browser mode.
 
-## 4. Retry carefully {#4-retry-carefully}
+## 4\. Retry carefully {#4-retry-carefully}
 
 A navigation retry and a form-submit retry have different consequences. If a submit times out, inspect whether it already succeeded before clicking again. Set bounded timeouts and use the application's confirmation ID/status as the success signal, not just the absence of browser errors.
 
 Use session lifecycle cleanup even when a wait fails. Check the syntax with `browser-cli action fill --help`, `browser-cli action click --help`, and `browser-cli action wait-text --help`.
 
-## 5. No interactive session needed? {#5-no-interactive-session-needed}
+## 5\. No interactive session needed? {#5-no-interactive-session-needed}
 
 Use Web Fetch extract for its documented extraction result, or Dump DOM for HTML. These are separate requests with their own options and authentication; they do not automatically reuse a browser session's cookies or proxy.
 
@@ -56,6 +56,6 @@ Choose an engine and timeout using the endpoint reference. An HTTP-only fetch wi
 
 For agents, the CLI exposes bounded snapshots and content extraction. Do not label arbitrary HTML as Markdown or claim a full browser accessibility tree from a DOM-based snapshot.
 
-## 6. Troubleshooting {#6-troubleshooting}
+## 6\. Troubleshooting {#6-troubleshooting}
 
 In Sessions, create a session with the available browser and resource options, filter session records, and wait for the active state before connecting. Use Stop to release a session when finished.
