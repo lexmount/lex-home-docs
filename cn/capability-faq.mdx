@@ -1,0 +1,61 @@
+---
+title: 能力名词 FAQ
+description: 了解上下文持久化、自定义扩展、代理与文件下载等 Browser 套餐能力。
+---
+
+这篇 FAQ 解释价格页能力对比中的常见名词。能力是否可用以当前项目的套餐和 Dashboard 显示为准；具体调用参数请继续查看对应 SDK 的核心能力文档。
+
+<a id="context-persistence" />
+
+## 什么是上下文持久化？ {#what-is-context-persistence}
+
+上下文（Context）是一份可跨 Session 复用的浏览器状态。把 Context 以读写模式挂载到 Session 后，网站登录状态、Cookie 和浏览器存储等状态可以写回，并在后续 Session 中继续使用，适合需要保持登录或连续执行多步任务的场景。
+
+它不是让同一个 Session 永久运行，也不等于保存页面截图、录像或下载文件。一个读写 Context 被活跃 Session 使用时会被锁定；任务结束后应正常关闭 Session，再由后续任务复用。
+
+- [Node.js Context 用法](/nodejs-sdk/capabilities#contexts)
+- [Python Context 用法](/python-sdk/capabilities#contexts)
+
+<a id="custom-extensions" />
+
+## 什么是自定义扩展？ {#what-are-custom-extensions}
+
+自定义扩展允许先上传 `.zip` 或 `.crx` 浏览器扩展包，再在创建 Chromium Session 时通过扩展 ID 挂载。它适合网页增强、内部工具集成或经过授权的自动化辅助功能。
+
+扩展代码会在远程浏览器内运行，因此只应上传你信任并有权使用的扩展。活跃 Session 正在使用扩展时不能删除该扩展；Moli 等非 Chromium 浏览器类型不适用 Chromium 扩展。
+
+- [Node.js 扩展用法](/nodejs-sdk/capabilities#extensions)
+- [Python 扩展用法](/python-sdk/capabilities#extensions)
+
+<a id="custom-proxy" />
+
+## 什么是自定义代理？ {#what-is-a-custom-proxy}
+
+自定义代理是由你提供的上游代理地址及其认证信息。创建 Session 时配置后，该 Session 的网页流量通过这个代理出口访问目标网站，适合使用自有网络、固定出口或特定地区代理的场景。
+
+代理的可用性、速度、地区和合规性由代理提供方决定。请勿把代理凭据写入公开代码或日志。自定义代理与 Lexmount 官方代理池是两种不同模式，创建同一个 Session 时不能同时启用。
+
+- [Node.js 代理参数](/nodejs-sdk/capabilities#sessions)
+- [Python 代理参数](/python-sdk/capabilities#sessions)
+
+<a id="file-downloads" />
+
+## 什么是文件下载？ {#what-are-file-downloads}
+
+文件下载让远程浏览器把网页触发的下载保存到 Session 的下载存储中。任务可以通过 SDK 查询文件列表、获取单个文件、下载归档，或清理本次 Session 的下载。
+
+这里的“下载”发生在云端浏览器，不会自动把文件保存到运行 Agent 的本地目录。需要长期保留的文件应在 Session 清理前通过 SDK 取回，并按你的数据安全要求存储和删除。
+
+- [Node.js 下载用法](/nodejs-sdk/capabilities#downloads)
+- [Python 下载用法](/python-sdk/capabilities#downloads)
+
+<a id="official-proxy-pool" />
+
+## 什么是官方代理 IP 池？ {#what-is-the-official-proxy-ip-pool}
+
+官方代理 IP 池是由 Lexmount 接入和管理的代理出口。启用后，Session 使用平台提供的代理能力，无需自行准备上游代理账号；实际开放范围、地区和流量额度以当前 Dashboard 为准。
+
+它不代表每个 Session 都获得独享或永久固定的 IP，也不应被用来规避目标网站规则。使用时仍需遵守适用法律、目标网站条款和项目授权范围。官方代理与自定义代理不能在同一个 Session 中同时启用。
+
+- [Node.js 官方代理示例](/nodejs-sdk/examples)
+- [Python 官方代理示例](/python-sdk/examples)

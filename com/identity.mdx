@@ -1,0 +1,67 @@
+---
+title: "Identity"
+description: "Set up website access and browser resources for your Chromium sessions."
+sidebarTitle: "Identity"
+---
+
+- [Reuse a website sign-in](#profiles) Use Profiles to save browser state and reuse it in later Chromium sessions.
+- [Connect 1Password](#credentials) Use Credential connections to connect a 1Password service account and choose which vaults it can read.
+- [Add a browser extension](#extensions) Use Extensions to upload an extension and select it when creating a compatible Chromium session.
+
+## 1. Profiles {#profiles}
+
+A Profile saves browser state, such as website sign-ins, for use in later Chromium sessions.
+
+1. Open [Profiles](https://browser.lexmount.com/settings/profiles) in the Dashboard, then create a Profile or open an existing one.
+2. Choose Save and set up authentication for a new Profile, or Set up authentication for an existing one. The Dashboard opens an embedded Chromium session with read-write access to the Profile.
+3. Sign in to the websites you need in the embedded browser. Choose Save and close, then wait for the session to end and the Profile to become available.
+4. When creating your next Chromium session, select the same Profile. Verify that the website still shows you as signed in.
+
+![Dashboard · Create profile form · Dashboard context](/images/docs/identity-1-en.png)
+
+Dashboard Profile = SDK/API Context. Both names refer to the same saved browser state.
+
+If you dismiss the setup window before saving, the session keeps running. Reopen Set up authentication in the same Dashboard tab to resume. If the website sign-in has expired, sign in again.
+
+Profile availability and limits depend on your project plan. Check the Profile’s lock and associated sessions before reusing or deleting it. If startup fails after the Profile is created, it stays in the list.
+
+[Reuse a persistent Context](/guides/contexts)
+
+## 2. Credential connections {#credentials}
+
+Use Credential connections if your team stores website credentials in 1Password and wants a service account to read selected vaults.
+
+1. In 1Password. Create a service account token and select the vaults it can read. The instructions in the Lexmount connection form explain how to set up the service account.
+2. In the Lexmount Dashboard, open [Credential connections](https://browser.lexmount.com/settings/credential-connections) under Resources, give the connection a name, paste the service account token starting with ops_…, and save. Check the new entry’s status in the connections list.
+
+![Dashboard · Add credential connection form · Dashboard context](/images/docs/identity-2-en.png)
+
+If the page reports that the connection service is unavailable, wait for it to recover and retry before replacing your token.
+
+After saving, check the connection name and status in the list. There is no separate connection key. The controls available to you depend on the Dashboard site, project plan, and your account permissions.
+
+## 3. Extensions {#extensions}
+
+Upload a .zip or .crx extension package in the Dashboard, then select the extension when creating a compatible Chromium session.
+
+1. In [Browser extensions](https://browser.lexmount.com/settings/extensions), upload the package.
+   - Follow any API key or plan upgrade prompt before uploading.
+- Manage your uploads from the same page.
+   - Availability and limits depend on your project plan. End any active session using an extension before deleting it.
+2. When creating a compatible Chromium session, select the extensions to load.
+   - Chromium extensions are unavailable in Moli.
+
+![Dashboard · Upload extension form · Dashboard context](/images/docs/identity-3-en.png)
+
+Extension code runs inside the cloud browser. Upload only packages from sources you trust and that you have permission to use.
+
+## 4. OAuth applications {#oauth}
+
+1. On a Dashboard site that exposes [OAuth applications](https://browser.lexmount.com/settings/oauth-apps), open the page with an account authorized to manage applications.
+2. Create an application, enter its name, and add the allowed redirect URIs, one per line.
+
+![Dashboard · Create OAuth application form · Dashboard context](/images/docs/identity-4-en.png)
+
+3. Copy the Client ID into the application you are integrating.
+- To edit an application, update its name or allowed redirect URIs.
+   - If you disable it, review the confirmation first. Disabling affects its authorization flow.

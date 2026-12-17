@@ -1,0 +1,35 @@
+---
+title: Choose an interface and connect
+description: Choose an interface and connect.
+---
+
+## Choose by task {#choose-by-task}
+
+| Task | Start here |
+| --- | --- |
+| Click, type, log in, or reuse a browser | [Playwright](/en/guides/playwright) |
+| Existing Puppeteer application | [Puppeteer](/en/guides/puppeteer) |
+| Agent or terminal automation | [Browser CLI](/en/guides/browser-cli) |
+| One request for readable content or HTML | [Web Fetch](/en/webfetch/quickstart) |
+
+Lexmount hosts the browser. Your machine runs the SDK and automation library; it does not need a local Chromium download to connect over CDP. A local Chromium installation is needed only if your own program also launches a local browser.
+
+## Credentials and service address {#credentials}
+
+[Open Project keys in Dashboard](https://browser.lexmount.cn/en/settings/api-keys)
+
+Get the API key from Project keys. Find the same project’s ID under Settings → Project → [Project details](/en/organization#project-id). Set these in the shell that launches your program:
+
+```bash
+export LEXMOUNT_API_KEY='replace-with-your-api-key'
+export LEXMOUNT_PROJECT_ID='replace-with-your-project-id'
+export LEXMOUNT_BASE_URL='https://api.lexmount.cn'
+```
+
+Use `https://api.lexmount.cn` with your project credentials. The API key and project ID must belong to the same project. Never put keys or authenticated CDP URLs in browser-side code, screenshots, Git, or shared logs.
+
+## First success {#first-success}
+
+Run the [Node.js quickstart](/en/nodejs-sdk/quickstart) or [Python quickstart](/en/python-sdk/quickstart). Success means the session becomes active, the script prints `Example Domain`, and the session is closed afterward. A successful create response alone does not prove navigation works.
+
+Select `normal` for Chromium. Select `light` for Moli only after checking [browser compatibility](/en/guides/browser-modes). Session execution and optional resources can consume quota; review [pricing](https://browser.lexmount.cn/en/pricing) before increasing concurrency.

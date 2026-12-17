@@ -1,0 +1,296 @@
+---
+title: Capabilities
+description: Current client, session, context, extension, download, CDP, Browser Agent, error, and logging APIs.
+sidebarTitle: "Capabilities"
+---
+
+## 1. Client and regions {#client-and-regions}
+
+```ts
+import { Lexmount } from "lexmount";
+
+const client = new Lexmount({
+  region: "<region-id>",
+  timeout: 60_000,
+});
+
+console.log(await client.regionInfo());
+console.log(await client.catalogInfo());
+```
+
+The client reads credentials from constructor options or environment variables. Region catalog discovery is best effort: an unavailable catalog or probe falls back to the configured base URL.
+
+## 2. Sessions {#sessions}
+
+### (1) Create options {#create-options}
+
+```ts
+const session = await client.sessions.create({
+  browserMode: "normal",
+  windowSize: "1920,1080",
+  downloads: { enabled: true },
+  recording: { persistent: true },
+});
+```
+
+| Option                             | Purpose                                                      |
+| ---------------------------------- | ------------------------------------------------------------ |
+| `browserMode`                      | `normal` for Chromium or `light` for Moli                    |
+| `context` / `contextDescription`   | Reuse or create persistent browser state                     |
+| `extensionIds`                     | Mount uploaded extensions                                    |
+| `proxy` / `officialProxy`          | Select a local, external, or official proxy    |
+| `downloads`                        | Enable or disable stored session downloads                   |
+| `recording`                        | Enable or disable persistent replay; forced off for Moli     |
+| `customImageId`                    | Start an approved custom browser image                       |
+| `windowSize`                       | Set ACE browser size as `width,height`                       |
+| `enableLightmountLayout`           | Enable the LightMount layout integration; defaults to `true` |
+| `enableLightmountResource`         | Override layout-resource integration for this session        |
+| `enableCaptcha` | Request automatic CAPTCHA processing for this session; disabled by default |
+| `asyncCreate`                      | Use async create and wait for `active`; defaults to `true`   |
+| `pollIntervalMs` / `pollTimeoutMs` | Control activation polling                                   |
+
+`officialProxy: true` and `proxy` are mutually exclusive. Plan capabilities determine whether contexts, extensions, proxies, and custom images are available.
+
+### (2) Automatic CAPTCHA processing {#automatic-captcha-processing}
+
+Use SDK 0.6.1 or later and explicitly opt in when creating a session:
+
+```ts
+const session = await client.sessions.create({
+  browserMode: "normal",
+  enableCaptcha: true,
+});
+try {
+  console.log(session.id);
+} finally {
+  await session.close();
+}
+```
+
+The default is `false`. This preference applies only to the new session; other sessions in the same project can remain disabled. The SDK sends the top-level `enable_captcha` boolean in both synchronous and asynchronous create requests.
+
+The service automatically detects and processes CAPTCHAs for opted-in sessions with eligible project access. Availability and usage depend on the project's [plan and remaining CAPTCHA allowance](https://browser.lexmount.com/pricing). Continue controlling the browser with the existing SDK or CDP connection.
+
+See [session lifecycle](/guides/session-lifecycle#automatic-captcha-processing) for the corresponding Dashboard option.
+
+### (3) Read, list, targets, and close {#read-list-targets-and-close}
+
+```ts
+const current = await client.sessions.get(session.id);
+const sessions = await client.sessions.list({ status: "active" });
+
+console.log(sessions.pagination.totalCount);
+for (const item of sessions) {
+  console.log(item.id, item.status, item.regionId, item.browserType);
+}
+
+for (const target of await client.sessions.listTargets(session.id)) {
+  console.log(target.title, target.url, target.inspectUrl);
+}
+
+await session.close();
+// Equivalent when only the ID is available:
+await client.sessions.delete({ sessionId: session.id });
+```
+
+### (4) Downloads {#downloads}
+
+```ts
+const result = await client.sessions.downloads.list(session.id);
+console.log(result.summary.count, result.summary.totalSize);
+
+const file = await client.sessions.downloads.get(session.id, "<download-id>");
+const archive = await client.sessions.downloads.archive(session.id);
+const deleted = await client.sessions.downloads.delete(session.id);
+console.log(file.length, archive.length, deleted.deletedCount);
+```
+
+Stored downloads are enabled by default. Configure the remote browser download behavior as shown in the quickstart repository so files reach the persistent download directory.
+
+## 3. Local Proxy Tunnels {#local-proxy-tunnels}
+
+SDK 0.6.0 introduced `client.tunnels.open()`; use 0.6.1 or later. Once ready, create a `normal` session with `proxy: { type: "local", tunnelId: tunnel.id }` to use the SDK machine's network and DNS. This requires `custom_proxy`, the same project/Key/region, and excludes official or external proxy. Close the session before the tunnel. See the [local proxy guide](/guides/local-proxy) for complete examples and options.
+
+## 4. Contexts {#contexts}
+
+Start with an initialized `client`. A read-write session locks its context. Close the session and wait for the context to become `available` before calling `fork`. If the wait times out, check which session holds the lock. Do not force-release an active writer. The example only cleans up contexts it created. If cleanup fails, check the printed ID in the Dashboard.
+
+```ts
+import { setTimeout as sleep } from "node:timers/promises";
+
+const context = await client.contexts.create({
+  description: "Example storefront",
+  metadata: { owner: "agent-a" },
+});
+try {
+  const session = await client.sessions.create({
+    context: { id: context.id, mode: "readWrite" },
+  });
+  try {
+    console.log(session.id);
+  } finally {
+    await client.sessions.delete({ sessionId: session.id });
+  }
+
+  for (let attempt = 0; attempt <= 30; attempt++) {
+    const details = await client.contexts.get(context.id);
+    if (details.status === "available") break;
+    if (attempt === 30) throw new Error(`Context ${context.id} is still locked`);
+    await sleep(1000);
+  }
+
+  const forked = await client.contexts.fork(context.id);
+  console.log("Copy:", forked.id);
+  await client.contexts.delete(forked.id);
+} finally {
+  try {
+    const source = await client.contexts.get(context.id);
+    if (source.status === "available") {
+      await client.contexts.delete(context.id);
+    } else {
+      console.warn(`Context ${context.id} is locked. Check the session before cleanup.`);
+    }
+  } catch {
+    console.warn(`Check context ${context.id} in the Dashboard.`);
+  }
+}
+```
+
+## 5. Extensions {#extensions}
+
+```ts
+const extension = await client.extensions.upload(
+  "/absolute/path/to/extension.zip",
+  {
+    name: "demo-extension",
+  },
+);
+
+const extensions = await client.extensions.list({ limit: 20, offset: 0 });
+const details = await client.extensions.get(extension.id);
+
+const session = await client.sessions.create({ extensionIds: [extension.id] });
+await session.close();
+await client.extensions.delete(extension.id);
+```
+
+The service accepts `.zip` and `.crx` archives. An extension cannot be deleted while an active session uses it.
+
+## 6. CDP helpers and integrated authentication {#cdp-helpers-and-integrated-authentication}
+
+```ts
+import { connectOverCDP, Lexmount } from "lexmount";
+
+const client = new Lexmount();
+const session = await client.sessions.create();
+const cdp = await connectOverCDP(session);
+
+console.log(await cdp.send("Browser.getVersion"));
+
+await cdp.close();
+await session.close();
+client.close();
+```
+
+The package also exports `registerIntegratedAuthCallback` and `deregisterIntegratedAuthCallback` for application-provided authentication handling.
+
+## 7. Errors and logs {#errors-and-logs}
+
+```ts
+import {
+  APIError,
+  AuthenticationError,
+  ContextLockedError,
+  NetworkError,
+  TimeoutError,
+  setLogLevel,
+} from "lexmount";
+
+setLogLevel("INFO");
+
+let session;
+try {
+  session = await client.sessions.create();
+} catch (error) {
+  if (error instanceof AuthenticationError) {
+    console.error("Check API Key and Project ID");
+  } else if (error instanceof ContextLockedError) {
+    console.error(error.activeSessionId, error.retryAfter);
+  } else if (error instanceof NetworkError || error instanceof TimeoutError) {
+    console.error("Check whether a session was reserved before retrying");
+  } else if (error instanceof APIError) {
+    console.error(error.statusCode);
+  } else {
+    throw error;
+  }
+}
+
+if (session) {
+  try {
+    await client.sessions.delete({ sessionId: session.id });
+  } catch (error) {
+    console.error(`Failed to close session ${session.id}. Check the Dashboard.`);
+    throw error;
+  }
+}
+```
+
+Logging helpers are `setLogLevel`, `enableLogging`, `disableLogging`, and `getLogger`.
+
+## 8. Browser Agent {#browser-agent}
+
+Install SDK 0.12.0. Use `client.browserAgent.v2.runs` for run control. [Create Page reader and poll the result](/agent/integration).
+
+### (1) Setup {#setup}
+
+Use a read/write key and Project ID from the same project. No local browser is required.
+
+[Configure project credentials](/agent/integration).
+
+### (2) Run a task {#run-a-task}
+
+With an initialized `client`, read the status once as shown below. Save the ID and keep polling until the task finishes or needs input.
+
+```js
+const runs = client.browserAgent.v2.runs;
+const receipt = await runs.create({
+  query: 'Read the title of the starting page.',
+  start_url: 'https://example.com/'
+});
+const run = await runs.get(receipt.id);
+console.log(receipt.id, run.status);
+```
+
+[Create and poll a v2 run](/agent/integration).
+
+### (3) Reuse a saved Agent {#reuse-a-saved-agent}
+
+Pass `agent_id` when creating the run. Keep reusable instructions on the Agent and send the current input in `query`.
+
+[Set the Agent ID](/agent/integration).
+
+### (4) Manage resources {#manage-resources}
+
+Use the latest `revision` when editing a saved Agent. Track Run IDs in your application and use `get` to inspect each run.
+
+[Manage runs](/agent/runs) · [API reference](/agent/reference)
+
+### (5) Recovery and errors {#recovery-and-errors}
+
+A polling timeout leaves the run active. Read its state before resuming, completing an intervention or cancelling it.
+
+[Handle interruptions](/guides/browser-agent-takeover).
+
+## 9. Automatic CAPTCHA processing {#captcha-usage}
+
+Automatic CAPTCHA processing is a per-session option and is disabled by default. In Dashboard, select “Enable automatic CAPTCHA solving” when creating a Chromium session. With the SDK, use `enableCaptcha: true` in Node.js or `enable_captcha=True` in Python.
+
+Both SDKs and Dashboard send the same `enable_captcha` field to the session creation API. The service then detects and processes CAPTCHAs for that session automatically; other sessions in the project keep their own preferences. Availability and usage remain subject to the project plan and remaining CAPTCHA allowance.
+
+See [Node.js Capabilities](/nodejs-sdk/capabilities#automatic-captcha-processing) and [Python Capabilities](/python-sdk/capabilities#automatic-captcha-processing) for examples.
+
+One use is deducted when a CAPTCHA task is successfully filled into the page. Detection, failed tasks, and tasks that are not filled do not deduct a use. Successful fill-in does not guarantee the target website's final acceptance; a page may present additional challenges.
+
+An in-progress task temporarily reserves one use until its result is settled. A timeout or unknown result can therefore leave a use reserved while processing is still pending.
+
+Separate CAPTCHA packs are not currently available, and no automatic overage charge is applied. After the allowance is exhausted, upgrade the plan or wait for the next usage period. The project's current eligibility and available allowance are checked before processing.

@@ -1,0 +1,35 @@
+---
+title: 选择接口并连接
+description: 选择接口并连接.
+---
+
+## 按任务选择入口 {#choose-by-task}
+
+| 任务 | 入口 |
+| --- | --- |
+| 点击、输入、登录或复用浏览器 | [Playwright](/guides/playwright) |
+| 已有 Puppeteer 程序 | [Puppeteer](/guides/puppeteer) |
+| Agent 或终端自动化 | [Browser CLI](/guides/browser-cli) |
+| 单次请求提取正文或 HTML | [Web Fetch](/webfetch/quickstart) |
+
+浏览器运行在 Lexmount 服务端。本机运行 SDK 和自动化库，通过 CDP 连接远端时不需要下载本地 Chromium；只有程序还要启动本地浏览器时才需要安装。
+
+## 凭据与服务地址 {#credentials}
+
+[打开项目密钥](https://browser.lexmount.cn/settings/api-keys)
+
+在「项目密钥」获取 API Key，在「设置 → 项目 → [项目详情](/organization#project-id)」查看同一项目的 Project ID。在运行程序的终端配置：
+
+```bash
+export LEXMOUNT_API_KEY='replace-with-your-api-key'
+export LEXMOUNT_PROJECT_ID='replace-with-your-project-id'
+export LEXMOUNT_BASE_URL='https://api.lexmount.cn'
+```
+
+使用 `https://api.lexmount.cn` 和当前项目的凭据。API Key 与 Project ID 必须属于同一项目。不要把密钥或带认证信息的 CDP URL 放进前端代码、截图、Git 或共享日志。
+
+## 第一次成功的标准 {#first-success}
+
+运行 [Node.js 快速开始](/nodejs-sdk/quickstart) 或 [Python 快速开始](/python-sdk/quickstart)。应看到会话进入 active、程序输出 `Example Domain`，最后关闭会话。创建接口成功不等于导航成功。
+
+Chromium 使用 `normal`；Moli 使用 `light`，先确认[浏览器兼容性](/guides/browser-modes)。会话运行和可选资源可能消耗额度，增加并发前请查看[计费](https://browser.lexmount.cn/pricing)。

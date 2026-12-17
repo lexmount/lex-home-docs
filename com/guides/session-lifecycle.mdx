@@ -1,0 +1,51 @@
+---
+title: "Sessions"
+description: "Manage cloud browser sessions throughout their lifecycle."
+sidebarTitle: "Sessions"
+---
+
+## 1. Find a session {#console-sessions}
+
+In the Dashboard, open [Sessions](https://browser.lexmount.com/settings/sessions) and filter the list to find a session. Open Details to check its status and the options available for that session. If you know the session ID, enter the full ID in the search field.
+
+![Dashboard sessions-find](/images/docs/sessions-1-en.png)
+
+Sessions list · Open Details for a completed Chromium session.
+
+<span id="creation-is-asynchronous" />
+
+## 2. Handle an activation timeout {#activation}
+
+The SDK normally waits for the session to become Active. If it reaches the default 600-second timeout, check the error and the Sessions list before trying again. A session may already have been created.
+
+<span id="always-release-both-resources" />
+
+## 3. Verify cleanup {#session-detail}
+
+After disconnecting the automation client and closing the cloud session, check its final state. Shutdown can take time. If the session is still active and you are finished, use Stop. For a session with a persistent Context, wait until the Context is available before reusing it.
+
+![Dashboard sessions-status](/images/docs/sessions-2-en.png)
+
+Session details · This example shows the Completed status.
+
+For your first session, follow [Getting started](/guides/browser-modes).
+
+[Sessions](https://browser.lexmount.com/settings/sessions)
+
+### Live session board {#live-board}
+
+Monitor active sessions on the [live session board](https://browser.lexmount.com/settings/sessions/live). See [Live view and replay](/guides/live).
+
+### Automatic CAPTCHA processing {#automatic-captcha-processing}
+
+Automatic CAPTCHA processing is a per-session option and is disabled by default. In Dashboard, select “Enable automatic CAPTCHA solving” when creating a Chromium session. With the SDK, use `enableCaptcha: true` in Node.js or `enable_captcha=True` in Python.
+
+Both SDKs and Dashboard send the same `enable_captcha` field to the session creation API. The service then detects and processes CAPTCHAs for that session automatically; other sessions in the project keep their own preferences. Availability and usage remain subject to the project plan and remaining CAPTCHA allowance.
+
+See [Node.js Capabilities](/nodejs-sdk/capabilities#automatic-captcha-processing) and [Python Capabilities](/python-sdk/capabilities#automatic-captcha-processing) for examples.
+
+One use is deducted when a CAPTCHA task is successfully filled into the page. Detection, failed tasks, and tasks that are not filled do not deduct a use. Successful fill-in does not guarantee the target website's final acceptance; a page may present additional challenges.
+
+An in-progress task temporarily reserves one use until its result is settled. A timeout or unknown result can therefore leave a use reserved while processing is still pending.
+
+Separate CAPTCHA packs are not currently available, and no automatic overage charge is applied. After the allowance is exhausted, upgrade the plan or wait for the next usage period. The project's current eligibility and available allowance are checked before processing.

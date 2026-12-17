@@ -1,0 +1,69 @@
+---
+title: "查看和管理运行"
+description: "查看运行进度、操作记录和输出，在智能体需要帮助时提供协助。"
+sidebarTitle: "查看和管理运行"
+---
+
+## 一、查看进度 {#1-inspect-progress}
+
+在 [Runs](https://browser.lexmount.cn/runs) 中打开任务，也可通过 SDK 的 get 方法查询。以下字段可以帮助你了解运行状态。
+
+| 字段 | 用途 |
+| --- | --- |
+| status | 判断任务正在执行、等待协助，还是已结束。 |
+| actions | 按 seq 顺序查看记录的操作及结果。 |
+| output | 确认运行已达到终态后，读取并校验结果。 |
+| error | 运行失败时查看 code 与 message。 |
+| usage | 查看 credits 和 duration_ms。 |
+
+轮询 GET Run 来跟踪进度。执行中和结束后都能查询当前状态与操作记录。用 seq 去重，避免重复展示操作。
+
+![运行历史中的任务搜索、Agent 和状态筛选（英文界面）](/images/docs/cn/run-history.svg)
+
+## 二、预览与回放 {#2-preview-and-replay}
+
+有 preview_url 时，可打开它查看实时浏览器。需要手动操作时，可使用暂停或人工协助流程。任务结束后，如有 replay_url，可以直接打开返回的 URL 查看回放。
+
+## 三、暂停、继续和取消 {#3-pause-resume-and-cancel}
+
+要暂停活动任务，请调用 pause 并等待 paused。操作完成后，传入当前的 pause.id 调用 resume，再继续查询同一条 Run。
+
+把下列代码保存为 pause-resume.py。将 RUN_ID 设为一条活动的 v2 Run，并在交互式终端执行 python pause-resume.py。
+
+```python
+# Use an existing running v2 Run; save its Run ID first.
+import os
+import time
+import uuid
+from lexmount import Lexmount
+with Lexmount() as client:
+    runs = client.browser_agent.v2.runs
+    run_id = os.environ["RUN_ID"]
+    runs.pause(run_id, idempotency_key=str(uuid.uuid4()))
+    for _ in range(60):
+        run = runs.get(run_id)
+        if run.status != "pausing" and run.status != "running":
+            break
+        time.sleep(1)
+    if run.status != "paused" or not run.pause:
+        raise SystemExit(f"Not paused: {run.status}; inspect before retrying")
+    # If needed, use the current preview_url privately while the Run is paused.
+    input("After the operator is finished, press Enter to return control: ")
+    current = runs.get(run_id)
+    if current.status != "paused" or not current.pause or current.pause.id != run.pause.id:
+        raise SystemExit("Pause changed; re-read the Run")
+    response = runs.resume(run_id, current.pause.id, idempotency_key=str(uuid.uuid4()), with_response=True)
+    print(response.data.status, response.request_id)
+```
+
+任务无需继续时，调用 `client.browser_agent.v2.runs.cancel(run_id)`，并用 GET 查询直至终态。cancelling 表示正在取消，cancelled 表示已取消。
+
+## 四、运行状态 {#4-understand-run-states}
+
+![运行状态与转换](/images/docs/run-states-zh.png)
+
+succeeded、failed、timed_out 和 cancelled 是终态。paused 和 waiting_for_human 需要进一步处理。前者用 pause.id 恢复，后者用 intervention.id 完成人工协助。
+
+<span id="assist" />
+
+在[运行历史](https://browser.lexmount.cn/runs)看到 `waiting_for_human` 时，打开协助入口，按提示操作。此时使用 `intervention.id`，不要传暂停 ID。完成后提交 `resolved`，按要求附上答复；无法继续时提交 `unresolved`。参阅 [Node.js 和 Python 完整示例](/guides/browser-agent-takeover)。

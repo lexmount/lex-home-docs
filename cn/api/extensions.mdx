@@ -1,0 +1,19 @@
+---
+title: "扩展"
+description: "通过 SDK 上传扩展，并把扩展挂载到兼容的 Chromium 会话。"
+sidebarTitle: "扩展"
+---
+
+## 一、上传并使用扩展 {#1-upload-and-attach-extensions}
+
+使用 `client.extensions.upload()` 上传 .zip 或 .crx 扩展。创建 Chromium 会话时，Python 使用 extension_ids，Node.js 使用 extensionIds。项目套餐决定是否可以使用扩展。
+
+## 二、SDK 参考与扩展管理 {#2-sdk-references-and-extension-guide}
+
+可用 `client.extensions.list()` 和 `get()` 查看扩展。活动会话正在使用的扩展不能删除。通过 Dashboard 管理扩展时，参阅身份与资源指南。
+
+[Python SDK 功能](/python-sdk/capabilities)
+
+[Node.js SDK 功能](/nodejs-sdk/capabilities)
+
+[身份与资源指南](/identity#extensions)

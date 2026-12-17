@@ -1,0 +1,117 @@
+---
+title: 配置 Python SDK
+description: 创建 Chromium 和 Moli session，并使用 Playwright 连接 Chromium。
+sidebarTitle: "配置与首次运行"
+---
+
+**准备凭据**
+
+在 Dashboard 左侧的[「项目密钥」](https://browser.lexmount.cn/settings/api-keys)获取 API Key，再到「设置 → 项目 → [项目详情](/organization#project-id)」复制同一项目的 Project ID。要了解 Dashboard，请参阅 [Dashboard 快速入门](/console#overview)。
+
+## 一、安装 {#1-install}
+
+以下固定版本的 Playwright 依赖要求 Python 3.10 或更高版本。
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install lexmount==0.12.0 playwright==1.63.0 python-dotenv
+```
+
+## 二、配置凭据 {#2-configure-credentials}
+
+```bash
+export LEXMOUNT_API_KEY='<your-api-key>'
+export LEXMOUNT_PROJECT_ID='<your-project-id>'
+
+# 请显式设置 API 地址
+export LEXMOUNT_BASE_URL=https://api.lexmount.cn
+```
+
+请显式设置 `https://api.lexmount.cn`。不要把 API Key 提交到源码仓库。
+
+## 三、创建并控制 Chromium {#3-create-and-control-chromium}
+
+将以下代码保存为 `example.py`，运行 `python example.py`。
+
+```python
+from lexmount import Lexmount
+from playwright.sync_api import sync_playwright
+
+with Lexmount() as client:
+    with client.sessions.create(browser_mode="normal") as session:
+        print("session:", session.id)
+
+        with sync_playwright() as p:
+            browser = p.chromium.connect_over_cdp(session.connect_url)
+            context = browser.contexts[0]
+            page = context.pages[0] if context.pages else context.new_page()
+
+            page.goto("https://example.com", wait_until="domcontentloaded")
+            print("title:", page.title())
+            browser.close()
+```
+
+即使浏览器代码抛出异常，context manager 也会关闭 HTTP client 和 session。
+
+## 四、创建 Moli 会话 {#4-create-moli}
+
+Moli 是稳定 SDK/API 参数值 `light` 对应的产品名称：
+
+```python
+from lexmount import Lexmount
+
+with Lexmount() as client:
+    with client.sessions.create(browser_mode="light") as session:
+        print(session.id)
+```
+
+Moli 适合轻量 Agent 浏览与内容型任务。Moli 始终关闭持久化回放；需要完整持久化浏览器能力时使用 Chromium。
+
+## 五、了解默认行为 {#5-know-the-defaults}
+
+| 行为                | 当前默认值                                          |
+| ------------------- | --------------------------------------------------- |
+| Session 创建方式    | 异步创建，并轮询到 `active`                         |
+| 等待 active 超时    | 600 秒                                              |
+| 存储下载文件        | 默认开启；可用 `downloads={"enabled": False}` 关闭  |
+| Chromium 持久化回放 | 当前平台默认开启，可显式关闭                        |
+| Moli 持久化回放     | 始终关闭                                            |
+| 自动处理验证码 | 默认关闭；创建时传入 `enable_captcha=True` 开启 |
+| 区域                | 优先使用目录默认区域；不可用时回退到配置的 base URL |
+
+不需要产物时应显式关闭：
+
+```python
+session = client.sessions.create(
+    browser_mode="normal",
+    downloads={"enabled": False},
+    recording={"persistent": False},
+)
+```
+
+需要自动处理验证码时，在创建当前会话时显式开启。用法及套餐额度说明见[自动处理验证码](/python-sdk/capabilities#automatic-captcha-processing)。
+
+## 六、选择地区 {#6-select-a-region}
+
+```python
+from lexmount import Lexmount
+
+client = Lexmount(region="<region-id>")
+print(client.region_info())
+print(client.catalog_info())
+client.close()
+```
+
+如果目录查询或区域 host 探测不可用，SDK 会回退到 `LEXMOUNT_BASE_URL`。
+
+## 七、故障排查 {#troubleshooting}
+
+- **鉴权失败**：确认 API Key 和 Project ID 来自同一项目。
+- **创建超时**：重试前先查看异常和 Dashboard session 列表；异步创建可能已经预留 session ID。
+- **View 正常但 Playwright 无法连接**：确认 session 仍是 active，并检查当前网络能否访问 `session.connect_url`。
+- **实例没有释放**：使用嵌套 context manager，或在 `finally` 中关闭 session。
+
+继续阅读 [Python 核心能力](/python-sdk/capabilities)，或运行 [Python 示例](/python-sdk/examples)中的脚本。
+
+[Browser Agent 指南](/python-sdk/capabilities#browser-agent)：使用 SDK 0.12.0，通过自然语言指令执行任务。

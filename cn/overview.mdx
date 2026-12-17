@@ -1,0 +1,32 @@
+---
+title: "概览"
+description: "Lexmount Browser 提供云浏览器和网页自动化能力。你可以在自己的应用或智能体中调用 Lexmount API 来提取内容和操作浏览器，也可以把网页任务交给 Browser Agent，或在 Runtime 中运行 JavaScript。"
+sidebarTitle: "概览"
+---
+
+## 一、什么是 Lexmount Browser {#introduction}
+
+Lexmount Browser 提供云浏览器和网页自动化能力。你可以在自己的应用或智能体中调用 Lexmount API 来提取内容和操作浏览器，也可以把网页任务交给 Browser Agent，或在 Runtime 中运行 <span className="keep-term">JavaScript。</span>
+
+## 二、平台 {#platform}
+
+- [Cloud Browser](/guides/browser-modes) 创建并控制云浏览器会话，完成网站导航、点击和输入等操作。
+- [Web Fetch](/webfetch) 从公开网页提取结构化内容，或获取 HTML 供后续处理。
+- [Browser Agent](/agent) 用自然语言向 Browser Agent 描述任务，由它操作浏览器并返回结果。
+- [Runtime](/runtime) 按需在云端运行 JavaScript 项目，并在 Dashboard 查看结果和日志。
+
+## 三、为什么选择 Lexmount Browser {#why}
+
+- **用更少的内存运行浏览器任务。** 在我们的智能体基准测试中，为 AI 智能体开发的 Moli 引擎约使用 Chrome 七分之一的常驻内存，冷启动耗时约为 Chrome 的五分之一。
+- **验证浏览器操作结果。** CAE Protocol 会报告每次操作后的变化，让智能体判断点击是否更新了字段，或是否启动了下载。
+- **统一使用项目凭据。** 在同一站点，使用同一项目的 API Key 和 Project ID，可接入该项目已开通的 Browser、Web Fetch、Browser Agent 和 Runtime 功能。具体操作受密钥权限和项目额度限制。
+
+## 四、选择合适的 API {#choose-an-api}
+
+| 目标 | 接口 | 从这里开始 |
+| --- | --- | --- |
+| 使用 Playwright 或 CDP 控制云浏览器 | 浏览器 SDK | [Python](/python-sdk/quickstart) 或 [Node.js](/nodejs-sdk/quickstart) |
+| 用自然语言给智能体分配网页任务 | Browser Agent | [Browser Agent 快速入门](/agent/quickstart) |
+| 从公开网页提取结构化内容或 DOM 快照 | Web Fetch HTTP API | [Web Fetch 入门](/webfetch/quickstart) |
+| 在云端运行 JavaScript | Runtime | [Runtime 入门](/runtime/quickstart) |
+| 查看运行中的浏览器会话和项目用量 | Dashboard | [Dashboard 快速入门](/console#overview) |

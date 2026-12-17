@@ -1,0 +1,71 @@
+---
+title: "Browsers"
+description: "Create a Lexmount browser session, connect to it, and verify that it closes when you finish."
+sidebarTitle: "Getting started"
+---
+
+**Choose how to connect**
+
+| | |
+| --- | --- |
+| Use an automation framework | [Playwright](/en/guides/playwright) · [Puppeteer](/en/guides/puppeteer) |
+| Manage sessions in your app | [Python SDK](/en/python-sdk/quickstart) · [Node.js SDK](/en/nodejs-sdk/quickstart) |
+| Work from your terminal | [Browser CLI](/en/guides/browser-cli) |
+
+## 1. Create a browser session {#chromium-and-moli}
+
+In the Dashboard, open [Sessions](https://browser.lexmount.cn/en/settings/sessions) and select Create to open the session form.
+
+![Create a browser session](/images/docs/cn/browser-en.png)
+
+**Choose Chromium or Moli**
+
+- **Chromium (normal)** Choose Chromium for full browser workflows, persistent contexts, extensions, stored downloads, or session replay.
+- **Moli (light)** Use Moli for lightweight content and agent tasks. Test your page, including screenshots or specific CDP commands you need.
+
+Moli disables persistent replay. Some CDP commands can be unavailable even when navigation works.
+
+Wait until the session is Active before connecting. The SDK usually waits for you.
+
+The default activation timeout is 600 seconds. If it times out, check the SDK error and the Sessions list before retrying. A session ID may already exist, and a retry can create a second billable session.
+
+## 2. Connect to a session {#connection-model}
+
+When your Chromium session is active, use its CDP connection URL.
+
+Use connectUrl in Node.js or connect_url in Python.
+
+- [Playwright](/en/guides/playwright) · Node.js: connectOverCDP · Python: connect_over_cdp
+- [Puppeteer](/en/guides/puppeteer) · connect
+
+Expected output: The selected quickstart prints Example Domain as the page title.
+
+## 3. Inspect and close the session {#3-inspect-and-close-the-session}
+
+### (1) Check session details {#1-check-session-details}
+
+In Sessions, open Details for the session you want to inspect. Check its state and review any available recording or debugging actions. Keep authenticated connection URLs private.
+
+### (2) Close the connection and session {#2-close-the-connection-and-session}
+
+The automation connection and the cloud session are separate resources. Disconnecting Puppeteer or closing the Playwright connection is not a substitute for closing the Lexmount session. Use nested try/finally blocks so a connection-close error cannot skip session cleanup; close the HTTP client last. The complete Playwright example shows this order.
+
+Session close can begin asynchronous shutdown. If a Context is still locked, wait for final session closure and Context availability before reusing or deleting it. The Node SDK's `session.close()` logs some close failures rather than throwing them; for critical cleanup, verify the final session state through the Dashboard or session API. Do not treat a returned promise as proof of remote teardown.
+
+### (3) Confirm the session has stopped {#3-confirm-the-session-has-stopped}
+
+Return to Sessions and check that the session has stopped. If it is still active and you are done with it, select Stop.
+
+### Session limits {#bound-concurrency}
+
+Limit simultaneous sessions to your project's entitlement and available quota. A worker should acquire a slot, create a session, do bounded work, close it, and release the slot. Retry transient transport errors with bounded backoff; do not blindly retry create calls, authentication failures, or operations that submit a form/payment. A process kill can bypass finally: reconcile your own recorded session IDs before restarting jobs.
+
+For Context-backed work, see [persistent contexts](/en/guides/contexts). For retention and billing, see capabilities and [pricing](https://browser.lexmount.cn/en/pricing).
+
+To monitor an active session or review a recording, see [Live view and replay](/en/guides/live).
+
+### Try in the Playground {#playground}
+
+The Cloud Browser Playground starts with Moli (`light`) for new sessions. Select Chromium (`normal`) when you need its compatibility or features. A restored active session keeps its original browser mode. Select Run to create the session and execute the example; stop it when finished.
+
+[Open in Dashboard](https://browser.lexmount.cn/en/playground)

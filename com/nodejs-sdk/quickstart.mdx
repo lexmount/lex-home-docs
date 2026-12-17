@@ -1,0 +1,122 @@
+---
+title: Set up the Node.js SDK
+description: Create Chromium and Moli sessions and connect to Chromium with Playwright.
+sidebarTitle: "Setup and first run"
+---
+
+**Prepare credentials first**
+
+Get an API key from [Project keys](https://browser.lexmount.com/settings/api-keys) in the Dashboard sidebar. Copy the same project's Project ID from Settings → Project → [Project details](/organization#project-id). For a tour of the Dashboard, see [Dashboard Quick Start](/console#overview).
+
+## 1. Install {#1-install}
+
+Use Node.js 20 or later for these pinned Playwright dependencies.
+
+```bash
+npm install lexmount@0.12.0 playwright@1.63.0 dotenv
+```
+
+## 2. Configure credentials {#2-configure-credentials}
+
+```bash
+export LEXMOUNT_API_KEY='<your-api-key>'
+export LEXMOUNT_PROJECT_ID='<your-project-id>'
+
+# Optional; defaults to this API base URL
+export LEXMOUNT_BASE_URL=https://api.lexmount.com
+```
+
+## 3. Create and control Chromium {#3-create-and-control-chromium}
+
+Save the following as `example.mjs` and run `node example.mjs`.
+
+```js
+import { chromium } from 'playwright';
+import { Lexmount } from 'lexmount';
+
+const client = new Lexmount();
+let session;
+let browser;
+try {
+  session = await client.sessions.create({ browserMode: 'normal' });
+  if (!session.connectUrl) throw new Error('Session has no CDP URL');
+  browser = await chromium.connectOverCDP(session.connectUrl);
+  const context = browser.contexts()[0];
+  if (!context) throw new Error('Default browser context is unavailable');
+  const page = context.pages()[0] ?? await context.newPage();
+  await page.goto('https://example.com', { waitUntil: 'domcontentloaded' });
+  console.log(await page.title());
+} finally {
+  try {
+    await browser?.close();
+  } finally {
+    try {
+      await session?.close();
+    } finally {
+      client.close();
+    }
+  }
+}
+```
+
+Always close the session in `finally` so a browser is not left running after an exception.
+
+## 4. Create Moli {#4-create-moli}
+
+Moli is the product name for the stable SDK/API value `light`:
+
+```ts
+const session = await client.sessions.create({
+  browserMode: "light",
+  enableLightmountLayout: true,
+  enableLightmountResource: true,
+});
+```
+
+Use Moli for lightweight agent browsing and content-oriented tasks. Persistent replay is always disabled for Moli. Use Chromium when a task depends on the full persistent-browser feature set.
+
+## 5. Know the defaults {#5-know-the-defaults}
+
+| Behavior                   | Current default                                                          |
+| -------------------------- | ------------------------------------------------------------------------ |
+| Session create path        | Async create, polling until `active`                                     |
+| Activation timeout         | 600 seconds                                                              |
+| Stored downloads           | Enabled unless `downloads: { enabled: false }`                           |
+| Chromium persistent replay | Enabled by the current platform unless explicitly disabled               |
+| Moli persistent replay     | Always disabled                                                          |
+| Automatic CAPTCHA processing | Disabled; opt in with `enableCaptcha` when creating a session |
+| Region                     | Default catalog region when available; otherwise the configured base URL |
+
+Explicitly disable artifacts that the task does not need:
+
+```ts
+const session = await client.sessions.create({
+  browserMode: "normal",
+  downloads: { enabled: false },
+  recording: { persistent: false },
+});
+```
+
+To request automatic CAPTCHA processing, opt in for the new session. See [automatic CAPTCHA processing](/nodejs-sdk/capabilities#automatic-captcha-processing) for the example and plan allowance requirements.
+
+## 6. Select a region {#6-select-a-region}
+
+```ts
+const client = new Lexmount({ region: "<region-id>" });
+console.log(await client.regionInfo());
+console.log(await client.catalogInfo());
+client.close();
+```
+
+If catalog lookup or host probing is unavailable, the SDK falls back to `LEXMOUNT_BASE_URL`.
+
+## 7. Troubleshooting {#troubleshooting}
+
+- **Authentication error:** confirm the API Key and Project ID come from the same project.
+- **Create timeout:** inspect the exception and Dashboard session list before retrying; async create may already have reserved a session ID.
+- **View works but Playwright does not connect:** confirm the session is active and your network can reach `session.connectUrl`.
+- **Resources remain active:** close both the browser connection and session in `finally`.
+
+Continue with [Node.js Capabilities](/nodejs-sdk/capabilities) or run a script from [Node.js Examples](/nodejs-sdk/examples).
+
+[Browser Agent guide](/nodejs-sdk/capabilities#browser-agent): run a task from a natural-language instruction with SDK 0.12.0.

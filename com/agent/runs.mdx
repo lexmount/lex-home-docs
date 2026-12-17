@@ -1,0 +1,69 @@
+---
+title: "View and manage Runs"
+description: "Track a run, review its actions and output, and respond when the agent needs help."
+sidebarTitle: "View and manage Runs"
+---
+
+## 1. Inspect progress {#1-inspect-progress}
+
+Open a task in [Runs](https://browser.lexmount.com/runs) or retrieve it with SDK get. Use these fields to understand its progress:
+
+| Content | How to use it |
+| --- | --- |
+| status | Determine whether the task is active, waiting for help, or finished. |
+| actions | Read recorded steps and their outcomes in seq order. |
+| output | Read the result after checking the terminal state, then validate its contents. |
+| error | Read code and message for task failures. |
+| usage | Inspect credits and duration_ms. |
+
+Poll GET Run to follow progress. Whether you connect midway through execution or after completion, you can read its current state and recorded actions. Use seq to avoid displaying the same action twice.
+
+![Search tasks and filter by agent and status in Run history](/images/docs/run-history.png)
+
+## 2. Preview and replay {#2-preview-and-replay}
+
+When preview_url is available, open it to view the live browser. Use the pause or human-assistance flow for manual interaction. After the task ends, replay_url provides a replay when available. Use the returned URLs directly.
+
+## 3. Pause, resume, and cancel {#3-pause-resume-and-cancel}
+
+To temporarily stop an active task, call pause and wait for paused. After the operator finishes, resume with the current pause.id, then keep querying the same Run.
+
+Save this as pause-resume.py. Set RUN_ID to an active v2 Run and run python pause-resume.py in an interactive terminal:
+
+```python
+# Use an existing running v2 Run; save its Run ID first.
+import os
+import time
+import uuid
+from lexmount import Lexmount
+with Lexmount() as client:
+    runs = client.browser_agent.v2.runs
+    run_id = os.environ["RUN_ID"]
+    runs.pause(run_id, idempotency_key=str(uuid.uuid4()))
+    for _ in range(60):
+        run = runs.get(run_id)
+        if run.status != "pausing" and run.status != "running":
+            break
+        time.sleep(1)
+    if run.status != "paused" or not run.pause:
+        raise SystemExit(f"Not paused: {run.status}; inspect before retrying")
+    # If needed, use the current preview_url privately while the Run is paused.
+    input("After the operator is finished, press Enter to return control: ")
+    current = runs.get(run_id)
+    if current.status != "paused" or not current.pause or current.pause.id != run.pause.id:
+        raise SystemExit("Pause changed; re-read the Run")
+    response = runs.resume(run_id, current.pause.id, idempotency_key=str(uuid.uuid4()), with_response=True)
+    print(response.data.status, response.request_id)
+```
+
+When a task is no longer needed, call `client.browser_agent.v2.runs.cancel(run_id)` and continue GET until terminal. cancelling means cancellation is in progress; cancelled means it has completed.
+
+## 4. Understand Run states {#4-understand-run-states}
+
+![Run states and transitions](/images/docs/run-states.png)
+
+succeeded, failed, timed_out, and cancelled are terminal states. paused and waiting_for_human await further action: resume the former with pause.id and complete assistance for the latter with intervention.id.
+
+<span id="assist" />
+
+When `waiting_for_human` appears in [Runs](https://browser.lexmount.com/runs), open the assistance request, read its instructions, and complete the requested step. Use `intervention.id`, not the pause ID. Submit `resolved` with a response if required, or `unresolved` to stop. [Complete Node.js and Python examples](/guides/browser-agent-takeover).

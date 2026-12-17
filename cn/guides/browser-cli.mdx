@@ -1,0 +1,61 @@
+---
+title: "浏览器 CLI"
+description: "在终端或智能体中操作云浏览器。"
+sidebarTitle: "Browser CLI"
+---
+
+## 一、安装并授权 {#install-and-authorize}
+
+按操作系统完成[官方 CLI 和 Skill 安装](/cli-mcp)。从已安装 Skill 的 bin 目录运行，或将该目录加入 PATH。创建会话前先确认当前项目。
+
+```bash
+browser-cli version
+browser-cli auth login --connect-base-url https://browser.lexmount.cn
+browser-cli doctor
+```
+
+## 二、创建、检查与关闭 {#create-inspect-and-close}
+
+```bash
+browser-cli session create --browser-mode normal
+```
+
+把返回的会话 ID 填入 `SESSION_ID`，不要填带认证信息的连接 URL：
+
+```bash
+set -euo pipefail
+SESSION_ID='replace-with-returned-session-id'
+trap 'browser-cli session close --session-id "$SESSION_ID"' EXIT
+browser-cli action open-url --session-id "$SESSION_ID" --url https://example.com
+browser-cli action wait-text --session-id "$SESSION_ID" --text "Example Domain" --timeout-ms 5000
+browser-cli action eval --expression "document.title" --session-id "$SESSION_ID" | grep -F "Example Domain"
+browser-cli action snapshot --session-id "$SESSION_ID"
+browser-cli session close --session-id "$SESSION_ID"
+trap - EXIT
+```
+
+替换会话 ID 后，把代码块保存为 `inspect.sh` 并运行 `bash inspect.sh`。页面标题应为 `Example Domain`。操作失败时 EXIT trap 关闭会话，成功时由最后的 close 关闭。进程或机器被强制终止后，应在 Dashboard 检查遗留会话。
+
+## 三、按安装版本发现能力 {#discover-without-guessing}
+
+用 `browser-cli --help` 查看命令分组，用 `browser-cli action --help` 查看可用操作，再用 `browser-cli action <command> --help` 查看具体参数。Agent 应先观察、操作、再观察，不要假定点击已经成功。快照是页面观察结果，不是交易完成的证明。
+
+报告问题时附 CLI/runtime 版本。分享日志前，请移除带有认证信息的连接地址。CLI 提供某操作不代表目标网站允许访问，也不表示每种浏览器模式都支持它。
+
+## 四、谨慎重试 {#4-retry-carefully}
+
+打开网页和提交表单的重试后果不同。提交超时时，先检查操作是否生效，再决定是否重新提交。
+
+即使等待操作失败，也要按[会话生命周期](/guides/session-lifecycle)的顺序清理。用 `browser-cli session --help` 查看当前版本的可用命令。
+
+## 五、不需要交互式会话时 {#5-no-interactive-session-needed}
+
+用 [Web Fetch](/webfetch) 提取内容，或通过 [Dump DOM](/webfetch/reference/dump-dom) 获取 HTML。两者都不需要单独创建交互式会话。
+
+按接口说明选择引擎和超时时间。仅通过 HTTP 请求页面时，不会执行客户端 JavaScript。
+
+CLI 可为智能体提供页面快照和内容提取。普通 HTML 与浏览器观察结果的结构不同。
+
+## 六、故障排查 {#6-troubleshooting}
+
+在 Dashboard 的[会话列表](https://browser.lexmount.cn/settings/sessions)筛选记录，检查浏览器类型、资源选项和状态，确认会话已激活后再连接。用完后停止会话。

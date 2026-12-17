@@ -1,0 +1,27 @@
+---
+title: "APIs & SDKs"
+description: "Use the Lexmount SDKs to create and manage cloud browser sessions, then connect compatible sessions with Playwright or Puppeteer. Use platform APIs to run agents, search or extract web content, and query project usage."
+sidebarTitle: "Overview"
+---
+
+- [API reference](/api/reference) Find APIs by product, with authentication guidance and request examples.
+- [SDK reference](/api/sdks) Install and configure the Python or Node.js SDK, then run an example.
+
+## 1. Choose by task {#choose}
+
+| What you want to do | Interface | Start here |
+| --- | --- | --- |
+| Control a cloud browser with Playwright or Puppeteer | Browser SDK | [Browser session reference](/api/sessions) |
+| Give an agent a web task in natural language | Browser Agent API or SDK | [Browser Agent API and SDK reference](/agent/reference) |
+| Extract public web content or capture a DOM snapshot | Web Fetch HTTP API | [All-in-One Extract](/webfetch/reference/all-in-one-extract) / [Dump DOM](/webfetch/reference/dump-dom) |
+| Search public webpages by keyword | Web Search API | [Search API](/websearch/reference/search) |
+| Run JavaScript, use persistent storage, or connect to remote clients | Runtime API | [Runtime API reference](/runtime/capabilities) |
+| Check current project quotas and historical usage | Usage API or SDK | [Usage reference](/usage) |
+
+## 2. Before you connect {#prepare}
+
+Get your API Key from [Project keys](https://browser.lexmount.com/settings/api-keys) in the Dashboard sidebar. Find the Project ID under Settings → Project → Project details. Use both credentials from the same project.
+
+The API base URL is `https://api.lexmount.com`.
+
+[See authentication requirements by interface](/api/reference#auth)

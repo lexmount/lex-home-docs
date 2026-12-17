@@ -1,0 +1,100 @@
+---
+title: "用 Puppeteer 启动第一个会话"
+description: "通过 Puppeteer 连接 Lexmount 云浏览器，打开测试页并读取标题。脚本在你的环境中运行，Chromium 由 Lexmount 在云端运行。"
+sidebarTitle: "Puppeteer"
+---
+
+<div id="download" className="template-cards">入门模板</div>
+
+- <a href="/downloads/puppeteer-node.zip" download="puppeteer-node.zip">Puppeteer Node.js 模板 ↓</a> 包含脚本、依赖、凭据设置和运行说明。
+
+## 一、获取项目凭据 {#credentials}
+
+在 Dashboard 左侧的[「项目密钥」](https://browser.lexmount.cn/settings/api-keys)获取 API Key，再到「设置 → 项目 → 项目详情」复制同一项目的 Project ID。
+
+在运行示例的终端中设置以下环境变量。请用同一项目的实际值替换两个占位符。
+
+```bash
+export LEXMOUNT_API_KEY='<your-api-key>'
+export LEXMOUNT_PROJECT_ID='<your-project-id>'
+export LEXMOUNT_BASE_URL='https://api.lexmount.cn'
+```
+
+请妥善保护 API Key 和带认证信息的连接 URL。如果使用不同的 API 地址，请使用为该环境签发的凭据。
+
+![图中为当前项目的「项目密钥」列表。用于 API 请求的是「Key」列的密钥值。](/images/docs/session-guide-1-zh.png)
+
+图中为当前项目的「项目密钥」列表。用于 API 请求的是「Key」列的密钥值。
+
+## 二、安装依赖 {#install}
+
+在 Node.js 项目中安装 Puppeteer Core 和 Lexmount SDK。
+
+**安装 Node.js 依赖**
+
+使用 Node.js 22.12 或更高版本。
+
+```bash
+npm install lexmount@0.12.0 puppeteer-core@25.12.0
+```
+
+## 三、运行示例 {#run}
+
+在配置了项目凭据的终端中运行下面的示例。
+
+<span id="nodejs" />
+
+将示例保存为项目目录中的 example.mjs，再运行 `node example.mjs`。
+
+<a href="/downloads/puppeteer-node.zip" download="puppeteer-node.zip">下载 Node.js 模板（ZIP）</a>
+
+```js
+import puppeteer from 'puppeteer-core';
+import { Lexmount } from 'lexmount';
+
+const client = new Lexmount();
+let session;
+let browser;
+try {
+  session = await client.sessions.create({ browserMode: 'normal' });
+  if (!session.connectUrl) throw new Error('Session has no CDP URL');
+  browser = await puppeteer.connect({ browserWSEndpoint: session.connectUrl });
+  const page = (await browser.pages())[0] ?? await browser.newPage();
+  await page.goto('https://example.com', { waitUntil: 'domcontentloaded' });
+  console.log(await page.title());
+} finally {
+  try {
+    await browser?.disconnect();
+  } finally {
+    try {
+      await session?.close();
+    } finally {
+      client.close();
+    }
+  }
+}
+```
+
+## 四、检查已完成的会话 {#result}
+
+在 Dashboard 打开 [Sessions](https://browser.lexmount.cn/settings/sessions)，选择项目中最近的 Chromium 会话。打开 Details 查看最终状态以及可用的调试或录制操作。如果该会话支持回放，可选择 Replay。
+
+![Dashboard 示例：在 Sessions 中，打开已完成 Chromium 会话的 Details。](/images/docs/session-guide-2-zh.png)
+
+Dashboard 示例：在 Sessions 中，打开已完成 Chromium 会话的 Details。
+
+![Dashboard 的 Chromium 示例在会话详情中显示 Completed 状态和录制控件。](/images/docs/session-guide-3-zh.png)
+
+Dashboard 的 Chromium 示例在会话详情中显示 Completed 状态和录制控件。
+
+### 预期输出 {#expected-output}
+
+页面上的示例会打印测试网页的标题。
+
+```text 示例输出
+Example Domain
+```
+
+## 五、清理资源 {#cleanup}
+
+脚本会依次断开 Puppeteer 连接、关闭 Lexmount 会话和关闭 SDK 客户端。在 Dashboard 的 Sessions 中核实最终状态。会话仍处于活动状态时，选择 Stop。

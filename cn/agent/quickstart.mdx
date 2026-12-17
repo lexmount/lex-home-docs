@@ -1,0 +1,80 @@
+---
+title: "浏览器智能体"
+description: "创建 Browser Agent，运行网页读取任务，并在 Dashboard 中核对结果。"
+sidebarTitle: "Browser Agent"
+---
+
+## 一、快速入门：运行第一个智能体 {#1-quickstart-run-your-first-agent}
+
+创建 「网页阅读示例」，让它读取 `example.com` 的页面标题，并返回一句话摘要。你可以查看其执行操作和结构化结果。你需要一个有 Browser Agent 权限的 Lexmount 项目，无需在目标网站创建账号。
+
+### （1）打开 Browser Agent {#1-open-browser-agent}
+
+登录 Lexmount Dashboard，选择项目，打开 [Browser Agent](https://browser.lexmount.cn/agents)。
+
+![（1）打开 Browser Agent](/images/docs/agent-1-zh.png)
+
+### （2）创建 网页阅读示例 {#2-create-page-reader}
+
+用下方设置创建智能体。保存后可以复用配置。每次执行都对应一次独立运行。
+
+| 设置 | 值 |
+| --- | --- |
+| 名称 | 网页阅读示例 |
+| 起始网址 | `https://example.com/` |
+| 指令 | 读取起始 URL 指向的公开网页。将页面标题作为 title 返回，并用一句话概括页面内容，作为 summary 返回。只使用该网页上可见的信息，不要登录、打开无关链接或提交表单。 |
+| 输出 Schema | `{"type":"object","properties":{"title":{"type":"string","description":"Title of the page."},"summary":{"type":"string","description":"A one-sentence factual summary."}},"required":["title","summary"],"additionalProperties":false}` |
+
+指令规定每次运行应遵循的规则。打开「结构化输出」并填写输出 Schema，即可返回包含 title 和 summary 的 JSON 对象。
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Title of the page."
+    },
+    "summary": {
+      "type": "string",
+      "description": "A one-sentence factual summary."
+    }
+  },
+  "required": [
+    "title",
+    "summary"
+  ],
+  "additionalProperties": false
+}
+```
+
+![（2）创建 网页阅读示例](/images/docs/agent-2-zh.png)
+
+### （3）发起第一次运行 {#3-start-your-first-run}
+
+打开保存的 「网页阅读示例」，发起一次运行。保留智能体的默认起始 URL，再输入并提交下面的任务。
+
+```text
+读取起始页面。
+```
+
+### （4）查看操作与输出 {#4-inspect-actions-and-output}
+
+打开「运行详情」，查看运行状态和操作记录。状态变为「已完成」后，在「输出类型」中查看结构化结果。SDK 对应的成功状态是 succeeded。若暂无录像，仍可查看操作记录和输出。
+
+![（4）查看操作与输出](/images/docs/agent-3-zh.png)
+
+下面是一次示例运行的结果。页面标题应为 Example Domain，摘要的具体措辞可能因运行而异。
+
+```json
+{
+  "title": "Example Domain",
+  "summary": "该页面说明 example.com 这个域名仅用于文档示例、无需获得许可，并强调它并非一项服务、不建议用于测试和监控目的。"
+}
+```
+
+## 二、完成教程后 {#2-after-the-tutorial}
+
+可以保留 「网页阅读示例」，换一个起始 URL 再试。如果不再需要它，可以删除这个示例智能体。如果测试运行尚未结束，请取消并确认它已停止。
+
+接下来，参阅[使用 API & SDK 集成](/agent/integration)，在应用中运行同样的任务。

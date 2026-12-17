@@ -1,0 +1,32 @@
+---
+title: "Troubleshooting"
+description: "Troubleshooting by stage."
+sidebarTitle: "Troubleshooting"
+---
+
+| Symptom | Check first | Next action |
+| --- | --- | --- |
+| 401 / 403 | API Key, matching Project ID, service host, feature entitlement | Correct configuration; repeated retries do not grant access |
+| Create timeout | Reserved session ID and Dashboard session state | Inspect before retrying; close abandoned sessions |
+| CDP cannot connect | Session active, returned URL reachable, proxy/firewall WebSocket support | Use the returned URL unchanged; do not log its credentials |
+| Unsupported CDP method | Engine and exact method | Reproduce on Chromium and report the method |
+| Navigation timeout | Target accessibility, proxy route, page readiness condition | Test one URL and a specific selector |
+| Context locked | Owning session and asynchronous close | Wait for release; do not force-unlock a live writer |
+| Proxy 407 | Provider credentials | Verify upstream settings without printing secrets |
+| Web Fetch error | HTTP status, structured error, request_id | [Follow Web Fetch errors](/en/webfetch/reference/common-errors) |
+
+## 1. A useful report {#a-useful-report}
+
+Include time and timezone, API base URL, SDK/CLI version, browser mode, operation, sanitized error, session ID or request_id, and a minimal reproduction. Include expected versus actual behavior. Remove API keys, authenticated connect URLs, proxy passwords, cookies, and personal page content.
+
+A healthy View page does not prove your local network can open the automation WebSocket. A ready session does not prove a target page allows access. A successful close request does not prove a Context lock has already been released.
+
+Start from the minimal [Playwright](/en/guides/playwright) example, add one feature at a time, and keep the cleanup sequence when reducing the reproduction.
+
+## 2. Diagnose compatibility {#diagnose-compatibility}
+
+Reproduce with one page and the exact operation. Record the SDK version, engine, session ID, and failed method without credentials. Try the same page on Chromium to separate engine compatibility from authentication, network, and target-site failures. See troubleshooting.
+
+## 3. What should I check if the CDP connection fails? {#3-what-should-i-check-if-the-cdp-connection-fails}
+
+Create a fresh session and use its returned connectUrl without rewriting it. Check the project credentials, regional API endpoint, session status, and network access. Do not copy connection URLs into public logs. See session lifecycle for cleanup and failure handling.

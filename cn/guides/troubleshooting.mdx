@@ -1,0 +1,32 @@
+---
+title: "故障排查"
+description: "按阶段定位问题。"
+sidebarTitle: "故障排查"
+---
+
+| 现象 | 优先检查 | 下一步 |
+| --- | --- | --- |
+| 401 / 403 | API Key、同项目 ID、服务域名、功能权限 | 修正配置，重复重试不会获得权限 |
+| 创建超时 | 已分配的会话 ID 和 Dashboard 会话状态 | 重试前检查，关闭遗留会话 |
+| CDP 无法连接 | 会话 active、返回地址可达、代理/防火墙支持 WebSocket | 原样使用返回地址，不记录其中的凭据 |
+| 不支持的 CDP 方法 | 浏览器引擎和具体方法 | 在 Chromium 复现并报告方法名 |
+| 导航超时 | 目标可达性、代理出口、页面就绪条件 | 缩小到单 URL 和具体选择器 |
+| Context 锁定 | 持有会话与异步关闭进度 | 等待释放，不强制解锁正在写入的会话 |
+| Proxy 407 | 代理供应商的凭据 | 验证上游配置，不打印密钥 |
+| Web Fetch 错误 | HTTP 状态、结构化错误、request_id | [参阅 Web Fetch 错误说明](/webfetch/reference/common-errors) |
+
+## 一、如何提交有效的问题报告 {#a-useful-report}
+
+包含时间及时区、API 地址、SDK/CLI 版本、浏览器模式、操作、脱敏错误、会话 ID 或 request_id、最小复现，以及预期和实际行为。去掉 API Key、带认证信息的连接 URL、代理密码、Cookie 和页面个人信息。
+
+View 页面正常不证明本地网络能打开自动化 WebSocket；会话 ready 不证明目标网站允许访问；关闭请求成功不证明 Context 锁已经释放。
+
+从最小 [Playwright](/guides/playwright) 示例开始，每次只添加一个功能。精简复现步骤时请保留清理顺序。
+
+## 二、诊断兼容性问题 {#diagnose-compatibility}
+
+用单个网页和具体操作复现问题。记录 SDK 版本、引擎、会话 ID 和失败的方法，省略凭据。在 Chromium 上重试同一网页，以区分引擎兼容性、认证、网络或目标站点问题。
+
+## 三、CDP 连接失败时应检查什么？ {#3-what-should-i-check-if-the-cdp-connection-fails}
+
+创建新的会话，直接使用返回的 connectUrl。核对项目凭据、地区 API 端点、会话状态和网络访问。不要把连接 URL 复制到公开日志。清理及故障处理详见[会话生命周期](/guides/session-lifecycle)。

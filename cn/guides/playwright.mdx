@@ -1,0 +1,170 @@
+---
+title: "用 Playwright 启动第一个会话"
+description: "用 Playwright 连接 Lexmount 云浏览器，打开测试页并读取标题。脚本在你的环境中运行，Chromium 由 Lexmount 在云端运行。"
+sidebarTitle: "Playwright"
+---
+
+<div id="download" className="template-cards">入门模板</div>
+
+- <a href="/downloads/playwright-node.zip" download="playwright-node.zip">Node.js 模板 ↓</a> 包含脚本、依赖、凭据设置和运行说明。
+- <a href="/downloads/playwright-python.zip" download="playwright-python.zip">Python 模板 ↓</a> 包含脚本、依赖、凭据设置和运行说明。
+
+## 一、获取项目凭据 {#credentials}
+
+在 Dashboard 左侧的[「项目密钥」](https://browser.lexmount.cn/settings/api-keys)获取 API Key，再到「设置 → 项目 → 项目详情」复制同一项目的 Project ID。
+
+在运行示例的终端中设置以下环境变量。请用同一项目的实际值替换两个占位符。
+
+```bash
+export LEXMOUNT_API_KEY='<your-api-key>'
+export LEXMOUNT_PROJECT_ID='<your-project-id>'
+export LEXMOUNT_BASE_URL='https://api.lexmount.cn'
+```
+
+请妥善保护 API Key 和带认证信息的连接 URL。如果使用不同的 API 地址，请使用为该环境签发的凭据。
+
+![图中为当前项目的「项目密钥」列表。用于 API 请求的是「Key」列的密钥值。](/images/docs/session-guide-1-zh.png)
+
+图中为当前项目的「项目密钥」列表。用于 API 请求的是「Key」列的密钥值。
+
+## 二、安装依赖 {#install}
+
+选择语言，在项目中安装 SDK 和 Playwright。示例通过 CDP 连接远端 Chromium，无需下载本地浏览器。
+
+<Tabs>
+
+<Tab title="Node.js" id="install-nodejs">
+
+**安装 Node.js 依赖**
+
+Playwright 要求 Node.js 20 或更高版本。下载模板使用 `--env-file`，需 Node.js 20.6 或更高版本。
+
+```bash
+npm install lexmount@0.12.0 playwright@1.63.0
+```
+
+</Tab>
+
+<Tab title="Python" id="install-python">
+
+**安装 Python 依赖**
+
+使用 Python 3.10 或更高版本。
+
+```bash
+python -m pip install lexmount==0.12.0 playwright==1.63.0
+```
+
+</Tab>
+
+</Tabs>
+
+## 三、运行模板 {#run}
+
+先完成第 1、2 步中的项目凭据配置和依赖安装。两套模板都会在远端 Chromium 中打开 `example.com`，打印页面标题，并关闭会话。
+
+<Tabs>
+
+<Tab title="Node.js" id="nodejs">
+
+将脚本保存为 example.mjs，然后在同一终端中运行 `node example.mjs`。
+
+<a href="/downloads/playwright-node.zip" download="playwright-node.zip">下载 Node.js 模板（ZIP）</a>
+
+```js
+import { chromium } from 'playwright';
+import { Lexmount } from 'lexmount';
+
+const client = new Lexmount();
+let session;
+let browser;
+try {
+  session = await client.sessions.create({ browserMode: 'normal' });
+  if (!session.connectUrl) throw new Error('Session has no CDP URL');
+  browser = await chromium.connectOverCDP(session.connectUrl);
+  const context = browser.contexts()[0];
+  if (!context) throw new Error('Default browser context is unavailable');
+  const page = context.pages()[0] ?? await context.newPage();
+  await page.goto('https://example.com', { waitUntil: 'domcontentloaded' });
+  console.log('Session ID:', session.id);
+  console.log('Page title:', await page.title());
+} finally {
+  try {
+    await browser?.close();
+  } finally {
+    try {
+      await session?.close();
+    } finally {
+      client.close();
+    }
+  }
+}
+```
+
+</Tab>
+
+<Tab title="Python" id="python">
+
+将脚本保存为 `example.py`，然后在同一终端中运行 `python example.py`。
+
+<a href="/downloads/playwright-python.zip" download="playwright-python.zip">下载 Python 模板（ZIP）</a>
+
+```python
+from lexmount import Lexmount
+from playwright.sync_api import sync_playwright
+
+def main() -> None:
+    with Lexmount() as client:
+        with client.sessions.create(browser_mode="normal") as session:
+            print(f"Session ID: {session.id}")
+            if not session.connect_url:
+                raise RuntimeError("Lexmount did not return a browser connection URL.")
+            with sync_playwright() as playwright:
+                browser = playwright.chromium.connect_over_cdp(session.connect_url)
+                try:
+                    if not browser.contexts:
+                        raise RuntimeError("The default browser context is unavailable.")
+                    context = browser.contexts[0]
+                    page = context.pages[0] if context.pages else context.new_page()
+                    page.goto("https://example.com", wait_until="domcontentloaded")
+                    print(f"Page title: {page.title()}")
+                finally:
+                    browser.close()
+
+if __name__ == "__main__":
+    main()
+```
+
+</Tab>
+
+</Tabs>
+
+## 四、检查已完成的会话 {#result}
+
+在 Dashboard 打开 [Sessions](https://browser.lexmount.cn/settings/sessions)，选择项目中最近的 Chromium 会话。Python 用户也可以按终端打印的会话 ID 搜索。打开 Details 查看最终状态及可用的调试或录制功能。如果该会话支持回放，可选择 Replay。
+
+![Dashboard 示例：在 Sessions 中，打开已完成 Chromium 会话的 Details。](/images/docs/session-guide-2-zh.png)
+
+Dashboard 示例：在 Sessions 中，打开已完成 Chromium 会话的 Details。
+
+![Dashboard 的 Chromium 示例在会话详情中显示 Completed 状态和录制控件。](/images/docs/session-guide-3-zh.png)
+
+Dashboard 的 Chromium 示例在会话详情中显示 Completed 状态和录制控件。
+
+### 预期输出 {#expected-output}
+
+两套模板都会先打印唯一的会话 ID，再打印页面标题。
+
+```text Node.js 示例输出
+Session ID: <session-id>
+Page title: Example Domain
+```
+
+```text Python 示例输出
+Session ID: <session-id>
+Page title: Example Domain
+```
+
+## 五、清理资源 {#cleanup}
+
+即使运行失败，脚本也会关闭 Playwright 连接和 Lexmount 会话。在 Dashboard 的 Sessions 中核实最终状态。会话仍处于活动状态时，选择 Stop。

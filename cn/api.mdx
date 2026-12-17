@@ -1,0 +1,26 @@
+---
+title: "API & SDK"
+description: "通过 Lexmount SDK 创建和管理云浏览器会话，再用 Playwright 或 Puppeteer 连接兼容会话。按需调用平台接口提取网页内容、运行 Browser Agent 或查询项目用量。"
+sidebarTitle: "概览"
+---
+
+- [API 参考](/api/reference) 按产品查阅接口、鉴权和请求示例。
+- [SDK 参考](/api/sdks) 查看 Python 和 Node.js SDK 的安装、配置与示例。
+
+## 一、按任务选择接口 {#choose}
+
+| 我想做什么 | 使用哪个接口 | 从哪里开始 |
+| --- | --- | --- |
+| 用 Playwright 或 Puppeteer 控制云浏览器 | Browser SDK | [Browser 会话参考](/api/sessions) |
+| 用自然语言交给智能体执行网页任务 | Browser Agent API 或 SDK | [Browser Agent API & SDK 参考](/agent/reference) |
+| 提取公开网页内容或获取 DOM 快照 | Web Fetch HTTP API | [一体化提取](/webfetch/reference/all-in-one-extract) / [Dump DOM](/webfetch/reference/dump-dom) |
+| 运行 JavaScript、读写持久存储或使用远程客户端 | Runtime API | [Runtime API 参考](/runtime/capabilities) |
+| 查询项目当期额度和历史用量 | Usage API 或 SDK | [用量参考](/usage) |
+
+## 二、接入前准备 {#prepare}
+
+在 Dashboard 左侧的[「项目密钥」](https://browser.lexmount.cn/settings/api-keys)获取 API Key，再到「设置 → 项目 → 项目详情」查看同一项目的 Project ID。
+
+API 基础地址为 `https://api.lexmount.cn`。
+
+[查看各接口的鉴权要求](/api/reference#auth)

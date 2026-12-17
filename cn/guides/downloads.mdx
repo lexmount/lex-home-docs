@@ -1,0 +1,44 @@
+---
+title: "获取下载文件"
+description: "在远程浏览器中下载文件，并在应用中取回。"
+sidebarTitle: "获取下载文件"
+---
+
+## 一、触发下载 {#1-trigger-a-download}
+
+使用支持存储下载文件的项目。创建兼容的浏览器会话并启用存储下载文件。按 SDK 入门指南配置下载目录，再连接浏览器、打开测试页面并触发下载。文件会保存在云端会话中。
+
+## 二、取回文件或压缩包 {#2-retrieve-a-file-or-archive}
+
+用会话 ID 列出已完成的下载。按下载 ID 获取单个文件，或取回整次会话的下载压缩包。将返回的字节写入本地应用或批准的存储，确认文件能打开后再清除下载内容或关闭会话。
+
+配置[项目凭据](/guides/credentials-and-profiles#credentials)，运行 `npm install lexmount@0.12.0`。
+
+```js
+import { writeFile } from 'node:fs/promises';
+import { Lexmount } from 'lexmount';
+
+const [sessionId, downloadId, destination] = process.argv.slice(2);
+if (!sessionId) throw new Error('Pass your active session ID first.');
+const client = new Lexmount({ baseURL: 'https://api.lexmount.cn' });
+try {
+  const downloads = client.sessions.downloads;
+  if (!downloadId) {
+    console.log(await downloads.list(sessionId));
+  } else {
+    if (!destination) throw new Error('Pass a new destination filename.');
+    const bytes = downloadId === '--archive'
+      ? await downloads.archive(sessionId)
+      : await downloads.get(sessionId, downloadId);
+    await writeFile(destination, bytes, { flag: 'wx' });
+  }
+} finally {
+  client.close();
+}
+```
+
+把示例保存为 retrieve.mjs。执行 node retrieve.mjs SESSION_ID 列出下载。带 SESSION_ID DOWNLOAD_ID output.bin 再执行一次可保存单个文件，使用 SESSION_ID --archive downloads.zip 可保存全部文件。将示例目标文件名换成你需要的名称。
+
+## 三、清理 {#3-clean-up}
+
+验证本地副本后，按需清除云端下载，再关闭浏览器连接与云端会话。复用上下文不会将下载的文件带入新会话。

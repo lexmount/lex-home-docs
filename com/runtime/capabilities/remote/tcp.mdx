@@ -1,0 +1,52 @@
+---
+title: host.tcp
+description: Connect and listen for TCP connections on a client.
+sidebarTitle: "host.tcp"
+---
+
+<span id="tcp" />
+
+The TCP interface creates outbound connections and listeners on the selected client, with byte streams for reading and writing.
+
+Here, `host` is a selected `RemoteHost`; see [host discovery](/runtime/capabilities/remote#hosts) to obtain one. The [module overview](/runtime/capabilities/remote#permissions) covers permissions and shared errors.
+
+TCP requires `tcp.enabled`. A `TcpAddress` has read-only `hostname: string` and `port: number` fields.
+
+## 1. host.tcp.connect(options) {#tcp-connect}
+
+**Function:** establishes a TCP connection from the client.
+
+**Parameters:** required `options`, containing optional `hostname: string` (default `127.0.0.1`) and required `port: number` (integer 1–65535).
+
+**Return value:** `Promise<TcpConnection>`.
+
+## 2. host.tcp.listen(options?) {#tcp-listen}
+
+**Function:** listens for TCP connections on the client.
+
+**Parameters:** optional `{ hostname?: string; port?: number }`, default `127.0.0.1:0`. Port is an integer 0–65535; 0 allocates a free port.
+
+**Return value:** `Promise<TcpListener>`.
+
+## 3. TcpConnection {#tcp-connection}
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `localAddr`, `remoteAddr` | `Readonly<TcpAddress>` | Local and remote addresses |
+| `readable` | `ReadableStream<Uint8Array>` | Reads bytes; cancel closes the whole connection |
+| `writable` | `WritableStream<Uint8Array>` | Writes bytes; close sends write EOF only, abort closes the whole connection |
+| `closed` | `Promise<void>` | Resolves when the connection ends, rejects on remote failure |
+
+`connection.close()` takes no arguments and returns `Promise<void>`. It closes the whole connection and is safe to repeat.
+
+## 4. TcpListener {#tcp-listener}
+
+Read-only `addr: Readonly<TcpAddress>` is the actual listening address. `finished: Promise<void>` represents listener completion.
+
+| Method | Function | Parameters | Return value |
+| --- | --- | --- | --- |
+| `listener.accept()` | Wait for one connection; only one pending call is allowed | None | `Promise<TcpConnection \| null>`; null after explicit close, rejects on listener failure |
+| `listener.close()` | Stop accepting; existing connections remain independent | None | `Promise<void>` |
+| `listener[Symbol.asyncIterator]()` | Iterate connections with `for await` | None | `AsyncIterator<TcpConnection>`; leaving iteration closes the listener |
+
+See <a href="/vendor/jsd/remote.d.ts" download="remote.d.ts">remote.d.ts</a> for type declarations.

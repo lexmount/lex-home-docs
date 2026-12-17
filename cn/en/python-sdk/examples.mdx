@@ -1,0 +1,110 @@
+---
+title: Examples
+description: Choose a runnable Python quickstart script by browser task.
+sidebarTitle: "Examples"
+---
+
+The maintained scripts live in the [Python quickstart repository](https://github.com/lexmount/lexmount-python-sdk-quickstart). Clone that repository when you need runnable examples; this page is the map, not a second copy of every script.
+
+## 1. Setup {#setup}
+
+```bash
+git clone https://github.com/lexmount/lexmount-python-sdk-quickstart.git
+cd lexmount-python-sdk-quickstart
+
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+playwright install chromium
+
+cp .env.example .env
+```
+
+Fill `LEXMOUNT_API_KEY` and `LEXMOUNT_PROJECT_ID` in `.env` before running a script.
+
+## 2. Browser Agent {#browser-agent}
+
+Use SDK 0.12.0 and a project enabled for Browser Agent. See the [Browser Agent guide](/en/python-sdk/capabilities#browser-agent) for configuration, idempotency and result handling.
+
+| Command | Purpose |
+| --- | --- |
+| `python browser_agent.py` | Sync Run |
+| `python browser_agent_async.py` | Async Run |
+| `python browser_agent_advanced.py` | Saved Agent and structured output |
+| `python browser_agent_recovery.py` | Recover a known request |
+
+Save Run IDs and idempotency keys; recovery does not require creating a replacement Run.
+
+## 3. Start here {#start-here}
+
+| Script                 | Purpose                                                                     |
+| ---------------------- | --------------------------------------------------------------------------- |
+| `demo.py`              | Minimal Chromium session, Playwright connection, navigation, and screenshot |
+| `light_demo.py`        | Moli (`light`) session and LightMount resource switch                       |
+| `inspect_url_demo.py`  | Print View URL and keep the session open for manual inspection              |
+| `session_list.py`      | List active and historical sessions with pagination                         |
+| `session_targets.py`   | Query page targets, View URLs, and websocket URLs                           |
+| `session_downloads.py` | Trigger, list, retrieve, archive, and clear stored downloads                |
+
+Run:
+
+```bash
+python3 demo.py
+python3 light_demo.py
+python3 inspect_url_demo.py
+```
+
+## 4. Persistent state and extensions {#persistent-state-and-extensions}
+
+| Script                  | Purpose                                                         |
+| ----------------------- | --------------------------------------------------------------- |
+| `context_basic.py`      | Create a described context and use it in a read-write session   |
+| `context_list_get.py`   | List contexts and inspect display name, description, and status |
+| `context_fork.py`       | Fork an available context into a new context                    |
+| `extension_basic.py`    | Upload, list, and mount an extension                            |
+| `extension_list_get.py` | List/get extensions and optionally upload/delete one            |
+
+## 5. Network, region, and connection {#network-region-and-connection}
+
+| Script                   | Purpose                                              |
+| ------------------------ | ---------------------------------------------------- |
+| `catalog_info.py`        | Inspect the public region and endpoint catalog       |
+| `connection_demo.py`     | Build and use the direct `/connection` websocket URL |
+| `proxy_demo.py`          | Use an authenticated custom upstream proxy           |
+| `official_proxy_demo.py` | Use the Lexmount official proxy pool                 |
+
+## 6. Runtime shape and diagnostics {#runtime-shape-and-diagnostics}
+
+| Script                 | Purpose                                                     |
+| ---------------------- | ----------------------------------------------------------- |
+| `custom_image_demo.py` | Start an approved custom browser image                      |
+| `window_size_demo.py`  | Set the initial browser size                                |
+| `wpt_demo.py`          | Run a Web Platform Tests path across one or more sessions   |
+| `cpu_load_demo.py`     | Generate controlled multi-page browser load for diagnostics |
+
+Examples that use custom images, proxies, contexts, or extensions require the corresponding project capability.
+
+## 7. Safe cleanup {#safe-cleanup}
+
+Prefer the SDK context manager pattern in your own scripts:
+
+```python
+from lexmount import Lexmount
+
+with Lexmount() as client:
+    with client.sessions.create() as session:
+        # Browser work
+        ...
+```
+
+Before rerunning a failed example, inspect Dashboard session list. Async create can reserve a session before the client sees a timeout.
+
+## 8. Local Network Proxy Demo {#local-network-proxy-demo}
+
+After setting up the repository above, run on a machine that can reach the target:
+
+```bash
+python3 local_proxy_demo.py --url 'https://your-internal-site.example/'
+```
+
+Select a region with `--region` or `LEXMOUNT_REGION` in `.env`. After navigation, press a key to exit and clean up. The project needs `custom_proxy`. See the [local proxy guide](/en/guides/local-proxy) for SDK versions, tunnel setup, and session options.

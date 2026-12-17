@@ -1,0 +1,80 @@
+---
+title: KVStorage
+description: Persist string values with expiration and prefix pagination.
+sidebarTitle: "KVStorage"
+---
+
+<span id="kv-storage" />
+
+KVStorage provides persistent string key/value data with expiration and prefix pagination, suitable for configuration, cached values, and JSON text.
+
+Create and associate the resource first; see [resources and associations](/en/runtime/capabilities/storage#resources) in the module overview.
+
+```js
+import { KVStorage } from 'lexmount:storage';
+
+const kv = await KVStorage.open('cache');
+```
+
+## 1. KVStorage.storages() {#kv-storages}
+
+**Function:** lists KV resources associated with this instance.
+
+**Parameters:** none.
+
+**Return value:** `Promise<{ id: string; name: string }[]>`.
+
+## 2. KVStorage.open(name) {#kv-open}
+
+**Function:** opens an existing associated KV resource by name.
+
+**Parameters:** required `name: string`; see [resource naming](/en/runtime/capabilities/storage#resources).
+
+**Return value:** `Promise<Readonly<NamedKVStorage>>`, with read-only `name: string` and the methods below. Handles bind to the selected resource ID.
+
+## 3. kv.put(key, value, options?) {#kv-put}
+
+**Function:** stores a string, replacing the old value and expiration settings for that key.
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `key` | `string` | Yes | Nonempty valid Unicode without NUL; at most 1024 UTF-8 bytes |
+| `value` | `unknown` | Yes | The converted string may be empty and must be valid Unicode without NUL, up to 1 MiB in UTF-8 |
+| `options.expirationTtl` | `number` | No | Positive safe-integer seconds, measured with the storage server's clock |
+| `options.expiration` | `number` | No | Future Unix timestamp in seconds; a safe integer |
+
+The expiration options are mutually exclusive. Omit both to retain indefinitely and clear any previous TTL. Every put replaces expiration settings.
+
+**Return value:** `Promise<void>`, resolving after commit. Values are strings. Automatic non-string conversion follows `String(value)`, without automatic JSON serialization. Use `JSON.stringify()` for JSON.
+
+## 4. kv.get(key) {#kv-get}
+
+**Function:** reads an unexpired value.
+
+**Parameters:** required `key: string`, following put's rules.
+
+**Return value:** `Promise<string | null>`; null for missing or expired values. Empty strings are valid results. Parse JSON yourself and distinguish an empty string from absence.
+
+## 5. kv.delete(key) {#kv-delete}
+
+**Function:** deletes one key, without deleting the KV resource.
+
+**Parameters:** required `key: string`, following put's rules.
+
+**Return value:** `Promise<void>`; missing keys also succeed.
+
+## 6. kv.list(options?) {#kv-list}
+
+**Function:** lists unexpired keys in UTF-8 byte order with pagination.
+
+| Parameter | Type | Default and description |
+| --- | --- | --- |
+| `options.prefix` | `string` | Empty string; a literal prefix, with `%` and `_` treated literally |
+| `options.cursor` | `string` | Optional cursor from the same resource and prefix |
+| `options.limit` | `number` | 1000; integer 1–1000 |
+
+**Return value:** `Promise<KVPage>`, containing `keys: { name: string; expiration?: number }[]`, `truncated: boolean`, and `cursor: string | null`. Expiration, when present, is a Unix timestamp in seconds. The last cursor is null.
+
+Get and list immediately hide expired records. Concurrent changes mean pagination is not a snapshot. Operations commit independently; there are no multi-key transactions or compare-and-swap. See the [KV example](/en/runtime/examples#kv-storage).
+
+See [StorageError](/en/runtime/capabilities/storage#errors) for shared error handling and <a href="/vendor/jsd/storage.d.ts" download="storage.d.ts">storage.d.ts</a> for declarations.

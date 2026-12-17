@@ -1,0 +1,68 @@
+---
+title: "套餐与定价"
+description: "比较各套餐的用量额度、浏览器并发和功能。"
+sidebarTitle: "套餐与定价"
+---
+
+## 一、选择套餐 {#1-pick-a-plan}
+
+<div className="docs-plans">
+<div><strong>Free</strong><b>¥0</b>适合个人验证与小规模网页任务。</div>
+<div><strong>Pro</strong><b>¥64</b><small>人民币 / 月</small>适合稳定运行的生产自动化任务。</div>
+<div><strong>Pro+</strong><b>¥321</b><small>人民币 / 月</small>适合高并发任务及团队协作。</div>
+<div><strong>Enterprise</strong><b>¥964</b><small>人民币 / 月</small>适合大规模网页任务、专属容量和定制集成。</div>
+</div>
+
+## 二、套餐权益 {#2-whats-included}
+
+查看各套餐包含的每月额度和功能。
+
+### （1）浏览器用量与限制 {#1-browser-usage-and-limits}
+
+| 用量或限制 | Free | Pro | Pro+ | Enterprise |
+| --- | --- | --- | --- | --- |
+| 云浏览器时长（小时 / 月） | 10 | 100 | 500 | 1,500 |
+| 官方代理流量 / 月 | 100 MB | 1 GB | 1 GB | 1 GB |
+| 浏览器并发上限（个） | 3 | 25 | 100 | 250 |
+| 配置文件（Profiles，个） | 0 | 10 | 50 | 1,000,000 |
+
+### （2）API 额度 {#2-api-allocations}
+
+| API 额度 | Free | Pro | Pro+ | Enterprise |
+| --- | --- | --- | --- | --- |
+| Web Fetch 请求次数 / 月 | 1,000 | 1,000 | 10,000 | 10,000 |
+
+### （3）浏览器功能 {#3-browser-capabilities}
+
+| 功能 | Free | Pro | Pro+ | Enterprise |
+| --- | --- | --- | --- | --- |
+| 验证码处理次数 / 月 | 0 | 100 | 500 | 1,500 |
+| 自定义扩展 | 不支持 | 支持 | 支持 | 支持 |
+| 自定义代理 | 不支持 | 支持 | 支持 | 支持 |
+| 文件下载 | 不支持 | 支持 | 支持 | 支持 |
+
+可在 Chromium 会话中启用自动验证码处理。成功回填到页面时扣减 1 次额度。
+
+- 自定义扩展：上传 .zip 或 .crx 扩展，创建 Chromium 会话时按扩展 ID 加载。
+- 自定义代理：创建会话时填写代理端点和凭据。每次会话可使用自定义代理或 Lexmount 官方代理池。
+- 文件下载：云浏览器下载的文件保存在会话存储中。会话清理前，可使用 SDK 取回需要保留的文件。
+
+## 三、增购 {#3-add-ons}
+
+Pro、Pro+ 和 Enterprise 项目可一次性购买 Web Fetch 加量包，价格按当前套餐和所选加量包计算。
+
+### Web Fetch 加量包 {#web-fetch-request-packs}
+
+| 请求次数 | Pro | Pro+ | Enterprise |
+| --- | --- | --- | --- |
+| 10,000 次 | ¥30 | ¥27 | ¥25 |
+| 100,000 次 | ¥296 | ¥270 | ¥246 |
+| 1,000,000 次 | ¥2,960 | ¥2,700 | ¥2,457 |
+
+Web Fetch 会先使用当月套餐内含次数，再扣除增购次数。未用完的增购次数不会按月清零。切换到 Free 后仍可使用已购次数，但无法购买新的加量包。
+
+[查看加量包与价格](https://browser.lexmount.cn/pricing)
+
+## 四、定制方案 {#4-custom-plans}
+
+如需专属容量或定制集成，请[联系销售](https://browser.lexmount.cn/contact?source=docs&topic=partnership)。

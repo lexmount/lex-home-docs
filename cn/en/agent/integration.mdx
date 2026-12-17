@@ -1,0 +1,141 @@
+---
+title: "Integrate with the API and SDK"
+description: "Create and run the same Page reader from code. Choose Python or Node.js and run its complete example. Runs are asynchronous. Creation returns a Run ID, then you query progress and read the result."
+sidebarTitle: "Integrate with the API and SDK"
+---
+
+## 1. Configure project credentials {#1-configure-credentials}
+
+Get a read/write API key from [Project keys](https://browser.lexmount.cn/en/settings/api-keys) in the Dashboard. Copy the same project’s [Project ID](/en/organization#project-id) from Settings → Project → Project details. Set the variables in the terminal where you will run the script.
+
+```bash
+export LEXMOUNT_API_KEY='<your-api-key>'
+export LEXMOUNT_PROJECT_ID='<your-project-id>'
+export LEXMOUNT_BASE_URL='https://api.lexmount.cn'
+```
+
+Use the API origin, key and project ID from the same site. Keep keys in server-side or local environment variables.
+
+## 2. Create an Agent and run the task {#2-create-and-run-page-reader}
+
+### (1) Python {#python}
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install lexmount==0.12.0
+```
+
+Save as `page_reader.py` and run `python page_reader.py`. The script creates an Agent, starts a v2 Run, checks progress every two seconds and prints the result on success.
+
+```python
+import os, time, uuid
+from lexmount import Lexmount
+
+with Lexmount(base_url=os.environ["LEXMOUNT_BASE_URL"]) as client:
+    agent = client.browser_agent.agents.create(
+        name="Page reader", start_url="https://example.com/",
+        instruction="Read the public page at the starting URL. Return its page title as title and summarize its content in one sentence as summary. Use only information visible on that page. Do not sign in, follow unrelated links, or submit forms.",
+        output_schema={'type': 'object', 'properties': {'title': {'type': 'string'}, 'summary': {'type': 'string'}}, 'required': ['title', 'summary'], 'additionalProperties': False},
+        idempotency_key=str(uuid.uuid4()),
+    )
+    runs = client.browser_agent.v2.runs
+    receipt = runs.create(agent_id=agent.id, query="Read the starting page.",
+                          idempotency_key=str(uuid.uuid4()))
+    print(agent.id, receipt.id)
+    for _ in range(150):
+        run = runs.get(receipt.id)
+        if run.status == "succeeded":
+            print(run.output)
+            break
+        if run.status in {"failed", "cancelled", "timed_out", "paused", "waiting_for_human"}:
+            raise RuntimeError(run.status)
+        time.sleep(2)
+    else:
+        raise TimeoutError("Polling stopped. Check the run ID in Dashboard.")
+```
+
+### (2) Node.js {#nodejs}
+
+```bash
+npm install lexmount@0.12.0
+```
+
+Save as `page_reader.mjs` and run `node page_reader.mjs`. This example uses the SDK’s v2 Run methods.
+
+```js
+import { Lexmount } from 'lexmount';
+import { randomUUID } from 'node:crypto';
+import { setTimeout as sleep } from 'node:timers/promises';
+const client = new Lexmount({baseURL: process.env.LEXMOUNT_BASE_URL});
+try {
+  const agent = await client.browserAgent.agents.create({
+    name: 'Page reader', start_url: 'https://example.com/',
+    instruction: 'Read the public page at the starting URL. Return its page title as title and summarize its content in one sentence as summary. Use only information visible on that page. Do not sign in, follow unrelated links, or submit forms.',
+    output_schema: {"type":"object","properties":{"title":{"type":"string"},"summary":{"type":"string"}},"required":["title","summary"],"additionalProperties":false}
+  }, {idempotencyKey: randomUUID()});
+  const runs = client.browserAgent.v2.runs;
+  const receipt = await runs.create({
+    agent_id: agent.id, query: 'Read the starting page.'
+  }, {idempotencyKey: randomUUID()});
+  console.log(agent.id, receipt.id);
+  for (let i = 0; i < 150; i++) {
+    const run = await runs.get(receipt.id);
+    if (run.status === 'succeeded') {
+      console.log(run.output);
+      break;
+    }
+    if (['failed','cancelled','timed_out','paused','waiting_for_human'].includes(run.status)) {
+      throw new Error(run.error?.code || run.status);
+    }
+    if (i === 149) throw new Error('Polling stopped. Check the run ID in Dashboard.');
+    await sleep(2000);
+  }
+} finally {
+  client.close();
+}
+```
+
+## 3. Read the result and reuse the Agent {#3-reuse-the-agent}
+
+Both examples print the Agent ID and Run ID. On success, the output contains the page title in `title` and the summary in `summary`.
+
+Save the Agent ID and call `runs.create` with that ID and a new query. Save the receipt ID immediately. A local timeout only stops polling. Resume with `runs.get` using the original ID. Retry a POST with the original idempotency key and an identical payload.
+
+## 4. Create an ad-hoc task with HTTP {#one-off-http-request}
+
+Omit `agent_id` to submit a one-off task. Set a unique `RUN_IDEMPOTENCY_KEY` for each new task and reuse it for retries.
+
+```bash
+curl -X POST "$LEXMOUNT_BASE_URL/v2/browser-agent/runs" \
+  -H "API-Key: $LEXMOUNT_API_KEY" -H "Project-Id: $LEXMOUNT_PROJECT_ID" \
+  -H "Idempotency-Key: ${RUN_IDEMPOTENCY_KEY:?Set a unique key}" \
+  -H 'Content-Type: application/json' \
+  --data '{"query":"Read the starting page title.","start_url":"https://example.com/"}'
+```
+
+Set `RUN_ID` to `data.id` from the creation response and repeat the GET request until the Run finishes.
+
+```bash
+curl "$LEXMOUNT_BASE_URL/v2/browser-agent/runs/${RUN_ID:?Set data.id}" \
+  -H "API-Key: $LEXMOUNT_API_KEY" -H "Project-Id: $LEXMOUNT_PROJECT_ID"
+```
+
+### Read a v2 Run from Node.js {#read-v2}
+
+To check a saved Run, use the project settings above and set `LEXMOUNT_RUN_ID` to the saved ID. This request does not create another Run.
+
+```js
+import { Lexmount } from 'lexmount';
+
+const client = new Lexmount({ baseURL: process.env.LEXMOUNT_BASE_URL });
+try {
+  const run = await client.browserAgent.v2.runs.get(process.env.LEXMOUNT_RUN_ID);
+  console.log(run.status);
+  if (run.status === 'succeeded') console.log(run.output);
+} finally {
+  client.close();
+}
+```
+
+Next, see [Write task instructions](/en/agent/instructions) or [View and manage Runs](/en/agent/runs).

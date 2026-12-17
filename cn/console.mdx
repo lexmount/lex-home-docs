@@ -1,0 +1,139 @@
+---
+title: Dashboard 使用指南
+description: 从概览、资源和账户设置查阅操作说明，并返回对应页面。
+---
+
+各页面顶栏的“文档”会打开对应章节。下方链接会返回同一站点、同一语言的 Dashboard；未登录时需先登录，功能仍受站点、方案及账户权限限制。
+
+## 组织与项目 Key {#organizations}
+
+先在组织切换器选择团队，再打开对应项目的资源。Owner 和管理员可以管理项目、成员与 API Key；普通成员只能进入已分配的项目，没有资源 Dashboard，也不能查看 Key。套餐管理和组织转交仅限 Owner。
+
+创建项目 Key 时选择只读或读写，之后不能修改。只读 Key 用于查看资源信息；控制浏览器、执行 Web Fetch 需要读写 Key。新 Key 完成地域同步后才可使用；需要时再显示或复制，停用时销毁。销毁 Key 会断开它的浏览器连接，但保留 Session 和其他 Key。
+
+退出组织或转交所有权不会销毁项目 Key。需要随成员离开而结束的访问，不应通过共享 Key 实现。初次发布期间，已有持久化 Context 仍需用原 Key 打开；换 Key 时会明确提示兼容限制。
+
+[在 Dashboard 打开：组织](https://browser.lexmount.cn/organizations)
+
+
+## 概览 {#overview}
+
+查看运行中的会话和当前项目用量，再进入对应资源或方案与用量页查看明细。用量上报可能延迟；加载中或暂不可用不代表用量为零。
+
+[在 Dashboard 打开：概览](https://browser.lexmount.cn/dashboard)
+
+## 浏览器扩展 {#extensions}
+
+在这里上传和管理浏览器扩展包，并在创建兼容的 Chromium 会话时选择扩展。功能是否可用及扩展数量受当前方案限制；页面提示缺少 API Key 或需要升级时，请先完成对应操作。
+
+[在 Dashboard 打开：浏览器扩展](https://browser.lexmount.cn/settings/extensions)
+
+## 凭据连接 {#credential-connections}
+
+进入「资源 → 凭据连接」，填写名称和 1Password 服务账号 Token（`ops_…`）。表单内提供 Token 创建及可读保险库授权指引。列表显示名称、状态，删除前需要确认；无需另外复制连接 Key。
+
+页面通过当前站点配置的 operation-manager 服务查询、创建和删除连接。服务不可用时会显示失败，不能仅凭此判断 Token 错误。开发预览仅接受页面展示的示例 Token，不连接 1Password。
+
+[在 Dashboard 打开：凭据连接](https://browser.lexmount.cn/settings/credential-connections)
+
+## OAuth 应用 {#oauth-apps}
+
+填写应用名称和允许的重定向 URI（每行一个）来创建应用，再将客户端 ID 配置到接入方。可以修改名称、重定向 URI，或停用应用。停用需要确认，并会影响该应用的授权流程。
+
+[在 Dashboard 打开：OAuth 应用](https://browser.lexmount.cn/settings/oauth-apps)
+
+## 方案与用量 {#billing}
+
+查看当前方案、用量周期、剩余额度和已购余额。在购买与扩容区域选择可用商品和数量，核对最终金额与支付方式后再提交。商品、币种、支付方式和购买资格以当前 Dashboard 展示为准。商品和价格见[价格页](https://browser.lexmount.cn/pricing)。
+
+[在 Dashboard 打开：方案与用量](https://browser.lexmount.cn/settings/billing)
+
+## 支付状态 {#payment}
+
+结账返回后，此页检查支付结果。等待确认，再回到[方案与用量](https://browser.lexmount.cn/settings/billing)核对方案或余额是否到账。仅发生跳转或关闭结账窗口，不代表支付成功或权益已经交付。
+
+[在 Dashboard 打开：支付状态](https://browser.lexmount.cn/payment)
+
+## 积分 {#credits}
+
+站点启用积分功能时，可在这里查看余额和交易历史。积分余额与方案与用量中的 Browser、Web Fetch 和代理额度分开。未启用积分的站点会跳转至方案与用量。
+
+[在 Dashboard 打开：积分](https://browser.lexmount.cn/settings/credits)
+
+## 个人资料 {#profile}
+
+使用当前账户可用的表单更新显示名称、头像或手机号。按表单要求完成验证，确认保存结果后再离开。
+
+[在 Dashboard 打开：个人资料](https://browser.lexmount.cn/settings/profile)
+
+## 账户安全 {#security}
+
+管理当前登录方式提供的密码设置。删除账户是独立的破坏性操作，请仔细阅读确认提示，并提前导出需要保留的数据。
+
+[在 Dashboard 打开：账户安全](https://browser.lexmount.cn/settings/security)
+
+## 通知 {#notifications}
+
+查看当前账户可用的支付及奖励历史。站点启用邮件订阅时，也会展示订阅偏好。支付通知延迟时，请先核对订单结果及方案与用量，避免立即重复付款。
+
+[在 Dashboard 打开：通知](https://browser.lexmount.cn/settings/notifications)
+
+## 邀请好友 {#referrals}
+
+在支持的站点复制邀请链接，查看页面展示的活动、资格和进度。奖励条件与可用性以页面活动为准；仅分享链接不代表奖励已到账。
+
+[在 Dashboard 打开：邀请好友](https://browser.lexmount.cn/settings/referrals)
+
+## GitHub Star 奖励 {#star-reward}
+
+按页面提示关联账户并完成验证，再查看领取结果。活动是否可用取决于站点和账户；页面会说明当前是否可以领取或是否已领取。
+
+[在 Dashboard 打开：GitHub Star 奖励](https://browser.lexmount.cn/settings/star-reward)
+
+## Yours 奖励 {#yours}
+
+活动启用时，按页面要求完成提交并查看奖励状态。参与资格和活动细节以当前页面为准。
+
+[在 Dashboard 打开：Yours 奖励](https://browser.lexmount.cn/settings/yours)
+
+## 浏览器 Agent {#agents}
+
+定义可复用的浏览器任务，打开 Agent 查看配置或启动运行。此区域仅向具备权限的账户开放，文档链接不会改变功能权限。
+
+[在 Dashboard 打开：浏览器 Agent](https://browser.lexmount.cn/agents)
+
+## 创建或编辑 Agent {#agent-editor}
+
+填写名称和指令，可选填起始 URL 及结构化输出 Schema。先保存配置再运行。编辑已保存的 Agent 会影响后续运行；存在未保存内容时，离开页面需要确认。
+
+[在 Dashboard 打开：创建或编辑 Agent](https://browser.lexmount.cn/agents/new)
+
+## Agent 详情 {#agent-detail}
+
+从列表打开 Agent，可查看已保存定义、编辑配置或输入任务启动运行。请在 Dashboard 选择目标 Agent；文档不预设某个 Agent ID。
+
+[在 Dashboard 打开：Agent 详情](https://browser.lexmount.cn/agents)
+
+## 运行记录 {#runs}
+
+查看浏览器 Agent 的执行记录，并使用页面提供的筛选条件。打开运行记录检查状态和输出；创建或提交成功不代表任务执行成功。
+
+[在 Dashboard 打开：运行记录](https://browser.lexmount.cn/runs)
+
+## 运行详情 {#run-detail}
+
+从列表选择运行记录，查看进度、结果和错误信息。需要结束运行中的任务时执行停止操作，并等待状态更新。根据失败信息判断是否需要重试。
+
+[在 Dashboard 打开：运行详情](https://browser.lexmount.cn/runs)
+
+## 用户管理 {#admin-users}
+
+管理员可通过列表搜索和管理用户。执行会改变访问权限的操作前，请核对目标账户和确认内容。此页面需要管理员权限。
+
+[在 Dashboard 打开：用户管理](https://browser.lexmount.cn/admin/users)
+
+## 邀请码 {#invitation-codes}
+
+管理员可创建、管理邀请码并查看使用情况。分享前请核对有效期和使用限制。此页面需要管理员权限。
+
+[在 Dashboard 打开：邀请码](https://browser.lexmount.cn/admin/invitation-codes)

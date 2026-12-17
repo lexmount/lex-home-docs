@@ -1,0 +1,55 @@
+---
+title: "持久化上下文"
+description: "复用持久化上下文。"
+sidebarTitle: "持久化上下文"
+---
+
+上下文可在多次 Chromium 会话之间保留浏览器配置文件的状态。一次浏览器会话仅对应一个运行实例，生命周期比上下文短。请为不同账号或需要隔离的工作流程分别使用上下文。
+
+## 一、安全复用步骤 {#safe-reuse-sequence}
+
+1. 通过 [Node.js](/nodejs-sdk/quickstart) 或 [Python SDK](/python-sdk/quickstart) 创建上下文，也可选择已有上下文。
+2. 使用上下文 ID 和明确的访问模式启动 Chromium 会话。
+3. 完成网站登录或浏览器操作。请勿公开 Cookie 或下载的配置文件。
+4. 关闭会话，并等待浏览器停止、上下文重新可用。
+5. 使用同一上下文启动第二次会话，并在目标网站确认预期的登录状态。
+
+在现有 SDK 会话流程中使用以下创建选项。
+
+```ts
+const session = await client.sessions.create({
+  browserMode: 'normal',
+  context: { id: process.env.LEXMOUNT_CONTEXT_ID!, mode: 'readWrite' },
+});
+```
+
+将 LEXMOUNT_CONTEXT_ID 设为当前服务和项目中已获授权的上下文。上述代码仅创建会话，使用后仍须按[会话生命周期](/guides/session-lifecycle)中的说明清理。
+
+## 二、锁与持久化 {#locks-and-persistence}
+
+发生锁冲突时，先检查占用上下文的会话。写入会话仍在运行时请勿强行释放锁。Cookie 可能过期，目标网站也可能要求重新登录。以只读方式挂载的上下文无法保存新的登录变更。
+
+在 [Node.js](/nodejs-sdk/examples) 示例中可查看 context-basic、context-modes 和 context-lock-handling 脚本。这里介绍的上下文功能适用于 Chromium。
+
+## 三、在 Dashboard 中管理配置文件 {#console-contexts}
+
+Dashboard 将持久化浏览器上下文称为 Profiles。Profile ID 与 SDK/API 的 context 字段指向同一资源。
+
+1. 新建配置文件时选择 Save and set up authentication，或在已有配置文件中选择 Set up authentication。
+2. Dashboard 会打开使用该配置文件的 Chromium 读写会话。在嵌入的浏览器中登录需要的网站。
+3. 选择 Save and close。Dashboard 会按正常流程关闭会话，然后等待浏览器停止、配置文件重新可用。
+
+关闭弹窗后会话仍会运行。在同一 Dashboard 标签页重新打开 Set up authentication 即可继续，Sessions 中也能看到该会话。启动或保存失败时，请在现有会话上重试。如果浏览器启动前已创建配置文件，该文件仍会留在列表中。
+
+也可在 Sessions 创建 Chromium 会话时选用配置文件。复用或删除前，请检查锁状态及关联会话。可用性和限制取决于项目套餐。Dashboard 不会检测网站登录状态，也不提供丢弃登录变更的操作。
+
+[在 Dashboard 打开配置文件](https://browser.lexmount.cn/settings/profiles) · [旧版上下文入口](https://browser.lexmount.cn/settings/contexts)
+
+## 四、什么是上下文持久化？ {#4-what-is-context-persistence}
+
+上下文可在会话结束后保留浏览器状态。以读写方式挂载时，网站登录状态、Cookie 与浏览器存储可写回，并由后续会话复用。适合需要登录或分多步执行的工作。
+
+上下文不会让同一会话一直运行，也不保存截图、回放或下载文件。活跃的读写会话会锁定上下文，请正常关闭后再由其他任务复用。
+
+- [Node.js 上下文](/nodejs-sdk/capabilities)
+- [Python 上下文](/python-sdk/capabilities)

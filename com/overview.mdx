@@ -1,0 +1,34 @@
+---
+title: "Overview"
+description: "Lexmount Browser is a platform for cloud browsers and web automation. Use Lexmount APIs to search the web, extract content, and control cloud browsers from your own application or agent. You can also delegate web tasks to Browser Agent or run your own JavaScript in the cloud with Runtime."
+sidebarTitle: "Overview"
+---
+
+## 1. What is Lexmount Browser {#introduction}
+
+Lexmount Browser is a platform for cloud browsers and web automation. Use Lexmount APIs to **search the web, extract content, and control cloud browsers** from your own application or agent. You can also delegate web tasks to **Browser Agent** or run your own JavaScript in the cloud with **Runtime**.
+
+## 2. Platform {#platform}
+
+- [Cloud Browser](/guides/browser-modes) Create and control cloud browser sessions for tasks that require navigating websites, clicking, or typing.
+- [Web Fetch](/webfetch) Extract structured content from public webpages or retrieve their HTML for further processing.
+- [Browser Agent](/agent) Give Browser Agent a task in natural language and let it carry out the browser steps and return the result.
+- [Runtime](/runtime) Run JavaScript projects on demand in the cloud and review their results and logs in the Dashboard.
+- [Web Search](/websearch) Find public webpages with a text query and get ranked results with titles, links, and snippets.
+
+## 3. Why Lexmount Browser {#why}
+
+- **Run browser tasks with less memory.** Moli, our browser engine built for AI agents, used about one-seventh of Chrome’s resident memory and cold-started in one-fifth of the time in our agent benchmarks.
+- **Verify that browser actions worked.** CAE Protocol reports what changed after each action, so your agent can tell whether a click updated a field or started a download.
+- **Use project credentials across products.** Within the same Lexmount site, one project’s API key and Project ID let you use the Browser, Web Fetch, Web Search, Browser Agent, and Runtime features enabled for that project. Operations depend on key permissions and project allowances.
+
+## 4. Choose the right API {#choose-an-api}
+
+| Goal | Interface | Start here |
+| --- | --- | --- |
+| Control a cloud browser with Playwright or CDP | Browser SDK | [Python](/python-sdk/quickstart) or [Node.js](/nodejs-sdk/quickstart) |
+| Give an agent a web task in natural language | Browser Agent | [Browser Agent Quick Start](/agent/quickstart) |
+| Extract structured content or a DOM snapshot from a public page | Web Fetch HTTP API | [Web Fetch Getting started](/webfetch/quickstart) |
+| Find public pages by keyword | Web Search HTTP API | [Web Search Getting started](/websearch/quickstart) |
+| Run JavaScript in the cloud | Runtime | [Runtime Getting started](/runtime/quickstart) |
+| Check running browser sessions and project usage | Dashboard | [Dashboard Quick Start](/console#overview) |

@@ -1,0 +1,36 @@
+/* Grids and steps embedded in the guides. */
+.docs-plans, .docs-videos, .org-tree {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-block: 1.5rem;
+}
+.docs-plans > div, .org-tree > div, .sdk-card, .usage-note, .account-notice, .docs-partnership {
+  border: 1px solid rgb(128 128 128 / 28%);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  overflow-wrap: anywhere;
+}
+.docs-plans > div > *, .org-tree small { display: block; }
+.docs-plans b { font-size: 1.5rem; }
+.docs-plans small, .org-tree small { margin-bottom: 0.5rem; }
+.org-tree, .docs-videos .caption { text-align: center; }
+.org-tree > :nth-child(-n+2) { grid-column: 1 / -1; }
+.docs-videos .demo, .docs-videos video { margin: 0; width: 100%; }
+.docs-videos video { border-radius: 0.5rem; }
+.docs-step, .template-cards { margin-block: 1.75rem 0.75rem; font-weight: 600; }
+.docs-step { display: flex; align-items: baseline; gap: 0.65rem; }
+.docs-step > span {
+  flex: none;
+  text-align: center;
+  width: 1.65em;
+  border-radius: 50%;
+  color: white;
+  background: #46644f;
+}
+.keep-term { white-space: nowrap; }
+@media (max-width: 640px) {
+  .docs-videos, .docs-plans { grid-template-columns: minmax(0, 1fr); }
+  .org-tree { gap: 0.5rem; }
+  .org-tree > div { padding: 0.5rem; }
+}

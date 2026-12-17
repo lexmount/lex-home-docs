@@ -1,0 +1,60 @@
+---
+title: Web Fetch
+description: Public overview for fetching structured content from public web pages with Lexmount Web Fetch.
+sidebarTitle: "Overview"
+---
+
+Lexmount Web Fetch is the public API for fetching web pages, rendering when needed, and returning structured output without building your own scraping pipeline.
+
+## 1. What It Covers {#what-it-covers}
+
+- `POST /v1/extract` for all-in-one structured extraction
+- `POST /v1/dom/dump` for captured HTML and DOM snapshot reuse
+- `dom_id` reuse between fetch and extract flows
+- trace and raw DOM controls for debugging
+- common HTTP and API error handling patterns
+
+## 2. Authentication {#authentication}
+
+- External requests must include both `X-API-Key` and `X-Project-Id`
+- Get the API key from [Project keys](https://browser.lexmount.cn/en/settings/api-keys). Find the Project ID under Settings → Project → [Project details](/en/organization#project-id).
+- Use `https://api.lexmount.cn`; the API key and project ID must belong to the same project
+
+## 3. Start Here {#start-here}
+
+- [Quick Start](/en/webfetch/quickstart) for the first request, response shape, and when to use `dump-dom`
+- [All-in-One Extract](/en/webfetch/reference/all-in-one-extract) for the full `/v1/extract` request and response contract
+- [Dump DOM](/en/webfetch/reference/dump-dom) for engine selection, HTML capture, and `dom_id` reuse
+- [Common Errors](/en/webfetch/reference/common-errors) for integration troubleshooting
+
+## 4. Typical Workflow {#typical-workflow}
+
+1. Call `POST /v1/extract` with `extract.url` for the normal production path.
+2. If you need workflow diagnostics, explicitly enable `trace.include_steps`.
+3. If extraction fails or you need to inspect captured HTML, call `POST /v1/dom/dump`.
+4. Reuse the returned `dom_id` in `/v1/extract` to separate fetch problems from extraction problems.
+
+## 5. Common Output Fields {#common-output-fields}
+
+The most common `result` fields are:
+
+- `title`
+- `description`
+- `main_text`
+- `final_url`
+- `author`
+- `publish_time`
+- `links`
+- `images`
+- `engine`
+- `dom_id`
+
+## 6. Integration Scope and Usage {#integration-scope-and-usage}
+
+The public API exposes the two POST endpoints above. Web Fetch targets public HTTP/HTTPS pages and does not inherit Cloud Browser session cookies, Contexts, or proxy settings. For login, clicks, or company-network access, use [Cloud Browser](/en/guides/browser-modes); see [SDK local proxy](/en/guides/local-proxy) for private-network access.
+
+Successful calls to either endpoint report Web Fetch usage. Dumping and then extracting are two calls; reusing `dom_id` does not make extraction free of usage. Reporting is asynchronous, so a client timeout alone does not prove that no usage was recorded. Included allowance is consumed before purchased balance. Check available requests in [Plans & Usage](https://browser.lexmount.cn/en/settings/billing) and current offers on [Pricing](https://browser.lexmount.cn/en/pricing).
+
+The [Web Fetch playground](https://browser.lexmount.cn/en/playground/webfetch) runs both endpoints. Sign in to use your own project and API key. If you open the playground before signing in, you return to it after authentication.
+
+Free included Web Fetch allowance is shared across projects linked to the same account identity; replacing a key or deleting and recreating a project does not grant a fresh allowance. Purchased pack balance remains attached to the project it was bought for.

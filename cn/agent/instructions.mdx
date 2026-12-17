@@ -1,0 +1,35 @@
+---
+title: "编写任务指令"
+description: "用三项输入明确任务。instruction 定义可复用的规则，query 说明本次任务，output_schema 定义应用需要的结果格式。"
+sidebarTitle: "编写任务指令"
+---
+
+## 一、将规则和每次输入分开 {#1-separate-reusable-rules-from-per-run-input}
+
+| 位置 | 填写内容 | Page reader 示例 |
+| --- | --- | --- |
+| instruction | 目标、来源、核验方法和操作边界。 | 读取页面，只使用页面上的事实，不登录、不提交表单。 |
+| query | 每次变化的对象、条件和要求。 | Read the starting page. |
+| start_url | 本次入口，未填时沿用 Agent 默认入口。 | https://example.com/ |
+| output_schema | 字段类型与业务含义。 | title + summary |
+
+将测试对象、日期或 Top N 放在 query 中。例如一个资料检索智能体可以反复使用，每次检索的主题和数量由 query 决定，无需模板变量。
+
+## 二、按这个顺序写 instruction {#2-structure-the-instruction}
+
+1. 目标与来源。要完成什么，允许使用哪些页面。
+2. 结果与核验。返回哪些事实，如何确认事实来自正确页面。
+3. 受阻时的处理。信息缺失、页面不可达或需要登录时怎么办。
+4. 操作边界。哪些操作可以做，哪些需要人类确认。
+
+优先读取任务中提供的准确页面。处理多个对象时，先保存当前对象的事实和来源，再处理下一个。缺少信息时明确说明。
+
+## 三、选择输出格式 {#3-choose-an-output-format}
+
+未设置 output_schema 时，结果为自由文本。应用需要读取字段时，设置 JSON Schema，根类型为 object。[快速入门](/agent/quickstart)给出了 Page reader 的两字段 Schema。
+
+字段说明要写清含义、数据来源及缺失时的表达。优先保留核心字段，少用深层嵌套。列表放在根对象的数组字段中，例如 `{ "items": [], "note": "" }`，用 note 说明缺项或访问限制。required 表示字段必须出现，不代表可以编造值。
+
+## 四、修改后如何验证 {#4-validate-an-instruction-change}
+
+使用相同的 query 和入口重新创建运行，对照原页面检查结果。先检查必需事实是否齐全、正确，再评估速度。任务成功后，仍需检查内容是否满足业务要求。

@@ -1,0 +1,71 @@
+---
+title: "云浏览器"
+description: "创建 Lexmount 浏览器会话，连接到会话，并在完成后确认它已经关闭。"
+sidebarTitle: "入门指南"
+---
+
+**选择连接方式**
+
+| | |
+| --- | --- |
+| 使用自动化框架 | [Playwright](/guides/playwright) · [Puppeteer](/guides/puppeteer) |
+| 在应用中管理会话 | [Python SDK](/python-sdk/quickstart) · [Node.js SDK](/nodejs-sdk/quickstart) |
+| 通过终端操作 | [Browser CLI](/guides/browser-cli) |
+
+## 一、创建浏览器会话 {#chromium-and-moli}
+
+在 Dashboard 中打开 [Sessions](https://browser.lexmount.cn/settings/sessions)，选择 Create，打开会话表单。
+
+![创建浏览器会话](/images/docs/browser-zh.png)
+
+**选择 Chromium 或 Moli**
+
+- **Chromium (normal)** 完整浏览器流程、持久化上下文、扩展、已保存的下载文件和会话回放，请使用 Chromium。
+- **Moli (light)** 轻量内容处理和智能体任务可使用 Moli。请先验证目标网页以及所需的截图功能或特定 CDP 命令。
+
+Moli 会禁用持久化回放。即使网页导航正常，部分 CDP 命令也可能不可用。
+
+等到会话状态变为 Active 后再连接。SDK 通常会自动等待。
+
+默认激活超时为 600 秒。超时后，先检查 SDK 错误和 Sessions 列表再重试。系统可能已经分配会话 ID，再试一次可能创建第二个计费会话。
+
+## 二、连接会话 {#connection-model}
+
+当 Chromium 会话处于 Active 状态时，使用它的 CDP 连接 URL。
+
+Node.js 使用 connectUrl，Python 使用 connect_url。
+
+- [Playwright](/guides/playwright) · Node.js: connectOverCDP · Python: connect_over_cdp
+- [Puppeteer](/guides/puppeteer) · connect
+
+预期输出：所选快速入门示例会打印页面标题 Example Domain。
+
+## 三、检查并关闭会话 {#3-inspect-and-close-the-session}
+
+### （1）查看会话详情 {#1-check-session-details}
+
+在 Sessions 中，为要检查的会话打开 Details。查看状态及可用的录制或调试操作。请妥善保护带认证信息的连接 URL。
+
+### （2）关闭连接与会话 {#2-close-the-connection-and-session}
+
+自动化连接和云浏览器会话是两个独立资源。断开 Puppeteer 或关闭 Playwright 连接后，仍须关闭 Lexmount 会话。用嵌套的 try/finally 确保连接关闭出错时也会清理会话，最后关闭 HTTP 客户端。完整的 Playwright 示例展示了这个顺序。
+
+会话关闭可能是异步的。如果 Context 仍被锁定，请等会话彻底关闭、Context 可用后再复用或删除。Node SDK 的 `session.close()` 可能仅记录部分关闭错误。关键清理完成后，请通过 Dashboard 或会话 API 核实最终状态。仅凭 Promise 返回无法确认远端资源已释放。
+
+### （3）确认会话已停止 {#3-confirm-the-session-has-stopped}
+
+回到 Sessions 确认会话已停止。如果会话仍处于活动状态且不再使用，选择 Stop。
+
+### 会话限制 {#bound-concurrency}
+
+将并发会话数限制在项目权限和剩余额度以内。工作进程应先占用一个并发名额，创建会话、完成限定工作、关闭会话，再释放名额。临时传输错误可在限定次数内退避重试。创建会话、认证失败或提交表单和付款的操作，请勿盲目重试。进程被强制结束可能跳过 finally，重新运行任务前请核对已记录的会话 ID。
+
+如需使用 Context，请参阅[持久化上下文](/guides/contexts)。有关保留和计费的说明，请参阅功能和[定价](https://browser.lexmount.cn/pricing)。
+
+要查看活动会话或已有录像，可打开[实时查看与回放](/guides/live)。
+
+### 在试验场体验 {#playground}
+
+Cloud Browser 试验场的新会话默认选择 Moli（`light`）。需要 Chromium 的兼容性或功能时，可切换为 Chromium（`normal`）。恢复已有活动会话时，会保留该会话原本的浏览器类型。点击运行会创建会话并执行示例，用完后请停止。
+
+[返回 Dashboard](https://browser.lexmount.cn/playground)

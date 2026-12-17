@@ -1,0 +1,530 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "name": "Lexmount Browser",
+  "theme": "mint",
+  "colors": {
+    "primary": "#46644F",
+    "dark": "#2D4938",
+    "light": "#85BB95"
+  },
+  "logo": {
+    "light": "/brand/lexmount-lockup.png",
+    "dark": "/brand/lexmount-lockup-dark.png",
+    "href": "https://browser.lexmount.cn"
+  },
+  "favicon": "/brand/lexmount-mark.png",
+  "navbar": {
+    "primary": {
+      "type": "button",
+      "label": "Dashboard",
+      "href": "https://browser.lexmount.cn/dashboard"
+    }
+  },
+  "navigation": {
+    "languages": [
+      {
+        "language": "zh",
+        "tabs": [
+          {
+            "tab": "文档",
+            "groups": [
+              {
+                "group": "欢迎",
+                "pages": [
+                  "overview",
+                  {
+                    "group": "快速入门",
+                    "pages": [
+                      "cli-mcp",
+                      "agent/quickstart",
+                      "guides/playwright",
+                      "guides/puppeteer"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "平台",
+                "pages": [
+                  {
+                    "group": "Browser",
+                    "pages": [
+                      "guides/browser-modes",
+                      "guides/session-lifecycle",
+                      "guides/contexts",
+                      "guides/live",
+                      {
+                        "group": "参考",
+                        "pages": [
+                          {
+                            "group": "Python SDK",
+                            "pages": [
+                              "python-sdk",
+                              "python-sdk/quickstart",
+                              "python-sdk/capabilities",
+                              "python-sdk/examples"
+                            ]
+                          },
+                          {
+                            "group": "Node.js SDK",
+                            "pages": [
+                              "nodejs-sdk",
+                              "nodejs-sdk/quickstart",
+                              "nodejs-sdk/capabilities",
+                              "nodejs-sdk/examples"
+                            ]
+                          },
+                          "guides/browser-cli"
+                        ]
+                      },
+                      "guides/troubleshooting",
+                      {
+                        "group": "示例",
+                        "pages": [
+                          "guides/interact",
+                          "guides/extract-content",
+                          "guides/proxy",
+                          "guides/credentials-and-profiles",
+                          "guides/downloads"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "group": "Web Fetch",
+                    "pages": [
+                      "webfetch",
+                      "webfetch/quickstart",
+                      {
+                        "group": "API 参考",
+                        "pages": [
+                          "webfetch/reference/all-in-one-extract",
+                          "webfetch/reference/dump-dom"
+                        ]
+                      },
+                      "webfetch/reference/common-errors"
+                    ]
+                  },
+                  {
+                    "group": "Browser Agent",
+                    "pages": [
+                      "agent",
+                      "agent/integration",
+                      "agent/instructions",
+                      "agent/examples",
+                      "agent/runs",
+                      "guides/browser-agent-takeover",
+                      "agent/reference"
+                    ]
+                  },
+                  {
+                    "group": "Runtime",
+                    "pages": [
+                      "runtime",
+                      "runtime/quickstart",
+                      "runtime/cli",
+                      {
+                        "group": "API 参考",
+                        "pages": [
+                          "runtime/capabilities",
+                          "runtime/capabilities/fetch",
+                          "runtime/capabilities/env",
+                          {
+                            "group": "lexmount:storage",
+                            "pages": [
+                              "runtime/capabilities/storage",
+                              "runtime/capabilities/storage/indexeddb",
+                              "runtime/capabilities/storage/object-storage",
+                              "runtime/capabilities/storage/kv-storage"
+                            ]
+                          },
+                          {
+                            "group": "lexmount:remote",
+                            "pages": [
+                              "runtime/capabilities/remote",
+                              "runtime/capabilities/remote/fs",
+                              "runtime/capabilities/remote/fetch",
+                              "runtime/capabilities/remote/process",
+                              "runtime/capabilities/remote/tcp",
+                              "runtime/capabilities/remote/http"
+                            ]
+                          },
+                          "runtime/capabilities/browser"
+                        ]
+                      },
+                      "runtime/examples"
+                    ]
+                  },
+                  "identity"
+                ]
+              },
+              {
+                "group": "更多",
+                "pages": [
+                  "organization",
+                  "account",
+                  {
+                    "group": "套餐与账单",
+                    "pages": [
+                      "plans",
+                      "billing",
+                      "usage"
+                    ]
+                  },
+                  "contact"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "API & SDK",
+            "groups": [
+              {
+                "group": "开始使用",
+                "pages": [
+                  "api",
+                  "api/reference",
+                  "api/sdks"
+                ]
+              },
+              {
+                "group": "SDKs",
+                "pages": [
+                  {
+                    "group": "Python SDK",
+                    "pages": [
+                      "python-sdk",
+                      "python-sdk/quickstart",
+                      "python-sdk/capabilities",
+                      "python-sdk/examples"
+                    ]
+                  },
+                  {
+                    "group": "Node.js SDK",
+                    "pages": [
+                      "nodejs-sdk",
+                      "nodejs-sdk/quickstart",
+                      "nodejs-sdk/capabilities",
+                      "nodejs-sdk/examples"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "Browser 接口",
+                "pages": [
+                  "api/sessions",
+                  "api/contexts",
+                  "api/downloads",
+                  "api/extensions"
+                ]
+              },
+              {
+                "group": "平台接口",
+                "pages": [
+                  {
+                    "group": "Browser Agent",
+                    "pages": [
+                      "agent/reference",
+                      "agent/integration"
+                    ]
+                  },
+                  {
+                    "group": "Web Fetch",
+                    "pages": [
+                      "webfetch/reference/all-in-one-extract",
+                      "webfetch/reference/dump-dom",
+                      "webfetch/reference/common-errors"
+                    ]
+                  },
+                  {
+                    "group": "Runtime",
+                    "pages": [
+                      "runtime/capabilities",
+                      "runtime/capabilities/fetch",
+                      "runtime/capabilities/env",
+                      {
+                        "group": "lexmount:storage",
+                        "pages": [
+                          "runtime/capabilities/storage",
+                          "runtime/capabilities/storage/indexeddb",
+                          "runtime/capabilities/storage/object-storage",
+                          "runtime/capabilities/storage/kv-storage"
+                        ]
+                      },
+                      {
+                        "group": "lexmount:remote",
+                        "pages": [
+                          "runtime/capabilities/remote",
+                          "runtime/capabilities/remote/fs",
+                          "runtime/capabilities/remote/fetch",
+                          "runtime/capabilities/remote/process",
+                          "runtime/capabilities/remote/tcp",
+                          "runtime/capabilities/remote/http"
+                        ]
+                      },
+                      "runtime/capabilities/browser"
+                    ]
+                  },
+                  "usage"
+                ]
+              }
+            ]
+          }
+        ],
+        "default": true
+      },
+      {
+        "language": "en",
+        "tabs": [
+          {
+            "tab": "Docs",
+            "groups": [
+              {
+                "group": "Welcome",
+                "pages": [
+                  "en/overview",
+                  {
+                    "group": "Quick start",
+                    "pages": [
+                      "en/cli-mcp",
+                      "en/agent/quickstart",
+                      "en/guides/playwright",
+                      "en/guides/puppeteer"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "Platform",
+                "pages": [
+                  {
+                    "group": "Browsers",
+                    "pages": [
+                      "en/guides/browser-modes",
+                      "en/guides/session-lifecycle",
+                      "en/guides/contexts",
+                      "en/guides/live",
+                      {
+                        "group": "Reference",
+                        "pages": [
+                          {
+                            "group": "Python SDK",
+                            "pages": [
+                              "en/python-sdk",
+                              "en/python-sdk/quickstart",
+                              "en/python-sdk/capabilities",
+                              "en/python-sdk/examples"
+                            ]
+                          },
+                          {
+                            "group": "Node.js SDK",
+                            "pages": [
+                              "en/nodejs-sdk",
+                              "en/nodejs-sdk/quickstart",
+                              "en/nodejs-sdk/capabilities",
+                              "en/nodejs-sdk/examples"
+                            ]
+                          },
+                          "en/guides/browser-cli"
+                        ]
+                      },
+                      "en/guides/troubleshooting",
+                      {
+                        "group": "Examples",
+                        "pages": [
+                          "en/guides/interact",
+                          "en/guides/extract-content",
+                          "en/guides/proxy",
+                          "en/guides/credentials-and-profiles",
+                          "en/guides/downloads"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "group": "Web Fetch",
+                    "pages": [
+                      "en/webfetch",
+                      "en/webfetch/quickstart",
+                      {
+                        "group": "API Reference",
+                        "pages": [
+                          "en/webfetch/reference/all-in-one-extract",
+                          "en/webfetch/reference/dump-dom"
+                        ]
+                      },
+                      "en/webfetch/reference/common-errors"
+                    ]
+                  },
+                  {
+                    "group": "Browser Agent",
+                    "pages": [
+                      "en/agent",
+                      "en/agent/integration",
+                      "en/agent/instructions",
+                      "en/agent/examples",
+                      "en/agent/runs",
+                      "en/guides/browser-agent-takeover",
+                      "en/agent/reference"
+                    ]
+                  },
+                  {
+                    "group": "Runtime",
+                    "pages": [
+                      "en/runtime",
+                      "en/runtime/quickstart",
+                      "en/runtime/cli",
+                      {
+                        "group": "API Reference",
+                        "pages": [
+                          "en/runtime/capabilities",
+                          "en/runtime/capabilities/fetch",
+                          "en/runtime/capabilities/env",
+                          {
+                            "group": "lexmount:storage",
+                            "pages": [
+                              "en/runtime/capabilities/storage",
+                              "en/runtime/capabilities/storage/indexeddb",
+                              "en/runtime/capabilities/storage/object-storage",
+                              "en/runtime/capabilities/storage/kv-storage"
+                            ]
+                          },
+                          {
+                            "group": "lexmount:remote",
+                            "pages": [
+                              "en/runtime/capabilities/remote",
+                              "en/runtime/capabilities/remote/fs",
+                              "en/runtime/capabilities/remote/fetch",
+                              "en/runtime/capabilities/remote/process",
+                              "en/runtime/capabilities/remote/tcp",
+                              "en/runtime/capabilities/remote/http"
+                            ]
+                          },
+                          "en/runtime/capabilities/browser"
+                        ]
+                      },
+                      "en/runtime/examples"
+                    ]
+                  },
+                  "en/identity"
+                ]
+              },
+              {
+                "group": "More",
+                "pages": [
+                  "en/organization",
+                  "en/account",
+                  {
+                    "group": "Plans and billing",
+                    "pages": [
+                      "en/plans",
+                      "en/billing",
+                      "en/usage"
+                    ]
+                  },
+                  "en/contact"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "API & SDK",
+            "groups": [
+              {
+                "group": "Get started",
+                "pages": [
+                  "en/api",
+                  "en/api/reference",
+                  "en/api/sdks"
+                ]
+              },
+              {
+                "group": "SDKs",
+                "pages": [
+                  {
+                    "group": "Python SDK",
+                    "pages": [
+                      "en/python-sdk",
+                      "en/python-sdk/quickstart",
+                      "en/python-sdk/capabilities",
+                      "en/python-sdk/examples"
+                    ]
+                  },
+                  {
+                    "group": "Node.js SDK",
+                    "pages": [
+                      "en/nodejs-sdk",
+                      "en/nodejs-sdk/quickstart",
+                      "en/nodejs-sdk/capabilities",
+                      "en/nodejs-sdk/examples"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "Browser reference",
+                "pages": [
+                  "en/api/sessions",
+                  "en/api/contexts",
+                  "en/api/downloads",
+                  "en/api/extensions"
+                ]
+              },
+              {
+                "group": "Platform APIs",
+                "pages": [
+                  {
+                    "group": "Browser Agent",
+                    "pages": [
+                      "en/agent/reference",
+                      "en/agent/integration"
+                    ]
+                  },
+                  {
+                    "group": "Web Fetch",
+                    "pages": [
+                      "en/webfetch/reference/all-in-one-extract",
+                      "en/webfetch/reference/dump-dom",
+                      "en/webfetch/reference/common-errors"
+                    ]
+                  },
+                  {
+                    "group": "Runtime",
+                    "pages": [
+                      "en/runtime/capabilities",
+                      "en/runtime/capabilities/fetch",
+                      "en/runtime/capabilities/env",
+                      {
+                        "group": "lexmount:storage",
+                        "pages": [
+                          "en/runtime/capabilities/storage",
+                          "en/runtime/capabilities/storage/indexeddb",
+                          "en/runtime/capabilities/storage/object-storage",
+                          "en/runtime/capabilities/storage/kv-storage"
+                        ]
+                      },
+                      {
+                        "group": "lexmount:remote",
+                        "pages": [
+                          "en/runtime/capabilities/remote",
+                          "en/runtime/capabilities/remote/fs",
+                          "en/runtime/capabilities/remote/fetch",
+                          "en/runtime/capabilities/remote/process",
+                          "en/runtime/capabilities/remote/tcp",
+                          "en/runtime/capabilities/remote/http"
+                        ]
+                      },
+                      "en/runtime/capabilities/browser"
+                    ]
+                  },
+                  "en/usage"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

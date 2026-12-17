@@ -1,0 +1,21 @@
+---
+title: "Browser Agent Overview"
+description: "Cloud Browser Agent takes a task goal, browses websites, performs interactions, and returns a result. Start tasks through the Dashboard, API, or SDK without maintaining click-by-click scripts or deploying your own agent loop."
+sidebarTitle: "Overview"
+---
+
+The underlying CAE protocol gives the Agent page content, available actions, and observed changes to guide its next step.
+
+| Concept | Purpose |
+| --- | --- |
+| Agent | Saves reusable instructions, a default starting URL, and an optional output schema. |
+| Run | One task execution with its own input, state, actions, and result. |
+| Action | A recorded step that helps you follow a Run’s progress. |
+
+![Saved Agent, Run, browser work, human assistance and output](/images/docs/agent-flow.png)
+
+## 1. When to save an Agent {#1-when-to-save-an-agent}
+
+Save an Agent for recurring work: keep reusable rules in its instruction and put changing requirements in the Run query. For a one-off task, create a Run without agent_id; the standard Agent works from your query.
+
+Cloud Browser Agent executes tasks for you on Lexmount. [Browser CLI](/guides/browser-cli) and skills connect browser capabilities to an agent you operate yourself.

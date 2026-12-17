@@ -1,0 +1,90 @@
+---
+title: host.fs
+description: Read and write client files, inspect metadata, and traverse directories.
+sidebarTitle: "host.fs"
+---
+
+<span id="fs" />
+
+The filesystem interface reads and writes files, inspects metadata, and traverses directories on the selected client.
+
+Here, `host` is a selected `RemoteHost`; see [host discovery](/runtime/capabilities/remote#hosts) to obtain one. The [module overview](/runtime/capabilities/remote#permissions) covers permissions and shared errors.
+
+Paths use the client's native syntax; relative paths start at its startup directory. All methods require `fs.enabled`. Writing, creating, and deleting additionally require `fs.allow_write`; see [permissions](/runtime/capabilities/remote#permissions).
+
+## 1. host.fs.readFile(path) {#read-file}
+
+**Function:** reads the complete original bytes of a file.
+
+**Parameters:** required `path: string`, the file path.
+
+**Return value:** `Promise<Uint8Array>`. The complete file requires corresponding JavaScript memory.
+
+## 2. host.fs.readTextFile(path) {#read-text-file}
+
+**Function:** reads a complete file and decodes UTF-8, replacing malformed sequences.
+
+**Parameters:** required `path: string`, the file path.
+
+**Return value:** `Promise<string>`.
+
+## 3. host.fs.readDir(path) {#read-dir}
+
+**Function:** reads directory entries on demand.
+
+**Parameters:** required `path: string`, the directory path.
+
+**Return value:** `AsyncIterableIterator<DirEntry>`, rather than a promise. Each entry has `name: string` and boolean fields `isFile`, `isDirectory`, and `isSymlink`. The first `next()` opens the directory; exhaustion, `return()`, or `break` releases its cursor.
+
+## 4. host.fs.stat(path) {#stat}
+
+**Function:** reads file or directory information, following permitted symbolic links.
+
+**Parameters:** required `path: string`.
+
+**Return value:** `Promise<FileInfo>`, containing:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `isFile`, `isDirectory`, `isSymlink` | `boolean` | File type information |
+| `size` | `number` | Size in bytes |
+| `mtime`, `atime`, `birthtime` | `Date` / `null` | Modification, access, and creation times; null when unavailable |
+
+## 5. host.fs.writeFile(path, data, options?) {#write-file}
+
+**Function:** writes bytes to a file. Chunks take effect immediately; a later failure does not roll back completed writes.
+
+**Parameters:** required `path: string` and `data: Uint8Array`; optional `options?: WriteOptions` below. Parent directories are not created automatically.
+
+| Field | Type | Default and description |
+| --- | --- | --- |
+| `create` | `boolean` | `true`; false requires an existing file |
+| `append` | `boolean` | `false`; truncates by default, or appends when true |
+
+**Return value:** `Promise<void>`.
+
+## 6. host.fs.writeTextFile(path, data, options?) {#write-text-file}
+
+**Function:** encodes a string as UTF-8 and writes it to a file.
+
+**Parameters:** required `path: string` and `data: string`; `options?: WriteOptions` as for `writeFile()`.
+
+**Return value:** `Promise<void>`, with the same write and failure behavior as `writeFile()`.
+
+## 7. host.fs.mkdir(path, options?) {#mkdir}
+
+**Function:** creates a directory.
+
+**Parameters:** required `path: string`; `options?: { recursive?: boolean }`, default `recursive: false`. True creates missing parent directories.
+
+**Return value:** `Promise<void>`.
+
+## 8. host.fs.remove(path, options?) {#remove}
+
+**Function:** deletes a file or directory.
+
+**Parameters:** required `path: string`; `options?: { recursive?: boolean }`, default `recursive: false`. Deleting a nonempty directory requires recursion.
+
+**Return value:** `Promise<void>`.
+
+See <a href="/vendor/jsd/remote.d.ts" download="remote.d.ts">remote.d.ts</a> for type declarations.

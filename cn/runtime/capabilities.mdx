@@ -1,0 +1,39 @@
+---
+title: 概览
+description: JavaScript 运行时提供的 Web API 与 lexmount 内置模块。
+sidebarTitle: "概览"
+---
+
+运行时在云端执行 JavaScript，并提供 Fetch、Request、Response、Headers、Streams 等 Web 平台接口。代码按 ES module 执行，支持顶层 `await`；可以直接使用全局 Web API，也可以导入内置模块，完成网络请求、数据处理和自动化任务。
+
+`lexmount:` 内置模块扩展了运行时的能力，用于读取实例配置、持久保存数据、调用远程客户端和操作云浏览器。各模块的接口、参数和返回值见下列参考页面：
+
+- [fetch](/runtime/capabilities/fetch)：从云端发送 HTTP 请求、读取响应，并通过 `export default { fetch }` [创建 HTTP 服务](/runtime/capabilities/fetch#http-service)。
+- <span id="env" />[lexmount:env](/runtime/capabilities/env)：读取本次执行的只读环境变量。
+- <span id="storage" />[lexmount:storage](/runtime/capabilities/storage)：通过 <span id="indexeddb" />[IndexedDB](/runtime/capabilities/storage/indexeddb)、<span id="object-storage" />[对象存储](/runtime/capabilities/storage/object-storage)和 <span id="kv-storage" />[KV 存储](/runtime/capabilities/storage/kv-storage)跨执行保存数据。
+- <span id="remote" />[lexmount:remote](/runtime/capabilities/remote)：使用客户端的文件、进程、HTTP 和 TCP 能力，并按需配置<span id="permissions" />[客户端权限](/runtime/capabilities/remote#permissions)。
+- <span id="browser" />[lexmount:browser](/runtime/capabilities/browser)：管理云浏览器会话，导航、交互、截图和导出 PDF。
+
+运行时还提供 URL、编码、定时器、WebCrypto、WebSocket 等全局 API。模块支持范围与执行生命周期见[运行环境](#environment)，组合用法见[完整示例](/runtime/examples)。
+
+<span id="types" />
+
+本地开发可使用 <a href="/vendor/jsd/jsd.d.ts" download="jsd.d.ts">jsd.d.ts</a>、<a href="/vendor/jsd/remote.d.ts" download="remote.d.ts">remote.d.ts</a>、<a href="/vendor/jsd/browser.d.ts" download="browser.d.ts">browser.d.ts</a>、<a href="/vendor/jsd/env.d.ts" download="env.d.ts">env.d.ts</a>、<a href="/vendor/jsd/binary.d.ts" download="binary.d.ts">binary.d.ts</a> 和 <a href="/vendor/jsd/storage.d.ts" download="storage.d.ts">storage.d.ts</a>。将六份声明放在同一目录并引用 `jsd.d.ts`；类型补全不会启用 TypeScript 提交或增加运行时支持的 API。
+
+## 一、运行环境 {#environment}
+
+任务代码按 ES module 执行，支持顶层 `await`、动态 `import()` 和本地 JS/MJS 模块。不提供 CommonJS、Node.js 内置模块、`node_modules` 解析或业务 TypeScript/JSX 转译；编辑器的类型补全不代表可以直接提交 TypeScript。
+
+| 能力 | 可用接口 |
+| --- | --- |
+| 请求与响应 | `fetch`、`Request`、`Response`、`Headers`、`FormData`、`Blob`、`File` |
+| URL | `URL`、`URLSearchParams`、`URLPattern` |
+| 编码与流 | `TextEncoder`、`TextDecoder`、`ReadableStream`、`WritableStream`、`TransformStream`、`CompressionStream` |
+| 异步与取消 | `setTimeout`、`setInterval`、`queueMicrotask`、`AbortController`、`AbortSignal` |
+| 其他 Web API | `crypto` / WebCrypto、WebSocket 客户端、`structuredClone`、`atob` / `btoa`、事件基础类型 |
+| 日志与参数 | `console.log/info/warn/error/debug`；任务模式下 `jsd.args` 为空数组 |
+| 内置模块 | `lexmount:env`、`lexmount:storage`、`lexmount:remote`、`lexmount:browser` |
+
+全局 fetch 的 HTTP(S) 请求仅允许公网目标；从客户端访问本机或内网服务时使用 host.fetch。方法、参数和返回值见[接口参考](/runtime/capabilities)。
+
+所有活动资源结束后任务完成。HTTP 服务、定时器和网络任务可保持执行活动，孤立且未被等待的 Promise 不会独立保持任务存活。每次重新运行使用新的 JavaScript 环境，不保留上一轮的全局变量；需持久保留的数据应写入已关联的存储资源。
