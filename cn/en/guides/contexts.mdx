@@ -6,7 +6,7 @@ sidebarTitle: "Persistent contexts"
 
 A Context stores browser profile state across Chromium sessions. A browser session is one running instance; its lifetime is shorter than the Context's. Use a dedicated Context for each account or isolated workflow.
 
-## 1. Safe reuse sequence {#safe-reuse-sequence}
+## 1\. Safe reuse sequence {#safe-reuse-sequence}
 
 1. Create a Context or select an existing one with the [Node.js](/en/nodejs-sdk/quickstart) or [Python SDK](/en/python-sdk/quickstart).
 2. Start a Chromium session with the Context ID and explicit access mode.
@@ -25,13 +25,13 @@ const session = await client.sessions.create({
 
 Set LEXMOUNT_CONTEXT_ID to an authorized Context in the same service/project. The snippet only creates a session; always apply the cleanup from [session lifecycle](/en/guides/session-lifecycle).
 
-## 2. Locks and persistence {#locks-and-persistence}
+## 2\. Locks and persistence {#locks-and-persistence}
 
 Treat lock conflicts as a signal to inspect the owning session. Do not force-release a live writer just to make a retry succeed. Reusing a Context is not a guarantee that the target website's login remains valid: cookies can expire and the site may require reauthentication. Read-only access is not a way to persist new login changes.
 
 Use the maintained context-basic, context-modes, and context-lock-handling scripts in the Node examples. Context features described here target Chromium; do not apply them to Moli without an explicit supported contract.
 
-## 3. Manage Profiles in the Dashboard {#console-contexts}
+## 3\. Manage Profiles in the Dashboard {#console-contexts}
 
 The Dashboard calls persistent browser Contexts Profiles. Profile IDs and SDK/API context fields still refer to the same resource.
 
@@ -45,7 +45,7 @@ You can still select a Profile when creating a Chromium session in Sessions. Che
 
 [Open Profiles in Dashboard](https://browser.lexmount.cn/en/settings/profiles) · [Legacy contexts](https://browser.lexmount.cn/en/settings/contexts)
 
-## 4. What is context persistence? {#4-what-is-context-persistence}
+## 4\. What is context persistence? {#4-what-is-context-persistence}
 
 A Context is reusable browser state that can outlive a Session. Mounting a Context read-write lets website sign-in state, cookies, and browser storage be written back and reused by later Sessions. It is useful for authenticated or multi-step workflows.
 

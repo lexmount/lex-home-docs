@@ -1,0 +1,186 @@
+## 一、版本和能力 {#versions}
+
+| 接口 | 能力 |
+| --- | --- |
+| Python · `lexmount==0.12.0` | 管理 Agent，创建和控制 v1、v2 运行。 |
+| Node.js · `lexmount@0.12.0` | 通过 `client.browserAgent.v2.runs` 控制 v2 运行。 |
+| HTTP | Agent 资源使用 `/v1/browser-agent`，v2 运行使用 `/v2/browser-agent`。 |
+
+用 Node.js 的 `client.browserAgent.agents` 或 Python 的 `client.browser_agent.agents` 管理已保存的智能体。运行入口为 `client.browserAgent.v2.runs` 或 `client.browser_agent.v2.runs`。默认读取 `receipt.id`，只有开启 `withResponse` 或 `with_response` 时才读 `receipt.data.id`。v2 使用 `get` 轮询。
+
+[用 Node.js 读取 v2 运行](/agent/integration#read-v2)
+
+## 二、SDK 客户端配置 {#client}
+
+| Python / Node.js | 来源 | 含义 |
+| --- | --- | --- |
+| `api_key` / `apiKey` | `LEXMOUNT_API_KEY` | 当前项目的 API Key。 |
+| `project_id` / `projectId` | `LEXMOUNT_PROJECT_ID` | 与密钥匹配的项目 ID。 |
+| `base_url` / `baseURL` | `LEXMOUNT_BASE_URL` | 示例显式读取 API 站点地址，不含路径。 |
+
+### （1）路由和方法 {#methods}
+
+| HTTP | Node.js | Python |
+| --- | --- | --- |
+| `POST /v2/browser-agent/runs` | `create` | `create` |
+| `GET /v2/browser-agent/runs/{id}` | `get` | `get` |
+| `POST …/{id}/pause` | `pause` | `pause` |
+| `POST …/{id}/resume` | `resume` | `resume` |
+| `POST …/{id}/cancel` | `cancel` | `cancel` |
+| `POST …/{id}/interventions/{intervention_id}/complete` | `completeIntervention` | `complete_intervention` |
+
+<span id="saved-agents" />
+
+| HTTP | Python | Node.js |
+| --- | --- | --- |
+| `POST /v1/browser-agent/agents` | `agents.create(...)` | `agents.create(params)` |
+| `GET /v1/browser-agent/agents` | `agents.list(page=1, limit=20)` | `agents.list({page: 1, limit: 20})` |
+| `GET /v1/browser-agent/agents/{id}` | `agents.get(id)` | `agents.get(id)` |
+| `PATCH /v1/browser-agent/agents/{id}` | `agents.update(id, revision=revision, ...)` | `agents.update(id, {revision, ...changes})` |
+| `DELETE /v1/browser-agent/agents/{id}` | `agents.delete(id)` | `agents.delete(id)` |
+
+### （2）Agent 创建参数 {#agent-input}
+
+用 `name` 为智能体命名，在 `instruction` 中保存稳定的任务规则。`start_url` 为完整的 HTTP(S) 地址，不带凭证或片段。`output_schema` 可省略，使用时根类型为 `object`，最多 16 KiB。更新时带上刚读取的 `revision`。出现版本冲突时先重新读取，避免覆盖他人修改。
+
+| 字段 | 说明 |
+| --- | --- |
+| `name` | 1–100 个字符。 |
+| `instruction` | 1–6,000 个字符，描述可复用的任务规则。 |
+| `start_url` | 可选，最长 2,048 个字符。 |
+| `output_schema` | 可选，用于约束结构化输出。 |
+
+### （3）Agent 响应 {#agent-response}
+
+| 字段 | 说明 |
+| --- | --- |
+| `id`, `revision` | 资源 ID 和当前修订号。 |
+| `name`, `instruction` | 已保存的名称和任务指令。 |
+| `start_url`, `output_schema` | 可选的起始地址和输出结构。 |
+| `created_at`, `updated_at` | 创建与最近更新的时间。 |
+
+### （4）v2 运行创建参数 {#run-parameters}
+
+| 字段 | 用法 |
+| --- | --- |
+| `agent_id` | 已保存的 Agent ID。未指定时必须提供 `query`。 |
+| `query`、`start_url` | 查询为 1–8000 个字符，本次入口优先于智能体的默认地址。 |
+| `context_id` | 可选的持久化上下文，复用前先释放其他会话。 |
+| `human_intervention_enabled` | 允许智能体发起人工协助。 |
+| `metadata` | 业务关联标识，如工单号。避免填写个人信息或密钥。 |
+| `images` | SDK 可选参数，按顺序传本地 PNG、JPEG、GIF 或 WebP 图片路径，最多 20 张，每张不超过 5 MiB。需要服务端支持。 |
+
+HTTP 有图片时用 multipart 表单，`request` 字段传 JSON，每张图片按顺序重复一个 `files` 字段。不要把本地路径放进 HTTP JSON。
+
+### （5）运行创建回执 {#receipt}
+
+| 字段 | 说明 |
+| --- | --- |
+| `id` | 保存运行编号，用于后续查询和控制。 |
+| `status` | 创建时的状态。 |
+| `created_at` | 创建时间。 |
+
+### （6）获取 v2 运行响应 {#read-the-response}
+
+创建返回 201，保存 `data.id`。暂停、恢复、完成协助和取消返回 202，仅表示请求已接收。继续查询同一个 Run，直到状态改变。v2 不提供 `wait` 和 `list`，需要在应用中保存运行编号。
+
+| 字段 | 处理建议 |
+| --- | --- |
+| `created_request_id` | 保留创建时的请求编号。每次查询还有独立的 `request_id`。 |
+| `agent_id`、`agent_revision` | 标识本次使用的智能体及版本。一次性任务可以为空。 |
+| `actions`、`output` | 按 `seq` 查看过程。只在 `succeeded` 时按预期结构校验结果，失败也可能有部分输出。 |
+| `pause`、`intervention` | 根据[当前状态](/agent/runs)使用对应 ID。两者不能互换。 |
+| `usage` | `credits` 为空时表示暂不可用。`duration_ms` 是任务时长，不能换算为 Credit。 |
+| `error` | 保留 `code`、`message` 和 `details`。反馈时附 Run ID 与请求编号，移除密钥、预览和协助链接。 |
+
+| 字段 | 说明 |
+| --- | --- |
+| `status`, `message`, `stop_reason` | 状态、进度说明和结束原因。 |
+| `context_id`, `context_source` | 实际使用的上下文及来源，可能来自 Agent、本次请求或默认配置。 |
+| `session_id`, `preview_url`, `replay_url` | 会话、预览和回放地址可能为空，不要公开链接。 |
+| `started_at`, `finished_at` | 开始和结束时间。对应事件发生前可为空。 |
+
+### （7）动作对象 {#action}
+
+| 字段 | 说明 |
+| --- | --- |
+| `seq`, `actor` | 动作顺序和执行方（`agent`、`human`、`system`）。 |
+| `type`, `text`, `status` | 动作类型、说明和状态。 |
+| `result`, `error` | 动作结果或错误，均可为空。 |
+
+### （8）暂停对象 {#pause}
+
+| 字段 | 说明 |
+| --- | --- |
+| `id` | 恢复时传入当前 `pause.id`。 |
+| `requested_at`, `paused_at`, `expires_at` | 请求时间、生效时间和过期时间。 |
+
+### （9）人工协助对象 {#intervention}
+
+| 字段 | 说明 |
+| --- | --- |
+| `id`, `reason` | 协助编号和原因。 |
+| `summary`, `instructions` | 显示给操作人员的摘要和步骤。 |
+| `response_required`, `url` | 是否需要文字回复，以及可用时的协助链接。 |
+| `created_at`, `expires_at` | 协助的有效时间范围。 |
+
+### （10）用量对象 {#usage}
+
+| 字段 | 说明 |
+| --- | --- |
+| `credits` | 本次消耗，空值表示暂不可用。 |
+| `duration_ms` | 运行耗时，单位为毫秒。 |
+
+### （11）运行错误对象 {#run-error}
+
+| 字段 | 说明 |
+| --- | --- |
+| `code` | 程序分支判断依据。 |
+| `message` | 供人阅读的说明。 |
+| `details` | 错误上下文，分享前脱敏。 |
+
+### （12）更新、分页和协助完成 {#update}
+
+更新 Agent 时传 `revision` 和需修改的字段。列表接收 `page`、`limit`，返回 `items` 和 `total`。提交协助结果时，`outcome` 取 `resolved` 或 `unresolved`。若要求回复，附上 `response`。[完整示例](/guides/browser-agent-takeover)。
+
+### （13）v1 运行参数与版本差异 {#v1}
+
+v1 使用 `/v1/browser-agent/runs`。创建可传 `agent_id`、`query`、`start_url`、`variables` 和 `metadata`。切换到 v2 时移除 `variables`，通过 `get` 查询状态，使用 v2 的暂停、恢复和人工协助方法。
+
+### （14）SDK 请求选项 {#options}
+
+| 字段 | 说明 |
+| --- | --- |
+| `with_response` / `withResponse` | 默认关闭。开启后从 `data` 读取资源。 |
+| `request_timeout` / `requestTimeoutMs` | 单次请求超时。Python 用秒，Node.js 用毫秒。 |
+| `max_retries` / `maxRetries` | 控制重试次数，更新 Agent 时不传。 |
+| `idempotency_key` / `idempotencyKey` | 同一次创建请求重试时须复用该值。 |
+
+### （15）运行状态 {#states}
+
+| 字段 | 说明 |
+| --- | --- |
+| `queued`, `running` | 排队或执行中，继续轮询。 |
+| `pausing`, `cancelling` | 等待请求生效。 |
+| `paused`, `waiting_for_human` | 分别处理暂停与人工协助。 |
+| `succeeded`, `failed`, `timed_out`, `cancelled` | 终态，停止轮询。 |
+
+### （16）响应与错误 {#responses}
+
+403 时核对项目权限。409 时重新查询，使用当前的暂停或协助 ID。触发限流后退避重试。保留请求编号以便排查。[查看 SDK 示例](/agent/integration)。
+
+## 三、处理任务错误 {#task-errors}
+
+查询成功只表示拿到了运行状态。如果状态是 `failed` 或 `timed_out`，请检查 `error`、`stop_reason` 和最后一次动作。不要把部分输出当成完整结果。
+
+## 四、可靠请求 {#errors-and-retries}
+
+400 或 422 时检查请求和输出结构，401 时检查凭据。网络超时后如已拿到编号，继续查询原任务。创建结果未知时，使用预先保存的相同请求体和幂等键重试。关闭客户端不会取消远程任务。
+
+## 五、用量和支持 {#support}
+
+在[用量 API & SDK](/usage)核对项目用量。联系支持时提供运行编号、请求编号和时间，移除凭据和临时链接。
+
+## 六、能力说明 {#capabilities}
+
+通过 `get` 读取动作和输出。图片上传、人工协助与会话回放的实际可用性取决于服务端和项目配置。

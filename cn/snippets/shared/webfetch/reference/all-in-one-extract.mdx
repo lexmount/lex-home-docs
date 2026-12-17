@@ -1,0 +1,199 @@
+`POST /v1/extract`
+
+当你希望一次请求完成页面抓取并直接拿到结构化结果时，使用这个接口。
+
+## 一、身份验证 {#authentication}
+
+- 外部调用时，请求需要同时带 `X-API-Key` 和 `X-Project-Id`
+- 在「[项目密钥](https://browser.lexmount.cn/settings/api-keys)」获取 API Key，在「设置 → 项目 → [项目详情](/organization#project-id)」查看同一项目的 Project ID。
+- 中国站使用 `https://api.lexmount.cn`，API Key 和 Project ID 须属于同一项目
+
+## 二、请求正文 {#request-body}
+
+```json
+{
+  "extract": {
+    "url": "https://example.com"
+  }
+}
+```
+
+## 三、字段 {#fields}
+
+| 字段 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `extract` | object | 是 | 主要提取请求 |
+| `extract.url` | string | 否 | 目标页面 URL |
+| `extract.dom_id` | string | 否 | 现有的 DOM 快照 ID |
+| `trace.include_steps` | bool | 否 | 传 `true` 时返回流程步骤 |
+| `trace.include_raw_dom` | bool | 否 | 设为 `true` 时返回原始 DOM |
+
+规则：
+
+- `extract.url` 和 `extract.dom_id` 至少传一个
+- 需要排查链路时再显式传 `trace.include_steps=true`
+
+## 四、提取选项 {#extraction-options}
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `extract.options.engine_preference` | string | 默认 `auto`，引擎值参见 [Dump DOM](/webfetch/reference/dump-dom#engines) |
+| `extract.options.user_agent` | string | 可选的 User-Agent |
+
+```json
+{
+  "extract": {
+    "url": "https://example.com",
+    "options": {
+      "engine_preference": "chrome_cdp",
+      "user_agent": "MyFetcher/1.0"
+    }
+  },
+  "trace": { "include_steps": true }
+}
+```
+
+`extract.dom_id` 存在时复用快照，不重新抓取 URL。建议只传返回的 `dom_id`，避免混入不相关 URL；更换引擎不能重新渲染已有快照，需要重新按 URL 抓取。
+
+当前 `/v1/extract` 使用服务端控制的 30 秒提取时限；`extract.options.timeout_ms` 不会覆盖它，旧 `workflow` 字段也不会调整时限。公共网关另有超时限制。`filter_scripts_styles` 的清理行为属于 Dump DOM，不是本接口的输出开关。`template_id` 已不支持，模板自动匹配；不要依赖内部模板调试或强制生成字段。未知 JSON 字段会被拒绝。
+
+## 五、最小示例 {#minimal-example}
+
+```bash
+API_KEY='<your-api-key>'
+PROJECT_ID='<your-project-id>'
+
+curl -sS -X POST https://api.lexmount.cn/v1/extract \
+  -H 'Content-Type: application/json' \
+  -H "X-API-Key: $API_KEY" \
+  -H "X-Project-Id: $PROJECT_ID" \
+  -d '{"extract":{"url":"https://example.com"}}'
+```
+
+## 六、响应形状 {#response-shape}
+
+顶级响应字段：
+
+| 字段 | 说明 |
+| --- | --- |
+| `request_id` | 请求关联 ID；同一个值也会出现在响应头 `X-Request-ID` |
+| `result` | 成功时的结构化提取结果 |
+| `metadata` | 附加元信息，例如 `dom_id`、`server_elapsed_ms` |
+| `error` | 失败时的错误对象 |
+| `trace` | 调试链路步骤；仅在 `include_steps=true` 时返回 |
+| `raw_dom` | 原始 DOM 内容；仅在 `include_raw_dom=true` 时返回 |
+
+当你需要反馈问题、或者把客户端响应和服务端请求日志关联起来时，请保留 `request_id`。
+
+`result` 中最常用的字段包括：
+
+- `url`
+- `final_url`
+- `status_code`
+- `title`
+- `description`
+- `main_text`
+- `publish_time`
+- `author`
+- `language`
+- `links`
+- `images`
+- `engine`
+- `dom_id`
+
+## 七、重用已有的 `dom_id` {#reuse-an-existing-dom_id}
+
+```bash
+curl -sS -X POST https://api.lexmount.cn/v1/extract \
+  -H 'Content-Type: application/json' \
+  -H "X-API-Key: $API_KEY" \
+  -H "X-Project-Id: $PROJECT_ID" \
+  -d '{
+    "extract": {
+      "dom_id": "123"
+    }
+  }'
+```
+
+<a id="disable-trace" />
+
+## 八、启用 Trace {#enable-trace}
+
+`POST /v1/extract` 默认不返回 `trace`。
+
+如果你需要查看抽取链路步骤，可以显式打开：
+
+```bash
+curl -sS -X POST https://api.lexmount.cn/v1/extract \
+  -H 'Content-Type: application/json' \
+  -H "X-API-Key: $API_KEY" \
+  -H "X-Project-Id: $PROJECT_ID" \
+  -d '{
+    "extract": {
+      "url": "https://example.com"
+    },
+    "trace": {
+      "include_steps": true
+    }
+  }'
+```
+
+## 九、返回原始 DOM {#return-raw-dom}
+
+`raw_dom` 默认不会返回。
+
+只有在你确实需要把抓取到的 DOM 一并放进响应里时，才建议开启：
+
+```bash
+curl -sS -X POST https://api.lexmount.cn/v1/extract \
+  -H 'Content-Type: application/json' \
+  -H "X-API-Key: $API_KEY" \
+  -H "X-Project-Id: $PROJECT_ID" \
+  -d '{
+    "extract": {
+      "url": "https://example.com"
+    },
+    "trace": {
+      "include_raw_dom": true
+    }
+  }'
+```
+
+- `raw_dom` 可能非常大，不适合常规线上调用
+
+## 十、调试模式 {#debug-mode}
+
+如果既要看流程步骤，也要看原始 DOM，再同时打开两个字段：
+
+```bash
+curl -sS -X POST https://api.lexmount.cn/v1/extract \
+  -H 'Content-Type: application/json' \
+  -H "X-API-Key: $API_KEY" \
+  -H "X-Project-Id: $PROJECT_ID" \
+  -d '{
+    "extract": {
+      "url": "https://example.com"
+    },
+    "trace": {
+      "include_steps": true,
+      "include_raw_dom": true
+    }
+  }'
+```
+
+- `trace` 会显著增大响应体
+- `raw_dom` 可能非常大，不适合常规线上调用
+
+常见故障的处理方法请参见[常见错误](/webfetch/reference/common-errors)。
+
+## 十一、字段类型和可选输出 {#field-types-and-optional-output}
+
+- `result.status_code` 是目标页面状态，不是本次 API 的 HTTP 状态。
+- `result.fetched_at` 是时间字符串；`publish_time` 若有值也是时间字符串。
+- `links` 的元素是 `{ "text": "Example", "href": "https://example.com/" }`；`images` 的元素是 `{ "src": "https://example.com/image.png", "alt": "Example" }`。
+- `description`、`main_text`、`author`、`publish_time`、`language`、`links`、`images`、`debug` 和 `extra` 均可能省略。遍历数组前先处理字段缺失的情况。
+- `extra` 可能包含 Open Graph、JSON-LD、DOM 概要等页面信息，内容随页面和提取方式变化。
+- `metadata` 可能包含 `dom_id`、不透明的 `template_id` 和 `server_elapsed_ms`。不要把其中的模板标识当成可传回的选项。
+- 即使请求了 `raw_dom`，没有可用快照内容时仍可能省略它。`trace` 中的具体步骤也可能随处理路径变化。
+
+快照的复用范围和失效处理见 [Dump DOM](/webfetch/reference/dump-dom#snapshot-reuse)。

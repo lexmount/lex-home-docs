@@ -4,56 +4,6 @@ description: Build remote-browser workflows with the current Lexmount Node.js SD
 sidebarTitle: "Overview"
 ---
 
-Lexmount Node.js SDK is the typed JavaScript and TypeScript client for browser sessions, persistent contexts, extensions, stored downloads, regions, and CDP connections.
+import Article from '/snippets/shared/en/nodejs-sdk.mdx';
 
-## 1. Install {#install}
-
-```bash
-npm install lexmount@0.12.0
-```
-
-Node.js 18 or later is required. Install `playwright` separately when your application connects to a browser.
-
-## 2. Current browser names {#current-browser-names}
-
-| Product name | SDK/API value | Best for                                               |
-| ------------ | ------------- | ------------------------------------------------------ |
-| Chromium     | `normal`      | Full browser sessions, persistent contexts, and replay |
-| Moli         | `light`       | Lightweight agent browsing and content-oriented tasks  |
-
-Keep `normal` and `light` in code. The product UI displays them as Chromium and Moli.
-
-## 3. What the SDK covers {#what-the-sdk-covers}
-
-- Async session creation, status polling, list/get/close, targets, and stored downloads
-- Region catalog discovery and explicit region selection
-- Persistent context create/list/get/fork/delete and emergency force-release
-- Extension upload/list/get/delete and session mounting
-- Custom images, window size, custom or official proxy, and LightMount options
-- Structured errors, logging, CDP helpers, and integrated-auth callbacks
-- [Browser Agent](/en/nodejs-sdk/capabilities#browser-agent): create saved Agents, run tasks, inspect results, and cancel Runs (SDK 0.12.0).
-
-## 4. Configuration {#configuration}
-
-```bash
-export LEXMOUNT_API_KEY='<your-api-key>'
-export LEXMOUNT_PROJECT_ID='<your-project-id>'
-
-# Set the API base URL explicitly
-export LEXMOUNT_BASE_URL=https://api.lexmount.cn
-```
-
-Use `https://api.lexmount.cn` as the API base URL. Constructor options take precedence over environment variables. Never commit an API Key.
-
-## 5. Package and examples {#package-and-examples}
-
-- [Node.js SDK (npm)](https://www.npmjs.com/package/lexmount)
-- [Runnable Node.js quickstarts](https://github.com/lexmount/lexmount-js-sdk-quickstart)
-
-Continue with [Quick Start](/en/nodejs-sdk/quickstart), [Capabilities](/en/nodejs-sdk/capabilities), or [Examples](/en/nodejs-sdk/examples).
-
-- [SDK local proxy](/en/guides/local-proxy): reach internal sites through the SDK machine's network and DNS.
-
-## 6. Quota usage {#quota-usage}
-
-[Query current and historical quota usage](/en/usage), including authentication, response fields, and SDK examples. Requires a release with `client.usage` and an API-enabled deployment.
+<Article />

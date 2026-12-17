@@ -1,0 +1,93 @@
+## 1\. Authentication {#authentication}
+
+Send `X-API-Key` and `X-Project-Id` for the same project. Get the key from [Project keys](https://browser.lexmount.cn/en/settings/api-keys) and the ID from Settings → Project → [Project details](/en/organization#project-id). Use `https://api.lexmount.cn`.
+
+## 2\. HTTP Status Guide {#http-status-guide}
+
+| HTTP status | Meaning and next step |
+| --- | --- |
+| `400` | Missing Project ID, invalid JSON, unsupported fields/engine, or invalid snapshot ID; correct the request |
+| `401` | Missing or invalid API key; check credentials and regional endpoint |
+| `403` | Key/project mismatch, exhausted Web Fetch allowance, or regional restriction; inspect the body before retrying |
+| `413` | Request body exceeds a gateway limit; reduce the payload |
+| `422` | Template execution or extraction validation failed; inspect the captured page and trace |
+| `500` | Internal processing or snapshot storage failure; inspect the error code |
+| `502` | Target fetch or upstream connection failed; inspect target status and error stage |
+| `503` | A required service is unavailable; retry later with a bounded backoff |
+| `504` | Gateway/upstream timeout; raising a client timeout cannot extend a server deadline |
+
+The extraction service accepts JSON bodies up to 1 MiB and rejects unknown fields. Exceeding its own decoder limit may produce `400 invalid_request`; an earlier gateway can return `413`. Keep request bodies small and pass URLs or snapshot IDs rather than inline HTML.
+
+## 3\. Error Response Shapes {#error-response-shapes}
+
+Extraction-service failure:
+
+```json
+{
+  "request_id": "01964d0f-6abc-7f1b-9345-abcdef123456",
+  "error": {
+    "code": "http_status_not_ok",
+    "message": "unexpected status code: 419",
+    "stage": "fetch",
+    "upstream_status_code": 419
+  }
+}
+```
+
+`upstream_status_code` is included when a target response status caused the failure. `error.dom_id` or `metadata.dom_id`, when present, can identify the captured page for reuse.
+
+Gateway responses are not always the same shape. A project mismatch can return `{ "message": "projectID does not match consumer" }`; an upstream failure can return `{ "error": "setaria_upstream_failed" }`. Quota rejection uses an `error` object:
+
+```json
+{
+  "error": {
+    "code": "webfetch_quota_exhausted",
+    "message": "webfetch quota exhausted",
+    "reason": "WEBFETCH_COUNT_EXHAUSTED"
+  }
+}
+```
+
+Check HTTP status first, then inspect `error.code`, a string `error`, or `message` as appropriate. Preserve the raw response if it is not JSON. Service responses carry `request_id` and `X-Request-ID`; early gateway rejections may not include the JSON field.
+
+## 4\. Frequent Cases {#frequent-cases}
+
+### (1) Credentials and Project ID {#credentials-and-project-id}
+
+- `401`: copy a current API key and use the endpoint for that project's region.
+- `400` missing project: include `X-Project-Id`.
+- `403` mismatch: the key and Project ID belong to different projects. Copy both from the same project's settings.
+
+### (2) Quota or regional restriction {#quota-or-regional-restriction}
+
+For `403 webfetch_quota_exhausted`, check the selected project's [Plans & Usage](https://browser.lexmount.cn/en/settings/billing). Both extract and dump calls use Web Fetch allowance; a successful dump followed by successful extraction counts separately. Repeating the same request does not resolve exhausted allowance.
+
+For `client_ip_geo_blocked`, check the service's regional availability and your regional endpoint. It is different from an API-key or quota error.
+
+### (3) Invalid input {#invalid-input}
+
+`/v1/extract` expects `{ "extract": { "url": "https://example.com" } }`; `/v1/dom/dump` expects a top-level `url`. Extraction can use `extract.dom_id` instead. Use a public HTTP/HTTPS URL and only documented fields. Empty or unknown engine names, wrong JSON types, and the removed `template_id` option produce input errors.
+
+### (4) Template or content failures {#template-or-content-failures}
+
+Enable `trace.include_steps` for extraction and inspect the page with Dump DOM. A missing template alone is not necessarily an error: the service can use generic extraction and queue template generation in the background. Check the actual error instead of assuming every `422` means “no template.”
+
+A successful extraction may omit `main_text` or other optional fields. Check that the page contains the content you need; HTTP 200 does not guarantee extraction quality.
+
+### (5) Fetch failures and timeouts {#fetch-failures-and-timeouts}
+
+For `http_fetch_failed`, `browser_fetch_failed`, `network_policy_blocked`, or `http_status_not_ok`, check the URL, redirects, target accessibility, `error.stage`, and `upstream_status_code` when present. Web Fetch is for public pages; company-network access belongs to [SDK local proxy](/en/guides/local-proxy).
+
+Try an explicit engine through the [documented options](/en/webfetch/reference/all-in-one-extract). Dump DOM can succeed while its top-level `status_code` is a target-site error; inspect the HTML and final URL. Retry transient `502`/`503`/`504` failures with bounded exponential backoff. A timeout does not prove that the server did no work or recorded no usage.
+
+### (6) Snapshot failures {#snapshot-failures}
+
+`invalid_dom_id` is an input error. `dom_snapshot_not_found` or a snapshot storage error can appear as `500` on extraction. Use the exact ID returned by the same regional service. If it is no longer available, fetch the original URL again rather than repeatedly submitting the missing ID.
+
+## 5\. Recommended Debug Flow {#recommended-debug-flow}
+
+1. Check HTTP status and preserve the response body.
+2. Resolve credentials, project mismatch, quota, or invalid input before retrying.
+3. For extraction failures, enable `trace.include_steps`; request `raw_dom` only when needed.
+4. Inspect `status_code`, `final_url`, and HTML from Dump DOM, then reuse its returned `dom_id` if available.
+5. If the issue persists, provide support with the timestamp, endpoint, request ID when available, and a redacted payload/response. Remove API keys and confidential page content.

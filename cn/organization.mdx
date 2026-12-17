@@ -8,7 +8,7 @@ sidebarTitle: "组织管理"
 
 团队多人协作或管理多个业务环境时，如果多人共用同一个账号或同一把 API Key，容易导致不同环境的资源相互干扰、成员权限无法细分，人员离职或变动时还会影响正在运行的业务服务。Lexmount Browser 采用「个人账号 → 组织 → 项目」三层结构，将个人身份与开发调试、团队成员与套餐计费、业务资源与服务调用分开管理：开发者使用自己的账号即可加入多个组织参与协作，团队业务则依托独立的项目空间稳定运行。
 
-### 1. 层级关系 {#1-account-organization-and-project}
+### 1\. 层级关系 {#1-account-organization-and-project}
 
 <div className="org-tree">
 <div>个人账号 · User ID<small>个人设置 · 个人调试密钥</small></div>
@@ -24,7 +24,7 @@ sidebarTitle: "组织管理"
 - 组织：团队协作与计费管理单元，统一管理团队成员与角色分工、管理[操作记录](#audit)以及套餐方案与用量账单。不同组织之间彼此独立。创建组织时，系统会自动创建一个初始项目。
 - 项目：承载业务资源与服务调用的工作空间，每个项目拥有唯一的 [Project ID](#project-id)。会话管理、配置文件、扩展管理、凭据连接、运行时资源、Browser Agent 与试验场等业务资源均归属于项目，供团队成员在项目内协同使用。项目层专门提供面向生产环境与团队服务的[项目密钥](#project-keys)，项目密钥直接绑定在项目下而不依赖某个成员的个人账号，用于保障线上业务稳定运行。
 
-### 2. 各层隔离与共享规则 {#2-isolation-and-sharing-at-each-level}
+### 2\. 各层隔离与共享规则 {#2-isolation-and-sharing-at-each-level}
 
 | 归属层级 | 核心管理项 | 隔离与共享规则 |
 | --- | --- | --- |
@@ -35,7 +35,7 @@ sidebarTitle: "组织管理"
 | 项目 | 项目业务资源 | 按项目隔离，同一项目内的成员按授权共享访问与操作，具体授权规则见「三、角色与权限」。 |
 |  | 项目密钥 | 按项目隔离，仅对所属项目生效；单个成员退出组织不影响项目密钥继续有效。 |
 
-### 3. 新建组织 {#3-create-an-organization}
+### 3\. 新建组织 {#3-create-an-organization}
 
 账号首次进入 Dashboard 时，系统已自动创建一个组织及其初始项目，无需手动创建即可直接使用。需要额外的独立工作空间时，可按以下步骤新建组织：
 
@@ -47,7 +47,7 @@ sidebarTitle: "组织管理"
 1. Dashboard 自动切换到新组织及其初始项目，创建者成为该组织的所有者。
 2. 新组织初始方案为 Free，仅包含创建者本人，初始项目下会自动生成一把读写权限的默认项目密钥。
 
-### 4. Dashboard 入口分布 {#4-where-to-find-controls-in-the-dashboard}
+### 4\. Dashboard 入口分布 {#4-where-to-find-controls-in-the-dashboard}
 
 #### （1）入口位置 {#1-dashboard-locations}
 
@@ -75,7 +75,7 @@ sidebarTitle: "组织管理"
 - 若当前位于个人设置、项目详情或组织常规与成员页，切换后会留在对应栏目并刷新为目标组织的数据。
 - 若你在目标组织没有当前页面的访问权限，系统会自动跳转到目标组织内可访问的页面。
 
-### 5. 转交、退出与删除组织 {#transfer}
+### 5\. 转交、退出与删除组织 {#transfer}
 
 #### （1）转交所有权 {#1-transfer-ownership}
 
@@ -111,7 +111,7 @@ sidebarTitle: "组织管理"
 
 组织成员列表与权限配置统一在「设置 → 组织 → 成员」中管理。
 
-### 1. 查看与搜索成员 {#1-view-and-search-members}
+### 1\. 查看与搜索成员 {#1-view-and-search-members}
 
 所有组织成员均可查看当前成员人数与列表，并在搜索框按成员姓名或 User ID 实时过滤。
 
@@ -119,7 +119,7 @@ sidebarTitle: "组织管理"
 
 ![组织管理 · 成员与角色](/images/docs/organization-2-zh.png)
 
-### 2. 添加成员 {#2-add-members}
+### 2\. 添加成员 {#2-add-members}
 
 组织通过账号的 User ID 直接添加已注册用户，无需发送邀请链接；提交后立即生效并向对方发送站内通知。操作步骤如下：
 
@@ -127,7 +127,7 @@ sidebarTitle: "组织管理"
 2. 进入「设置 → 组织 → 成员」，点击右上角「添加成员」
 3. 选择组织角色并确认。若设为普通成员，需同时配置「可进入的项目」与「资源权限」；资源权限默认为 只读，切换为 读写 后方可进入资源 Dashboard。
 
-### 3. 编辑权限与移除成员 {#3-edit-permissions-or-remove-members}
+### 3\. 编辑权限与移除成员 {#3-edit-permissions-or-remove-members}
 
 在成员列表右侧操作栏中，可修改成员的角色与权限配置，或将其移出组织。移除确认后，该成员立即失去该组织的全部访问权限。
 
@@ -139,7 +139,7 @@ sidebarTitle: "组织管理"
 | 管理员 | 普通成员 | 仅普通成员，不可操作所有者与其他管理员 |
 | 普通成员 | 无 | 无，仅可查看成员列表 |
 
-### 4. 操作记录与导出 CSV {#audit}
+### 4\. 操作记录与导出 CSV {#audit}
 
 所有者和管理员可在「设置 → 组织 → 成员」右上角点击「[操作记录](#audit)」，查看当前组织最近 200 条管理记录，或点击「导出 CSV」下载日志文件。记录包含操作时间、操作类型、操作人及变更详情，覆盖以下事件：
 
@@ -152,7 +152,7 @@ sidebarTitle: "组织管理"
 
 Lexmount Browser 通过组织角色与项目级资源授权，统一控制成员在 Dashboard 页面与 API 调用中的访问范围。
 
-### 1. 角色与授权维度 {#1-roles-and-how-access-is-granted}
+### 1\. 角色与授权维度 {#1-roles-and-how-access-is-granted}
 
 组织角色分为所有者、管理员与普通成员三类，各角色的定义如下：
 
@@ -160,7 +160,7 @@ Lexmount Browser 通过组织角色与项目级资源授权，统一控制成员
 - 管理员：负责团队日常协作运维，默认拥有全部项目的资源权限，可管理[项目密钥](#project-keys)、普通成员与[操作记录](#audit)，但不涉及账单套餐与组织归属操作。
 - 普通成员：面向日常开发与业务使用的成员，默认无组织管理权限，访问范围按「可进入的项目」与「资源权限」两项配置细分：仅在同时满足已分配项目与资源读写时可进入资源 Dashboard；设为资源只读或未分配项目时，侧边栏不展示资源 Dashboard 入口。
 
-### 2. 角色权限矩阵表 {#matrix}
+### 2\. 角色权限矩阵表 {#matrix}
 
 下表列出各角色在 Dashboard 中的操作权限，✓ 表示允许，✕ 表示不允许。表中两列普通成员均指已勾选项目授权的成员。
 
@@ -199,12 +199,12 @@ Lexmount Browser 通过组织角色与项目级资源授权，统一控制成员
 
 调用 Lexmount Browser 的 API 时，需同时传入目标项目的 [Project ID](#project-id) 与 API Key。平台提供[项目密钥](#project-keys)与[个人调试密钥](#personal-key)两类 API Key。
 
-### 1. Project ID {#project-id}
+### 1\. Project ID {#project-id}
 
 - 唯一标识与不变性：Project ID 由系统在创建项目时自动生成，用于标识请求归属的目标项目；修改项目名称、轮换或销毁密钥均不会改变 Project ID。
 - 调用配合规则：使用项目密钥时，密钥与 Project ID 必须属于同一项目；使用个人调试密钥时，通过切换 Project ID 指定当前要访问的目标项目。
 
-### 2. 项目密钥 {#project-keys}
+### 2\. 项目密钥 {#project-keys}
 
 项目密钥绑定在项目下，独立于单个成员账号，适用于生产环境与团队服务。「项目密钥」列表中，「Key」列的密钥值用于 API 请求，Key ID 用于查找和管理密钥。Project ID 可在「设置 → 项目 → 项目详情」查看。
 
@@ -235,7 +235,7 @@ Lexmount Browser 通过组织角色与项目级资源授权，统一控制成员
 
 密钥销毁后不可恢复：使用该密钥的新请求会被立即拒绝，通过该密钥建立的浏览器连接会立即断开，项目内已有的会话记录及其他有效密钥不受影响。
 
-### 3. 个人调试密钥 {#personal-key}
+### 3\. 个人调试密钥 {#personal-key}
 
 [个人调试密钥](https://browser.lexmount.cn/settings/personal-api-key)绑定在个人账号下，主要用于云平台体验与本地开发调试。
 
@@ -259,7 +259,7 @@ export LEXMOUNT_BASE_URL='https://api.lexmount.cn'
 
 > 注意：请尽量不要将个人调试密钥用于生产服务。密钥到期或个人权限调整会立即中断调用，线上环境请统一使用项目密钥。
 
-### 4. 两类密钥对比 {#4-compare-the-two-key-types}
+### 4\. 两类密钥对比 {#4-compare-the-two-key-types}
 
 生产环境服务、自动化流水线与团队共享部署应使用项目密钥；云平台功能体验、本地开发调试以及在多个组织之间切换测试时，使用个人调试密钥更便捷。
 
@@ -274,7 +274,7 @@ export LEXMOUNT_BASE_URL='https://api.lexmount.cn'
 | 权限范围 | 创建时固定为 读写 或 只读，不可修改 | 实时跟随本人在目标组织中的角色与项目授权 |
 | 成员变动影响 | 不随个人变动自动失效 | 随个人权限调整或离开组织实时变化 |
 
-### 5. 成员变动影响与安全建议 {#5-membership-changes-and-security-practices}
+### 5\. 成员变动影响与安全建议 {#5-membership-changes-and-security-practices}
 
 #### （1）成员变动影响 {#1-how-membership-changes-affect-keys}
 
@@ -297,7 +297,7 @@ export LEXMOUNT_BASE_URL='https://api.lexmount.cn'
 
 ## 五、常见问题 {#faq}
 
-### 1. 什么时候需要新建组织？ {#1-when-should-i-create-a-new-organization}
+### 1\. 什么时候需要新建组织？ {#1-when-should-i-create-a-new-organization}
 
 遇到以下场景时，建议新建独立组织：
 
@@ -305,14 +305,14 @@ export LEXMOUNT_BASE_URL='https://api.lexmount.cn'
 - 按业务线独立计费：不同业务团队需要各自独立的套餐方案、额度池和账单管理权限。
 - 独立管理协作团队：不同业务的人员重叠度低，需要分开维护成员名单与[操作记录](#audit)。
 
-### 2. 具备资源读写权限的普通成员看不到「项目密钥」，如何在本地调试 API 或 SDK？ {#2-how-can-a-read-write-member-who-cannot-see-project-keys-debug-an-api-or-sdk-locally}
+### 2\. 具备资源读写权限的普通成员看不到「项目密钥」，如何在本地调试 API 或 SDK？ {#2-how-can-a-read-write-member-who-cannot-see-project-keys-debug-an-api-or-sdk-locally}
 
 项目密钥仅供所有者和管理员管理。普通成员可前往左下角「设置 → 个人 → [个人调试密钥](#personal-key)」自助申请个人调试密钥，配合目标项目的 [Project ID](#project-id) 即可开展云平台体验与本地开发调试，详见「个人调试密钥」。
 
-### 3. 修改成员角色或权限后何时生效？ {#3-when-do-changes-to-roles-or-permissions-take-effect}
+### 3\. 修改成员角色或权限后何时生效？ {#3-when-do-changes-to-roles-or-permissions-take-effect}
 
 保存后立即生效，无需成员重新登录；该成员个人调试密钥在对应项目上的访问范围也会实时同步更新。
 
-### 4. 注销个人账号前如何处理名下的组织？ {#4-what-should-i-do-with-my-organizations-before-deleting-my-account}
+### 4\. 注销个人账号前如何处理名下的组织？ {#4-what-should-i-do-with-my-organizations-before-deleting-my-account}
 
 前往「设置 → 个人 → 账户与安全」删除个人账号前，需先退出已加入的所有其他组织，并将本人担任所有者的组织逐一[转交所有权](#transfer)或删除。

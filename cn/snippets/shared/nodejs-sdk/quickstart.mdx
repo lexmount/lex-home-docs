@@ -1,0 +1,116 @@
+**准备凭据**
+
+在 Dashboard 左侧的[「项目密钥」](https://browser.lexmount.cn/settings/api-keys)获取 API Key，再到「设置 → 项目 → [项目详情](/organization#project-id)」复制同一项目的 Project ID。要了解 Dashboard，请参阅 [Dashboard 快速入门](/console#overview)。
+
+## 一、安装 {#1-install}
+
+以下固定版本的 Playwright 依赖要求 Node.js 20 或更高版本。
+
+```bash
+npm install lexmount@0.12.0 playwright@1.63.0 dotenv
+```
+
+## 二、配置凭据 {#2-configure-credentials}
+
+```bash
+export LEXMOUNT_API_KEY='<your-api-key>'
+export LEXMOUNT_PROJECT_ID='<your-project-id>'
+
+# 请显式设置 API 地址
+export LEXMOUNT_BASE_URL=https://api.lexmount.cn
+```
+
+## 三、创建并控制 Chromium {#3-create-and-control-chromium}
+
+将以下代码保存为 `example.mjs`，运行 `node example.mjs`。
+
+```js
+import { chromium } from 'playwright';
+import { Lexmount } from 'lexmount';
+
+const client = new Lexmount();
+let session;
+let browser;
+try {
+  session = await client.sessions.create({ browserMode: 'normal' });
+  if (!session.connectUrl) throw new Error('Session has no CDP URL');
+  browser = await chromium.connectOverCDP(session.connectUrl);
+  const context = browser.contexts()[0];
+  if (!context) throw new Error('Default browser context is unavailable');
+  const page = context.pages()[0] ?? await context.newPage();
+  await page.goto('https://example.com', { waitUntil: 'domcontentloaded' });
+  console.log(await page.title());
+} finally {
+  try {
+    await browser?.close();
+  } finally {
+    try {
+      await session?.close();
+    } finally {
+      client.close();
+    }
+  }
+}
+```
+
+务必在 `finally` 中关闭 session，避免异常后仍有浏览器持续运行。
+
+## 四、创建 Moli 会话 {#4-create-moli}
+
+Moli 是稳定 SDK/API 值 `light` 的产品名称：
+
+```ts
+const session = await client.sessions.create({
+  browserMode: "light",
+  enableLightmountLayout: true,
+  enableLightmountResource: true,
+});
+```
+
+Moli 适合轻量 Agent 浏览和内容型任务。Moli 始终关闭持久化回放；依赖完整持久化浏览器能力时请使用 Chromium。
+
+## 五、了解默认行为 {#5-know-the-defaults}
+
+| 行为                | 当前默认值                                          |
+| ------------------- | --------------------------------------------------- |
+| Session 创建路径    | 异步创建并轮询至 `active`                           |
+| 激活超时            | 600 秒                                              |
+| 存储下载            | 默认开启；可用 `downloads: { enabled: false }` 关闭 |
+| Chromium 持久化回放 | 当前平台默认开启，可显式关闭                        |
+| Moli 持久化回放     | 始终关闭                                            |
+| 自动处理验证码 | 默认关闭；创建时传入 `enableCaptcha: true` 开启 |
+| 区域                | 优先使用区域目录默认值，否则使用配置的 base URL     |
+
+任务不需要产物时请显式关闭：
+
+```ts
+const session = await client.sessions.create({
+  browserMode: "normal",
+  downloads: { enabled: false },
+  recording: { persistent: false },
+});
+```
+
+需要自动处理验证码时，在创建当前会话时显式开启。用法及套餐额度说明见[自动处理验证码](/nodejs-sdk/capabilities#automatic-captcha-processing)。
+
+## 六、选择地区 {#6-select-a-region}
+
+```ts
+const client = new Lexmount({ region: "<region-id>" });
+console.log(await client.regionInfo());
+console.log(await client.catalogInfo());
+client.close();
+```
+
+区域目录查询或 host 探测不可用时，SDK 会回退到 `LEXMOUNT_BASE_URL`。
+
+## 七、故障排查 {#troubleshooting}
+
+- **鉴权失败**：确认 API Key 与 Project ID 属于同一项目。
+- **创建超时**：重试前先检查异常和 Dashboard session 列表；异步创建可能已经预留 session ID。
+- **View 正常但 Playwright 无法连接**：确认 session 仍为 active，且网络可以访问 `session.connectUrl`。
+- **资源未释放**：在 `finally` 中同时关闭浏览器连接和 session。
+
+继续阅读 [Node.js 核心能力](/nodejs-sdk/capabilities)，或从 [Node.js 示例](/nodejs-sdk/examples)选择可运行脚本。
+
+[Browser Agent 指南](/nodejs-sdk/capabilities#browser-agent)：使用 SDK 0.12.0，通过自然语言指令执行任务。
