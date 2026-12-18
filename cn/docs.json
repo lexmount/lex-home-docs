@@ -281,10 +281,10 @@
               }
             ]
           },
-          {"tab": "Templates", "href": "https://browser.lexmount.cn/templates"},
-          {"tab": "Blog", "href": "https://browser.lexmount.cn/blog"},
-          {"tab": "Help Center", "href": "https://browser.lexmount.cn/faq"},
-          {"tab": "Changelog", "href": "https://browser.lexmount.cn/changelog"},
+          {"tab": "模板", "href": "https://browser.lexmount.cn/templates"},
+          {"tab": "博客", "href": "https://browser.lexmount.cn/blog"},
+          {"tab": "帮助中心, "href": "https://browser.lexmount.cn/faq"},
+          {"tab": "更新日志", "href": "https://browser.lexmount.cn/changelog"},
           {"tab": "GitHub", "href": "https://github.com/lexmount", "icon": "github"}
         ],
         "default": true
