@@ -14,11 +14,6 @@
   },
   "favicon": "/brand/lexmount-mark.png",
   "navbar": {
-    "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://browser.lexmount.cn/dashboard"
-    },
     "links": []
   },
   "navigation": {
@@ -285,7 +280,8 @@
           {"tab": "博客", "href": "https://browser.lexmount.cn/blog"},
           {"tab": "帮助中心", "href": "https://browser.lexmount.cn/faq"},
           {"tab": "更新日志", "href": "https://browser.lexmount.cn/changelog"},
-          {"tab": "GitHub", "href": "https://github.com/lexmount", "icon": "github"}
+          {"tab": "GitHub", "href": "https://github.com/lexmount", "icon": "github"},
+          {"tab": "Dashboard", "href": "https://browser.lexmount.cn/dashboard"}
         ],
         "default": true
       },
@@ -551,7 +547,8 @@
           {"tab": "Blog", "href": "https://browser.lexmount.cn/blog"},
           {"tab": "Help Center", "href": "https://browser.lexmount.cn/faq"},
           {"tab": "Changelog", "href": "https://browser.lexmount.cn/changelog"},
-          {"tab": "GitHub", "href": "https://github.com/lexmount", "icon": "github"}
+          {"tab": "GitHub", "href": "https://github.com/lexmount", "icon": "github"},
+          {"tab": "Dashboard", "href": "https://browser.lexmount.cn/dashboard"}
         ]
       }
     ]

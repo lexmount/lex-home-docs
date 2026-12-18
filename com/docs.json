@@ -14,11 +14,6 @@
   },
   "favicon": "/brand/lexmount-mark.png",
   "navbar": {
-    "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://browser.lexmount.com/dashboard"
-    },
     "links": []
   },
   "navigation": {
@@ -291,7 +286,8 @@
       {"tab": "Blog", "href": "https://browser.lexmount.com/blog"},
       {"tab": "Help Center", "href": "https://browser.lexmount.com/faq"},
       {"tab": "Changelog", "href": "https://browser.lexmount.com/changelog"},
-      {"tab": "GitHub", "href": "https://github.com/lexmount", "icon": "github"}
+      {"tab": "GitHub", "href": "https://github.com/lexmount", "icon": "github"},
+      {"tab": "Dashboard", "href": "https://browser.lexmount.com/dashboard"}
     ]
   },
   "search": {
