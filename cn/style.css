@@ -343,3 +343,8 @@ html.dark {
 @media (min-width: 1024px) {
   #content-area { max-width: 744px; min-width: 0; }
 }
+
+/* Keep the Chinese direction labels intact beside long page summaries. */
+html:lang(zh) [data-component-part="pagination-label"] {
+  white-space: nowrap;
+}
