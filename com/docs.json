@@ -1,7 +1,7 @@
 {
   "$schema": "https://mintlify.com/docs.json",
   "name": "Lexmount Browser",
-  "theme": "mint",
+  "theme": "maple",
   "colors": {
     "primary": "#46644F",
     "dark": "#2D4938",
