@@ -283,7 +283,7 @@
           },
           {"tab": "模板", "href": "https://browser.lexmount.cn/templates"},
           {"tab": "博客", "href": "https://browser.lexmount.cn/blog"},
-          {"tab": "帮助中心, "href": "https://browser.lexmount.cn/faq"},
+          {"tab": "帮助中心", "href": "https://browser.lexmount.cn/faq"},
           {"tab": "更新日志", "href": "https://browser.lexmount.cn/changelog"},
           {"tab": "GitHub", "href": "https://github.com/lexmount", "icon": "github"}
         ],
