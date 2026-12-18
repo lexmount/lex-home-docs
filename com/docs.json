@@ -19,29 +19,7 @@
       "label": "Dashboard",
       "href": "https://browser.lexmount.com/dashboard"
     },
-    "links": [
-      {
-        "label": "Templates",
-        "href": "https://browser.lexmount.com/templates"
-      },
-      {
-        "label": "Blog",
-        "href": "https://browser.lexmount.com/blog"
-      },
-      {
-        "label": "Help Center",
-        "href": "https://browser.lexmount.com/faq"
-      },
-      {
-        "label": "Changelog",
-        "href": "https://browser.lexmount.com/changelog"
-      },
-      {
-        "label": "GitHub",
-        "href": "https://github.com/lexmount",
-        "icon": "github"
-      }
-    ]
+    "links": []
   },
   "navigation": {
     "tabs": [
@@ -308,7 +286,12 @@
             "icon": "plug"
           }
         ]
-      }
+      },
+      {"tab": "Templates", "href": "https://browser.lexmount.com/templates"},
+      {"tab": "Blog", "href": "https://browser.lexmount.com/blog"},
+      {"tab": "Help Center", "href": "https://browser.lexmount.com/faq"},
+      {"tab": "Changelog", "href": "https://browser.lexmount.com/changelog"},
+      {"tab": "GitHub", "href": "https://github.com/lexmount", "icon": "github"}
     ]
   },
   "search": {
