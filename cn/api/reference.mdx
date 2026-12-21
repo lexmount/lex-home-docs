@@ -10,7 +10,7 @@ API 基础地址为 `https://api.lexmount.cn`。
 
 在 Dashboard 左侧的「项目密钥」获取 API Key，再到「设置 → 项目 → 项目详情」复制同一项目的 Project ID。「Key」列的密钥值用于 API 请求，Key ID 用于在列表中定位和管理密钥。
 
-Web Fetch 使用 X-API-Key 与 X-Project-Id。用量查询使用 API-Key 与 Project-Id。Browser Agent 按对应参考页的鉴权要求调用。
+Web Fetch 和 Web Extract 使用 X-API-Key 与 X-Project-Id。用量查询使用 API-Key 与 Project-Id。Browser Agent 按对应参考页的鉴权要求调用。
 
 Browser 会话使用 SDK 的项目凭据。Runtime 内置模块是运行时 JavaScript API，管理接口另见 Runtime 参考。
 
@@ -21,5 +21,6 @@ Browser 会话使用 SDK 的项目凭据。Runtime 内置模块是运行时 Java
 | [Browser](/api/sessions) | SDK 会话生命周期、上下文与下载接口。 |
 | [Browser Agent](/api/agent/reference) | 智能体、运行任务、字段和错误处理。 |
 | [Web Fetch](/api/webfetch/reference/all-in-one-extract) | 提取结构化网页内容，获取和复用 DOM 快照。 |
+| [Web Extract](/api/webextract/reference/extract) | 使用 `X-API-Key` 和 `X-Project-Id`，按 JSON Schema 和可选指令提取数据。 |
 | [Runtime](/api/runtime/capabilities) | 云端 JavaScript 环境与内置 lexmount 模块。 |
 | [用量](/api/usage) | 查询项目当前及历史用量。 |

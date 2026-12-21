@@ -10,7 +10,7 @@ The API base URL is `https://api.lexmount.com`.
 
 Get an API key from Project keys in the Dashboard sidebar. Copy the same project's Project ID from Settings → Project → Project details. The Key value is the API key used for requests. Use Key ID to locate a key in the list.
 
-Web Fetch and Web Search use X-API-Key and X-Project-Id. Usage queries use API-Key and Project-Id. Follow the Browser Agent reference for its authentication requirements.
+Web Fetch, Web Extract, and Web Search use X-API-Key and X-Project-Id. Usage queries use API-Key and Project-Id. Follow the Browser Agent reference for its authentication requirements.
 
 Browser sessions use the SDK’s project credentials. Runtime built-in modules are JavaScript APIs in the runtime. See Runtime reference for its management interfaces.
 
@@ -21,6 +21,7 @@ Browser sessions use the SDK’s project credentials. Runtime built-in modules a
 | [Browser](/api/sessions) | Session lifecycle, contexts, and downloads in the SDKs. |
 | [Browser Agent](/api/agent/reference) | Agents, runs, fields, and error handling. |
 | [Web Fetch](/api/webfetch/reference/all-in-one-extract) | Extract structured page content and capture reusable DOM snapshots. |
+| [Web Extract](/api/webextract/reference/extract) | Extract data with a JSON Schema and optional instructions. Use `X-API-Key` and `X-Project-Id`. |
 | [Web Search](/api/websearch/reference/search) | Search requests, domain filters, and response fields. |
 | [Runtime](/api/runtime/capabilities) | The cloud JavaScript environment and built-in lexmount modules. |
 | [Usage](/api/usage) | Query current and historical project usage. |

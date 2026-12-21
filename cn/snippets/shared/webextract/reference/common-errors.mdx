@@ -1,0 +1,25 @@
+## 一、检查响应 {#check-response}
+
+在 [Web Extract 试验场](https://browser.lexmount.cn/playground/webextract) 中查看完整响应。通过 API 调用时，保留 HTTP 状态码和响应体。如果响应中有 `error` 对象，查看 `error.code`、`error.stage` 和 `error.message`。
+
+| HTTP | 错误码 | 排查方法 |
+| --- | --- | --- |
+| 400 | `invalid_request` | 检查页面来源、`format` 和 Schema 对象。 |
+| 422 | <span className="keep-term">`json_extract_empty_html`</span> | 页面没有可供提取的 HTML。检查[抓取到的 HTML](/webfetch/reference/dump-dom)。 |
+| 502 | <span className="keep-term">`json_extract_failed`</span> | 尝试运行[网页标题示例](/webextract/quickstart#send-your-first-request)，判断问题是否只出现在特定页面或 Schema 上。 |
+| 503 | <span className="keep-term">`json_extract_unavailable`</span> | JSON 提取服务不可用。稍后再试，持续失败时联系支持。 |
+| 504 | <span className="keep-term">`json_extract_timeout`</span> | 提取超时。限制重试次数，并逐步延长重试间隔。 |
+
+鉴权、访问权限、额度和网页抓取问题见 [Web Fetch 常见错误](/webfetch/reference/common-errors)。
+
+## 二、检查 Schema {#check-schema}
+
+- 在 `extract` 内设置 `format: "json"`。如果省略，会收到 `main_text` 等标准网页字段。
+- `extract.options.schema` 需要传入对象。检查代码是否对 Schema 做了额外的字符串序列化。
+- 需要返回数组时，在 Schema 对象中设置 `"type": "array"`，并用 `items` 描述每一项。参考[文章列表请求](/webextract/reference/extract#article-list)。
+
+## 三、检查网页内容 {#check-source}
+
+如果缺少记录，先检查抓取到的 HTML 是否包含目标内容。可以暂时去掉 `instruction`，确认是否有记录被筛选条件排除。如果复用了旧快照，改为只传网址，重新抓取当前页面。
+
+[联系支持](/contact)时，请提供请求时间、可用的请求 ID 和脱敏后的示例。请移除 API Key 和页面中的敏感信息。

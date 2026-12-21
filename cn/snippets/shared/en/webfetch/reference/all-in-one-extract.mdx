@@ -25,6 +25,7 @@ Use this endpoint when you want a single request to fetch a page and return stru
 | `extract` | object | Yes | Main extraction request |
 | `extract.url` | string | No | Target page URL |
 | `extract.dom_id` | string | No | Existing DOM snapshot ID |
+| `extract.format` | string | No | Set to `json` to extract fields with a [JSON Schema](#json-output). Omit for standard page content. |
 | `trace.include_steps` | bool | No | Return workflow steps when set to `true` |
 | `trace.include_raw_dom` | bool | No | Return raw DOM when set to `true` |
 
@@ -39,6 +40,8 @@ Rules:
 | --- | --- | --- |
 | `extract.options.engine_preference` | string | Defaults to `auto`; see [Dump DOM](/en/webfetch/reference/dump-dom#engines) for engine values |
 | `extract.options.user_agent` | string | Optional fetch User-Agent |
+| <span className="keep-term">`extract.options.schema`</span> | object | Required in JSON mode. Defines the output using JSON Schema. |
+| <span className="keep-term">`extract.options.instruction`</span> | string | Optional guidance on what to extract. |
 
 ```json
 {
@@ -77,7 +80,7 @@ Top-level response fields:
 | Field | Description |
 | --- | --- |
 | `request_id` | Request correlation ID. Also returned in the `X-Request-ID` response header |
-| `result` | Structured extraction result on success |
+| `result` | Standard page content or the JSON value extracted using your schema |
 | `metadata` | Extra metadata such as `dom_id` and `server_elapsed_ms` |
 | `error` | Error object on failure |
 | `trace` | Workflow trace steps; returned only when `include_steps=true` |
@@ -85,7 +88,7 @@ Top-level response fields:
 
 Use `request_id` when you need to report a problem or correlate a client-side response with server-side request logs.
 
-Common fields inside `result`:
+The default `result` object includes these fields.
 
 - `url`
 - `final_url`
@@ -197,3 +200,35 @@ For common failures, see [Common Errors](/en/webfetch/reference/common-errors).
 - Even when requested, `raw_dom` may be omitted if no snapshot content is available. Individual `trace` steps also vary with the processing path.
 
 See [Dump DOM](/en/webfetch/reference/dump-dom#snapshot-reuse) for snapshot reuse and recovery.
+
+## 12\. Web Extract custom JSON output {#json-output}
+
+Send the following body to `POST /v1/extract`. The required `schema` is a JSON object and can describe an object, an array, or a single value. The `instruction` is optional.
+
+```json
+{
+  "extract": {
+    "url": "https://example.com",
+    "format": "json",
+    "options": {
+      "instruction": "Extract the main heading of the page.",
+      "schema": {
+        "type": "object",
+        "properties": { "heading": { "type": "string" } },
+        "required": ["heading"]
+      }
+    }
+  }
+}
+```
+
+The `result` field contains the extracted JSON value directly. This example shows part of the response.
+
+```json
+{ "result": { "heading": "Example Domain" } }
+```
+
+A missing or non-object `schema` returns `400 invalid_request`. Empty page HTML returns `422`. An unavailable extraction service returns `503`, a timeout returns `504`, and other extraction failures return `502`.
+
+- [Getting started with Web Extract](/en/webextract/quickstart#playground) shows how to run a Playground example and copy cURL.
+- [Web Extract API reference](/en/webextract/reference/extract) includes examples for array output and DOM snapshot reuse.

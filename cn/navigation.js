@@ -69,7 +69,7 @@
     } catch {}
   }
 
-  const shared = /^\/(?:runtime\/capabilities(?:\/.*)?|webfetch\/reference\/.+|(?:nodejs|python)-sdk(?:\/(?:quickstart|capabilities|examples))?|agent\/(?:integration|reference)|usage)$/;
+  const shared = /^\/(?:runtime\/capabilities(?:\/.*)?|web(?:fetch|extract)\/reference\/.+|(?:nodejs|python)-sdk(?:\/(?:quickstart|capabilities|examples))?|agent\/(?:integration|reference)|usage)$/;
   const primaryOnly = new Set(['/runtime/quickstart', '/guides/session-lifecycle',
     '/guides/browser-agent-takeover', '/guides/extract-content']);
   const supplemental = {
