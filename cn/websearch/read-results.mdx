@@ -6,15 +6,15 @@ title: "从搜索结果读取原文"
 
 ## 选择要阅读的网页 {#section-1263}
 
-| <strong>结果字段</strong> | <strong>如何使用</strong> |
+| **结果字段** | **如何使用** |
 | --- | --- |
-| <code>title</code>、<code>snippet</code> | 查看标题和摘要，判断网页是否与问题相关。 |
-| <code>domain</code>、<code>url</code> | 核对来源，使用 <code>url</code> 打开页面或提交给 Web Fetch。 |
-| <code>published_at</code> | 有值时可参考发布时间。为空时请到原网页核实日期。 |
+| `title`、`snippet` | 查看标题和摘要，判断网页是否与问题相关。 |
+| `domain`、`url` | 核对来源，使用 `url` 打开页面或提交给 Web Fetch。 |
+| `published_at` | 有值时可参考发布时间。为空时请到原网页核实日期。 |
 
 ## 提取选中页面的内容 {#section-1265}
 
-沿用同一项目的凭据，将 <code>&lt;result-url&gt;</code> 替换为一条搜索结果中的公开网址。这个请求会单独计入 Web Fetch 用量。
+沿用同一项目的凭据，将 `<result-url>` 替换为一条搜索结果中的公开网址。这个请求会单独计入 Web Fetch 用量。
 
 ```bash cURL
 curl -sS -X POST "https://api.lexmount.com/v1/extract" \
@@ -28,4 +28,4 @@ curl -sS -X POST "https://api.lexmount.com/v1/extract" \
   }'
 ```
 
-读取 <code>result.main_text</code>，查找 <code>DictReader</code> 的说明。若只得到目录，返回搜索结果，选择具体的文档页。更多字段见<a href="/webfetch/results"><u>读取提取结果</u></a>。
+读取 `result.main_text`，查找 `DictReader` 的说明。若只得到目录，返回搜索结果，选择具体的文档页。更多字段见[读取提取结果](/webfetch/results)。

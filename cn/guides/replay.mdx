@@ -6,19 +6,19 @@ title: "会话回放"
 
 ## 创建会话时开启录制 {#section-1014}
 
-需要事后回看时，请选择 <strong>Chromium</strong> 并开启持久化录制。
+需要事后回看时，请选择 **Chromium** 并开启持久化录制。
 
-<strong>Moli 不支持持久化回放。</strong> 已经结束且未录制的会话无法补录。
+**Moli 不支持持久化回放。** 已经结束且未录制的会话无法补录。
 
 ### 在控制台开启 {#section-1017}
 
-打开<a href="https://browser.lexmount.cn/settings/sessions"><u>会话管理</u></a>，点击「创建」，选择 Chromium，勾选持久化录制选项（Enable persistent recording），再创建会话。若还需要保存会话下载的文件，另行检查下载文件存储选项。录制可能包含网页上的个人信息，请只录制获准保存的内容。
+打开[会话管理](https://browser.lexmount.cn/settings/sessions)，点击「创建」，选择 Chromium，勾选持久化录制选项（Enable persistent recording），再创建会话。若还需要保存会话下载的文件，另行检查下载文件存储选项。录制可能包含网页上的个人信息，请只录制获准保存的内容。
 
 ### 通过 SDK 开启 {#section-1019}
 
-先按 <a href="/guides/playwright"><u>Playwright 快速入门</u></a>配置项目凭据，安装 Lexmount SDK 和 Playwright。下面的示例会新建一个云会话，打开测试页并打印会话 ID 和网页标题，最后关闭会话。在终端运行 <code>python record.py</code> 或 <code>node record.mjs</code>。记下会话 ID，稍后用它查询回放。
+先按 [Playwright 快速入门](/guides/playwright)配置项目凭据，安装 Lexmount SDK 和 Playwright。下面的示例会新建一个云会话，打开测试页并打印会话 ID 和网页标题，最后关闭会话。在终端运行 `python record.py` 或 `node record.mjs`。记下会话 ID，稍后用它查询回放。
 
-<strong>Python</strong>
+**Python**
 
 ```python Python
 from lexmount import Lexmount
@@ -40,7 +40,7 @@ with Lexmount() as client, sync_playwright() as pw:
             browser.close()
 ```
 
-<strong>Node.js</strong>
+**Node.js**
 
 ```javascript Node.js
 import { Lexmount } from "lexmount";
@@ -72,7 +72,7 @@ try {
 }
 ```
 
-已有自动化脚本时，只需在创建 Chromium 会话时加入示例中的 <code>recording</code> 参数。要关闭持久化录制，将 <code>persistent</code> 设为 Python 的 <code>False</code> 或 Node.js 的 <code>false</code>。
+已有自动化脚本时，只需在创建 Chromium 会话时加入示例中的 `recording` 参数。要关闭持久化录制，将 `persistent` 设为 Python 的 `False` 或 Node.js 的 `false`。
 
 ## 播放已结束的会话 {#section-1026}
 
@@ -82,18 +82,18 @@ try {
 
 ![会话详情中，播放器下方显示进度、当前画面和倍速。右上角「文件」下的「下载」用于取回网页下载的文件。](/images/guide/44-live-view-3-zh.png)
 
-<p className="text-center text-sm text-gray-500">会话详情中，播放器下方显示进度、当前画面和倍速。右上角「文件」下的「下载」用于取回网页下载的文件。</p>
+*会话详情中，播放器下方显示进度、当前画面和倍速。右上角「文件」下的「下载」用于取回网页下载的文件。*
 
 ## 定位到具体页面 {#section-1030}
 
 展开「标签页与页面」，选择发生问题的标签页，再找到对应的访问页面。对照播放器的「当前画面」和时间轴，确认画面与操作相符。
 
-操作涉及多个标签页时，请切换到对应页面，核对脚本执行操作的时间和位置。若页面未按预期响应，请查看<a href="/guides/network#section-1038"><u>网络与事件</u></a>。
+操作涉及多个标签页时，请切换到对应页面，核对脚本执行操作的时间和位置。若页面未按预期响应，请查看[网络与事件](/guides/network#section-1038)。
 
 ## 录像不可用时 {#section-1033}
 
-- <strong>没有录制</strong>　检查浏览器内核和创建时的录制选项。下次运行前开启 Chromium 录制。
-- <strong>刚结束会话</strong>　稍后再打开详情，或<a href="/guides/recording#section-1068"><u>查询回放状态</u></a>。重复创建会话不会加快原录像的生成。
-- <strong>以前能看，现在打不开</strong>　先核对当前项目与录像保留期。若只有旧视频地址打不开，重新查询可用地址。
+- **没有录制**　检查浏览器内核和创建时的录制选项。下次运行前开启 Chromium 录制。
+- **刚结束会话**　稍后再打开详情，或[查询回放状态](/guides/recording#section-1068)。重复创建会话不会加快原录像的生成。
+- **以前能看，现在打不开**　先核对当前项目与录像保留期。若只有旧视频地址打不开，重新查询可用地址。
 
-公共云会话录像默认最多保留 <strong>7 天</strong>，Office 环境默认最多保留 <strong>1 小时</strong>。控制台、合同或所在区域规定更短期限时，以更短期限为准。需要长期留存的录像，请在<a href="https://browser.lexmount.cn/browser-data"><u>保留期</u></a>内<a href="/guides/recording"><u>保存到本地</u></a>。
+公共云会话录像默认最多保留 **7 天**，Office 环境默认最多保留 **1 小时**。控制台、合同或所在区域规定更短期限时，以更短期限为准。需要长期留存的录像，请在[保留期](https://browser.lexmount.cn/browser-data)内[保存到本地](/guides/recording)。

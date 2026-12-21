@@ -2,53 +2,53 @@
 title: "配置概览"
 ---
 
-先选择<a href="/guides/browser-modes"><u>浏览器内核</u></a>，再根据任务需要设置登录状态、窗口尺寸、网络出口和会话数据的保存方式。使用 SDK 时，还可以指定运行区域和已授权的浏览器镜像。
+先选择[浏览器内核](/guides/browser-modes)，再根据任务需要设置登录状态、窗口尺寸、网络出口和会话数据的保存方式。使用 SDK 时，还可以指定运行区域和已授权的浏览器镜像。
 
 ## 可用配置项 {#section-549}
 
-- <a href="/guides/contexts"><u>配置文件</u></a>　保存 Cookie 和浏览器存储，在后续 Chromium 会话中复用仍然有效的登录状态。
-- <a href="/guides/credentials-and-profiles"><u>凭据连接</u></a>　连接 1Password 保险库，使用已授权的账号登录网站。请先确认项目已开通此功能。
-- <a href="/guides/window-size"><u>浏览器窗口尺寸</u></a>　设置浏览器窗口的宽度和高度，控制网页的显示范围。
-- <a href="/guides/extensions"><u>浏览器扩展</u></a>　为 Chromium 会话加载已上传的扩展。
-- <a href="/guides/proxy"><u>浏览器代理</u></a>　选择官方代理、外部代理或本地代理，指定访问网站时使用的网络出口。
-- <a href="/guides/captcha"><u>自动验证码处理</u></a>　在 Chromium 会话中自动处理受支持的验证码。
-- <a href="/guides/regions"><u>浏览器运行区域</u></a>　指定 SDK 优先连接的浏览器服务区域。
-- <a href="/guides/custom-images"><u>自定义浏览器镜像</u></a>　使用项目已获授权的镜像启动浏览器会话。
-- <a href="/guides/camera"><u>本机摄像头</u></a>　在实时预览中授权共享本机摄像头画面，供 Chromium 会话中的网页使用。
+- [配置文件](/guides/contexts)　保存 Cookie 和浏览器存储，在后续 Chromium 会话中复用仍然有效的登录状态。
+- [凭据连接](/guides/credentials-and-profiles)　连接 1Password 保险库，使用已授权的账号登录网站。请先确认项目已开通此功能。
+- [浏览器窗口尺寸](/guides/window-size)　设置浏览器窗口的宽度和高度，控制网页的显示范围。
+- [浏览器扩展](/guides/extensions)　为 Chromium 会话加载已上传的扩展。
+- [浏览器代理](/guides/proxy)　选择官方代理、外部代理或本地代理，指定访问网站时使用的网络出口。
+- [自动验证码处理](/guides/captcha)　在 Chromium 会话中自动处理受支持的验证码。
+- [浏览器运行区域](/guides/regions)　指定 SDK 优先连接的浏览器服务区域。
+- [自定义浏览器镜像](/guides/custom-images)　使用项目已获授权的镜像启动浏览器会话。
+- [本机摄像头](/guides/camera)　在实时预览中授权共享本机摄像头画面，供 Chromium 会话中的网页使用。
 
 ## Chromium 与 Moli 配置支持对照表 {#section-551}
 
 下表的两列内核配置对应控制台「会话管理」→「创建」中的选项。「无入口」表示当前项目的创建表单中未显示该选项。SDK 列列出 0.12.0 版的配置方式，实际可用范围还取决于内核及项目权限。
 
-| <strong>配置项</strong> | <strong>Chromium 控制台</strong> | <strong>Moli 控制台</strong> | <strong>SDK 参数（Python / Node.js）</strong> |
+| **配置项** | **Chromium 控制台** | **Moli 控制台** | **SDK 参数（Python / Node.js）** |
 | --- | --- | --- | --- |
-| <a href="/guides/browser-modes"><u>浏览器模式</u></a> | Chromium | Moli | <code>browser_mode</code> / <code>browserMode</code>，分别填 <code>normal</code> 或 <code>light</code> |
-| <a href="/guides/contexts"><u>配置文件</u></a> | 选择配置文件 | 无入口 | <code>context</code>，复用登录状态请选择 Chromium |
-| <a href="/guides/credentials-and-profiles"><u>凭据连接</u></a> | 无入口 | 无入口 | 单独管理网站凭据，非会话创建选项。可用范围以项目权限为准 |
-| <a href="/guides/window-size"><u>窗口尺寸</u></a> | 无入口 | 无入口 | <code>window_size</code> / <code>windowSize</code> |
-| <a href="/guides/extensions"><u>浏览器扩展</u></a> | 选择扩展 | 无入口 | <code>extension_ids</code> / <code>extensionIds</code>，适用于 Chromium 扩展 |
-| <a href="/guides/proxy"><u>官方代理</u></a> | 使用官方代理 | 使用官方代理 | <code>official_proxy</code> / <code>officialProxy</code> |
-| <a href="/guides/proxy"><u>外部代理</u></a>、<a href="/guides/proxy#section-682"><u>本地代理</u></a> | 无入口 | 无入口 | <code>proxy</code>，本地代理需先建立隧道 |
-| <a href="/guides/captcha"><u>验证码处理</u></a> | 自动处理验证码 | 无入口 | <code>enable_captcha</code> / <code>enableCaptcha</code>，需服务端支持 |
-| <a href="/guides/regions"><u>运行区域</u></a> | 无入口 | 无入口 | 初始化客户端时设置 <code>region</code> |
-| <a href="/guides/custom-images"><u>自定义镜像</u></a> | 无入口 | 无入口 | <code>custom_image_id</code> / <code>customImageId</code>，需镜像授权 |
-| <a href="/guides/replay"><u>会话回放</u></a> | 启用录像持久化 | 不支持持久化回放 | <code>recording.persistent</code>，仅用于 Chromium |
-| <a href="/guides/downloads"><u>文件下载</u></a> | 存储下载文件 | 无入口 | <code>downloads.enabled</code>，需保存下载文件时请选择 Chromium |
-| <a href="/guides/camera"><u>本机摄像头</u></a> | 开启摄像头 | 无入口 | 在控制台启用后，通过实时预览授权共享。本版 SDK 未列出独立开关 |
+| [浏览器模式](/guides/browser-modes) | Chromium | Moli | `browser_mode` / `browserMode`，分别填 `normal` 或 `light` |
+| [配置文件](/guides/contexts) | 选择配置文件 | 无入口 | `context`，复用登录状态请选择 Chromium |
+| [凭据连接](/guides/credentials-and-profiles) | 无入口 | 无入口 | 单独管理网站凭据，非会话创建选项。可用范围以项目权限为准 |
+| [窗口尺寸](/guides/window-size) | 无入口 | 无入口 | `window_size` / `windowSize` |
+| [浏览器扩展](/guides/extensions) | 选择扩展 | 无入口 | `extension_ids` / `extensionIds`，适用于 Chromium 扩展 |
+| [官方代理](/guides/proxy) | 使用官方代理 | 使用官方代理 | `official_proxy` / `officialProxy` |
+| [外部代理](/guides/proxy)、[本地代理](/guides/proxy#section-682) | 无入口 | 无入口 | `proxy`，本地代理需先建立隧道 |
+| [验证码处理](/guides/captcha) | 自动处理验证码 | 无入口 | `enable_captcha` / `enableCaptcha`，需服务端支持 |
+| [运行区域](/guides/regions) | 无入口 | 无入口 | 初始化客户端时设置 `region` |
+| [自定义镜像](/guides/custom-images) | 无入口 | 无入口 | `custom_image_id` / `customImageId`，需镜像授权 |
+| [会话回放](/guides/replay) | 启用录像持久化 | 不支持持久化回放 | `recording.persistent`，仅用于 Chromium |
+| [文件下载](/guides/downloads) | 存储下载文件 | 无入口 | `downloads.enabled`，需保存下载文件时请选择 Chromium |
+| [本机摄像头](/guides/camera) | 开启摄像头 | 无入口 | 在控制台启用后，通过实时预览授权共享。本版 SDK 未列出独立开关 |
 
-需要保存会话录像时，请在创建会话前<a href="/guides/replay"><u>启用录像持久化</u></a>。会话结束后，可<a href="/guides/recording"><u>保存会话录像</u></a>或<a href="/guides/downloads"><u>取回下载文件</u></a>。
+需要保存会话录像时，请在创建会话前[启用录像持久化](/guides/replay)。会话结束后，可[保存会话录像](/guides/recording)或[取回下载文件](/guides/downloads)。
 
-通过 SDK 使用<a href="/guides/browser-modes"><u>Moli</u></a> 时，可用 <code>enable_lightmount_layout</code>（Python）或 <code>enableLightmountLayout</code>（Node.js）设置布局处理。该选项默认开启。只有开启布局处理后，<code>enable_lightmount_resource</code>（Python）或 <code>enableLightmountResource</code>（Node.js）才生效。省略资源选项时，沿用服务端默认值。
+通过 SDK 使用[Moli](/guides/browser-modes) 时，可用 `enable_lightmount_layout`（Python）或 `enableLightmountLayout`（Node.js）设置布局处理。该选项默认开启。只有开启布局处理后，`enable_lightmount_resource`（Python）或 `enableLightmountResource`（Node.js）才生效。省略资源选项时，沿用服务端默认值。
 
 ## 组合使用配置项 {#section-557}
 
-在同一次会话创建请求中，可以同时传入多个兼容的配置项。官方代理与外部代理、本地代理不能同时使用。参数名称和类型见<a href="/sdk/sessions#section-1917"><u>常用创建选项</u></a>。
+在同一次会话创建请求中，可以同时传入多个兼容的配置项。官方代理与外部代理、本地代理不能同时使用。参数名称和类型见[常用创建选项](/sdk/sessions#section-1917)。
 
-以下代码同时设置<a href="/guides/contexts"><u>配置文件</u></a>和<a href="/guides/window-size"><u>浏览器窗口尺寸</u></a>。在 SDK 中，配置文件对应持久化上下文。
+以下代码同时设置[配置文件](/guides/contexts)和[浏览器窗口尺寸](/guides/window-size)。在 SDK 中，配置文件对应持久化上下文。
 
-请先安装 Lexmount SDK 并配置项目凭据。将 <code>&lt;PROFILE_ID&gt;</code> 替换为当前项目的配置文件 ID。只需要设置窗口尺寸时，可删除包含 <code>context</code> 的一行。
+请先安装 Lexmount SDK 并配置项目凭据。将 `<PROFILE_ID>` 替换为当前项目的配置文件 ID。只需要设置窗口尺寸时，可删除包含 `context` 的一行。
 
-<strong>Python</strong>
+**Python**
 
 ```python Python
 from lexmount import Lexmount
@@ -62,7 +62,7 @@ with Lexmount() as client:
         print("Session ID:", session.id)
 ```
 
-<strong>Node.js</strong>
+**Node.js**
 
 ```javascript Node.js
 import { Lexmount } from "lexmount";

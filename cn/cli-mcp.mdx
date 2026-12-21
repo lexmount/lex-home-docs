@@ -94,27 +94,27 @@ title: "CLI、Skill 与 MCP"
 
 ### 完成授权 {#section-184}
 
-发送安装提示词后，Agent 会检查工具是否已配置好。如果工具已就绪，请直接前往<a href="/cli-mcp#section-203"><u>运行第一个任务，查看结果</u></a>。如果提示需要登录，请按以下步骤完成授权。
+发送安装提示词后，Agent 会检查工具是否已配置好。如果工具已就绪，请直接前往[运行第一个任务，查看结果](/cli-mcp#section-203)。如果提示需要登录，请按以下步骤完成授权。
 
-<strong>第一步　打开授权页面</strong>
+**第一步　打开授权页面**
 
 保持 Agent 对话和终端打开。浏览器打开 Lexmount 授权页后，使用你要授权的账号登录。如果已经登录，请核对页面显示的账号。
 
-<strong>第二步　核对权限并授权</strong>
+**第二步　核对权限并授权**
 
 授权 Cloud Browser 时，在「连接 Lexmount 到 Agent」页面，先核对左侧的账号和发起请求的 Agent，再查看右侧的「请求权限」。确认这是你刚刚发起的请求，且权限符合预期后，点击左下角的「授权 Agent」。
 
 ![Cloud Browser 授权页。核对右侧的「请求权限」后，点击左下角的「授权 Agent」。](/images/guide/10-auth.png)
 
-<p className="text-center text-sm text-gray-500">Cloud Browser 授权页。核对右侧的「请求权限」后，点击左下角的<strong>「授权 Agent」</strong>。</p>
+*Cloud Browser 授权页。核对右侧的「请求权限」后，点击左下角的 **「授权 Agent」**。*
 
 授权后，Lexmount 会为 Cloud Browser 创建或复用项目和 API Key。无需在对话中粘贴 API Key。使用 Web Fetch 时，请按它打开的授权页核对并确认请求。
 
-<strong>第三步　回到 Agent 确认结果</strong>
+**第三步　回到 Agent 确认结果**
 
 返回原对话，等待 Agent 确认配置完成。如果 Agent 未返回检查结果，可以复制对应的提示词进行检查。
 
-<strong>Cloud Browser</strong>
+**Cloud Browser**
 
 ```plaintext Cloud Browser 检查提示词
 请检查 Lexmount Cloud Browser 的安装和授权状态。
@@ -122,7 +122,7 @@ title: "CLI、Skill 与 MCP"
 如果检查失败，请说明原因及解决方法。不要输出任何密钥或令牌。
 ```
 
-<strong>Web Fetch</strong>
+**Web Fetch**
 
 ```plaintext Web Fetch 检查提示词
 请检查 Lexmount Web Fetch 的安装和授权状态。
@@ -134,17 +134,17 @@ title: "CLI、Skill 与 MCP"
 
 如果检查未通过，请根据下方提示处理，再让 Agent 重新检查。
 
-<strong>如果授权没有完成</strong>
+**如果授权没有完成**
 
-- <strong>浏览器没有打开</strong>　先查看 Agent 或终端是否给出了授权提示。在 SSH 或无桌面的 Linux 环境中，Cloud Browser CLI 会提示使用设备码登录。请在另一台设备上打开终端显示的 Lexmount 授权网址，输入短码并确认。
-- <strong>授权已过期或凭据检查失败</strong>　让 Agent 为未通过检查的工具重新发起登录，使用新打开的页面完成授权，再次检查。
-- <strong>找不到 Skill</strong>　重新加载 Skill 或重启 Agent，再检查它能否找到刚安装的工具。
+- **浏览器没有打开**　先查看 Agent 或终端是否给出了授权提示。在 SSH 或无桌面的 Linux 环境中，Cloud Browser CLI 会提示使用设备码登录。请在另一台设备上打开终端显示的 Lexmount 授权网址，输入短码并确认。
+- **授权已过期或凭据检查失败**　让 Agent 为未通过检查的工具重新发起登录，使用新打开的页面完成授权，再次检查。
+- **找不到 Skill**　重新加载 Skill 或重启 Agent，再检查它能否找到刚安装的工具。
 
 ### 运行第一个任务，查看结果 {#section-203}
 
 在刚完成授权的 Agent 对话中，复制并发送与你安装的工具对应的提示词。展开工具调用记录，确认 Agent 使用了对应的 CLI，再对照下方截图检查返回内容。网页更新后，实际结果可能有所不同。
 
-<strong>CLI 和 Skill · Cloud Browser</strong>
+**CLI 和 Skill · Cloud Browser**
 
 ```plaintext 示例提示词
 使用 Lexmount CloudBrowser 打开 https://vercel.com/blog/the-end-of-credential-sprawl-for-agents，阅读并总结这篇文章，列出主要观点，并返回远程浏览器链接。
@@ -152,9 +152,9 @@ title: "CLI、Skill 与 MCP"
 
 ![查看文章摘要、主要观点和远程浏览器链接。](/images/guide/11-1.png)
 
-<p className="text-center text-sm text-gray-500">查看文章摘要、主要观点和远程浏览器链接。</p>
+*查看文章摘要、主要观点和远程浏览器链接。*
 
-<strong>CLI 和 Skill · Web Fetch</strong>
+**CLI 和 Skill · Web Fetch**
 
 ```plaintext 示例提示词
 仅使用 Lexmount WebFetch 抓取 https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api，总结主要调用限额和关键响应头，附上来源链接。
@@ -162,7 +162,7 @@ title: "CLI、Skill 与 MCP"
 
 ![按请求的身份验证方式对照 GitHub API 限额。](/images/guide/12-2.png)
 
-<p className="text-center text-sm text-gray-500">按请求的身份验证方式对照 GitHub API 限额。</p>
+*按请求的身份验证方式对照 GitHub API 限额。*
 
 ## 在 ChatGPT 中连接 MCP {#section-213}
 
@@ -170,13 +170,13 @@ title: "CLI、Skill 与 MCP"
 
 在 ChatGPT 网页版中打开添加自定义 MCP 服务的入口。填写服务名称，将对应地址粘贴到「Server URL」。
 
-<strong>Cloud Browser</strong>　操作网页并读取结果。
+**Cloud Browser**　操作网页并读取结果。
 
 ```plaintext Server URL
 https://browser.lexmount.cn/chatgpt-app/mcp
 ```
 
-<strong>Web Fetch</strong>　提取公开网页内容。
+**Web Fetch**　提取公开网页内容。
 
 ```plaintext Server URL
 https://browser.lexmount.cn/chatgpt-app-webfetch/mcp
@@ -186,17 +186,17 @@ https://browser.lexmount.cn/chatgpt-app-webfetch/mcp
 
 选择 OAuth 认证并创建服务，按提示登录 Lexmount。
 
-<strong>授权给 ChatGPT</strong>　连接 Cloud Browser 时，在 Lexmount 授权页核对请求的权限，确认后点击「Authorize ChatGPT」。
+**授权给 ChatGPT**　连接 Cloud Browser 时，在 Lexmount 授权页核对请求的权限，确认后点击「Authorize ChatGPT」。
 
 ![Cloud Browser 授权页中的权限说明和「Authorize ChatGPT」按钮。](/images/guide/13-mcp3.png)
 
-<p className="text-center text-sm text-gray-500">Cloud Browser 授权页中的权限说明和「Authorize ChatGPT」按钮。</p>
+*Cloud Browser 授权页中的权限说明和「Authorize ChatGPT」按钮。*
 
-<strong>在对话中选择服务</strong>　返回 ChatGPT，在新对话中查找你添加服务时填写的名称。下图使用 <code>lexmount-browser-mcp</code>，如果你设置了其他名称，请按实际名称查找。
+**在对话中选择服务**　返回 ChatGPT，在新对话中查找你添加服务时填写的名称。下图使用 `lexmount-browser-mcp`，如果你设置了其他名称，请按实际名称查找。
 
 ![在 ChatGPT 中按名称查找刚添加的 Cloud Browser 服务。](/images/guide/14-mcp4.png)
 
-<p className="text-center text-sm text-gray-500">在 ChatGPT 中按名称查找刚添加的 Cloud Browser 服务。</p>
+*在 ChatGPT 中按名称查找刚添加的 Cloud Browser 服务。*
 
 只使用一项服务时，完成该服务的授权即可。如果两项都需要，请分别添加并授权。
 
@@ -206,7 +206,7 @@ https://browser.lexmount.cn/chatgpt-app-webfetch/mcp
 
 在 ChatGPT 对话中选择已授权的服务，复制并发送对应的提示词。展开工具调用记录，确认 ChatGPT 使用了所选服务，再对照下方截图检查返回内容。网页更新后，实际结果可能有所不同。
 
-<strong>ChatGPT MCP · Cloud Browser</strong>
+**ChatGPT MCP · Cloud Browser**
 
 ```plaintext 示例提示词
 使用 Browser MCP 查找 GitHub 仓库 microsoft/vscode 中 3 条处于 open 状态、带 bug 标签的 issue。返回编号、标题、标签和链接，不登录、不修改任何内容。
@@ -214,9 +214,9 @@ https://browser.lexmount.cn/chatgpt-app-webfetch/mcp
 
 ![查看返回的 3 条 GitHub Issue，核对编号、标题、标签和原文链接。](/images/guide/15-5.png)
 
-<p className="text-center text-sm text-gray-500">查看返回的 3 条 GitHub Issue，核对编号、标题、标签和原文链接。</p>
+*查看返回的 3 条 GitHub Issue，核对编号、标题、标签和原文链接。*
 
-<strong>ChatGPT MCP · Web Fetch</strong>
+**ChatGPT MCP · Web Fetch**
 
 ```plaintext 示例提示词
 仅使用 WebFetch MCP 抓取 https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api，总结未登录和已认证请求的主要调用限额、关键响应头，并附上来源链接。
@@ -224,4 +224,4 @@ https://browser.lexmount.cn/chatgpt-app-webfetch/mcp
 
 ![查看 GitHub API 请求限额、响应头和来源链接。](/images/guide/16-6.png)
 
-<p className="text-center text-sm text-gray-500">查看 GitHub API 请求限额、响应头和来源链接。</p>
+*查看 GitHub API 请求限额、响应头和来源链接。*

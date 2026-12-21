@@ -6,9 +6,9 @@ title: "中断后继续任务"
 
 ## 检查原会话 {#section-844}
 
-在<a href="https://browser.lexmount.cn/settings/sessions"><u>会话管理</u></a>中搜索完整会话 ID，或将它设为环境变量 <code>LEXMOUNT_SESSION_ID</code>，使用创建会话时的项目凭据和区域运行 <code>python progress.py</code> 或 <code>node progress.mjs</code>。示例只查询一次，不会创建或关闭会话。
+在[会话管理](https://browser.lexmount.cn/settings/sessions)中搜索完整会话 ID，或将它设为环境变量 `LEXMOUNT_SESSION_ID`，使用创建会话时的项目凭据和区域运行 `python progress.py` 或 `node progress.mjs`。示例只查询一次，不会创建或关闭会话。
 
-<strong>Python</strong>
+**Python**
 
 ```python Python
 import os
@@ -29,7 +29,7 @@ elif status == "create_failed":
     print("会话创建失败，请先检查失败原因。")
 ```
 
-<strong>Node.js</strong>
+**Node.js**
 
 ```javascript Node.js
 import { Lexmount } from "lexmount";
@@ -54,21 +54,21 @@ try {
 }
 ```
 
-需要人工确认时，先让脚本停止点击和提交，再查看当前页面。<strong>即使脚本暂停或连接中断，云会话仍可能继续运行。</strong> 确认不再使用原会话后，按<a href="/guides/stop-session"><u>手动结束会话</u></a>释放资源，并核对最终状态。
+需要人工确认时，先让脚本停止点击和提交，再查看当前页面。**即使脚本暂停或连接中断，云会话仍可能继续运行。** 确认不再使用原会话后，按[手动结束会话](/guides/stop-session)释放资源，并核对最终状态。
 
 ## 按任务编号继续处理 {#section-851}
 
 重新进入目标网站后，核对当前账号，按中断前保存的任务编号查询最新状态，再决定如何继续。
 
-| <strong>网站上的记录</strong> | <strong>接下来怎么做</strong> |
+| **网站上的记录** | **接下来怎么做** |
 | --- | --- |
-| 已生成 | <a href="/guides/downloads"><u>下载已有文件</u></a>，确认内容与本次任务一致。 |
+| 已生成 | [下载已有文件](/guides/downloads)，确认内容与本次任务一致。 |
 | 生成中 | 继续查看同一条记录，避免重复提交请求。 |
 | 失败 | 查看网站提示，确认失败原因及是否已有部分结果，再决定重试范围。 |
 | 找不到记录 | 核对账号、筛选条件和提交时间。无法确定是否已提交时，先查网站的操作记录。 |
 
 ## 在新会话中继续 {#section-854}
 
-如果原会话已关闭，创建新的 Chromium 会话。之前保存过登录状态的，可以等<a href="/guides/contexts"><u>配置文件</u></a>恢复可用后再次加载，进入网站核对登录账号。
+如果原会话已关闭，创建新的 Chromium 会话。之前保存过登录状态的，可以等[配置文件](/guides/contexts)恢复可用后再次加载，进入网站核对登录账号。
 
 配置文件可以复用 Cookie 和浏览器存储。程序需要另外保存任务编号、执行进度和已处理的数据范围。恢复时先核对最后一次提交的结果，再处理剩余数据。

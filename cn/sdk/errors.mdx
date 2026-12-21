@@ -14,7 +14,7 @@ export SESSION_ID='<your-session-id>'
 
 ### Python {#section-2008}
 
-保存为 <code>inspect_session.py</code>，运行 <code>python inspect_session.py</code>。
+保存为 `inspect_session.py`，运行 `python inspect_session.py`。
 
 ```python Python
 import os
@@ -31,7 +31,7 @@ with Lexmount() as client:
 
 ### Node.js {#section-2011}
 
-保存为 <code>inspect_session.mjs</code>，运行 <code>node inspect_session.mjs</code>。
+保存为 `inspect_session.mjs`，运行 `node inspect_session.mjs`。
 
 ```javascript Node.js
 import { Lexmount, SessionNotFoundError } from "lexmount";
@@ -52,16 +52,16 @@ try {
 
 ## 识别常见异常 {#section-2014}
 
-| <strong>SDK 异常</strong> | <strong>处理方式</strong> |
+| **SDK 异常** | **处理方式** |
 | --- | --- |
-| <code>AuthenticationError</code> | 核对密钥是否有效，项目和站点是否一致。 |
-| <code>SessionNotFoundError</code> | 检查会话 ID、项目和区域，必要时到控制台查找记录。 |
-| <code>ContextLockedError</code> | Python 读取 <code>active_session_id</code>，Node.js 读取 <code>activeSessionId</code>。若返回了占用会话 ID，先核实任务是否仍在运行。 |
-| <code>NetworkError</code>、<code>TimeoutError</code> | 创建请求可能已送达。先查原会话，确认是否需要重新创建。 |
-| <code>APIError</code> | Python 检查 <code>status_code</code>，Node.js 检查 <code>statusCode</code>。提供排查信息时移除凭据和连接地址。 |
+| `AuthenticationError` | 核对密钥是否有效，项目和站点是否一致。 |
+| `SessionNotFoundError` | 检查会话 ID、项目和区域，必要时到控制台查找记录。 |
+| `ContextLockedError` | Python 读取 `active_session_id`，Node.js 读取 `activeSessionId`。若返回了占用会话 ID，先核实任务是否仍在运行。 |
+| `NetworkError`、`TimeoutError` | 创建请求可能已送达。先查原会话，确认是否需要重新创建。 |
+| `APIError` | Python 检查 `status_code`，Node.js 检查 `statusCode`。提供排查信息时移除凭据和连接地址。 |
 
 ## 确认资源已释放 {#section-2016}
 
-先关闭 Playwright 连接，再请求关闭云会话，最后关闭 SDK 客户端。在 <code>0.12.0</code> 中，两种语言的 <code>session.close()</code> 遇到关闭失败会记录警告，调用结束并不能证明云会话已经关闭。
+先关闭 Playwright 连接，再请求关闭云会话，最后关闭 SDK 客户端。在 `0.12.0` 中，两种语言的 `session.close()` 遇到关闭失败会记录警告，调用结束并不能证明云会话已经关闭。
 
-使用原会话 ID 再次查询。如果状态仍为 <code>active</code> 且任务已结束，请按<a href="/guides/stop-session"><u>手动结束会话</u></a>中的步骤手动结束，并确认状态变为 <code>closed</code>。
+使用原会话 ID 再次查询。如果状态仍为 `active` 且任务已结束，请按[手动结束会话](/guides/stop-session)中的步骤手动结束，并确认状态变为 `closed`。

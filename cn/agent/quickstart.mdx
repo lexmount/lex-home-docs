@@ -6,16 +6,16 @@ title: "Browser Agent"
 
 ## 创建 Agent {#section-243}
 
-登录控制台，选择项目，打开 <a href="https://browser.lexmount.cn/agents"><u>Browser Agent</u></a>，点击「创建 Agent」。
+登录控制台，选择项目，打开 [Browser Agent](https://browser.lexmount.cn/agents)，点击「创建 Agent」。
 
 ![在 Browser Agent 页面右上角点击「创建 Agent」。](/images/guide/17-10.png)
 
-<p className="text-center text-sm text-gray-500">在 Browser Agent 页面右上角点击「创建 Agent」。</p>
+*在 Browser Agent 页面右上角点击「创建 Agent」。*
 
-| <strong>设置</strong> | <strong>填写内容</strong> |
+| **设置** | **填写内容** |
 | --- | --- |
 | 名称 | 网页阅读示例 |
-| 起始网址 | <code>https://example.com/</code> |
+| 起始网址 | `https://example.com/` |
 | 浏览器 Profile | 选择「不使用 Profile · 临时浏览器」。 |
 
 在「指令」中填写每次运行都要遵循的规则。
@@ -50,21 +50,21 @@ title: "Browser Agent"
 
 ![核对起始网址、指令和输出 Schema，点击右下角的「创建 Agent」。](/images/guide/18-11.png)
 
-<p className="text-center text-sm text-gray-500">核对起始网址、指令和输出 Schema，点击右下角的「创建 Agent」。</p>
+*核对起始网址、指令和输出 Schema，点击右下角的「创建 Agent」。*
 
 ## 运行任务 {#section-255}
 
 打开刚创建的「网页阅读示例」，保留默认起始网址，输入并提交本次任务。之后可以复用同一个 Agent，每次提交都会产生一条独立的运行记录。
 
-<strong>读取起始页面，保留原始标题，用中文写一句话摘要。</strong>
+**读取起始页面，保留原始标题，用中文写一句话摘要。**
 
 ## 查看结果 {#section-258}
 
-打开<a href="/agent/runs"><u>运行历史</u></a>，进入本次运行详情，查看 Agent 访问的页面和执行的操作。运行完成后，检查输出中的 <code>title</code> 和 <code>summary</code>。
+打开[运行历史](/agent/runs)，进入本次运行详情，查看 Agent 访问的页面和执行的操作。运行完成后，检查输出中的 `title` 和 `summary`。
 
 ![在运行详情中查看左侧的操作记录和右下方的结构化输出。](/images/guide/19-12.png)
 
-<p className="text-center text-sm text-gray-500">在运行详情中查看左侧的操作记录和右下方的结构化输出。</p>
+*在运行详情中查看左侧的操作记录和右下方的结构化输出。*
 
 返回结果示例如下。摘要的具体措辞可能不同。
 
@@ -75,4 +75,4 @@ title: "Browser Agent"
 }
 ```
 
-如果标题不符，先核对本次运行的起始网址。如果缺少字段，请检查是否已启用结构化输出，并确认两个字段都在 <code>required</code> 中。需要人工确认时，请参阅<a href="/agent/assistance"><u>人工协助与接管</u></a>。
+如果标题不符，先核对本次运行的起始网址。如果缺少字段，请检查是否已启用结构化输出，并确认两个字段都在 `required` 中。需要人工确认时，请参阅[人工协助与接管](/agent/assistance)。

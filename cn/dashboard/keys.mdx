@@ -6,22 +6,22 @@ title: "申请与更换密钥"
 
 ## 申请个人调试密钥 {#section-1625}
 
-打开「设置」↓「个人」↓「<a href="https://browser.lexmount.cn/settings/personal-api-key"><u>个人调试密钥</u></a>」，选择有效期，点击「申请个人 Key」。将密钥与目标项目的 Project ID 配合使用。
+打开「设置」↓「个人」↓「[个人调试密钥](https://browser.lexmount.cn/settings/personal-api-key)」，选择有效期，点击「申请个人 Key」。将密钥与目标项目的 Project ID 配合使用。
 
 每个账号同时只能使用一把有效的个人调试密钥，有效期最长为 30 天。调试权限随本人的项目授权变化。退出组织后，这把密钥不能再访问该组织的资源。
 
 ## 创建项目密钥 {#section-1628}
 
-1. 由所有者或管理员进入目标项目，打开<a href="https://browser.lexmount.cn/settings/api-keys"><u>项目密钥</u></a>，点击「创建 Key」并填写名称。
+1. 由所有者或管理员进入目标项目，打开[项目密钥](https://browser.lexmount.cn/settings/api-keys)，点击「创建 Key」并填写名称。
 2. 只查询资源信息或用量时选择「只读」。创建浏览器会话或执行 Web Fetch 时选择「读写」。
 3. 等待密钥状态由「同步中」变为「有效」，复制「Key」列的值，配合同一项目的 Project ID 使用。
 
-<strong>Key ID</strong> 用于在列表中查找密钥。应用鉴权时请填写密钥值，具体配置请参阅 <a href="/guides/api-keys"><u>API Key 与访问权限</u></a>。
+**Key ID** 用于在列表中查找密钥。应用鉴权时请填写密钥值，具体配置请参阅 [API Key 与访问权限](/guides/api-keys)。
 
 ## 更换线上服务使用的密钥 {#section-1631}
 
-项目密钥创建后无法修改权限。需要调整权限或更换密钥时，先创建新密钥，等它生效后再更新服务端的 <code>LEXMOUNT_API_KEY</code>。
+项目密钥创建后无法修改权限。需要调整权限或更换密钥时，先创建新密钥，等它生效后再更新服务端的 `LEXMOUNT_API_KEY`。
 
 用新密钥执行一次实际业务操作。如果服务依赖已有的持久化配置文件，请先验证新密钥能否打开该配置文件。若界面提示仍需原密钥，保留原密钥并先处理兼容问题。
 
-确认所有服务都已切换，旧密钥也没有正在使用的连接后，再销毁旧密钥。<strong>销毁后无法恢复，使用该密钥建立的浏览器连接会立即断开。</strong> 请到<a href="/guides/session-lifecycle"><u>会话管理</u></a>核对仍在运行的会话。
+确认所有服务都已切换，旧密钥也没有正在使用的连接后，再销毁旧密钥。**销毁后无法恢复，使用该密钥建立的浏览器连接会立即断开。** 请到[会话管理](/guides/session-lifecycle)核对仍在运行的会话。

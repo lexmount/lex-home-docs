@@ -12,20 +12,20 @@ Lexmount Browser 提供托管的云浏览器基础设施，让你专注于编写
 
 使用 Lexmount Browser，你可以按需创建云浏览器会话，通过 API 或 SDK 管理会话的生命周期，无需在本地或服务器上部署完整的浏览器环境。
 
-进一步了解<a href="/guides/managed"><u>托管浏览器与自建浏览器</u></a>。
+进一步了解[托管浏览器与自建浏览器](/guides/managed)。
 
 ## 按任务选择浏览器内核 {#section-96}
 
 Lexmount Browser 提供两种浏览器内核，你可以根据任务需求进行选择。
 
-| <strong>浏览器内核</strong> | <strong>适用场景</strong> |
+| **浏览器内核** | **适用场景** |
 | --- | --- |
-| <strong>Moli</strong> | 面向 AI Agent 的轻量级浏览器内核，适用于网页内容提取、页面结构分析和表单交互等任务。 |
-| <strong>Chromium</strong> | 适用于需要完整网页渲染、复杂页面交互、浏览器扩展、登录状态复用及会话回放的任务。 |
+| **Moli** | 面向 AI Agent 的轻量级浏览器内核，适用于网页内容提取、页面结构分析和表单交互等任务。 |
+| **Chromium** | 适用于需要完整网页渲染、复杂页面交互、浏览器扩展、登录状态复用及会话回放的任务。 |
 
 你可以在创建浏览器会话时指定所需的内核。
 
-详细的能力对比请参阅 <a href="/guides/browser-modes"><u>Moli vs Chromium</u></a>。
+详细的能力对比请参阅 [Moli vs Chromium](/guides/browser-modes)。
 
 ## 兼容现有的自动化框架 {#section-101}
 
@@ -33,18 +33,18 @@ Lexmount Browser 提供两种浏览器内核，你可以根据任务需求进行
 
 通过 Lexmount SDK 创建 Chromium 浏览器会话后，使用返回的连接地址，通过 Chrome DevTools Protocol（CDP）连接云浏览器。原有的网页访问、点击、输入和数据提取逻辑通常可以继续使用。
 
-| <strong>开发环境</strong> | <strong>自动化框架</strong> |
+| **开发环境** | **自动化框架** |
 | --- | --- |
-| <strong>Python</strong> | Playwright |
-| <strong>Node.js</strong> | Playwright、Puppeteer |
+| **Python** | Playwright |
+| **Node.js** | Playwright、Puppeteer |
 
-了解如何<a href="/guides/connect"><u>连接并使用浏览器会话</u></a>。
+了解如何[连接并使用浏览器会话](/guides/connect)。
 
 ## 跨会话复用登录状态 {#section-106}
 
 Lexmount Browser 支持通过配置文件持久化保存 Cookie 和浏览器存储。创建新的 Chromium 会话时，可以加载已有的配置文件，复用仍然有效的登录状态，无需每次都重新登录。
 
-了解如何使用<a href="/guides/contexts"><u>配置文件</u></a>。
+了解如何使用[配置文件](/guides/contexts)。
 
 ## 随时查看和排查浏览器任务 {#section-109}
 
@@ -52,8 +52,8 @@ Lexmount Browser 支持通过配置文件持久化保存 Cookie 和浏览器存�
 
 Lexmount Browser 提供以下功能，帮助你了解浏览器的执行过程。
 
-- <a href="/guides/live"><u>实时查看</u></a>　在会话运行期间查看浏览器画面，了解任务当前的执行进度。
-- <a href="/guides/replay"><u>会话回放</u></a>　在会话结束后回顾已录制的操作过程，定位任务失败的原因。
+- [实时查看](/guides/live)　在会话运行期间查看浏览器画面，了解任务当前的执行进度。
+- [会话回放](/guides/replay)　在会话结束后回顾已录制的操作过程，定位任务失败的原因。
 
 如需使用会话回放，请在创建 Chromium 会话时开启录制。
 
@@ -63,4 +63,4 @@ Lexmount Browser 提供以下功能，帮助你了解浏览器的执行过程。
 
 Lexmount 负责托管这些浏览器实例。你可以根据任务量和套餐的并发上限，控制同时运行的会话数量。
 
-进一步了解<a href="/guides/concurrency"><u>批量运行与并发控制</u></a>。
+进一步了解[批量运行与并发控制](/guides/concurrency)。

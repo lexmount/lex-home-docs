@@ -2,21 +2,21 @@
 title: "提取第一个网页"
 ---
 
-将目标网址设为 <code>https://example.com</code>，提取网页标题。你可以在试验场直接运行，也可以在终端中用 cURL 发送请求。任选一种方式即可。
+将目标网址设为 `https://example.com`，提取网页标题。你可以在试验场直接运行，也可以在终端中用 cURL 发送请求。任选一种方式即可。
 
 ## 准备工作 {#section-1140}
 
-选择已开通 Web Fetch 且有剩余额度的项目。使用已完成同步的<a href="/guides/api-keys"><u>读写项目密钥</u></a>。如果通过 API 调用，还需要在「设置」↓「项目」↓「项目详情」中复制同一项目的 Project ID。
+选择已开通 Web Fetch 且有剩余额度的项目。使用已完成同步的[读写项目密钥](/guides/api-keys)。如果通过 API 调用，还需要在「设置」↓「项目」↓「项目详情」中复制同一项目的 Project ID。
 
 ## 在试验场运行 {#section-1142}
 
-1. 登录 Dashboard，进入 <a href="https://browser.lexmount.cn/playground/webfetch"><u>Web Fetch 试验场</u></a>。
-2. 输入 <code>https://example.com</code>，选择 <code>POST /v1/extract</code>，点击「运行」。
-3. 在返回结果中找到 <code>result.title</code>，检查标题是否为 <code>Example Domain</code>。
+1. 登录 Dashboard，进入 [Web Fetch 试验场](https://browser.lexmount.cn/playground/webfetch)。
+2. 输入 `https://example.com`，选择 `POST /v1/extract`，点击「运行」。
+3. 在返回结果中找到 `result.title`，检查标题是否为 `Example Domain`。
 
 ![Web Fetch 试验场（英文界面）。红框中可以填写网址、选择接口并运行请求。](/images/guide/47-console.png)
 
-<p className="text-center text-sm text-gray-500">Web Fetch 试验场（英文界面）。红框中可以填写网址、选择接口并运行请求。</p>
+*Web Fetch 试验场（英文界面）。红框中可以填写网址、选择接口并运行请求。*
 
 想在自己的应用中复用这次请求，可以复制试验场生成的 cURL 命令。分享命令前请移除密钥。
 
@@ -30,7 +30,7 @@ export LEXMOUNT_PROJECT_ID='<your-project-id>'
 export LEXMOUNT_BASE_URL='https://api.lexmount.cn'
 ```
 
-向 <code>POST /v1/extract</code> 发送请求。把 <code>extract.url</code> 换成其他公开网页的网址，就能提取该网页的内容。
+向 `POST /v1/extract` 发送请求。把 `extract.url` 换成其他公开网页的网址，就能提取该网页的内容。
 
 ```bash cURL
 curl -sS -X POST "$LEXMOUNT_BASE_URL/v1/extract" \
@@ -42,7 +42,7 @@ curl -sS -X POST "$LEXMOUNT_BASE_URL/v1/extract" \
 
 ## 确认提取结果 {#section-1152}
 
-以下为简化的示例响应，正文已截短。标题和正文在 <code>result</code> 中，最外层的 <code>request_id</code> 用于排查本次请求。
+以下为简化的示例响应，正文已截短。标题和正文在 `result` 中，最外层的 `request_id` 用于排查本次请求。
 
 ```json JSON
 {
@@ -56,4 +56,4 @@ curl -sS -X POST "$LEXMOUNT_BASE_URL/v1/extract" \
 }
 ```
 
-换成自己的文章后，除了核对标题，还要检查 <code>result.main_text</code> 是否包含你需要的段落。部分网页可能没有正文或作者信息。
+换成自己的文章后，除了核对标题，还要检查 `result.main_text` 是否包含你需要的段落。部分网页可能没有正文或作者信息。

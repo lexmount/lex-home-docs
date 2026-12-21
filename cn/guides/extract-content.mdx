@@ -2,7 +2,7 @@
 title: "从网页提取内容"
 ---
 
-读取公开文章时，可以直接使用 <a href="/webfetch"><u>Web Fetch</u></a>。只需要公开网页中的指定字段时，使用 <a href="/webextract"><u>Web Extract</u></a>。如果内容需要登录、筛选或翻页才能显示，可以在操作网页后从当前标签页读取。
+读取公开文章时，可以直接使用 [Web Fetch](/webfetch)。只需要公开网页中的指定字段时，使用 [Web Extract](/webextract)。如果内容需要登录、筛选或翻页才能显示，可以在操作网页后从当前标签页读取。
 
 ## 提取标题、正文与链接 {#section-907}
 
@@ -24,7 +24,7 @@ print(result)
 
 ## 读取 HTML 或结构化记录 {#section-910}
 
-<code>page.content()</code> 返回当前页面的 HTML。读取表格时，先定位每一行，再按列读取，避免把不同记录的字段拼在一起。
+`page.content()` 返回当前页面的 HTML。读取表格时，先定位每一行，再按列读取，避免把不同记录的字段拼在一起。
 
 ```python Python
 rows = page.locator("table tbody tr")

@@ -2,17 +2,17 @@
 title: "获取网页快照（Dump DOM）"
 ---
 
-<code>POST /v1/dom/dump</code>　获取抓取后的 HTML，以及可交给 Extract 使用的快照 ID。这里的 <code>url</code> 和 <code>options</code> 都位于请求最外层。
+`POST /v1/dom/dump`　获取抓取后的 HTML，以及可交给 Extract 使用的快照 ID。这里的 `url` 和 `options` 都位于请求最外层。
 
 ## 请求参数 {#section-1776}
 
-| <strong>字段</strong> | <strong>类型</strong> | <strong>规则</strong> |
+| **字段** | **类型** | **规则** |
 | --- | --- | --- |
-| <code>url</code> | string，必填 | 公开网页的完整网址。 |
-| <code>options.engine_preference</code> | string | 默认 <code>auto</code>。可选 <code>http</code>、<code>chrome</code>、<code>chrome_cdp</code>、<code>lightmount_lite</code>、<code>lightmount_dcl</code> 或 <code>lightmount_domstable</code>。 |
-| <code>options.timeout_ms</code> | integer | 抓取处理时限，正整数，单位为毫秒。网关另有超时限制。 |
-| <code>options.user_agent</code> | string | 自定义请求的 User-Agent。 |
-| <code>options.filter_scripts_styles</code> | boolean | 启用后，返回的 HTML 和保存的快照都会移除脚本及样式标签。 |
+| `url` | string，必填 | 公开网页的完整网址。 |
+| `options.engine_preference` | string | 默认 `auto`。可选 `http`、`chrome`、`chrome_cdp`、`lightmount_lite`、`lightmount_dcl` 或 `lightmount_domstable`。 |
+| `options.timeout_ms` | integer | 抓取处理时限，正整数，单位为毫秒。网关另有超时限制。 |
+| `options.user_agent` | string | 自定义请求的 User-Agent。 |
+| `options.filter_scripts_styles` | boolean | 启用后，返回的 HTML 和保存的快照都会移除脚本及样式标签。 |
 
 ## 请求示例 {#section-1778}
 
@@ -32,9 +32,9 @@ curl -sS -X POST "https://api.lexmount.cn/v1/dom/dump" \
 
 ## 响应与复用 {#section-1780}
 
-先核对顶层的 <code>status_code</code>、<code>final_url</code> 和 <code>html</code>。即使 API 返回 HTTP <code>200</code>，目标网站也可能返回 <code>403</code> 或 <code>404</code>。<code>engine</code> 表示实际使用的引擎。
+先核对顶层的 `status_code`、`final_url` 和 `html`。即使 API 返回 HTTP `200`，目标网站也可能返回 `403` 或 `404`。`engine` 表示实际使用的引擎。
 
-若响应包含非空字符串 <code>dom_id</code>，可将它原样填入下面的请求正文，发送给 <code>POST /v1/extract</code>。
+若响应包含非空字符串 `dom_id`，可将它原样填入下面的请求正文，发送给 `POST /v1/extract`。
 
 ```json JSON
 {
@@ -44,4 +44,4 @@ curl -sS -X POST "https://api.lexmount.cn/v1/dom/dump" \
 }
 ```
 
-两次成功请求分别计入 Web Fetch 用量。遇到 <code>dom_snapshot_not_found</code> 时，请在原区域重新抓取网址并使用新 ID。需要长期保存的正文，请保存在自己的应用中。
+两次成功请求分别计入 Web Fetch 用量。遇到 `dom_snapshot_not_found` 时，请在原区域重新抓取网址并使用新 ID。需要长期保存的正文，请保存在自己的应用中。

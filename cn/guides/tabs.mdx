@@ -6,9 +6,9 @@ title: "操作多个标签页"
 
 ## 处理点击后打开的新页面 {#section-881}
 
-按<a href="/guides/connect"><u>连接并使用浏览器会话</u></a>取得 <code>page</code>。下面两个示例分别替换原示例中访问网页的部分，在空白测试页创建一个会打开新标签的链接。
+按[连接并使用浏览器会话](/guides/connect)取得 `page`。下面两个示例分别替换原示例中访问网页的部分，在空白测试页创建一个会打开新标签的链接。
 
-<strong>Python · Playwright</strong>
+**Python · Playwright**
 
 ```python Python
 page.set_content('<a target="_blank" href="https://example.com/">查看详情</a>')
@@ -23,7 +23,7 @@ finally:
     page.bring_to_front()
 ```
 
-<strong>Node.js · Puppeteer</strong>
+**Node.js · Puppeteer**
 
 ```javascript Node.js
 await page.setContent('<a target="_blank" href="https://example.com/">查看详情</a>');
@@ -40,8 +40,8 @@ try {
 }
 ```
 
-确认输出包含 <code>Example Domain</code>，关闭详情页后，原来的「查看详情」链接仍在。先监听打开新页的事件再点击，以免错过新页面。
+确认输出包含 `Example Domain`，关闭详情页后，原来的「查看详情」链接仍在。先监听打开新页的事件再点击，以免错过新页面。
 
 ## 查找已经打开的页面 {#section-888}
 
-Playwright 可以遍历 <code>page.context.pages</code>，Puppeteer 可以调用 <code>await browser.pages()</code>。按网址和标题识别页面。如果链接在原标签页内跳转，直接等待原页面出现目标内容即可。
+Playwright 可以遍历 `page.context.pages`，Puppeteer 可以调用 `await browser.pages()`。按网址和标题识别页面。如果链接在原标签页内跳转，直接等待原页面出现目标内容即可。

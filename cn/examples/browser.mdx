@@ -4,7 +4,7 @@ title: "数据采集与网页操作"
 
 ## 把公开网页整理成 JSON {#section-1700}
 
-安装并授权 <a href="/webfetch/cli"><u>Web Fetch CLI</u></a>。下面的示例将提取结果保存到新建的临时目录，再用 Python 核对标题、正文和来源。
+安装并授权 [Web Fetch CLI](/webfetch/cli)。下面的示例将提取结果保存到新建的临时目录，再用 Python 核对标题、正文和来源。
 
 ```bash Bash
 (
@@ -16,11 +16,11 @@ title: "数据采集与网页操作"
 )
 ```
 
-检查输出中是否有 <code>Example Domain</code> 和对应正文。程序能解析 JSON 只说明格式正确，还需核对页面内容。调用 HTTP API 时，可从<a href="/api/webfetch/read"><u>提取结果</u></a>读取 <code>result.title</code>、<code>result.main_text</code> 和 <code>result.final_url</code>。
+检查输出中是否有 `Example Domain` 和对应正文。程序能解析 JSON 只说明格式正确，还需核对页面内容。调用 HTTP API 时，可从[提取结果](/api/webfetch/read)读取 `result.title`、`result.main_text` 和 `result.final_url`。
 
 ## 登录后检查指定账号 {#section-1704}
 
-先为测试账号保存<a href="/guides/contexts"><u>配置文件</u></a>。配置好 Lexmount Python SDK 和 Playwright，在终端设置 <code>PROFILE_ID</code>、<code>ACCOUNT_URL</code> 和 <code>EXPECTED_ACCOUNT</code>，分别填写配置文件 ID、授权访问的账户页、页面上唯一可见的测试账号名。
+先为测试账号保存[配置文件](/guides/contexts)。配置好 Lexmount Python SDK 和 Playwright，在终端设置 `PROFILE_ID`、`ACCOUNT_URL` 和 `EXPECTED_ACCOUNT`，分别填写配置文件 ID、授权访问的账户页、页面上唯一可见的测试账号名。
 
 ```python Python
 import os
@@ -47,7 +47,7 @@ with Lexmount() as client, sync_playwright() as pw:
 
 ## 填写表单并验证保存结果 {#section-1708}
 
-按<a href="/guides/connect"><u>连接示例</u></a>取得 Python Playwright 的 <code>page</code>，在专用空白页运行以下模拟表单。数据只保存在本页。
+按[连接示例](/guides/connect)取得 Python Playwright 的 `page`，在专用空白页运行以下模拟表单。数据只保存在本页。
 
 ```python Python
 page.set_content("""
@@ -65,11 +65,11 @@ page.get_by_text("上海 / 测试用户", exact=True).wait_for(timeout=5000)
 print(page.locator("output").inner_text())
 ```
 
-看到 <code>上海 / 测试用户</code>，说明本页显示了刚提交的值。接入真实网站时，重新打开保存后的记录核对，避免仅凭按钮已点击判断结果。
+看到 `上海 / 测试用户`，说明本页显示了刚提交的值。接入真实网站时，重新打开保存后的记录核对，避免仅凭按钮已点击判断结果。
 
 ## 批量检查网页标题 {#section-1712}
 
-将<a href="/guides/concurrency"><u>批量运行示例</u></a>中的 <code>urls</code> 换成待检查的授权网址。先取两条验证，再按可用并发名额处理其余地址。下面代码替换示例中从 <code>with ThreadPoolExecutor</code> 开始的部分，复用原有的 <code>inspect</code> 函数。
+将[批量运行示例](/guides/concurrency)中的 `urls` 换成待检查的授权网址。先取两条验证，再按可用并发名额处理其余地址。下面代码替换示例中从 `with ThreadPoolExecutor` 开始的部分，复用原有的 `inspect` 函数。
 
 ```python Python
 import json
@@ -105,4 +105,4 @@ report = {"title": page.title(), "url": page.url, "image": "page.png"}
 print(folder)
 ```
 
-打开截图，核对标题和 JSON 中的来源地址。需要可打印的页面时，请参阅<a href="/guides/pdf"><u>生成 PDF</u></a>。
+打开截图，核对标题和 JSON 中的来源地址。需要可打印的页面时，请参阅[生成 PDF](/guides/pdf)。

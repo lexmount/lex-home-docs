@@ -2,23 +2,23 @@
 title: "浏览器运行区域"
 ---
 
-运行区域决定 SDK 优先连接哪个区域的浏览器服务。需要指定网站访问流量的出口时，请配置<a href="/guides/proxy"><u>浏览器代理</u></a>。
+运行区域决定 SDK 优先连接哪个区域的浏览器服务。需要指定网站访问流量的出口时，请配置[浏览器代理](/guides/proxy)。
 
 ## 查询可选区域 {#section-731}
 
-打开<a href="https://api.lexmount.cn/v1/regions/catalog"><u>区域目录</u></a>，在 <code>regions</code> 列表中找到目标区域，复制 <code>region_id</code>。具体可用范围取决于项目。
+打开[区域目录](https://api.lexmount.cn/v1/regions/catalog)，在 `regions` 列表中找到目标区域，复制 `region_id`。具体可用范围取决于项目。
 
 ![区域目录查询结果。红框标出了创建会话时使用的区域 ID，实际可选区域以查询结果和项目权限为准。](/images/guide/37-catalog.png)
 
-<p className="text-center text-sm text-gray-500">区域目录查询结果。红框标出了创建会话时使用的区域 ID，实际可选区域以查询结果和项目权限为准。</p>
+*区域目录查询结果。红框标出了创建会话时使用的区域 ID，实际可选区域以查询结果和项目权限为准。*
 
-也可以通过 SDK 查询同一份目录。Python 使用 <code>client.catalog_info()</code>，Node.js 使用 <code>await client.catalogInfo()</code>。
+也可以通过 SDK 查询同一份目录。Python 使用 `client.catalog_info()`，Node.js 使用 `await client.catalogInfo()`。
 
 ## 指定运行区域 {#section-736}
 
-先<a href="/api/sdks#section-1882"><u>配置项目凭据</u></a>，确认服务地址为 <code>https://api.lexmount.cn</code>。将下方的 <code>&lt;REGION_ID&gt;</code> 替换为复制的区域 ID。初始化客户端时传入 <code>region</code>，后续使用同一个客户端创建会话。
+先[配置项目凭据](/api/sdks#section-1882)，确认服务地址为 `https://api.lexmount.cn`。将下方的 `<REGION_ID>` 替换为复制的区域 ID。初始化客户端时传入 `region`，后续使用同一个客户端创建会话。
 
-<strong>Python</strong>
+**Python**
 
 ```python Python
 from lexmount import Lexmount
@@ -31,7 +31,7 @@ with Lexmount(region=region_id) as client:
     print(info["selected_region"])
 ```
 
-<strong>Node.js</strong>
+**Node.js**
 
 ```javascript Node.js
 import { Lexmount } from "lexmount";
@@ -55,4 +55,4 @@ try {
 
 如果区域目录不可用、区域 ID 不匹配或区域连接检查失败，SDK 可能回退到默认服务地址。任务要求固定区域时，请先停止创建会话，核对区域 ID 和网络连通性，再重新初始化客户端。
 
-使用<a href="/guides/proxy"><u>本地代理</u></a>时，隧道和浏览器会话需使用同一项目、同一 API Key 和同一区域。
+使用[本地代理](/guides/proxy)时，隧道和浏览器会话需使用同一项目、同一 API Key 和同一区域。

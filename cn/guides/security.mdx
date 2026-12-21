@@ -16,12 +16,12 @@ title: "安全与访问控制"
 </Card>
 </CardGroup>
 
-<strong>如何区分项目权限、网络限制和网站账号权限</strong>
+**如何区分项目权限、网络限制和网站账号权限**
 
 项目密钥决定程序能否调用 Lexmount API。浏览器能否访问目标网站，还取决于网络访问限制和网站账号权限。
 
-| <strong>遇到的问题</strong> | <strong>先查哪里</strong> |
+| **遇到的问题** | **先查哪里** |
 | --- | --- |
-| 创建会话时，Lexmount API 返回 401 或 403 | 检查<a href="/guides/api-keys"><u>密钥和项目权限</u></a>，确认请求使用了正确的项目 ID 和 API 地址。 |
-| 目标网站拒绝当前来源 IP | 请网络管理员核对<a href="/guides/local-proxy"><u>浏览器的实际出口</u></a>和网站允许的 IP。 |
-| 实际登录账号与预期不符 | 暂停任务，核对<a href="/guides/privacy"><u>配置文件与网站账号</u></a>，确认无误后再继续。 |
+| 创建会话时，Lexmount API 返回 401 或 403 | 检查[密钥和项目权限](/guides/api-keys)，确认请求使用了正确的项目 ID 和 API 地址。 |
+| 目标网站拒绝当前来源 IP | 请网络管理员核对[浏览器的实际出口](/guides/local-proxy)和网站允许的 IP。 |
+| 实际登录账号与预期不符 | 暂停任务，核对[配置文件与网站账号](/guides/privacy)，确认无误后再继续。 |

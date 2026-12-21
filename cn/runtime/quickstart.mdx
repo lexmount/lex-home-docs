@@ -6,7 +6,7 @@ title: "运行第一个任务"
 
 ## 创建实例 {#section-1382}
 
-在「运行时资源」↓「实例管理」中点击「创建实例」，将它命名为 <code>page-check</code>。实例用于保存项目代码与执行记录，首次点击「运行」时才会启动计算资源。
+在「运行时资源」↓「实例管理」中点击「创建实例」，将它命名为 `page-check`。实例用于保存项目代码与执行记录，首次点击「运行」时才会启动计算资源。
 
 ## 运行代码 {#section-1384}
 
@@ -25,15 +25,15 @@ console.log(JSON.stringify({
 
 ![在实例工作区中编辑入口文件、设置运行时间并运行代码。](/images/guide/51-runtime-code.png)
 
-<p className="text-center text-sm text-gray-500">在实例工作区中编辑入口文件、设置运行时间并运行代码。</p>
+*在实例工作区中编辑入口文件、设置运行时间并运行代码。*
 
 ## 检查输出 {#section-1389}
 
-1. 打开「概览」↓「输出日志」。<code>status</code> 为 <code>200</code> 表示网站正常响应。<code>characters</code> 是这次返回的 HTML 字符数，会随网页内容变化。
+1. 打开「概览」↓「输出日志」。`status` 为 `200` 表示网站正常响应。`characters` 是这次返回的 HTML 字符数，会随网页内容变化。
 2. 打开「执行历史」，找到刚才提交的记录。状态为「成功」时，这次任务已完成。
 
 ![脚本执行结束后，仍可在「概览」中查看输出日志。](/images/guide/52-runtime-overview.png)
 
-<p className="text-center text-sm text-gray-500">脚本执行结束后，仍可在「概览」中查看输出日志。</p>
+*脚本执行结束后，仍可在「概览」中查看输出日志。*
 
-Runtime 的 <code>fetch()</code> 直接请求网页，拿到的是网站返回的内容。只需要网页标题和正文时，可以使用 <a href="/webfetch"><u>Web Fetch</u></a>。需要从公开网页提取指定字段时，可以使用 <a href="/webextract"><u>Web Extract</u></a>。如果内容要等网页脚本执行后才显示，可在 Runtime 中打开云浏览器。
+Runtime 的 `fetch()` 直接请求网页，拿到的是网站返回的内容。只需要网页标题和正文时，可以使用 [Web Fetch](/webfetch)。需要从公开网页提取指定字段时，可以使用 [Web Extract](/webextract)。如果内容要等网页脚本执行后才显示，可在 Runtime 中打开云浏览器。

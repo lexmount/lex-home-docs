@@ -16,11 +16,11 @@ Lexmount Browser 将浏览器代理、自动验证码处理、凭据连接和配
 
 根据任务需求配置云浏览器的网络出口。
 
-- <strong>官方代理</strong>　使用 Lexmount 提供的代理资源访问目标网站。
-- <strong>外部代理</strong>　接入已有的代理服务，自定义浏览器的网络出口。
-- <strong>本地代理</strong>　通过 SDK 建立网络隧道，让云浏览器访问本机网络可达且已获授权的企业内网、VPN 或开发环境。
+- **官方代理**　使用 Lexmount 提供的代理资源访问目标网站。
+- **外部代理**　接入已有的代理服务，自定义浏览器的网络出口。
+- **本地代理**　通过 SDK 建立网络隧道，让云浏览器访问本机网络可达且已获授权的企业内网、VPN 或开发环境。
 
-了解如何配置<a href="/guides/proxy"><u>浏览器代理</u></a>。
+了解如何配置[浏览器代理](/guides/proxy)。
 
 ### 自动验证码处理 {#section-129}
 
@@ -28,7 +28,7 @@ Lexmount Browser 将浏览器代理、自动验证码处理、凭据连接和配
 
 该功能的可用性及处理额度取决于当前套餐。
 
-了解<a href="/guides/captcha"><u>自动验证码处理</u></a>支持的范围及使用方式。
+了解[自动验证码处理](/guides/captcha)支持的范围及使用方式。
 
 ## 管理网站登录凭据 {#section-133}
 
@@ -42,13 +42,13 @@ Lexmount Browser 将浏览器代理、自动验证码处理、凭据连接和配
 
 ### 凭据连接 {#section-138}
 
-Lexmount 支持连接 <strong>1Password</strong>，让团队继续使用已有的密码管理工具集中管理网站登录凭据。
+Lexmount 支持连接 **1Password**，让团队继续使用已有的密码管理工具集中管理网站登录凭据。
 
 通过 1Password 服务账号，你可以授权 Lexmount 读取指定保险库中的登录信息，并管理凭据的访问范围。
 
 添加凭据连接后，仍需完成目标网站的登录流程。
 
-了解如何配置<a href="/guides/credentials-and-profiles"><u>凭据连接</u></a>。
+了解如何配置[凭据连接](/guides/credentials-and-profiles)。
 
 ## 完成人工身份验证 {#section-143}
 
@@ -68,7 +68,7 @@ Browser Agent 支持在任务执行过程中引入人工协助，在完成必要
 
 密码及验证码应直接在目标网站中输入，避免将敏感信息写入任务指令或协助回复。
 
-了解如何使用<a href="/agent/assistance"><u>人工协助与接管</u></a>。
+了解如何使用[人工协助与接管](/agent/assistance)。
 
 ## 跨会话复用登录状态 {#section-153}
 
@@ -84,13 +84,13 @@ Browser Agent 支持在任务执行过程中引入人工协助，在完成必要
 
 通过 SDK 使用时，配置文件对应持久化上下文，可以根据任务需求选择只读或读写模式。
 
-了解如何使用<a href="/guides/contexts"><u>配置文件</u></a>。
+了解如何使用[配置文件](/guides/contexts)。
 
 ### 在 Browser Agent 中复用 {#section-161}
 
 你可以为 Browser Agent 指定已有的配置文件，让 Agent 从已登录的浏览器环境开始执行任务，减少重复登录和人工验证。
 
-了解如何<a href="/agent/profiles"><u>复用已登录的配置文件</u></a>。
+了解如何[复用已登录的配置文件](/agent/profiles)。
 
 登录状态的有效期由目标网站决定。如果登录状态过期或网站要求重新验证，请重新登录并更新配置文件。
 
@@ -98,15 +98,15 @@ Browser Agent 支持在任务执行过程中引入人工协助，在完成必要
 
 不同功能可以根据任务需求组合使用。
 
-| <strong>你的需求</strong> | <strong>推荐功能</strong> |
+| **你的需求** | **推荐功能** |
 | --- | --- |
-| 配置浏览器的网络出口 | <a href="/guides/proxy"><u>浏览器代理</u></a> |
-| 访问已授权的企业内网或开发环境 | <a href="/guides/proxy#section-682"><u>本地代理</u></a> |
-| 自动处理支持的网页验证码 | <a href="/guides/captcha"><u>自动验证码处理</u></a> |
-| 集中管理网站账号和密码 | <a href="/guides/credentials-and-profiles"><u>凭据连接（1Password）</u></a> |
-| 在 Agent 运行期间完成扫码、验证或审批 | <a href="/agent/assistance"><u>人工协助与接管</u></a> |
-| 跨浏览器会话复用登录状态 | <a href="/guides/contexts"><u>配置文件</u></a> |
-| 让 Agent 使用已有的登录状态执行任务 | <a href="/agent/profiles"><u>复用已登录的配置文件</u></a> |
+| 配置浏览器的网络出口 | [浏览器代理](/guides/proxy) |
+| 访问已授权的企业内网或开发环境 | [本地代理](/guides/proxy#section-682) |
+| 自动处理支持的网页验证码 | [自动验证码处理](/guides/captcha) |
+| 集中管理网站账号和密码 | [凭据连接（1Password）](/guides/credentials-and-profiles) |
+| 在 Agent 运行期间完成扫码、验证或审批 | [人工协助与接管](/agent/assistance) |
+| 跨浏览器会话复用登录状态 | [配置文件](/guides/contexts) |
+| 让 Agent 使用已有的登录状态执行任务 | [复用已登录的配置文件](/agent/profiles) |
 
 ## 保护身份与凭据信息 {#section-168}
 

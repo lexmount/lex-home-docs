@@ -4,8 +4,8 @@ title: "提取第一个网页标题"
 
 ## 在试验场运行示例 {#section-1203}
 
-1. 打开<a href="https://browser.lexmount.cn/playground/webextract"><u>Web Extract 试验场</u></a>，选择「网页标题」。
-2. 确认目标 URL 为 <code>https://example.com</code>。示例已填入 JSON Schema 和提取指令。
+1. 打开[Web Extract 试验场](https://browser.lexmount.cn/playground/webextract)，选择「网页标题」。
+2. 确认目标 URL 为 `https://example.com`。示例已填入 JSON Schema 和提取指令。
 3. 点击「运行」，在「提取结果」中查看网页主标题。
 
 ```json JSON
@@ -16,7 +16,7 @@ title: "提取第一个网页标题"
 
 ## 理解字段和提取指令 {#section-1206}
 
-JSON Schema 用来定义输出结构。下面的 Schema 要求返回一个对象，其中必须包含名为 <code>heading</code> 的字符串字段。
+JSON Schema 用来定义输出结构。下面的 Schema 要求返回一个对象，其中必须包含名为 `heading` 的字符串字段。
 
 ```json JSON
 {
@@ -32,10 +32,10 @@ JSON Schema 用来定义输出结构。下面的 Schema 要求返回一个对象
 }
 ```
 
-在「提取指令」中填写「提取页面的主标题。」这条指令告诉 Web Extract 应该把什么内容放进 <code>heading</code>。需要限定范围或排序时，也可以在这里补充要求。
+在「提取指令」中填写「提取页面的主标题。」这条指令告诉 Web Extract 应该把什么内容放进 `heading`。需要限定范围或排序时，也可以在这里补充要求。
 
 ## 在应用中使用结果 {#section-1210}
 
-「提取结果」直接展示 <code>result</code> 的内容。「完整响应」还包含请求 ID 等信息。右上角的复制按钮会复制当前视图的内容。
+「提取结果」直接展示 `result` 的内容。「完整响应」还包含请求 ID 等信息。右上角的复制按钮会复制当前视图的内容。
 
-修改网址、Schema 或提取指令时，试验场会同步更新 cURL 预览。要在自己的程序中发起请求，请参阅 <a href="/api/webextract/extract"><u>Web Extract API 参考</u></a>，运行完整示例并读取 <code>result.heading</code>。
+修改网址、Schema 或提取指令时，试验场会同步更新 cURL 预览。要在自己的程序中发起请求，请参阅 [Web Extract API 参考](/api/webextract/extract)，运行完整示例并读取 `result.heading`。

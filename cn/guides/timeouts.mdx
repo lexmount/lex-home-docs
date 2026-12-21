@@ -6,24 +6,24 @@ title: "会话超时"
 
 ## 会话激活超时 {#section-799}
 
-创建浏览器会话时，Lexmount SDK 默认最多等待 600 秒，直到会话进入 <code>active</code> 状态。
+创建浏览器会话时，Lexmount SDK 默认最多等待 600 秒，直到会话进入 `active` 状态。
 
 你可以通过以下参数调整等待时间。
 
-| <strong>SDK</strong> | <strong>参数</strong> | <strong>默认值</strong> |
+| **SDK** | **参数** | **默认值** |
 | --- | --- | --- |
-| Python | <code>poll_timeout_sec</code> | 600 秒 |
-| Node.js | <code>pollTimeoutMs</code> | 600000 毫秒 |
+| Python | `poll_timeout_sec` | 600 秒 |
+| Node.js | `pollTimeoutMs` | 600000 毫秒 |
 
 如果激活超时，请先在 Dashboard 中检查会话是否已经创建，避免重复创建会话。
 
 ## 按出错步骤排查超时 {#section-809}
 
-| <strong>出错步骤</strong> | <strong>检查方法</strong> |
+| **出错步骤** | **检查方法** |
 | --- | --- |
-| 创建会话时等不到 <code>active</code> | 检查错误中是否有会话 ID，在<a href="https://browser.lexmount.cn/settings/sessions"><u>会话管理</u></a>查找原会话。即使 SDK 已停止等待，平台也可能已分配会话。 |
-| 连接浏览器时超时 | 确认会话仍为 <code>active</code>，检查程序能否通过当前网络访问该会话的连接地址。 |
+| 创建会话时等不到 `active` | 检查错误中是否有会话 ID，在[会话管理](https://browser.lexmount.cn/settings/sessions)查找原会话。即使 SDK 已停止等待，平台也可能已分配会话。 |
+| 连接浏览器时超时 | 确认会话仍为 `active`，检查程序能否通过当前网络访问该会话的连接地址。 |
 | 打开网页时超时 | 检查目标网站是否可达。使用代理时，核对代理配置和目标站点的访问权限。 |
-| 网页打开后，等不到完成提示 | 通过<a href="/guides/live"><u>实时查看</u></a>检查当前页面是否跳回登录页、出现弹窗或提示任务失败。脚本已退出时，到网站查原任务记录。 |
+| 网页打开后，等不到完成提示 | 通过[实时查看](/guides/live)检查当前页面是否跳回登录页、出现弹窗或提示任务失败。脚本已退出时，到网站查原任务记录。 |
 
-激活等待上限仅影响 SDK 等待会话就绪的时间。增加这个值不会延长会话运行时长。浏览器已就绪时，请检查<a href="/guides/long-sessions"><u>网页任务的等待条件</u></a>和自动化框架的超时设置。
+激活等待上限仅影响 SDK 等待会话就绪的时间。增加这个值不会延长会话运行时长。浏览器已就绪时，请检查[网页任务的等待条件](/guides/long-sessions)和自动化框架的超时设置。

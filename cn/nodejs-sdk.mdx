@@ -2,7 +2,7 @@
 title: "Node.js SDK"
 ---
 
-在 Node.js 中，使用 <code>new Lexmount()</code> 初始化客户端。对返回 Promise 的资源方法使用 <code>await</code>，再读取返回对象的字段。
+在 Node.js 中，使用 `new Lexmount()` 初始化客户端。对返回 Promise 的资源方法使用 `await`，再读取返回对象的字段。
 
 ## 安装 {#section-1901}
 
@@ -14,18 +14,18 @@ npm install lexmount@0.12.0 playwright@1.63.0
 
 ## 初始化客户端 {#section-1904}
 
-配置好项目环境变量后，可直接使用 <code>new Lexmount()</code>。也可以向构造函数传入配置对象。
+配置好项目环境变量后，可直接使用 `new Lexmount()`。也可以向构造函数传入配置对象。
 
-| <strong>选项</strong> | <strong>用途</strong> |
+| **选项** | **用途** |
 | --- | --- |
-| <code>apiKey</code>、<code>projectId</code> | 指定 API Key 和对应的项目 ID。 |
-| <code>baseUrl</code> | 设置所属站点的 API 地址，也接受 <code>baseURL</code>。 |
-| <code>region</code> | 按区域 ID 选择浏览器运行区域。 |
-| <code>timeout</code> | 浏览器客户端发起单次请求的超时设置，单位为毫秒，默认 <code>60000</code>。 |
+| `apiKey`、`projectId` | 指定 API Key 和对应的项目 ID。 |
+| `baseUrl` | 设置所属站点的 API 地址，也接受 `baseURL`。 |
+| `region` | 按区域 ID 选择浏览器运行区域。 |
+| `timeout` | 浏览器客户端发起单次请求的超时设置，单位为毫秒，默认 `60000`。 |
 
 ## 创建会话并读取标题 {#section-1907}
 
-将下面的代码保存为 <code>title.mjs</code>，运行 <code>node title.mjs</code>。
+将下面的代码保存为 `title.mjs`，运行 `node title.mjs`。
 
 ```javascript Node.js
 import { Lexmount } from "lexmount";
@@ -51,4 +51,4 @@ try {
 }
 ```
 
-看到会话 ID 和 <code>Title: Example Domain</code>，说明会话已创建且程序能读取页面。即使打开网页失败，<code>finally</code> 也会依次尝试关闭浏览器连接、云会话和 SDK 客户端。
+看到会话 ID 和 `Title: Example Domain`，说明会话已创建且程序能读取页面。即使打开网页失败，`finally` 也会依次尝试关闭浏览器连接、云会话和 SDK 客户端。

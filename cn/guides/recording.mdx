@@ -2,22 +2,22 @@
 title: "保存会话录像"
 ---
 
-要留存一次自动化操作，可以用会话 ID 查询可用的 MP4 地址，再把视频保存到本地。如果你要找的是网页导出的 CSV 或 Excel，请查看<a href="/guides/downloads"><u>获取下载文件</u></a>。
+要留存一次自动化操作，可以用会话 ID 查询可用的 MP4 地址，再把视频保存到本地。如果你要找的是网页导出的 CSV 或 Excel，请查看[获取下载文件](/guides/downloads)。
 
 ## 准备会话 ID {#section-1061}
 
-选择一个已结束且开启了录制的 Chromium 会话。准备创建它时使用的项目凭据、API 地址和区域。按 <a href="/python-sdk"><u>Python SDK</u></a> 或 <a href="/nodejs-sdk"><u>Node.js SDK</u></a> 配置环境。
+选择一个已结束且开启了录制的 Chromium 会话。准备创建它时使用的项目凭据、API 地址和区域。按 [Python SDK](/python-sdk) 或 [Node.js SDK](/nodejs-sdk) 配置环境。
 
 以下示例使用 Lexmount SDK 0.12.0。选择一种语言安装依赖，在同一个终端中设置会话 ID。以下终端命令适用于 macOS 和 Linux。
 
-<strong>Python</strong>
+**Python**
 
 ```bash Bash
 python -m pip install lexmount==0.12.0 httpx
 export LEXMOUNT_SESSION_ID='<完整会话ID>'
 ```
 
-<strong>Node.js</strong>
+**Node.js**
 
 ```bash Bash
 npm install lexmount@0.12.0
@@ -26,9 +26,9 @@ export LEXMOUNT_SESSION_ID='<完整会话ID>'
 
 ## 查询回放状态和标签页 {#section-1068}
 
-将代码保存为 <code>check.py</code> 或 <code>check.mjs</code>，运行 <code>python check.py</code> 或 <code>node check.mjs</code>。程序只查询一次，不会创建或关闭会话。
+将代码保存为 `check.py` 或 `check.mjs`，运行 `python check.py` 或 `node check.mjs`。程序只查询一次，不会创建或关闭会话。
 
-<strong>Python</strong>
+**Python**
 
 ```python Python
 import os
@@ -52,7 +52,7 @@ for tab in replay.tabs:
     print("标签页", tab.tab_id, "有可用视频地址", bool(tab.replay_url))
 ```
 
-<strong>Node.js</strong>
+**Node.js**
 
 ```javascript Node.js
 import { Lexmount, disableLogging } from "lexmount";
@@ -82,17 +82,17 @@ try {
 }
 ```
 
-- <strong>已开启录制</strong>　确认创建会话时是否启用了持久化录制。
-- <strong>回放状态</strong>　当状态为 <code>completed</code> 且有可用地址时，就可以保存视频。若仍在生成，稍后再查询。
-- <strong>标签页</strong>　记录目标标签页的 ID。若有多个可用视频，请根据出错页面选择对应的标签页。
+- **已开启录制**　确认创建会话时是否启用了持久化录制。
+- **回放状态**　当状态为 `completed` 且有可用地址时，就可以保存视频。若仍在生成，稍后再查询。
+- **标签页**　记录目标标签页的 ID。若有多个可用视频，请根据出错页面选择对应的标签页。
 
 ## 保存 MP4 文件 {#section-1075}
 
-默认保存第一条可用视频。若只想保存某个标签页，先运行 <code>export LEXMOUNT_TAB_ID='实际标签页ID'</code>。要恢复默认选择，运行 <code>unset LEXMOUNT_TAB_ID</code>。
+默认保存第一条可用视频。若只想保存某个标签页，先运行 `export LEXMOUNT_TAB_ID='实际标签页ID'`。要恢复默认选择，运行 `unset LEXMOUNT_TAB_ID`。
 
-将以下代码保存为 <code>save.py</code> 或 <code>save.mjs</code>，运行 <code>python save.py</code> 或 <code>node save.mjs</code>。SDK 负责取得视频地址，示例用 HTTP 客户端把视频写到当前目录。
+将以下代码保存为 `save.py` 或 `save.mjs`，运行 `python save.py` 或 `node save.mjs`。SDK 负责取得视频地址，示例用 HTTP 客户端把视频写到当前目录。
 
-<strong>Python</strong>
+**Python**
 
 ```python Python
 import os
@@ -137,7 +137,7 @@ except Exception:
     raise SystemExit("未保存录像，请检查凭据、网络和目录权限。") from None
 ```
 
-<strong>Node.js</strong>
+**Node.js**
 
 ```javascript Node.js
 import { Lexmount, disableLogging } from "lexmount";
@@ -183,6 +183,6 @@ try {
 
 ## 没有地址或保存失败 {#section-1083}
 
-- <strong>没有视频地址</strong>　检查录制开关、生成状态和标签页 ID。生成出错时，可检查 Python 的 <code>replay_error</code> 或 Node.js 的 <code>replayError</code>，分享错误前请先脱敏。
-- <strong>视频地址已失效</strong>　在<a href="/guides/replay#section-1033"><u>录像保留期</u></a>内重新运行保存脚本，获取新地址。请勿把带签名的视频地址粘贴到公开日志或群聊中。
-- <strong>程序提示保存失败</strong>　检查目录权限和文件名。示例仅接受 HTTPS 直链，不跟随重定向，且需要当前文件系统支持硬链接。若报错来自查询步骤，先核对项目、区域和凭据。示例中的 60 秒用于限制下载等待时间，与云端录像生成时长无关。
+- **没有视频地址**　检查录制开关、生成状态和标签页 ID。生成出错时，可检查 Python 的 `replay_error` 或 Node.js 的 `replayError`，分享错误前请先脱敏。
+- **视频地址已失效**　在[录像保留期](/guides/replay#section-1033)内重新运行保存脚本，获取新地址。请勿把带签名的视频地址粘贴到公开日志或群聊中。
+- **程序提示保存失败**　检查目录权限和文件名。示例仅接受 HTTPS 直链，不跟随重定向，且需要当前文件系统支持硬链接。若报错来自查询步骤，先核对项目、区域和凭据。示例中的 60 秒用于限制下载等待时间，与云端录像生成时长无关。

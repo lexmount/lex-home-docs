@@ -2,11 +2,11 @@
 title: "生成 PDF"
 ---
 
-要保存当前网页的打印版，可以通过 Browser CLI 导出到本地，或在 Runtime 中生成 PDF 字节并写入对象存储。网页本身提供 PDF 下载链接时，请参阅<a href="/guides/downloads"><u>文件下载</u></a>。
+要保存当前网页的打印版，可以通过 Browser CLI 导出到本地，或在 Runtime 中生成 PDF 字节并写入对象存储。网页本身提供 PDF 下载链接时，请参阅[文件下载](/guides/downloads)。
 
 ## 在终端导出当前页面 {#section-974}
 
-以下示例使用 Browser CLI 1.5.0。按照<a href="/guides/browser-cli"><u>浏览器命令行工具</u></a>创建 Chromium 会话，将返回的 ID 填入下方示例。在同一个终端运行，确保当前目录没有需要保留的同名文件。
+以下示例使用 Browser CLI 1.5.0。按照[浏览器命令行工具](/guides/browser-cli)创建 Chromium 会话，将返回的 ID 填入下方示例。在同一个终端运行，确保当前目录没有需要保留的同名文件。
 
 ```bash Bash
 SESSION_ID='replace-with-session-id'
@@ -15,11 +15,11 @@ browser-cli action wait-text --session-id "$SESSION_ID" --text "Example Domain" 
 browser-cli action pdf --session-id "$SESSION_ID" --path ./example.pdf --print-background
 ```
 
-打开当前目录中的 <code>example.pdf</code>，检查标题和正文。若前一步等待失败，先检查页面再导出。完成后运行 <code>browser-cli session close --session-id "$SESSION_ID"</code>，中途出错也要关闭会话。
+打开当前目录中的 `example.pdf`，检查标题和正文。若前一步等待失败，先检查页面再导出。完成后运行 `browser-cli session close --session-id "$SESSION_ID"`，中途出错也要关闭会话。
 
 ## 在 Runtime 中保存 PDF {#section-978}
 
-先为实例关联名为 <code>reports</code> 的对象存储。以下示例会在存储中创建一个以时间戳命名的文件。
+先为实例关联名为 `reports` 的对象存储。以下示例会在存储中创建一个以时间戳命名的文件。
 
 ```javascript JavaScript
 import browser from "lexmount:browser";

@@ -2,18 +2,18 @@
 title: "提取网页内容"
 ---
 
-<code>POST /v1/extract</code>　使用 Web Fetch 提交公开网址或已有的快照 ID，返回标题、正文、链接等结构化内容。要自行定义返回字段，请参阅 <a href="/api/webextract/extract"><u>Web Extract</u></a>。
+`POST /v1/extract`　使用 Web Fetch 提交公开网址或已有的快照 ID，返回标题、正文、链接等结构化内容。要自行定义返回字段，请参阅 [Web Extract](/api/webextract/extract)。
 
 ## 请求参数 {#section-1766}
 
-| <strong>字段</strong> | <strong>类型</strong> | <strong>规则</strong> |
+| **字段** | **类型** | **规则** |
 | --- | --- | --- |
-| <code>extract</code> | object，必填 | 至少提供 <code>url</code> 或 <code>dom_id</code> 之一。 |
-| <code>extract.url</code> | string | 公开的 HTTP 或 HTTPS 网页地址。 |
-| <code>extract.dom_id</code> | string | 复用同一区域的快照。传入后不会重新访问网址，建议只传快照 ID。 |
-| <code>extract.options</code> | object | 可用 <code>engine_preference</code> 指定引擎，或用 <code>user_agent</code> 设置 User-Agent。 |
-| <code>trace.include_steps</code> | boolean | 设为 <code>true</code> 时返回处理步骤。 |
-| <code>trace.include_raw_dom</code> | boolean | 设为 <code>true</code> 时请求原始 DOM，实际返回取决于快照内容是否可用。 |
+| `extract` | object，必填 | 至少提供 `url` 或 `dom_id` 之一。 |
+| `extract.url` | string | 公开的 HTTP 或 HTTPS 网页地址。 |
+| `extract.dom_id` | string | 复用同一区域的快照。传入后不会重新访问网址，建议只传快照 ID。 |
+| `extract.options` | object | 可用 `engine_preference` 指定引擎，或用 `user_agent` 设置 User-Agent。 |
+| `trace.include_steps` | boolean | 设为 `true` 时返回处理步骤。 |
+| `trace.include_raw_dom` | boolean | 设为 `true` 时请求原始 DOM，实际返回取决于快照内容是否可用。 |
 
 ## 请求示例 {#section-1768}
 
@@ -47,6 +47,6 @@ curl -sS -X POST "https://api.lexmount.cn/v1/extract" \
 }
 ```
 
-示例只展示部分字段。<code>result.status_code</code> 来自目标网站，<code>result.final_url</code> 是跳转后的网址。<code>result.main_text</code>、<code>author</code>、<code>publish_time</code> 等字段可能缺失。使用前请检查所需字段。
+示例只展示部分字段。`result.status_code` 来自目标网站，`result.final_url` 是跳转后的网址。`result.main_text`、`author`、`publish_time` 等字段可能缺失。使用前请检查所需字段。
 
-服务端当前的提取时限为 30 秒。<code>extract.options.timeout_ms</code> 无法延长这一时限。遇到 <code>422</code> 时可开启 <code>trace.include_steps</code> 并<a href="/webfetch/troubleshooting"><u>检查提取结果</u></a>。
+服务端当前的提取时限为 30 秒。`extract.options.timeout_ms` 无法延长这一时限。遇到 `422` 时可开启 `trace.include_steps` 并[检查提取结果](/webfetch/troubleshooting)。

@@ -6,11 +6,11 @@ title: "网页截图"
 
 ## 截取当前画面和完整网页 {#section-961}
 
-按 <a href="/guides/playwright"><u>Playwright 快速入门</u></a> 配置凭据并安装依赖。以下示例连接 Chromium，在测试页的顶部和底部各放一行文字，分别截取两张图片。
+按 [Playwright 快速入门](/guides/playwright) 配置凭据并安装依赖。以下示例连接 Chromium，在测试页的顶部和底部各放一行文字，分别截取两张图片。
 
-将代码保存为 <code>screenshot.py</code> 或 <code>screenshot.mjs</code>，运行 <code>python screenshot.py</code> 或 <code>node screenshot.mjs</code>。请使用空目录，以免覆盖同名图片。
+将代码保存为 `screenshot.py` 或 `screenshot.mjs`，运行 `python screenshot.py` 或 `node screenshot.mjs`。请使用空目录，以免覆盖同名图片。
 
-<strong>Python</strong>
+**Python**
 
 ```python Python
 from lexmount import Lexmount
@@ -31,7 +31,7 @@ with Lexmount() as client, sync_playwright() as pw:
             browser.close()
 ```
 
-<strong>Node.js</strong>
+**Node.js**
 
 ```javascript Node.js
 import { Lexmount } from "lexmount";
@@ -60,8 +60,8 @@ try {
 
 在运行脚本的目录下打开两张图片，对比截图范围。
 
-- <strong><code>visible.png</code></strong>　只包含当前可见的网页区域。
-- <strong><code>full.png</code></strong>　包含整个可滚动页面，可核对页面底部的内容。
+- **`visible.png`**　只包含当前可见的网页区域。
+- **`full.png`**　包含整个可滚动页面，可核对页面底部的内容。
 
 ## 什么时候截图 {#section-970}
 

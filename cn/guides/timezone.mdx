@@ -6,19 +6,19 @@ title: "浏览器时区"
 
 ## 读取当前页面的时区 {#section-916}
 
-在已连接的 Playwright 页面中执行 <code>Intl.DateTimeFormat().resolvedOptions().timeZone</code>，即可读取浏览器为该页面提供的默认时区。使用 <code>page.evaluate()</code> 可以让这段代码在云浏览器中运行。
+在已连接的 Playwright 页面中执行 `Intl.DateTimeFormat().resolvedOptions().timeZone`，即可读取浏览器为该页面提供的默认时区。使用 `page.evaluate()` 可以让这段代码在云浏览器中运行。
 
 网站可以使用独立于浏览器的时区设置。请同时核对网站和当前账号的时区。
 
 ## 比较同一时间点在不同时区的显示结果 {#section-919}
 
-在同一个页面中，给 <code>Intl.DateTimeFormat</code> 传入不同的 <code>timeZone</code> 值，就能对比同一时间点在两个时区的显示结果。这样只改变时间的显示方式，不会修改云浏览器的默认时区。
+在同一个页面中，给 `Intl.DateTimeFormat` 传入不同的 `timeZone` 值，就能对比同一时间点在两个时区的显示结果。这样只改变时间的显示方式，不会修改云浏览器的默认时区。
 
-按 <a href="/guides/playwright"><u>Playwright 快速入门</u></a> 配置凭据并安装依赖。将示例保存为 <code>timezone.py</code> 或 <code>timezone.mjs</code>，运行 <code>python timezone.py</code> 或 <code>node timezone.mjs</code>。
+按 [Playwright 快速入门](/guides/playwright) 配置凭据并安装依赖。将示例保存为 `timezone.py` 或 `timezone.mjs`，运行 `python timezone.py` 或 `node timezone.mjs`。
 
-示例先读取默认时区，再分别用 UTC 和上海时区显示同一个时间点 <code>2026-01-01T16:30:00Z</code>。末尾的 <code>Z</code> 表示该时间以 UTC 记录。
+示例先读取默认时区，再分别用 UTC 和上海时区显示同一个时间点 `2026-01-01T16:30:00Z`。末尾的 `Z` 表示该时间以 UTC 记录。
 
-<strong>Python</strong>
+**Python**
 
 ```python Python
 from lexmount import Lexmount
@@ -43,7 +43,7 @@ with Lexmount() as client, sync_playwright() as pw:
             browser.close()
 ```
 
-<strong>Node.js</strong>
+**Node.js**
 
 ```javascript Node.js
 import { Lexmount } from "lexmount";
@@ -80,9 +80,9 @@ try {
 
 第一行显示当前浏览器的默认时区。接下来两行显示同一时刻在两个时区的日期和时间。
 
-| <strong>时区</strong> | <strong>预期显示</strong> |
+| **时区** | **预期显示** |
 | --- | --- |
-| <code>UTC</code> | 1 月 1 日 16:30 |
-| <code>Asia/Shanghai</code> | 1 月 2 日 00:30 |
+| `UTC` | 1 月 1 日 16:30 |
+| `Asia/Shanghai` | 1 月 2 日 00:30 |
 
 比较时间前，请先把时间值换算到同一时区。跨日时，日期也要一起换算。

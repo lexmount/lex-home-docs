@@ -4,11 +4,11 @@ title: "配置文件"
 
 配置文件可以保存网站的登录状态。创建新的 Chromium 会话时，加载同一份配置文件即可复用仍然有效的登录状态。
 
-控制台中的 <strong>Profile</strong> 和 SDK 中的 <strong>Context</strong> 指同一份浏览器数据。配置文件可以保存 Cookie 和浏览器存储。会话结束后，配置文件可以继续使用，截图、回放和下载文件则需另行保存。
+控制台中的 **Profile** 和 SDK 中的 **Context** 指同一份浏览器数据。配置文件可以保存 Cookie 和浏览器存储。会话结束后，配置文件可以继续使用，截图、回放和下载文件则需另行保存。
 
 ## 在控制台保存登录状态 {#section-570}
 
-1. 在 Dashboard 中打开「资源」↓「<a href="https://browser.lexmount.cn/settings/profiles"><u>配置文件</u></a>」，点击「创建」。
+1. 在 Dashboard 中打开「资源」↓「[配置文件](https://browser.lexmount.cn/settings/profiles)」，点击「创建」。
 2. 填写便于识别的描述，点击「保存并设置登录态」。如果已有配置文件，直接选择「设置登录态」。
 3. 在打开的 Chromium 窗口中访问目标网站，完成登录，确认显示的是预期账号。
 4. 点击「保存并关闭」，等待会话结束、配置文件恢复可用。
@@ -23,16 +23,16 @@ title: "配置文件"
 
 在「会话管理」中创建 Chromium 会话，选择刚才保存的配置文件。访问需要登录的页面，确认当前账号与预期一致。
 
-配置文件显示为 <code>available</code>，表示它可以使用。登录是否仍然有效，由目标网站决定。如果网站要求重新登录，请回到「设置登录态」，重新登录并保存。
+配置文件显示为 `available`，表示它可以使用。登录是否仍然有效，由目标网站决定。如果网站要求重新登录，请回到「设置登录态」，重新登录并保存。
 
 ## 选择读写模式 {#section-577}
 
-使用 SDK 创建会话时，在 <code>context</code> 中传入配置文件 ID 和访问模式。
+使用 SDK 创建会话时，在 `context` 中传入配置文件 ID 和访问模式。
 
-| <strong>模式</strong> | <strong>Python</strong> | <strong>Node.js</strong> | <strong>什么时候用</strong> |
+| **模式** | **Python** | **Node.js** | **什么时候用** |
 | --- | --- | --- | --- |
-| 只读 | <code>read_only</code> | <code>readOnly</code> | 多个任务需要读取同一份登录状态。本次会话的更改不会写回配置文件。 |
-| 读写 | <code>read_write</code> | <code>readWrite</code> | 首次登录或更新登录状态。同一时间由一个会话独占，正常关闭后写回更改。 |
+| 只读 | `read_only` | `readOnly` | 多个任务需要读取同一份登录状态。本次会话的更改不会写回配置文件。 |
+| 读写 | `read_write` | `readWrite` | 首次登录或更新登录状态。同一时间由一个会话独占，正常关闭后写回更改。 |
 
 <Note>
 只读模式限制的是对配置文件的写入。它不会阻止脚本修改目标网站上的数据。
@@ -40,22 +40,22 @@ title: "配置文件"
 
 ## 通过 SDK 验证登录状态 {#section-581}
 
-先按<a href="/guides/getting-started"><u>创建浏览器会话</u></a>配置项目凭据。以下示例使用 Lexmount SDK 0.12.0 和 Playwright，任选一种语言即可。
+先按[创建浏览器会话](/guides/getting-started)配置项目凭据。以下示例使用 Lexmount SDK 0.12.0 和 Playwright，任选一种语言即可。
 
-- <strong>Python</strong>　运行 <code>python -m pip install lexmount==0.12.0 playwright</code>。
-- <strong>Node.js</strong>　运行 <code>npm install lexmount@0.12.0 playwright</code>，将示例保存为 <code>.mjs</code> 文件。
+- **Python**　运行 `python -m pip install lexmount==0.12.0 playwright`。
+- **Node.js**　运行 `npm install lexmount@0.12.0 playwright`，将示例保存为 `.mjs` 文件。
 
 在运行脚本的终端中设置以下环境变量。
 
-| <strong>环境变量</strong> | <strong>填写内容</strong> |
+| **环境变量** | **填写内容** |
 | --- | --- |
-| <code>PROFILE_ID</code> | 当前项目中已保存登录状态的配置文件 ID。 |
-| <code>ACCOUNT_URL</code> | 登录后才能访问的账号页完整网址。 |
-| <code>EXPECTED_ACCOUNT</code> | 登录后在该页唯一显示的账号名称。请使用页面上完整、可见的文字。 |
+| `PROFILE_ID` | 当前项目中已保存登录状态的配置文件 ID。 |
+| `ACCOUNT_URL` | 登录后才能访问的账号页完整网址。 |
+| `EXPECTED_ACCOUNT` | 登录后在该页唯一显示的账号名称。请使用页面上完整、可见的文字。 |
 
 以下示例以只读方式打开账号页，找到预期账号后输出「已找到预期账号」，随后关闭会话。
 
-<strong>Python</strong>
+**Python**
 
 ```python Python
 import os
@@ -82,7 +82,7 @@ with Lexmount() as client, sync_playwright() as pw:
             browser.close()
 ```
 
-<strong>Node.js</strong>
+**Node.js**
 
 ```javascript Node.js
 import { Lexmount } from "lexmount";
@@ -124,7 +124,7 @@ try {
 
 ## 管理配置文件 {#section-592}
 
-- <strong>查看状态</strong>　在配置文件列表中查看状态和关联会话。使用 SDK 时，Python 读取 <code>client.contexts.get(profile_id).status</code>，Node.js 读取 <code>(await client.contexts.get(profileId)).status</code>。
-- <strong>处理占用</strong>　遇到 <code>ContextLockedError</code> 时，先检查正在使用它的会话。等该会话正常结束、配置文件解锁后再重试。操作步骤见<a href="/guides/session-lifecycle"><u>会话生命周期与状态</u></a>。
-- <strong>创建副本</strong>　要在保留原始状态的同时测试新流程，等配置文件解锁后，用 Python 的 <code>client.contexts.fork(profile_id)</code> 或 Node.js 的 <code>await client.contexts.fork(profileId)</code> 创建副本。后续测试使用返回的新 ID。
-- <strong>删除配置文件</strong>　先检查关联会话并确认数据不再需要，再在配置文件列表中删除。不同账号建议分别使用独立的配置文件。
+- **查看状态**　在配置文件列表中查看状态和关联会话。使用 SDK 时，Python 读取 `client.contexts.get(profile_id).status`，Node.js 读取 `(await client.contexts.get(profileId)).status`。
+- **处理占用**　遇到 `ContextLockedError` 时，先检查正在使用它的会话。等该会话正常结束、配置文件解锁后再重试。操作步骤见[会话生命周期与状态](/guides/session-lifecycle)。
+- **创建副本**　要在保留原始状态的同时测试新流程，等配置文件解锁后，用 Python 的 `client.contexts.fork(profile_id)` 或 Node.js 的 `await client.contexts.fork(profileId)` 创建副本。后续测试使用返回的新 ID。
+- **删除配置文件**　先检查关联会话并确认数据不再需要，再在配置文件列表中删除。不同账号建议分别使用独立的配置文件。

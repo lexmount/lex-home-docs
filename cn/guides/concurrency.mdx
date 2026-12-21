@@ -10,7 +10,7 @@ title: "批量运行与并发控制"
 
 ## 在程序中限制并发 {#section-861}
 
-以下示例在调用方安排任务。先完成 <a href="/python-sdk"><u>Python SDK</u></a> 配置，并安装 Playwright。代码最多同时创建两个 Chromium 会话，每个任务访问一个网页并返回标题。
+以下示例在调用方安排任务。先完成 [Python SDK](/python-sdk) 配置，并安装 Playwright。代码最多同时创建两个 Chromium 会话，每个任务访问一个网页并返回标题。
 
 ```python Python
 from concurrent.futures import ThreadPoolExecutor
@@ -39,8 +39,8 @@ with ThreadPoolExecutor(max_workers=2) as pool:
 
 ## 达到上限时怎么办 {#section-865}
 
-先到<a href="/guides/session-lifecycle"><u>会话管理</u></a>检查未结束的任务，确认不用后再关闭。等名额释放再提交下一项。若使用同一份读写配置文件，还要等前一个会话释放占用。已提交的任务应先核对执行记录，再决定是否重试。
+先到[会话管理](/guides/session-lifecycle)检查未结束的任务，确认不用后再关闭。等名额释放再提交下一项。若使用同一份读写配置文件，还要等前一个会话释放占用。已提交的任务应先核对执行记录，再决定是否重试。
 
 ## 定期检查运行状态 {#section-867}
 
-Runtime 的 <code>session.keepalive()</code> 可以定期查询状态并保留快照。
+Runtime 的 `session.keepalive()` 可以定期查询状态并保留快照。

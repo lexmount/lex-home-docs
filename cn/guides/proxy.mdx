@@ -8,37 +8,37 @@ title: "浏览器代理"
 
 每个会话只能选择一种代理。代理设置只作用于该浏览器会话，不会改变 SDK 自身的 API 请求或独立 Web Fetch 请求的网络路径。
 
-| <strong>代理来源</strong> | <strong>适用场景</strong> | <strong>使用前准备</strong> |
+| **代理来源** | **适用场景** | **使用前准备** |
 | --- | --- | --- |
 | 官方代理 | 希望直接使用 Lexmount 管理的代理 IP 池。 | 在「方案与用量」中确认项目有可用的代理流量额度。 |
 | 外部代理 | 团队已有代理服务，想沿用指定的网络出口。 | 准备代理地址和端口。如果服务商需要认证，另准备用户名和密码。 |
-| 本地代理 | 需要访问公司内网、VPN 或本地开发站点。 | 运行 SDK 的电脑能够访问目标网站。项目具有 <code>custom_proxy</code> 权限，所选区域已启用本地代理。 |
+| 本地代理 | 需要访问公司内网、VPN 或本地开发站点。 | 运行 SDK 的电脑能够访问目标网站。项目具有 `custom_proxy` 权限，所选区域已启用本地代理。 |
 
 ## 使用官方代理或外部代理 {#section-666}
 
-按<a href="/guides/getting-started"><u>创建浏览器会话</u></a>配置项目凭据，安装 Lexmount SDK 和 Playwright。将环境变量 <code>IP_CHECK_URL</code> 设为你信任的、仅返回纯文本 IP 地址的网页地址。根据代理来源设置以下环境变量。
+按[创建浏览器会话](/guides/getting-started)配置项目凭据，安装 Lexmount SDK 和 Playwright。将环境变量 `IP_CHECK_URL` 设为你信任的、仅返回纯文本 IP 地址的网页地址。根据代理来源设置以下环境变量。
 
 ### 官方代理 {#section-668}
 
-在<a href="https://browser.lexmount.cn/settings/sessions"><u>会话管理</u></a>中点击「+ 创建」，勾选「使用官方代理」，再点击「创建」。
+在[会话管理](https://browser.lexmount.cn/settings/sessions)中点击「+ 创建」，勾选「使用官方代理」，再点击「创建」。
 
 ![勾选「使用官方代理」后，浏览器通过官方代理访问网站，消耗项目的代理流量额度。](/images/guide/35-proxy.png)
 
-<p className="text-center text-sm text-gray-500">勾选「使用官方代理」后，浏览器通过官方代理访问网站，消耗项目的代理流量额度。</p>
+*勾选「使用官方代理」后，浏览器通过官方代理访问网站，消耗项目的代理流量额度。*
 
-将 <code>PROXY_SOURCE</code> 设为 <code>official</code>。示例会开启 <code>official_proxy</code>（Python）或 <code>officialProxy</code>（Node.js），无需提供代理服务器地址。
+将 `PROXY_SOURCE` 设为 `official`。示例会开启 `official_proxy`（Python）或 `officialProxy`（Node.js），无需提供代理服务器地址。
 
 官方代理池不保证分配固定或独享的 IP。上传和下载都会消耗代理额度，额度用尽后无法新建官方代理会话。
 
 ### 外部代理 {#section-674}
 
-将 <code>PROXY_SOURCE</code> 设为 <code>external</code>，将 <code>PROXY_SERVER</code> 设为服务商提供的地址，包含协议和端口。需要认证时，再设置 <code>PROXY_USERNAME</code> 和 <code>PROXY_PASSWORD</code>。请勿把代理密码写入源代码或日志。
+将 `PROXY_SOURCE` 设为 `external`，将 `PROXY_SERVER` 设为服务商提供的地址，包含协议和端口。需要认证时，再设置 `PROXY_USERNAME` 和 `PROXY_PASSWORD`。请勿把代理密码写入源代码或日志。
 
 ### 查看实际出口 {#section-676}
 
-运行以下任一示例。云浏览器将访问检查页，并在终端输出出口 IP。<code>PROXY_SOURCE</code> 和 <code>IP_CHECK_URL</code> 是示例脚本读取的环境变量。
+运行以下任一示例。云浏览器将访问检查页，并在终端输出出口 IP。`PROXY_SOURCE` 和 `IP_CHECK_URL` 是示例脚本读取的环境变量。
 
-<strong>Python</strong>
+**Python**
 
 ```python Python
 import os
@@ -73,7 +73,7 @@ with Lexmount() as client, sync_playwright() as pw:
             browser.close()
 ```
 
-<strong>Node.js</strong>
+**Node.js**
 
 ```javascript Node.js
 import { Lexmount } from "lexmount";
@@ -125,12 +125,12 @@ try {
 本地代理通过隧道把 Chromium 的网页请求交给运行 SDK 的电脑。域名由这台电脑解析，连接也从这里发起。Moli 不支持本地代理。
 
 1. 在运行 SDK 的电脑上打开已获授权的测试站点。如果需要 VPN，先连接 VPN，并在整个会话期间保持连接。
-2. 按<a href="/guides/getting-started"><u>创建浏览器会话</u></a>配置项目凭据，安装 Lexmount SDK 和 Playwright。将 <code>TARGET_URL</code> 设为测试页的完整网址。
+2. 按[创建浏览器会话](/guides/getting-started)配置项目凭据，安装 Lexmount SDK 和 Playwright。将 `TARGET_URL` 设为测试页的完整网址。
 3. 用同一个 SDK 客户端打开隧道并创建 Chromium 会话，确保两者使用相同的项目、API Key 和区域。
 
 示例会访问测试页，输出 HTTP 状态码和页面标题。运行结束后，依次断开浏览器连接、关闭会话、关闭隧道并释放客户端。
 
-<strong>Python</strong>
+**Python**
 
 ```python Python
 import os
@@ -156,7 +156,7 @@ with Lexmount() as client, sync_playwright() as pw:
                 browser.close()
 ```
 
-<strong>Node.js</strong>
+**Node.js**
 
 ```javascript Node.js
 import { Lexmount } from "lexmount";
@@ -204,15 +204,15 @@ try {
 
 ## 如何确认代理已生效 {#section-691}
 
-- <strong>官方代理或外部代理</strong>　将上一步输出的 IP 或所在地区与预期出口对照，再访问目标网站。直接在本机终端查询 IP 无法验证云浏览器的出口。
-- <strong>本地代理</strong>　将页面标题和页面中的环境标识与内网站点对照。即使返回 <code>200</code>，页面也可能是登录页。本地代理不会复制电脑上的 Cookie、登录状态或证书信任设置。
+- **官方代理或外部代理**　将上一步输出的 IP 或所在地区与预期出口对照，再访问目标网站。直接在本机终端查询 IP 无法验证云浏览器的出口。
+- **本地代理**　将页面标题和页面中的环境标识与内网站点对照。即使返回 `200`，页面也可能是登录页。本地代理不会复制电脑上的 Cookie、登录状态或证书信任设置。
 
 ## 常见问题 {#section-693}
 
-| <strong>现象</strong> | <strong>排查方法</strong> |
+| **现象** | **排查方法** |
 | --- | --- |
-| 外部代理返回 <code>407</code> | 检查代理用户名和密码，确认服务商是否要求配置出口 IP 白名单。 |
-| 打开本地隧道返回 <code>403</code> | 检查项目的 <code>custom_proxy</code> 权限，以及 API Key 和 Project ID 是否匹配。 |
-| 打开本地隧道返回 <code>503</code> | 检查所选区域是否已启用本地代理。 |
+| 外部代理返回 `407` | 检查代理用户名和密码，确认服务商是否要求配置出口 IP 白名单。 |
+| 打开本地隧道返回 `403` | 检查项目的 `custom_proxy` 权限，以及 API Key 和 Project ID 是否匹配。 |
+| 打开本地隧道返回 `503` | 检查所选区域是否已启用本地代理。 |
 | 隧道已就绪，但网页打不开 | 在运行 SDK 的电脑上检查 VPN、域名解析和目标端口，再确认隧道与会话使用同一区域。 |
 | 提交表单时连接中断 | 恢复连接后，先检查网站是否已收到提交。隧道不会自动重放请求，确认未成功后再重试。 |

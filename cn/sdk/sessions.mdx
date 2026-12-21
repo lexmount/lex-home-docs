@@ -2,62 +2,62 @@
 title: "浏览器会话"
 ---
 
-通过 <code>client.sessions</code> 管理浏览器。以下方法表中，Node.js 的返回类型均指 <code>await</code> 后取得的值。Python 中无返回值的方法返回 <code>None</code>，Node.js 中对应的值为 <code>undefined</code>。
+通过 `client.sessions` 管理浏览器。以下方法表中，Node.js 的返回类型均指 `await` 后取得的值。Python 中无返回值的方法返回 `None`，Node.js 中对应的值为 `undefined`。
 
 ## 创建会话 {#section-1914}
 
-- <strong>Python</strong><code>client.sessions.create(browser_mode="normal")</code> 返回 <code>SessionInfo</code>。其他选项以关键字参数传入。
-- <strong>Node.js</strong><code>await client.sessions.create(&#123; browserMode: "normal" &#125;)</code> 返回 <code>SessionInfo</code>。其他选项放在同一配置对象中。
+- **Python**`client.sessions.create(browser_mode="normal")` 返回 `SessionInfo`。其他选项以关键字参数传入。
+- **Node.js**`await client.sessions.create({ browserMode: "normal" })` 返回 `SessionInfo`。其他选项放在同一配置对象中。
 
-创建成功后，读取 <code>session.id</code> 作为会话 ID。连接 Chromium 时，Python 使用 <code>session.connect_url</code>，Node.js 使用 <code>session.connectUrl</code>。连接方式见<a href="/guides/connect"><u>连接并使用浏览器会话</u></a>。
+创建成功后，读取 `session.id` 作为会话 ID。连接 Chromium 时，Python 使用 `session.connect_url`，Node.js 使用 `session.connectUrl`。连接方式见[连接并使用浏览器会话](/guides/connect)。
 
 ## 常用创建选项 {#section-1917}
 
-| <strong>Python</strong> | <strong>Node.js</strong> | <strong>类型与用途</strong> |
+| **Python** | **Node.js** | **类型与用途** |
 | --- | --- | --- |
-| <code>browser_mode</code> | <code>browserMode</code> | 字符串。默认 <code>normal</code> 使用 Chromium，<code>light</code> 使用 Moli。 |
-| <code>window_size</code> | <code>windowSize</code> | 字符串。用英文逗号分隔宽和高。 |
-| <code>context</code> | <code>context</code> | 对象。用 <code>id</code> 和 <code>mode</code> 加载已有配置文件。 |
-| <code>extension_ids</code> | <code>extensionIds</code> | 字符串数组。指定要加载的扩展 ID。 |
-| <code>official_proxy</code> | <code>officialProxy</code> | 布尔值。是否使用官方代理，默认关闭。 |
-| <code>proxy</code> | <code>proxy</code> | 对象。配置外部代理或本地代理，与官方代理互斥。 |
-| <code>downloads</code> | <code>downloads</code> | 对象。<code>enabled</code> 控制下载文件存储，默认开启。 |
-| <code>recording</code> | <code>recording</code> | 对象。<code>persistent</code> 控制持久化录制，Moli 始终关闭。 |
-| <code>enable_captcha</code> | <code>enableCaptcha</code> | 布尔值。为当前 Chromium 会话开启<a href="/guides/captcha"><u>自动验证码处理</u></a>，默认关闭。 |
-| <code>custom_image_id</code> | <code>customImageId</code> | 字符串。指定项目已获授权的浏览器镜像。 |
+| `browser_mode` | `browserMode` | 字符串。默认 `normal` 使用 Chromium，`light` 使用 Moli。 |
+| `window_size` | `windowSize` | 字符串。用英文逗号分隔宽和高。 |
+| `context` | `context` | 对象。用 `id` 和 `mode` 加载已有配置文件。 |
+| `extension_ids` | `extensionIds` | 字符串数组。指定要加载的扩展 ID。 |
+| `official_proxy` | `officialProxy` | 布尔值。是否使用官方代理，默认关闭。 |
+| `proxy` | `proxy` | 对象。配置外部代理或本地代理，与官方代理互斥。 |
+| `downloads` | `downloads` | 对象。`enabled` 控制下载文件存储，默认开启。 |
+| `recording` | `recording` | 对象。`persistent` 控制持久化录制，Moli 始终关闭。 |
+| `enable_captcha` | `enableCaptcha` | 布尔值。为当前 Chromium 会话开启[自动验证码处理](/guides/captcha)，默认关闭。 |
+| `custom_image_id` | `customImageId` | 字符串。指定项目已获授权的浏览器镜像。 |
 
-配置文件、扩展、代理和自定义镜像受项目权限与套餐限制。代理类型与配置示例见<a href="/guides/proxy"><u>浏览器代理</u></a>。
+配置文件、扩展、代理和自定义镜像受项目权限与套餐限制。代理类型与配置示例见[浏览器代理](/guides/proxy)。
 
 ## 等待会话就绪 {#section-1920}
 
-默认情况下，SDK 取得会话 ID 后轮询状态，等会话进入 <code>active</code> 再返回。以下参数控制创建阶段的等待。
+默认情况下，SDK 取得会话 ID 后轮询状态，等会话进入 `active` 再返回。以下参数控制创建阶段的等待。
 
-| <strong>Python</strong> | <strong>Node.js</strong> | <strong>默认行为</strong> |
+| **Python** | **Node.js** | **默认行为** |
 | --- | --- | --- |
-| <code>async_create</code> | <code>asyncCreate</code> | 默认开启异步创建和状态轮询。 |
-| <code>poll_interval_sec</code> | <code>pollIntervalMs</code> | 轮询间隔为 1 秒，在 Node.js 中为 1000 毫秒。 |
-| <code>poll_timeout_sec</code> | <code>pollTimeoutMs</code> | 默认最多等待激活 600 秒，在 Node.js 中为 600000 毫秒。 |
+| `async_create` | `asyncCreate` | 默认开启异步创建和状态轮询。 |
+| `poll_interval_sec` | `pollIntervalMs` | 轮询间隔为 1 秒，在 Node.js 中为 1000 毫秒。 |
+| `poll_timeout_sec` | `pollTimeoutMs` | 默认最多等待激活 600 秒，在 Node.js 中为 600000 毫秒。 |
 
 调整激活等待时间不会延长会话的运行时间。网页的加载超时由控制网页的自动化框架设置。
 
 ## 查询和结束会话 {#section-1924}
 
-以下方法都从 <code>client.sessions</code> 调用。<code>sid</code> 表示已有会话的 ID。
+以下方法都从 `client.sessions` 调用。`sid` 表示已有会话的 ID。
 
-| <strong>Python</strong> | <strong>Node.js</strong> | <strong>返回值</strong> |
+| **Python** | **Node.js** | **返回值** |
 | --- | --- | --- |
-| <code>get(sid)</code> | <code>get(sid)</code> | <code>SessionInfo</code>。读取 <code>status</code> 判断当前状态。 |
-| <code>list(status="active")</code> | <code>list(&#123; status: "active" &#125;)</code> | <code>SessionListResponse</code>。从 <code>sessions</code> 读取本次返回的会话，从 <code>pagination</code> 查看分页信息。 |
-| <code>list_targets(sid)</code> | <code>listTargets(sid)</code> | <code>SessionTargetInfo</code> 列表。读取各目标的 <code>type</code>、<code>title</code> 和 <code>url</code>。 |
-| <code>delete(session_id=sid)</code> | <code>delete(&#123; sessionId: sid &#125;)</code> | 无返回值。请求结束指定云会话。 |
+| `get(sid)` | `get(sid)` | `SessionInfo`。读取 `status` 判断当前状态。 |
+| `list(status="active")` | `list({ status: "active" })` | `SessionListResponse`。从 `sessions` 读取本次返回的会话，从 `pagination` 查看分页信息。 |
+| `list_targets(sid)` | `listTargets(sid)` | `SessionTargetInfo` 列表。读取各目标的 `type`、`title` 和 `url`。 |
+| `delete(session_id=sid)` | `delete({ sessionId: sid })` | 无返回值。请求结束指定云会话。 |
 
-拿到会话对象时，也可以调用 Python 的 <code>session.close()</code> 或 Node.js 的 <code>await session.close()</code>。通常只需选择一种关闭方式。
+拿到会话对象时，也可以调用 Python 的 `session.close()` 或 Node.js 的 `await session.close()`。通常只需选择一种关闭方式。
 
 ## 选择服务区域 {#section-1928}
 
-<code>region</code> 在初始化 SDK 客户端时设置。浏览器代理决定访问目标网站的网络出口，Web Search 的地区条件用于限定搜索范围。请分别核对这三项设置。
+`region` 在初始化 SDK 客户端时设置。浏览器代理决定访问目标网站的网络出口，Web Search 的地区条件用于限定搜索范围。请分别核对这三项设置。
 
-<strong>Python</strong>
+**Python**
 
 ```python Python
 from lexmount import Lexmount
@@ -67,7 +67,7 @@ with Lexmount() as client:
     print(info["using_region"], info["selected_region"])
 ```
 
-<strong>Node.js</strong>
+**Node.js**
 
 ```javascript Node.js
 import { Lexmount } from "lexmount";
@@ -77,11 +77,11 @@ const info = await client.regionInfo();
 console.log(info.usingRegion, info.selectedRegion);
 ```
 
-如果未选中区域，请先检查当前站点和项目可用的服务入口。需要指定时，将实际区域 ID 传给 Python 的 <code>Lexmount(region=region_id)</code> 或 Node.js 的 <code>new Lexmount(&#123; region: regionId &#125;)</code>。
+如果未选中区域，请先检查当前站点和项目可用的服务入口。需要指定时，将实际区域 ID 传给 Python 的 `Lexmount(region=region_id)` 或 Node.js 的 `new Lexmount({ region: regionId })`。
 
 ## 自定义浏览器镜像 {#section-1935}
 
-已有授权镜像时，创建会话可使用 Python 的 <code>custom_image_id</code> 或 Node.js 的 <code>customImageId</code>。
+已有授权镜像时，创建会话可使用 Python 的 `custom_image_id` 或 Node.js 的 `customImageId`。
 
 ## 按业务任务查找会话 {#section-1937}
 

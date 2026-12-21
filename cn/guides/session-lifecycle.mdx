@@ -8,9 +8,9 @@ title: "会话生命周期与状态"
 
 浏览器会话可以通过以下方式结束。
 
-- <strong>手动结束</strong>　在 Dashboard 中停止正在运行的会话，或通过 SDK 主动关闭会话。
-- <strong>自动关闭</strong>　使用 Python SDK 的 <code>with</code> 语句创建会话时，退出代码块后会自动关闭会话。
-- <strong>会话超时</strong>
+- **手动结束**　在 Dashboard 中停止正在运行的会话，或通过 SDK 主动关闭会话。
+- **自动关闭**　使用 Python SDK 的 `with` 语句创建会话时，退出代码块后会自动关闭会话。
+- **会话超时**
 
 <Note>
 关闭 Playwright 或断开 Puppeteer 连接后，云端浏览器会话仍可能继续运行。请在任务结束后主动关闭会话，避免持续占用资源。
@@ -18,14 +18,14 @@ title: "会话生命周期与状态"
 
 ## 浏览器会话状态 {#section-778}
 
-每个浏览器会话都有一个 <code>status</code> 字段，用于表示当前的运行状态。
+每个浏览器会话都有一个 `status` 字段，用于表示当前的运行状态。
 
-| <strong>状态</strong> | <strong>含义</strong> |
+| **状态** | **含义** |
 | --- | --- |
-| <code>creating</code> | 会话创建中，浏览器正在启动。 |
-| <code>active</code> | 浏览器已就绪，可以连接和操作。 |
-| <code>create_failed</code> | 浏览器会话创建失败。 |
-| <code>closed</code> | 浏览器会话已关闭。 |
+| `creating` | 会话创建中，浏览器正在启动。 |
+| `active` | 浏览器已就绪，可以连接和操作。 |
+| `create_failed` | 浏览器会话创建失败。 |
+| `closed` | 浏览器会话已关闭。 |
 
 ### 通过 Dashboard 查看 {#section-781}
 
@@ -39,9 +39,9 @@ title: "会话生命周期与状态"
 
 ### 通过 SDK 查看 {#section-786}
 
-使用 <code>client.sessions.get()</code> 查询指定会话，或使用 <code>client.sessions.list()</code> 获取会话列表，并按状态进行筛选。
+使用 `client.sessions.get()` 查询指定会话，或使用 `client.sessions.list()` 获取会话列表，并按状态进行筛选。
 
-<strong>Python</strong>
+**Python**
 
 ```python Python
 from lexmount import Lexmount
@@ -56,7 +56,7 @@ with Lexmount() as client:
         print(item.id, item.status)
 ```
 
-<strong>Node.js</strong>
+**Node.js**
 
 ```javascript Node.js
 import { Lexmount } from "lexmount";
@@ -78,14 +78,14 @@ try {
 }
 ```
 
-将 <code>&lt;session-id&gt;</code> 替换为需要查询的浏览器会话 ID。
+将 `<session-id>` 替换为需要查询的浏览器会话 ID。
 
 ## 查看浏览器用量 {#section-793}
 
 你可以通过 Dashboard 查看浏览器会话的运行情况及资源消耗。
 
-- <a href="https://browser.lexmount.cn/settings/sessions"><u>会话管理</u></a>　查看会话总数、运行中的会话及已完成的会话。
-- <strong>会话详情</strong>　查看单个会话的持续时长、资源消耗及代理流量。
-- <a href="https://browser.lexmount.cn/settings/billing"><u>方案与用量</u></a>　查看当前套餐的云浏览器已用时长、剩余额度及用量重置时间。
+- [会话管理](https://browser.lexmount.cn/settings/sessions)　查看会话总数、运行中的会话及已完成的会话。
+- **会话详情**　查看单个会话的持续时长、资源消耗及代理流量。
+- [方案与用量](https://browser.lexmount.cn/settings/billing)　查看当前套餐的云浏览器已用时长、剩余额度及用量重置时间。
 
 ![会话生命周期与状态操作界面](/images/guide/39-usage.png)

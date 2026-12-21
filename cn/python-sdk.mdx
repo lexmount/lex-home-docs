@@ -2,7 +2,7 @@
 title: "Python SDK"
 ---
 
-使用同步客户端 <code>Lexmount</code> 管理浏览器会话。下面的示例创建一个 Chromium 会话，访问示例网站并读取标题。
+使用同步客户端 `Lexmount` 管理浏览器会话。下面的示例创建一个 Chromium 会话，访问示例网站并读取标题。
 
 ## 安装 {#section-1888}
 
@@ -16,18 +16,18 @@ python -m pip install lexmount==0.12.0 playwright==1.63.0
 
 ## 初始化客户端 {#section-1891}
 
-配置好项目环境变量后，用 <code>Lexmount()</code> 读取凭据。也可以按需向构造函数传入以下关键字参数。
+配置好项目环境变量后，用 `Lexmount()` 读取凭据。也可以按需向构造函数传入以下关键字参数。
 
-| <strong>参数</strong> | <strong>用途</strong> |
+| **参数** | **用途** |
 | --- | --- |
-| <code>api_key</code>、<code>project_id</code> | 指定 API Key 和对应的项目 ID。 |
-| <code>base_url</code> | 设置所属站点的 API 地址。 |
-| <code>region</code> | 按区域 ID 选择浏览器运行区域。 |
-| <code>timeout</code> | 浏览器客户端发起单次请求的超时设置，单位为秒，默认 <code>60</code>。 |
+| `api_key`、`project_id` | 指定 API Key 和对应的项目 ID。 |
+| `base_url` | 设置所属站点的 API 地址。 |
+| `region` | 按区域 ID 选择浏览器运行区域。 |
+| `timeout` | 浏览器客户端发起单次请求的超时设置，单位为秒，默认 `60`。 |
 
 ## 创建会话并读取标题 {#section-1894}
 
-将下面的代码保存为 <code>title.py</code>，运行 <code>python title.py</code>。
+将下面的代码保存为 `title.py`，运行 `python title.py`。
 
 ```python Python
 from lexmount import Lexmount
@@ -46,6 +46,6 @@ with Lexmount() as client, sync_playwright() as pw:
             browser.close()
 ```
 
-终端先打印会话 ID，随后显示 <code>Title: Example Domain</code>。离开内层 <code>with</code> 时，SDK 会请求关闭云会话。保留会话 ID，便于后续核对状态。
+终端先打印会话 ID，随后显示 `Title: Example Domain`。离开内层 `with` 时，SDK 会请求关闭云会话。保留会话 ID，便于后续核对状态。
 
-<code>AsyncLexmount</code> 在此版本中提供 Browser Agent 和项目用量的异步方法。普通浏览器会话请使用 <code>Lexmount</code>。
+`AsyncLexmount` 在此版本中提供 Browser Agent 和项目用量的异步方法。普通浏览器会话请使用 `Lexmount`。

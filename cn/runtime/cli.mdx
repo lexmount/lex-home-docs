@@ -2,11 +2,11 @@
 title: "用 CLI 部署项目"
 ---
 
-在本地维护代码时，可以用 <code>runtime-cli</code> 将项目上传到云端。普通部署无需启动本机代理。
+在本地维护代码时，可以用 `runtime-cli` 将项目上传到云端。普通部署无需启动本机代理。
 
 ## 安装并配置连接 {#section-1430}
 
-打开<a href="https://browser.lexmount.cn/runtime/clients"><u>客户端管理</u></a>，下载对应系统的 Runtime CLI 并解压。在 macOS 或 Linux 上，打开终端并进入可执行文件所在的目录，使用同一项目的<a href="/guides/api-keys"><u>项目密钥</u></a>和 Project ID 替换占位符。
+打开[客户端管理](https://browser.lexmount.cn/runtime/clients)，下载对应系统的 Runtime CLI 并解压。在 macOS 或 Linux 上，打开终端并进入可执行文件所在的目录，使用同一项目的[项目密钥](/guides/api-keys)和 Project ID 替换占位符。
 
 ```bash Bash
 chmod +x ./runtime-cli
@@ -29,7 +29,7 @@ runtime-cli init ./page-check --name page-check
 cd page-check
 ```
 
-<code>init</code> 会创建一个尚未运行的云端实例，在本地生成 <code>main.js</code> 和 <code>.runtime.config</code>。默认的 <code>main.js</code> 是公开 HTTP 服务。若只想运行一次网页检查，请先将它替换为下面的代码并保存。
+`init` 会创建一个尚未运行的云端实例，在本地生成 `main.js` 和 `.runtime.config`。默认的 `main.js` 是公开 HTTP 服务。若只想运行一次网页检查，请先将它替换为下面的代码并保存。
 
 ```javascript JavaScript
 const response = await fetch("https://example.com");
@@ -42,31 +42,31 @@ console.log(JSON.stringify({
 }));
 ```
 
-在包含 <code>.runtime.config</code> 的目录执行以下命令。
+在包含 `.runtime.config` 的目录执行以下命令。
 
 ```bash Bash
 runtime-cli deploy
 runtime-cli log
 ```
 
-看到 <code>Submitted</code> 表示云端已收到请求。等日志输出状态码和字符数，再到 Dashboard 核对执行结果。按 <code>Ctrl+C</code> 仅退出日志查看。
+看到 `Submitted` 表示云端已收到请求。等日志输出状态码和字符数，再到 Dashboard 核对执行结果。按 `Ctrl+C` 仅退出日志查看。
 
 ## 选择部署、启动或停止 {#section-1442}
 
-| <strong>命令</strong> | <strong>什么时候使用</strong> |
+| **命令** | **什么时候使用** |
 | --- | --- |
-| <code>runtime-cli deploy</code> | 本地文件已修改。上传当前项目并提交新执行，会替换已有执行。 |
-| <code>runtime-cli start</code> | 重新启动云端已部署的代码。不会上传本地文件。 |
-| <code>runtime-cli stop</code> | 结束当前任务并等待清理，保留代码和历史。 |
+| `runtime-cli deploy` | 本地文件已修改。上传当前项目并提交新执行，会替换已有执行。 |
+| `runtime-cli start` | 重新启动云端已部署的代码。不会上传本地文件。 |
+| `runtime-cli stop` | 结束当前任务并等待清理，保留代码和历史。 |
 
-<code>deploy</code> 和 <code>start</code> 都会同步项目配置。若在 Dashboard 修改过环境变量或存储关联，请先核对本地 <code>.runtime.config</code>，避免清空已有设置。
+`deploy` 和 `start` 都会同步项目配置。若在 Dashboard 修改过环境变量或存储关联，请先核对本地 `.runtime.config`，避免清空已有设置。
 
 ## 本地能运行，部署后为什么找不到模块？ {#section-1445}
 
-Runtime 以 ES 模块方式执行 JavaScript。使用 <code>.js</code> 或 <code>.mjs</code> 作为入口，项目内模块通过相对路径导入。依赖 Node.js 内置模块的代码需要调整。使用 TypeScript、JSX 或 npm 依赖时，请先在本地构建为兼容的 JavaScript。单个文件和整个项目的原始大小都不能超过 8 MiB。
+Runtime 以 ES 模块方式执行 JavaScript。使用 `.js` 或 `.mjs` 作为入口，项目内模块通过相对路径导入。依赖 Node.js 内置模块的代码需要调整。使用 TypeScript、JSX 或 npm 依赖时，请先在本地构建为兼容的 JavaScript。单个文件和整个项目的原始大小都不能超过 8 MiB。
 
 ## 什么时候需要远程客户端？ {#section-1447}
 
-只有任务需要访问自己电脑或服务器上的资源时，才需要连接远程客户端。云端的 <code>fetch()</code> 只访问公网，访问获授权的内网服务时可通过客户端调用 <code>host.fetch()</code>。
+只有任务需要访问自己电脑或服务器上的资源时，才需要连接远程客户端。云端的 `fetch()` 只访问公网，访问获授权的内网服务时可通过客户端调用 `host.fetch()`。
 
-在获授权的设备上执行 <code>runtime-cli daemon start</code>，到「客户端管理」确认设备在线且可达。代理以启动它的系统用户身份运行，首次连接时默认允许读取文件和执行命令。请在「配置」中按需收紧权限，确认生效后再运行任务。选择设备时使用完整客户端 ID，结束后用 <code>runtime-cli daemon stop</code> 停止本机代理。
+在获授权的设备上执行 `runtime-cli daemon start`，到「客户端管理」确认设备在线且可达。代理以启动它的系统用户身份运行，首次连接时默认允许读取文件和执行命令。请在「配置」中按需收紧权限，确认生效后再运行任务。选择设备时使用完整客户端 ID，结束后用 `runtime-cli daemon stop` 停止本机代理。

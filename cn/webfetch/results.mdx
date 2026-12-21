@@ -6,20 +6,20 @@ title: "读取提取结果"
 
 ## 保存标题、正文和来源 {#section-1159}
 
-按<a href="/webfetch/quickstart"><u>提取第一个网页</u></a>发送请求，然后从 <code>result</code> 中读取以下字段。
+按[提取第一个网页](/webfetch/quickstart)发送请求，然后从 `result` 中读取以下字段。
 
-| <strong>需要保存的内容</strong> | <strong>响应字段</strong> | <strong>如何使用</strong> |
+| **需要保存的内容** | **响应字段** | **如何使用** |
 | --- | --- | --- |
-| 标题 | <code>title</code> | 作为文章名称。 |
-| 正文 | <code>main_text</code> | 检查是否包含关键段落，再写入知识库。 |
-| 来源网址 | <code>final_url</code> | 记录页面跳转后的实际地址。需要追溯输入时，一并保存 <code>url</code>。 |
-| 作者和发布时间 | <code>author</code>、<code>publish_time</code> | 页面未提供或未提取到时，保留为空。 |
-| 相关链接和图片 | <code>links</code>、<code>images</code> | 从链接读取 <code>text</code> 和 <code>href</code>，从图片读取 <code>src</code> 和 <code>alt</code>。字段缺失时可按空列表处理。 |
+| 标题 | `title` | 作为文章名称。 |
+| 正文 | `main_text` | 检查是否包含关键段落，再写入知识库。 |
+| 来源网址 | `final_url` | 记录页面跳转后的实际地址。需要追溯输入时，一并保存 `url`。 |
+| 作者和发布时间 | `author`、`publish_time` | 页面未提供或未提取到时，保留为空。 |
+| 相关链接和图片 | `links`、`images` | 从链接读取 `text` 和 `href`，从图片读取 `src` 和 `alt`。字段缺失时可按空列表处理。 |
 
 ## 怎样判断内容可以使用？ {#section-1162}
 
-1. 核对 <code>result.final_url</code> 和 <code>result.status_code</code>，确认请求最终打开了预期文章。
-2. 在 <code>result.main_text</code> 中查找原文里的一句关键内容。只拿到导航、版权声明或登录提示时，先不要将结果存入知识库。
+1. 核对 `result.final_url` 和 `result.status_code`，确认请求最终打开了预期文章。
+2. 在 `result.main_text` 中查找原文里的一句关键内容。只拿到导航、版权声明或登录提示时，先不要将结果存入知识库。
 3. 正文完整但作者缺失时，如果业务允许，可以只保存正文和来源。若作者必填，保留原网址供核对，避免把网站名称填成作者。
 
-请求参数和响应示例见 <a href="/api/webfetch/read"><u>Extract 接口参考</u></a>。
+请求参数和响应示例见 [Extract 接口参考](/api/webfetch/read)。

@@ -10,11 +10,11 @@ title: "手动结束会话"
 
 ### 通过 SDK 结束 {#section-816}
 
-如果你已经拥有会话对象，可以直接调用 <code>session.close()</code>。
+如果你已经拥有会话对象，可以直接调用 `session.close()`。
 
 如果只知道会话 ID，也可以通过以下方式关闭指定会话。
 
-<strong>Python</strong>
+**Python**
 
 ```python Python
 from lexmount import Lexmount
@@ -23,7 +23,7 @@ with Lexmount() as client:
     client.sessions.delete(session_id="<session-id>")
 ```
 
-<strong>Node.js</strong>
+**Node.js**
 
 ```javascript Node.js
 import { Lexmount } from "lexmount";
@@ -38,4 +38,4 @@ try {
 
 会话关闭可能需要一定时间。请通过 Dashboard 或重新查询会话状态，确认会话已关闭。
 
-如果使用了<a href="/guides/contexts"><u>持久化上下文</u></a>，请等待上下文恢复为 <code>available</code> 状态后再复用。
+如果使用了[持久化上下文](/guides/contexts)，请等待上下文恢复为 `available` 状态后再复用。

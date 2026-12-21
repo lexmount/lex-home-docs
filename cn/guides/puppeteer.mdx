@@ -6,19 +6,19 @@ title: "Puppeteer"
 
 已有 Puppeteer 脚本？你可以保留大部分网页操作，主要调整浏览器的启动、连接和关闭方式。第一次使用 Puppeteer？完成下方配置后，直接运行示例。
 
-<a href="/guides/puppeteer#section-340"><u>Puppeteer · Node.js 示例代码 ↗</u></a>　打开 <code>https://example.com</code>，在终端查看会话 ID 和页面标题 <code>Example Domain</code>。
+[Puppeteer · Node.js 示例代码 ↗](/guides/puppeteer#section-340)　打开 `https://example.com`，在终端查看会话 ID 和页面标题 `Example Domain`。
 
 ## 获取 API Key 和 Project ID {#section-322}
 
-在控制台的<a href="https://browser.lexmount.cn/settings/api-keys"><u>项目密钥</u></a>中复制 API Key，再到「设置 → 项目 → 项目详情」复制同一项目的 Project ID。<a href="/overview#section-69"><u>查看凭据所在位置</u></a>。
+在控制台的[项目密钥](https://browser.lexmount.cn/settings/api-keys)中复制 API Key，再到「设置 → 项目 → 项目详情」复制同一项目的 Project ID。[查看凭据所在位置](/overview#section-69)。
 
 ![在「项目密钥」中复制 Key 列的值。](/images/guide/08-api-key.png)
 
-<p className="text-center text-sm text-gray-500">在「项目密钥」中复制 Key 列的值。</p>
+*在「项目密钥」中复制 Key 列的值。*
 
 ![打开「设置 → 项目 → 项目详情」，复制同一项目的 Project ID。](/images/guide/09-project.png)
 
-<p className="text-center text-sm text-gray-500">打开「设置 → 项目 → 项目详情」，复制同一项目的 Project ID。</p>
+*打开「设置 → 项目 → 项目详情」，复制同一项目的 Project ID。*
 
 在 Bash 或 zsh 中，将下方两个占位符替换为实际值。后续命令都在同一个终端中运行。请妥善保管 API Key 和会话连接地址。
 
@@ -30,9 +30,9 @@ export LEXMOUNT_BASE_URL='https://api.lexmount.cn'
 
 ## 安装 Lexmount SDK 和 Puppeteer {#section-330}
 
-Lexmount SDK 用于创建和关闭云浏览器会话，Puppeteer 用于连接浏览器并操作网页。示例使用 <code>puppeteer-core</code>，无需在本机下载 Chromium。
+Lexmount SDK 用于创建和关闭云浏览器会话，Puppeteer 用于连接浏览器并操作网页。示例使用 `puppeteer-core`，无需在本机下载 Chromium。
 
-<strong>Node.js</strong>　使用 Node.js 22.12 或更高版本，在项目目录中运行以下命令。
+**Node.js**　使用 Node.js 22.12 或更高版本，在项目目录中运行以下命令。
 
 ```bash Bash
 npm install lexmount@0.12.0 puppeteer-core@25.12.0
@@ -40,15 +40,15 @@ npm install lexmount@0.12.0 puppeteer-core@25.12.0
 
 ## 修改现有代码或运行示例 {#section-334}
 
-<strong>修改现有脚本</strong>　如果你的脚本使用 <code>puppeteer.launch()</code> 启动本地浏览器，请将这一步替换为以下两步。
+**修改现有脚本**　如果你的脚本使用 `puppeteer.launch()` 启动本地浏览器，请将这一步替换为以下两步。
 
-<strong>创建会话。</strong> 调用 Lexmount SDK 的 <code>client.sessions.create()</code>，在云端启动 Chromium，获取会话 ID 和连接地址。
+**创建会话。** 调用 Lexmount SDK 的 `client.sessions.create()`，在云端启动 Chromium，获取会话 ID 和连接地址。
 
-<strong>连接浏览器。</strong> 将 <code>session.connectUrl</code> 作为 <code>browserWSEndpoint</code> 传给 <code>puppeteer.connect()</code>，连接刚创建的会话。
+**连接浏览器。** 将 `session.connectUrl` 作为 `browserWSEndpoint` 传给 `puppeteer.connect()`，连接刚创建的会话。
 
-连接后，使用 <code>browser.pages()</code> 获取已打开的页面。如果没有可用页面，调用 <code>browser.newPage()</code> 新建页面。接下来可以继续执行原有的点击、输入等操作。脚本结束时，记得断开连接并关闭云端会话。
+连接后，使用 `browser.pages()` 获取已打开的页面。如果没有可用页面，调用 `browser.newPage()` 新建页面。接下来可以继续执行原有的点击、输入等操作。脚本结束时，记得断开连接并关闭云端会话。
 
-<strong>运行完整示例</strong>　将以下代码保存为 <code>example.mjs</code>。
+**运行完整示例**　将以下代码保存为 `example.mjs`。
 
 <span id="section-340" />
 
@@ -99,35 +99,35 @@ node example.mjs
 
 ## 查看会话详情 {#section-343}
 
-打开控制台的<a href="https://browser.lexmount.cn/settings/sessions"><u>会话管理</u></a>，按终端输出的 <code>Session ID</code> 找到这次运行。点击右侧的「详情」，在<a href="/overview#section-58"><u>会话详情</u></a>中查看会话状态、开始时间和持续时长。
+打开控制台的[会话管理](https://browser.lexmount.cn/settings/sessions)，按终端输出的 `Session ID` 找到这次运行。点击右侧的「详情」，在[会话详情](/overview#section-58)中查看会话状态、开始时间和持续时长。
 
 ![在「会话管理」中找到本次 Chromium 会话，点击右侧的「详情」。](/images/guide/22-8.png)
 
-<p className="text-center text-sm text-gray-500">在「会话管理」中找到本次 Chromium 会话，点击右侧的「详情」。</p>
+*在「会话管理」中找到本次 Chromium 会话，点击右侧的「详情」。*
 
 ![在会话详情顶部核对状态和持续时长。图中为已完成的 Chromium 会话。](/images/guide/23-9.png)
 
-<p className="text-center text-sm text-gray-500">在会话详情顶部核对状态和持续时长。图中为已完成的 Chromium 会话。</p>
+*在会话详情顶部核对状态和持续时长。图中为已完成的 Chromium 会话。*
 
 ## 预期输出 {#section-349}
 
-运行 <code>node example.mjs</code> 后，终端会显示本次会话的 ID 和网页标题。
+运行 `node example.mjs` 后，终端会显示本次会话的 ID 和网页标题。
 
 ```plaintext 运行结果
 Session ID: <your-session-id>
 Page title: Example Domain
 ```
 
-看到 <code>Example Domain</code>，说明 Puppeteer 已连接云浏览器并成功读取页面标题。
+看到 `Example Domain`，说明 Puppeteer 已连接云浏览器并成功读取页面标题。
 
 如果没有输出会话 ID，请检查项目凭据和创建会话时的报错。如果只有会话 ID，请查看终端报错，确认程序停在连接浏览器还是打开网页这一步。
 
 ## 关闭会话 {#section-354}
 
-示例在 <code>finally</code> 中依次执行以下操作。即使打开网页或读取标题时报错，脚本也会尝试释放会话。
+示例在 `finally` 中依次执行以下操作。即使打开网页或读取标题时报错，脚本也会尝试释放会话。
 
-<strong>断开连接。</strong> <code>browser.disconnect()</code> 断开 Puppeteer 与浏览器的连接。仅断开连接时，云端浏览器仍可能继续运行。
+**断开连接。** `browser.disconnect()` 断开 Puppeteer 与浏览器的连接。仅断开连接时，云端浏览器仍可能继续运行。
 
-<strong>关闭会话。</strong> 调用 Lexmount SDK 的 <code>session.close()</code> 结束云端会话，再调用 <code>client.close()</code> 释放客户端资源。
+**关闭会话。** 调用 Lexmount SDK 的 `session.close()` 结束云端会话，再调用 `client.close()` 释放客户端资源。
 
-如果脚本意外中断，请在<a href="https://browser.lexmount.cn/settings/sessions"><u>会话管理</u></a>中核对状态。若会话仍在运行，请按<a href="/guides/stop-session"><u>手动结束会话</u></a>中的步骤手动停止。
+如果脚本意外中断，请在[会话管理](https://browser.lexmount.cn/settings/sessions)中核对状态。若会话仍在运行，请按[手动结束会话](/guides/stop-session)中的步骤手动停止。

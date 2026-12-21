@@ -4,15 +4,15 @@ title: "浏览器扩展"
 
 你可以将浏览器扩展上传到 Lexmount，并在创建 Chromium 会话时加载。
 
-扩展支持 <code>.zip</code> 和 <code>.crx</code> 文件。可用性和数量上限取决于项目套餐。Moli 不支持 Chromium 扩展。
+扩展支持 `.zip` 和 `.crx` 文件。可用性和数量上限取决于项目套餐。Moli 不支持 Chromium 扩展。
 
 ## 准备扩展包 {#section-636}
 
-已有可信且获准使用的扩展包，可以直接上传。第一次使用时，也可以按下面的示例制作一个仅在 <code>https://example.com/</code> 下生效的扩展。
+已有可信且获准使用的扩展包，可以直接上传。第一次使用时，也可以按下面的示例制作一个仅在 `https://example.com/` 下生效的扩展。
 
 在同一文件夹中创建以下两个文件。
 
-<strong>manifest.json</strong>　指定扩展在哪些网页上运行，以及加载哪个脚本。
+**manifest.json**　指定扩展在哪些网页上运行，以及加载哪个脚本。
 
 ```json manifest.json
 {
@@ -27,7 +27,7 @@ title: "浏览器扩展"
 }
 ```
 
-<strong>mark.js</strong>　在网页顶部添加「扩展已加载」标记。
+**mark.js**　在网页顶部添加「扩展已加载」标记。
 
 ```javascript mark.js
 const badge = document.createElement("div");
@@ -37,34 +37,34 @@ badge.style.cssText = "background:#086859;color:white;padding:12px";
 document.body.prepend(badge);
 ```
 
-将这两个文件一起压缩为 <code>demo.zip</code>。打开压缩包后，应能直接看到 <code>manifest.json</code> 和 <code>mark.js</code>，两者外面不要再套一层文件夹。
+将这两个文件一起压缩为 `demo.zip`。打开压缩包后，应能直接看到 `manifest.json` 和 `mark.js`，两者外面不要再套一层文件夹。
 
 ## 上传并加载扩展 {#section-644}
 
-1. 在 Dashboard 中打开「资源」↓「<a href="https://browser.lexmount.cn/settings/extensions"><u>扩展管理</u></a>」，点击「上传新扩展」。
+1. 在 Dashboard 中打开「资源」↓「[扩展管理](https://browser.lexmount.cn/settings/extensions)」，点击「上传新扩展」。
 2. 填写名称，点击「选择文件」，选择扩展包并保存。
 3. 在扩展列表中找到刚上传的扩展，复制「扩展 ID」。同一项目后续可以复用这个 ID。
 
 ![浏览器扩展操作界面](/images/guide/33-extensions.png)
 
-<strong>通过控制台加载</strong>　在「会话管理」中创建 Chromium 会话，选中已上传的扩展。使用上面的示例包时，打开 <code>https://example.com/</code>，页面顶部应出现「扩展已加载」。
+**通过控制台加载**　在「会话管理」中创建 Chromium 会话，选中已上传的扩展。使用上面的示例包时，打开 `https://example.com/`，页面顶部应出现「扩展已加载」。
 
 ![若「选择扩展」下显示「暂无可用扩展」，请确认扩展已上传到当前项目。](/images/guide/34-extension.png)
 
-<p className="text-center text-sm text-gray-500">若「选择扩展」下显示「暂无可用扩展」，请确认扩展已上传到当前项目。</p>
+*若「选择扩展」下显示「暂无可用扩展」，请确认扩展已上传到当前项目。*
 
-<strong>通过 SDK 上传</strong>　也可以使用 <code>client.extensions.upload()</code> 上传扩展包。下面两行分别用于已初始化的 Python 和 Node.js 客户端。上传后用返回对象的 <code>id</code> 加载扩展。已通过控制台上传的扩展无需重复上传。
+**通过 SDK 上传**　也可以使用 `client.extensions.upload()` 上传扩展包。下面两行分别用于已初始化的 Python 和 Node.js 客户端。上传后用返回对象的 `id` 加载扩展。已通过控制台上传的扩展无需重复上传。
 
-- <strong>Python</strong><code>extension = client.extensions.upload("demo.zip", name="页面标记")</code>
-- <strong>Node.js</strong><code>const extension = await client.extensions.upload("demo.zip", &#123; name: "页面标记" &#125;)</code>
+- **Python**`extension = client.extensions.upload("demo.zip", name="页面标记")`
+- **Node.js**`const extension = await client.extensions.upload("demo.zip", { name: "页面标记" })`
 
 ## 通过 SDK 加载并验证扩展 {#section-652}
 
-按<a href="/guides/getting-started"><u>创建浏览器会话</u></a>配置项目凭据，安装 Lexmount SDK 和 Playwright。将环境变量 <code>EXTENSION_ID</code> 设为示例扩展的 ID。
+按[创建浏览器会话](/guides/getting-started)配置项目凭据，安装 Lexmount SDK 和 Playwright。将环境变量 `EXTENSION_ID` 设为示例扩展的 ID。
 
 以下代码在创建 Chromium 会话时加载扩展，再通过 Playwright 检查网页上的标记。只有找到可见的标记，终端才会输出「扩展已生效」。
 
-<strong>Python</strong>
+**Python**
 
 ```python Python
 import os
@@ -89,7 +89,7 @@ with Lexmount() as client, sync_playwright() as pw:
             browser.close()
 ```
 
-<strong>Node.js</strong>
+**Node.js**
 
 ```javascript Node.js
 import { Lexmount } from "lexmount";
@@ -127,6 +127,6 @@ try {
 
 ## 管理扩展 {#section-659}
 
-- <strong>查看扩展</strong>　在「扩展管理」中查看列表，或使用 <code>client.extensions.list()</code> 查询。要查看单个扩展，调用 <code>client.extensions.get()</code> 并传入扩展 ID。
-- <strong>扩展没有生效</strong>　检查创建会话时使用的内核和扩展 ID，再检查目标网址是否匹配 <code>manifest.json</code> 中的 <code>matches</code>。如果使用自己的扩展，请将示例中的网址和查找标记的步骤换成对实际功能的检查。
-- <strong>删除扩展</strong>　先结束仍在使用该扩展的会话，再从扩展列表中删除，或调用 <code>client.extensions.delete()</code> 并传入扩展 ID。
+- **查看扩展**　在「扩展管理」中查看列表，或使用 `client.extensions.list()` 查询。要查看单个扩展，调用 `client.extensions.get()` 并传入扩展 ID。
+- **扩展没有生效**　检查创建会话时使用的内核和扩展 ID，再检查目标网址是否匹配 `manifest.json` 中的 `matches`。如果使用自己的扩展，请将示例中的网址和查找标记的步骤换成对实际功能的检查。
+- **删除扩展**　先结束仍在使用该扩展的会话，再从扩展列表中删除，或调用 `client.extensions.delete()` 并传入扩展 ID。

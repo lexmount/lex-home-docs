@@ -2,7 +2,7 @@
 title: "接口概览与鉴权"
 ---
 
-从服务端发送 HTTP 请求，搜索网页、读取正文、<a href="/api/webextract/extract"><u>按指定字段提取数据</u></a>、运行智能体或查询 Web Fetch 用量。先确定产品和站点，再选择对应的请求头。
+从服务端发送 HTTP 请求，搜索网页、读取正文、[按指定字段提取数据](/api/webextract/extract)、运行智能体或查询 Web Fetch 用量。先确定产品和站点，再选择对应的请求头。
 
 <CardGroup cols={2}>
 <Card title="搜索网页" icon="arrow-right" href="/api/search">
@@ -33,32 +33,32 @@ title: "接口概览与鉴权"
 
 ## 选择 API 地址 {#section-1738}
 
-| <strong>项目所在站点</strong> | <strong>API 基础地址</strong> |
+| **项目所在站点** | **API 基础地址** |
 | --- | --- |
-| cn站 | <code>https://api.lexmount.cn</code> |
-| com站 | <code>https://api.lexmount.com</code> |
+| cn站 | `https://api.lexmount.cn` |
+| com站 | `https://api.lexmount.com` |
 
 Web Search 示例使用com站，其他示例默认使用cn站。请使用与目标环境匹配的 API 地址和同一项目的 API Key、Project ID。
 
 ## 配置请求头 {#section-1741}
 
-从项目密钥列表复制 Key 列的值，再到项目详情中复制同一项目的 Project ID。Key ID 用于在列表中识别密钥。可分别前往<a href="https://browser.lexmount.cn/settings/api-keys"><u>cn站项目密钥</u></a>或<a href="https://browser.lexmount.com/settings/api-keys"><u>com站项目密钥</u></a>。
+从项目密钥列表复制 Key 列的值，再到项目详情中复制同一项目的 Project ID。Key ID 用于在列表中识别密钥。可分别前往[cn站项目密钥](https://browser.lexmount.cn/settings/api-keys)或[com站项目密钥](https://browser.lexmount.com/settings/api-keys)。
 
 ```bash Bash
 export LEXMOUNT_API_KEY='<your-api-key>'
 export LEXMOUNT_PROJECT_ID='<your-project-id>'
 ```
 
-| <strong>产品</strong> | <strong>密钥请求头</strong> | <strong>项目请求头</strong> |
+| **产品** | **密钥请求头** | **项目请求头** |
 | --- | --- | --- |
-| Web Search、Web Fetch | <code>X-API-Key</code> | <code>X-Project-Id</code> |
-| <a href="/api/webextract/extract"><u>Web Extract</u></a> | X-API-Key | X-Project-Id |
-| Browser Agent、用量查询 | <code>API-Key</code> | <code>Project-Id</code> |
+| Web Search、Web Fetch | `X-API-Key` | `X-Project-Id` |
+| [Web Extract](/api/webextract/extract) | X-API-Key | X-Project-Id |
+| Browser Agent、用量查询 | `API-Key` | `Project-Id` |
 
-同一个鉴权头只发送一次。示例中的 JSON 请求使用 <code>Content-Type: application/json</code>。请在可信服务端保存凭据，避免把密钥放进网址、前端代码或公开日志。
+同一个鉴权头只发送一次。示例中的 JSON 请求使用 `Content-Type: application/json`。请在可信服务端保存凭据，避免把密钥放进网址、前端代码或公开日志。
 
 ## 浏览器会话和 Runtime 从哪里接入？ {#section-1746}
 
-创建、连接和关闭浏览器会话可以从<a href="/guides/getting-started"><u>浏览器会话入门</u></a>开始。
+创建、连接和关闭浏览器会话可以从[浏览器会话入门](/guides/getting-started)开始。
 
-要在云端运行 JavaScript，请从 <a href="/runtime"><u>Runtime</u></a> 开始。脚本中的内置模块由运行环境提供。
+要在云端运行 JavaScript，请从 [Runtime](/runtime) 开始。脚本中的内置模块由运行环境提供。

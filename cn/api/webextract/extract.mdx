@@ -2,19 +2,19 @@
 title: "按指定字段提取数据（Web Extract）"
 ---
 
-<code>POST /v1/extract</code>　Web Extract 与 Web Fetch 共用此接口。使用 Web Extract 时，将 <code>extract.format</code> 设为 <code>"json"</code>，并在 <code>extract.options.schema</code> 中定义输出结构。
+`POST /v1/extract`　Web Extract 与 Web Fetch 共用此接口。使用 Web Extract 时，将 `extract.format` 设为 `"json"`，并在 `extract.options.schema` 中定义输出结构。
 
 ## 请求头与参数 {#section-1787}
 
-请使用同一项目的读写密钥和项目 ID，分别填入 <code>X-API-Key</code> 和 <code>X-Project-Id</code>。请在服务端发送请求。
+请使用同一项目的读写密钥和项目 ID，分别填入 `X-API-Key` 和 `X-Project-Id`。请在服务端发送请求。
 
-| <strong>字段</strong> | <strong>说明</strong> |
+| **字段** | **说明** |
 | --- | --- |
-| <code>extract.url</code> | 公开网页的 HTTP 或 HTTPS 地址。未提供快照 ID 时必填。 |
-| <code>extract.dom_id</code> | 已有的 DOM 快照 ID。与网址同时传入时，优先使用快照。 |
-| <code>extract.format</code> | 指定为 <code>"json"</code>。省略时返回 Web Fetch 的标准网页内容。 |
-| <code>extract.options.schema</code> | JSON 模式必填。传入 JSON Schema 对象，定义要返回的字段和类型。 |
-| <code>extract.options.instruction</code> | 可选。用自然语言说明筛选范围、排序要求或要保留的单位。 |
+| `extract.url` | 公开网页的 HTTP 或 HTTPS 地址。未提供快照 ID 时必填。 |
+| `extract.dom_id` | 已有的 DOM 快照 ID。与网址同时传入时，优先使用快照。 |
+| `extract.format` | 指定为 `"json"`。省略时返回 Web Fetch 的标准网页内容。 |
+| `extract.options.schema` | JSON 模式必填。传入 JSON Schema 对象，定义要返回的字段和类型。 |
+| `extract.options.instruction` | 可选。用自然语言说明筛选范围、排序要求或要保留的单位。 |
 
 ## 请求示例 {#section-1790}
 
@@ -52,7 +52,7 @@ curl -sS -X POST 'https://api.lexmount.cn/v1/extract' \
 
 ## 读取结果 {#section-1793}
 
-以下是响应节选。读取 <code>result.heading</code> 获取网页主标题。排查问题时，请保留完整响应中的 <code>request_id</code>。
+以下是响应节选。读取 `result.heading` 获取网页主标题。排查问题时，请保留完整响应中的 `request_id`。
 
 ```json JSON
 {
@@ -62,4 +62,4 @@ curl -sS -X POST 'https://api.lexmount.cn/v1/extract' \
 }
 ```
 
-如果 Schema 的顶层类型是数组，先确认 <code>result</code> 非空，再按索引读取对应记录。
+如果 Schema 的顶层类型是数组，先确认 `result` 非空，再按索引读取对应记录。

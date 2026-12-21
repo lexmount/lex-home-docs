@@ -6,17 +6,17 @@ title: "文件下载"
 
 ## 准备下载环境 {#section-938}
 
-1. 选择支持存储下载文件的项目，按 <a href="/guides/playwright"><u>Playwright 快速入门</u></a> 配置项目凭据并安装依赖。
+1. 选择支持存储下载文件的项目，按 [Playwright 快速入门](/guides/playwright) 配置项目凭据并安装依赖。
 2. 创建 Chromium 会话。Lexmount SDK 0.12.0 默认开启下载存储，下面的示例会显式开启这项设置。
-3. 连接浏览器后，将远端下载目录设为 <code>/config/Downloads</code>，让文件写入会话的存储目录。
+3. 连接浏览器后，将远端下载目录设为 `/config/Downloads`，让文件写入会话的存储目录。
 
 ## 下载并取回单个文件 {#section-940}
 
-运行以下代码，在临时测试页触发下载，等待文件出现在下载列表中，再按文件 ID 取回文件。运行前请确认当前目录下没有同名的 <code>download.csv</code>。
+运行以下代码，在临时测试页触发下载，等待文件出现在下载列表中，再按文件 ID 取回文件。运行前请确认当前目录下没有同名的 `download.csv`。
 
-将代码保存为 <code>download.py</code> 或 <code>download.mjs</code>，运行 <code>python download.py</code> 或 <code>node download.mjs</code>。
+将代码保存为 `download.py` 或 `download.mjs`，运行 `python download.py` 或 `node download.mjs`。
 
-<strong>Python</strong>
+**Python**
 
 ```python Python
 import time
@@ -59,7 +59,7 @@ with Lexmount() as client, sync_playwright() as pw:
             browser.close()
 ```
 
-<strong>Node.js</strong>
+**Node.js**
 
 ```javascript Node.js
 import { writeFile } from "node:fs/promises";
@@ -108,34 +108,34 @@ try {
 }
 ```
 
-打开当前目录中的 <code>download.csv</code>。核对文件内容与测试页生成的数据是否一致。
+打开当前目录中的 `download.csv`。核对文件内容与测试页生成的数据是否一致。
 
 接入自己的业务时，把示例中的测试页和点击操作换成实际网页及其导出按钮，并将文件名改为网站生成的名称。如果同一会话中可能出现同名文件，在点击前记下已有的文件 ID，只取回本次新增的文件。
 
 ## 一次取回多个文件 {#section-949}
 
-需要保存整次会话的下载内容时，先检查下载列表，确认所有预期文件都已就绪，再在关闭会话前调用 <code>archive</code>。以下代码沿用上例的 <code>client</code> 和 <code>session</code>，保存到新文件 <code>downloads.zip</code>。
+需要保存整次会话的下载内容时，先检查下载列表，确认所有预期文件都已就绪，再在关闭会话前调用 `archive`。以下代码沿用上例的 `client` 和 `session`，保存到新文件 `downloads.zip`。
 
-把下面的代码放在上例的 <code>try</code> 中，紧接下载轮询之后、<code>finally</code> 之前。Python 示例与 <code>for</code> 这一行对齐。
+把下面的代码放在上例的 `try` 中，紧接下载轮询之后、`finally` 之前。Python 示例与 `for` 这一行对齐。
 
-<strong>Python</strong>
+**Python**
 
 ```python Python
 with open("downloads.zip", "xb") as output:
     output.write(client.sessions.downloads.archive(session.id))
 ```
 
-<strong>Node.js</strong>
+**Node.js**
 
 ```javascript Node.js
 const zip = await client.sessions.downloads.archive(session.id);
 await writeFile("downloads.zip", zip, { flag: "wx" });
 ```
 
-解压后核对文件数量和内容。若要清理云端副本，请注意 <code>client.sessions.downloads.delete(session.id)</code> 会清除该会话的全部下载文件。复用配置文件不会把这些下载带入下一次会话。
+解压后核对文件数量和内容。若要清理云端副本，请注意 `client.sessions.downloads.delete(session.id)` 会清除该会话的全部下载文件。复用配置文件不会把这些下载带入下一次会话。
 
 ## 下载列表里找不到文件 {#section-957}
 
-- <strong>列表为空</strong>　核对项目、会话 ID 和远端下载目录，确认下载存储已开启。
-- <strong>文件仍在生成</strong>　等待网站完成导出，再查询下载列表。根据文件大小和生成耗时调整等待时间。
-- <strong>网页只打开了预览</strong>　检查预览页上是否还有「下载」按钮。打开预览并不代表已经生成下载文件。
+- **列表为空**　核对项目、会话 ID 和远端下载目录，确认下载存储已开启。
+- **文件仍在生成**　等待网站完成导出，再查询下载列表。根据文件大小和生成耗时调整等待时间。
+- **网页只打开了预览**　检查预览页上是否还有「下载」按钮。打开预览并不代表已经生成下载文件。

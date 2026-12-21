@@ -4,7 +4,7 @@ title: "搜索与智能体任务"
 
 ## 搜索技术资料并提取原文 {#section-1721}
 
-请确保com站的同一项目已开通 Web Search 和 Web Fetch。按<a href="/api/reference"><u>鉴权说明</u></a>配置密钥和项目 ID。使用 Python 3 运行，先搜索 Python 官方文档，只提取首条符合域名条件的结果。
+请确保com站的同一项目已开通 Web Search 和 Web Fetch。按[鉴权说明](/api/reference)配置密钥和项目 ID。使用 Python 3 运行，先搜索 Python 官方文档，只提取首条符合域名条件的结果。
 
 ```python Python
 import json
@@ -39,17 +39,17 @@ print("正文提到 DictReader", "DictReader" in (page.get("main_text") or ""))
 
 ## 让 Browser Agent 核对公开服务状态 {#section-1725}
 
-在<a href="/agent/first-task"><u>运行第一个任务</u></a>中填入公开状态页 <code>https://www.githubstatus.com/</code>。输入以下任务，运行一次。
+在[运行第一个任务](/agent/first-task)中填入公开状态页 `https://www.githubstatus.com/`。输入以下任务，运行一次。
 
 ```plaintext 任务指令
 只读取当前公开状态页。记录页面标题、整体状态、正在处理的事件标题及来源网址。页面未显示的内容标记为「未显示」。不要登录、订阅通知或提交表单。如果页面要求验证，停止并说明当前提示。
 ```
 
-保存运行 ID 和检查时间。打开原始状态页，对照同一时间的事件标题。页面无法访问时记录「无法确认」，不要据此判断服务正常。需要按固定字段汇总时，参阅<a href="/agent/integration"><u>结构化结果</u></a>。
+保存运行 ID 和检查时间。打开原始状态页，对照同一时间的事件标题。页面无法访问时记录「无法确认」，不要据此判断服务正常。需要按固定字段汇总时，参阅[结构化结果](/agent/integration)。
 
 ### 结果不符合预期时先查哪里 {#section-1729}
 
-| <strong>现象</strong> | <strong>先检查</strong> |
+| **现象** | **先检查** |
 | --- | --- |
 | 找错网页或理解错任务 | 搜索范围、起始网址和任务指令。 |
 | 网页正确，按钮没有反应 | 当前标签页、元素定位和等待条件。 |

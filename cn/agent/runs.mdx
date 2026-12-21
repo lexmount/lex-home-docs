@@ -2,7 +2,7 @@
 title: "查看和管理运行"
 ---
 
-发起任务后，你可以在<a href="https://browser.lexmount.cn/runs"><u>运行历史</u></a>中查看进度。一个智能体可能执行过多次，请先根据任务内容和发起时间找到本次运行。
+发起任务后，你可以在[运行历史](https://browser.lexmount.cn/runs)中查看进度。一个智能体可能执行过多次，请先根据任务内容和发起时间找到本次运行。
 
 ## 确认智能体执行到了哪一步 {#section-1322}
 
@@ -14,25 +14,25 @@ title: "查看和管理运行"
 
 下面列出 v2 运行的状态值，方便在应用中对照处理。
 
-| <strong>状态</strong> | <strong>接下来怎么做</strong> |
+| **状态** | **接下来怎么做** |
 | --- | --- |
-| <code>queued</code>、<code>running</code> | 任务正在排队或执行。继续查看原运行的进度。 |
-| <code>pausing</code>、<code>cancelling</code> | 暂停或取消请求正在处理。等待状态更新后再操作。 |
-| <code>paused</code> | 任务已暂停。完成人工操作后，使用本轮暂停编号恢复。 |
-| <code>waiting_for_human</code> | 智能体正在等待协助。打开协助请求，按提示完成操作并提交结果。 |
-| <code>succeeded</code> | 任务执行成功。读取输出，核对所需信息是否完整。 |
-| <code>failed</code>、<code>timed_out</code> | 任务失败或超时。查看错误和最后一次操作，并检查网站上是否已产生实际结果。 |
-| <code>cancelled</code> | 任务已取消。若此前已提交表单，请到目标网站核实提交结果。 |
+| `queued`、`running` | 任务正在排队或执行。继续查看原运行的进度。 |
+| `pausing`、`cancelling` | 暂停或取消请求正在处理。等待状态更新后再操作。 |
+| `paused` | 任务已暂停。完成人工操作后，使用本轮暂停编号恢复。 |
+| `waiting_for_human` | 智能体正在等待协助。打开协助请求，按提示完成操作并提交结果。 |
+| `succeeded` | 任务执行成功。读取输出，核对所需信息是否完整。 |
+| `failed`、`timed_out` | 任务失败或超时。查看错误和最后一次操作，并检查网站上是否已产生实际结果。 |
+| `cancelled` | 任务已取消。若此前已提交表单，请到目标网站核实提交结果。 |
 
 ## 在应用中跟踪运行 {#section-1327}
 
-接入 v2 运行接口前，请确认项目已开通对应权限，并准备来自同一站点、同一项目的<a href="/guides/api-keys"><u>读写密钥</u></a>和 Project ID。
+接入 v2 运行接口前，请确认项目已开通对应权限，并准备来自同一站点、同一项目的[读写密钥](/guides/api-keys)和 Project ID。
 
-- <strong>重复任务</strong>　保存 Agent ID，每次传入本次任务和起始网址。一次性任务也可以省略 <code>agent_id</code>，直接提交完整的 <code>query</code>。
-- <strong>查询进度</strong>　创建成功后立即保存 Run ID。用这个编号查询同一次运行，按 <code>actions</code> 中的 <code>seq</code> 排序和去重。只有状态为 <code>succeeded</code> 时，才把 <code>output</code> 作为成功结果处理。
-- <strong>请求超时</strong>　已有 Run ID 时先查原运行。创建结果不明时，如果首次请求已设置幂等键，请用相同的键和相同的请求内容重试，避免重复创建任务。
-- <strong>停止任务</strong>　结束本地脚本不会取消远端任务。需要停止时，提交取消请求，再查询原运行，直到状态显示已取消或任务已经结束。
+- **重复任务**　保存 Agent ID，每次传入本次任务和起始网址。一次性任务也可以省略 `agent_id`，直接提交完整的 `query`。
+- **查询进度**　创建成功后立即保存 Run ID。用这个编号查询同一次运行，按 `actions` 中的 `seq` 排序和去重。只有状态为 `succeeded` 时，才把 `output` 作为成功结果处理。
+- **请求超时**　已有 Run ID 时先查原运行。创建结果不明时，如果首次请求已设置幂等键，请用相同的键和相同的请求内容重试，避免重复创建任务。
+- **停止任务**　结束本地脚本不会取消远端任务。需要停止时，提交取消请求，再查询原运行，直到状态显示已取消或任务已经结束。
 
 ## 运行失败时需要记录什么？ {#section-1330}
 
-请保留 Run ID、请求编号和发生时间，核对 <code>error.code</code>、<code>error.message</code> 以及最后一次操作。分享排查信息前，请移除密钥、预览地址和协助链接。
+请保留 Run ID、请求编号和发生时间，核对 `error.code`、`error.message` 以及最后一次操作。分享排查信息前，请移除密钥、预览地址和协助链接。

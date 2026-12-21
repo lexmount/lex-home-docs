@@ -6,15 +6,15 @@ title: "排查提取问题"
 
 ## 请求成功，为什么没有拿到正文？ {#section-1184}
 
-API 的 HTTP 状态表示 Lexmount 如何处理请求。请同时检查响应中的 <code>status_code</code>，确认目标网站是否成功返回页面内容。
+API 的 HTTP 状态表示 Lexmount 如何处理请求。请同时检查响应中的 `status_code`，确认目标网站是否成功返回页面内容。
 
-- <strong>最终网址不对</strong>　检查 <code>final_url</code>。如果跳到了登录页，请改用<a href="/guides/getting-started"><u>云浏览器</u></a>完成登录。
-- <strong>网页内容不全</strong>　先<a href="/webfetch/snapshots"><u>检查网页快照</u></a>，确认文章正文是否已经加载。
-- <strong>快照中有正文，提取结果里没有</strong>　使用这份快照的 <code>dom_id</code> 再次提取，并开启流程追踪，减少网页变化对排查的影响。
+- **最终网址不对**　检查 `final_url`。如果跳到了登录页，请改用[云浏览器](/guides/getting-started)完成登录。
+- **网页内容不全**　先[检查网页快照](/webfetch/snapshots)，确认文章正文是否已经加载。
+- **快照中有正文，提取结果里没有**　使用这份快照的 `dom_id` 再次提取，并开启流程追踪，减少网页变化对排查的影响。
 
 ## 查看提取过程 {#section-1187}
 
-把 <code>&lt;dom-id&gt;</code> 换成快照 ID。将 <code>trace</code> 与 <code>extract</code> 放在同一层，开启 <code>include_steps</code>。命令中的 <code>-i</code> 会同时显示 HTTP 状态和响应头。
+把 `<dom-id>` 换成快照 ID。将 `trace` 与 `extract` 放在同一层，开启 `include_steps`。命令中的 `-i` 会同时显示 HTTP 状态和响应头。
 
 ```bash cURL
 curl -sS -i -X POST "$LEXMOUNT_BASE_URL/v1/extract" \
@@ -31,19 +31,19 @@ curl -sS -i -X POST "$LEXMOUNT_BASE_URL/v1/extract" \
   }'
 ```
 
-查看返回的 <code>trace</code>，核对处理步骤。需要同时检查原始页面时，可在 <code>trace</code> 内增加 <code>"include_raw_dom": true</code>。如果快照内容可用，响应最外层会包含 <code>raw_dom</code>。原始页面可能很大，建议只在排查时开启。
+查看返回的 `trace`，核对处理步骤。需要同时检查原始页面时，可在 `trace` 内增加 `"include_raw_dom": true`。如果快照内容可用，响应最外层会包含 `raw_dom`。原始页面可能很大，建议只在排查时开启。
 
 ## 请求失败时先查哪里？ {#section-1191}
 
-| <strong>返回结果</strong> | <strong>建议操作</strong> |
+| **返回结果** | **建议操作** |
 | --- | --- |
-| <code>400</code> 输入错误 | 检查 <code>X-Project-Id</code> 和请求正文。Extract 使用 <code>extract.url</code> 或 <code>extract.dom_id</code>，Dump DOM 使用顶层 <code>url</code>。 |
-| <code>401</code> 密钥无效 | 确认 API Key 已生效，API 地址与密钥所属站点一致。 |
-| <code>403</code> 请求受限 | 先读错误消息。项目不匹配时，核对密钥与 Project ID。出现 <code>webfetch_quota_exhausted</code> 时，检查<a href="https://browser.lexmount.cn/settings/billing"><u>剩余额度</u></a>。出现 <code>client_ip_geo_blocked</code> 时，核对服务开放区域。 |
-| <code>422</code> 提取失败 | 查看错误信息和提取步骤，检查快照里是否有正文。 |
-| <code>invalid_dom_id</code> 或 <code>dom_snapshot_not_found</code> | 核对快照 ID 和区域。快照已不可用时，重新抓取原网址，使用新返回的 ID。 |
-| <code>502</code>、<code>503</code>、<code>504</code> | 先检查目标网站和服务状态。临时故障可间隔一段时间后重试，并限制次数。客户端超时后，服务端仍可能已处理请求并记录用量。 |
+| `400` 输入错误 | 检查 `X-Project-Id` 和请求正文。Extract 使用 `extract.url` 或 `extract.dom_id`，Dump DOM 使用顶层 `url`。 |
+| `401` 密钥无效 | 确认 API Key 已生效，API 地址与密钥所属站点一致。 |
+| `403` 请求受限 | 先读错误消息。项目不匹配时，核对密钥与 Project ID。出现 `webfetch_quota_exhausted` 时，检查[剩余额度](https://browser.lexmount.cn/settings/billing)。出现 `client_ip_geo_blocked` 时，核对服务开放区域。 |
+| `422` 提取失败 | 查看错误信息和提取步骤，检查快照里是否有正文。 |
+| `invalid_dom_id` 或 `dom_snapshot_not_found` | 核对快照 ID 和区域。快照已不可用时，重新抓取原网址，使用新返回的 ID。 |
+| `502`、`503`、`504` | 先检查目标网站和服务状态。临时故障可间隔一段时间后重试，并限制次数。客户端超时后，服务端仍可能已处理请求并记录用量。 |
 
 ## 反馈问题时需要提供什么？ {#section-1193}
 
-记录请求时间、API 地址、HTTP 状态和脱敏后的请求与响应。优先保留响应中的 <code>request_id</code> 或响应头中的 <code>X-Request-ID</code>。如果请求在网关被拒绝，可能没有请求 ID，此时请保留原始错误信息。分享前请移除密钥及敏感内容。
+记录请求时间、API 地址、HTTP 状态和脱敏后的请求与响应。优先保留响应中的 `request_id` 或响应头中的 `X-Request-ID`。如果请求在网关被拒绝，可能没有请求 ID，此时请保留原始错误信息。分享前请移除密钥及敏感内容。

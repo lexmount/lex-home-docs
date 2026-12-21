@@ -4,16 +4,16 @@ title: "故障排查"
 
 ## 按现象检查 {#section-1680}
 
-| <strong>遇到的问题</strong> | <strong>第一步</strong> |
+| **遇到的问题** | **第一步** |
 | --- | --- |
-| 控制台没有入口 | 核对当前站点、项目、角色及套餐。对比<a href="/dashboard/members"><u>团队权限</u></a>。 |
-| API 拒绝请求 | 对照<a href="/api/reference"><u>请求头</u></a>检查站点与 Key、Project ID。先看 HTTP 状态，再看业务错误码。 |
-| 会话创建超时 | 到<a href="/guides/session-lifecycle"><u>会话列表</u></a>检查是否已经创建。记录 ID，避免重复申请。 |
+| 控制台没有入口 | 核对当前站点、项目、角色及套餐。对比[团队权限](/dashboard/members)。 |
+| API 拒绝请求 | 对照[请求头](/api/reference)检查站点与 Key、Project ID。先看 HTTP 状态，再看业务错误码。 |
+| 会话创建超时 | 到[会话列表](/guides/session-lifecycle)检查是否已经创建。记录 ID，避免重复申请。 |
 | 预览正常，代码连不上 | 确认状态为 active，使用 SDK 返回的完整连接地址。检查运行环境能否建立 WebSocket 连接。 |
-| 网页无法打开 | 同时核对网址、代理出口、网络权限和网页提示。参阅<a href="/guides/network"><u>网络与事件排查</u></a>。 |
+| 网页无法打开 | 同时核对网址、代理出口、网络权限和网页提示。参阅[网络与事件排查](/guides/network)。 |
 | 配置文件被占用 | 检查持有它的会话。先完成任务并关闭，等待写入结束后再复用。 |
-| Web Fetch 没有正文 | 查看目标状态码、跳转后的网址和登录要求。参阅<a href="/webfetch/troubleshooting"><u>排查提取问题</u></a>。 |
-| 智能体停在某一步 | 打开<a href="/agent/runs"><u>运行记录</u></a>，区分暂停、等待协助、失败和超时。 |
+| Web Fetch 没有正文 | 查看目标状态码、跳转后的网址和登录要求。参阅[排查提取问题](/webfetch/troubleshooting)。 |
+| 智能体停在某一步 | 打开[运行记录](/agent/runs)，区分暂停、等待协助、失败和超时。 |
 
 ## 从企业网络连接云浏览器 {#section-1682}
 
@@ -21,4 +21,4 @@ title: "故障排查"
 
 1. API 调用失败时，先检查本机 DNS、HTTPS 连接与项目鉴权。
 2. 已拿到会话 ID 但 CDP 连接失败时，确认公司网关允许对应的加密 WebSocket 连接。提交给网络管理员时，只提供脱敏后的主机名与时间。
-3. 已经连接但打不开目标网页时，再检查<a href="/guides/proxy"><u>代理设置</u></a>和网站访问权限。代理返回 407 时核对代理认证信息。
+3. 已经连接但打不开目标网页时，再检查[代理设置](/guides/proxy)和网站访问权限。代理返回 407 时核对代理认证信息。

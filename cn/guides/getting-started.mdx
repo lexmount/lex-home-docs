@@ -12,9 +12,9 @@ title: "创建浏览器会话"
 
 在创建浏览器会话之前，请确保你已获取以下信息。
 
-- <strong>API Key</strong>：在 Dashboard 的「项目密钥」中获取具有读写权限的 API Key。
-- <strong>Project ID</strong>：在「设置」↓「项目」↓「项目详情」中获取。
-- <strong>API 地址</strong>：使用 <code>https://api.lexmount.cn</code>
+- **API Key**：在 Dashboard 的「项目密钥」中获取具有读写权限的 API Key。
+- **Project ID**：在「设置」↓「项目」↓「项目详情」中获取。
+- **API 地址**：使用 `https://api.lexmount.cn`
 
 请确保 API Key 和 Project ID 属于同一项目，并在终端中配置环境变量。
 
@@ -30,9 +30,9 @@ export LEXMOUNT_BASE_URL='https://api.lexmount.cn'
 
 以下示例将创建一个 Chromium 浏览器会话，输出会话 ID，并在运行结束后关闭会话。
 
-<strong>Python</strong>
+**Python**
 
-运行 <code>python -m pip install lexmount==0.12.0</code> 安装 SDK。将以下代码保存为 <code>create.py</code>，然后运行 <code>python create.py</code>。
+运行 `python -m pip install lexmount==0.12.0` 安装 SDK。将以下代码保存为 `create.py`，然后运行 `python create.py`。
 
 ```python Python
 from lexmount import Lexmount
@@ -42,9 +42,9 @@ with Lexmount() as client:
         print("Session ID:", session.id)
 ```
 
-<strong>Node.js</strong>
+**Node.js**
 
-运行 <code>npm install lexmount@0.12.0</code> 安装 SDK。将以下代码保存为 <code>create.mjs</code>，然后运行 <code>node create.mjs</code>。
+运行 `npm install lexmount@0.12.0` 安装 SDK。将以下代码保存为 `create.mjs`，然后运行 `node create.mjs`。
 
 ```javascript Node.js
 import { Lexmount } from "lexmount";
@@ -77,8 +77,8 @@ try {
 
 浏览器会话创建成功并就绪后，你可以获取以下信息。
 
-- <strong>会话 ID</strong>：每个浏览器会话的唯一标识，用于查询、管理和关闭会话。
-- <strong>连接地址</strong>：用于通过 Playwright、Puppeteer 等自动化框架连接并控制兼容的云端浏览器。
+- **会话 ID**：每个浏览器会话的唯一标识，用于查询、管理和关闭会话。
+- **连接地址**：用于通过 Playwright、Puppeteer 等自动化框架连接并控制兼容的云端浏览器。
 
 ## 创建会话时的可选配置 {#section-389}
 
@@ -88,10 +88,10 @@ try {
 
 Lexmount Browser 提供两种浏览器内核，适用于不同的自动化场景。
 
-| <strong>浏览器内核</strong> | <strong>适用场景</strong> |
+| **浏览器内核** | **适用场景** |
 | --- | --- |
-| Chromium（<code>normal</code>） | 适用于复杂的网页交互，以及需要持久化登录状态、浏览器扩展、文件下载或会话回放的任务。 |
-| Moli（<code>light</code>） | 适用于轻量级网页内容处理和 AI Agent 任务。 |
+| Chromium（`normal`） | 适用于复杂的网页交互，以及需要持久化登录状态、浏览器扩展、文件下载或会话回放的任务。 |
+| Moli（`light`） | 适用于轻量级网页内容处理和 AI Agent 任务。 |
 
 <Note>
 注意：Moli 不支持持久化会话回放，部分 CDP 命令可能不可用。
@@ -101,38 +101,38 @@ Lexmount Browser 提供两种浏览器内核，适用于不同的自动化场景
 
 创建浏览器会话时，你可以根据需要调整以下配置。
 
-| <strong>配置项</strong> | <strong>说明</strong> |
+| **配置项** | **说明** |
 | --- | --- |
-| <a href="/guides/window-size"><u>浏览器窗口尺寸</u></a> | 设置浏览器窗口的宽度和高度。 |
-| <a href="/guides/proxy"><u>代理</u></a> | 配置浏览器访问网络时使用的代理，支持本地代理、外部代理和官方代理。 |
-| <a href="/guides/replay#section-1014"><u>会话录制</u></a> | 保存浏览器的操作过程，方便后续回放和排查问题。 |
-| <a href="/guides/downloads"><u>文件下载</u></a> | 保存浏览器会话中下载的文件，方便后续获取。 |
+| [浏览器窗口尺寸](/guides/window-size) | 设置浏览器窗口的宽度和高度。 |
+| [代理](/guides/proxy) | 配置浏览器访问网络时使用的代理，支持本地代理、外部代理和官方代理。 |
+| [会话录制](/guides/replay#section-1014) | 保存浏览器的操作过程，方便后续回放和排查问题。 |
+| [文件下载](/guides/downloads) | 保存浏览器会话中下载的文件，方便后续获取。 |
 
 ### 高级配置 {#section-398}
 
 对于更复杂的自动化任务，你还可以使用以下功能。
 
-| <strong>配置项</strong> | <strong>说明</strong> |
+| **配置项** | **说明** |
 | --- | --- |
-| <a href="/guides/contexts"><u>持久化上下文</u></a> | 在不同浏览器会话之间复用 Cookie、登录状态等浏览器数据。 |
-| <a href="/guides/extensions"><u>浏览器扩展</u></a> | 加载已上传的浏览器扩展，为浏览器添加额外功能。 |
-| <a href="/guides/captcha"><u>自动验证码处理</u></a> | 在会话中自动检测并处理验证码，默认关闭。 |
-| <a href="/guides/camera"><u>本机摄像头</u></a> | 创建 Chromium 会话时勾选「开启摄像头」，在实时预览中授权共享本机画面。 |
-| <a href="/sdk/sessions#section-1935"><u>自定义浏览器镜像</u></a> | 使用已获授权的自定义浏览器镜像启动会话。 |
+| [持久化上下文](/guides/contexts) | 在不同浏览器会话之间复用 Cookie、登录状态等浏览器数据。 |
+| [浏览器扩展](/guides/extensions) | 加载已上传的浏览器扩展，为浏览器添加额外功能。 |
+| [自动验证码处理](/guides/captcha) | 在会话中自动检测并处理验证码，默认关闭。 |
+| [本机摄像头](/guides/camera) | 创建 Chromium 会话时勾选「开启摄像头」，在实时预览中授权共享本机画面。 |
+| [自定义浏览器镜像](/sdk/sessions#section-1935) | 使用已获授权的自定义浏览器镜像启动会话。 |
 
 <Note>
 部分功能的可用性取决于浏览器内核、项目套餐及剩余额度。
 </Note>
 
-查看<a href="/sdk/sessions#section-1917"><u>常用创建选项</u></a>，对照两种语言的参数名。创建会话并读取网页标题的完整代码见 <a href="/python-sdk#section-1894"><u>Python 示例</u></a> 和 <a href="/nodejs-sdk#section-1907"><u>Node.js 示例</u></a>。
+查看[常用创建选项](/sdk/sessions#section-1917)，对照两种语言的参数名。创建会话并读取网页标题的完整代码见 [Python 示例](/python-sdk#section-1894) 和 [Node.js 示例](/nodejs-sdk#section-1907)。
 
 ## 创建浏览器会话之后可以做什么 {#section-403}
 
 创建浏览器会话后，你可以执行以下操作。
 
-1. 使用你偏好的自动化框架连接浏览器，详见 <a href="/guides/connect"><u>连接并使用浏览器会话</u></a>。
-2. 通过 <a href="https://browser.lexmount.cn/settings/sessions/live"><u>实时会话看板</u></a> 监控浏览器的运行情况。
-3. 通过控制台或 SDK 结束会话，详见 <a href="/guides/session-lifecycle"><u>会话生命周期与状态</u></a>。
+1. 使用你偏好的自动化框架连接浏览器，详见 [连接并使用浏览器会话](/guides/connect)。
+2. 通过 [实时会话看板](https://browser.lexmount.cn/settings/sessions/live) 监控浏览器的运行情况。
+3. 通过控制台或 SDK 结束会话，详见 [会话生命周期与状态](/guides/session-lifecycle)。
 
 ## 什么时候使用云浏览器 {#section-406}
 
@@ -140,8 +140,8 @@ Lexmount Browser 提供两种浏览器内核，适用于不同的自动化场景
 
 你可以根据任务需求选择合适的产品：
 
-- <a href="/guides/getting-started"><u>Cloud Browser</u></a>　登录网站、操作复杂页面，获取需要交互才能访问的数据。
-- <a href="/webfetch"><u>Web Fetch</u></a>　获取公开网页的正文、链接或 HTML。
-- <a href="/webextract"><u>Web Extract</u></a>　从公开网页中提取指定字段，按你定义的 JSON 结构返回结果。
-- <a href="/websearch"><u>Web Search</u></a>　搜索相关网页，获取网站、新闻、文档等信息来源。
-- <a href="/agent"><u>Browser Agent</u></a>　通过自然语言描述任务，由 AI 智能体自主操作浏览器并返回结果
+- [Cloud Browser](/guides/getting-started)　登录网站、操作复杂页面，获取需要交互才能访问的数据。
+- [Web Fetch](/webfetch)　获取公开网页的正文、链接或 HTML。
+- [Web Extract](/webextract)　从公开网页中提取指定字段，按你定义的 JSON 结构返回结果。
+- [Web Search](/websearch)　搜索相关网页，获取网站、新闻、文档等信息来源。
+- [Browser Agent](/agent)　通过自然语言描述任务，由 AI 智能体自主操作浏览器并返回结果

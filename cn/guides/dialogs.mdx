@@ -6,24 +6,24 @@ title: "处理弹窗和对话框"
 
 ## 判断弹窗类型 {#section-892}
 
-| <strong>你看到的情况</strong> | <strong>如何处理</strong> |
+| **你看到的情况** | **如何处理** |
 | --- | --- |
 | 网页内的弹窗，由页面元素组成 | 像操作普通网页一样，先定位弹窗，再点击其中的按钮。 |
-| 浏览器对话框，由网页调用 <code>alert()</code>、<code>confirm()</code> 或 <code>prompt()</code> 触发 | 在点击前监听 <code>dialog</code> 事件，收到事件后选择确认、取消或输入文字。 |
+| 浏览器对话框，由网页调用 `alert()`、`confirm()` 或 `prompt()` 触发 | 在点击前监听 `dialog` 事件，收到事件后选择确认、取消或输入文字。 |
 
-网页中的 <code>&lt;dialog&gt;</code> 也是页面元素。即使它挡住了整张网页，Playwright 也不会为它触发 <code>dialog</code> 事件。
+网页中的 `<dialog>` 也是页面元素。即使它挡住了整张网页，Playwright 也不会为它触发 `dialog` 事件。
 
 ## 预览并确认保存草稿 {#section-895}
 
-按 <a href="/guides/playwright"><u>Playwright 快速入门</u></a> 配置项目凭据并安装依赖。将示例保存为 <code>dialogs.py</code> 或 <code>dialogs.mjs</code>，运行 <code>python dialogs.py</code> 或 <code>node dialogs.mjs</code>。
+按 [Playwright 快速入门](/guides/playwright) 配置项目凭据并安装依赖。将示例保存为 `dialogs.py` 或 `dialogs.mjs`，运行 `python dialogs.py` 或 `node dialogs.mjs`。
 
 示例新建一个 Chromium 会话，在空白标签页中生成测试表单，不会向真实网站提交数据。
 
 1. 点击「预览」，在网页弹窗中点击「返回」，等待弹窗消失。
-2. 注册一次性监听器，再点击「保存」。只有对话框类型为 <code>confirm</code> 且提示为「保存草稿？」时才确认，其他提示一律取消。
+2. 注册一次性监听器，再点击「保存」。只有对话框类型为 `confirm` 且提示为「保存草稿？」时才确认，其他提示一律取消。
 3. 等待页面显示「草稿已保存」，再输出结果并关闭会话。
 
-<strong>Python</strong>
+**Python**
 
 ```python Python
 from lexmount import Lexmount
@@ -62,7 +62,7 @@ with Lexmount() as client, sync_playwright() as pw:
             browser.close()
 ```
 
-<strong>Node.js</strong>
+**Node.js**
 
 ```javascript Node.js
 import { Lexmount } from "lexmount";
@@ -110,6 +110,6 @@ try {
 
 ## 点击后没有出现预期结果 {#section-903}
 
-- <strong>确认框一闪而过</strong>　没有注册监听器时，Playwright 默认会关闭浏览器对话框。请把监听器放在触发操作之前。
-- <strong>点击一直没有完成</strong>　注册监听器后，必须调用 <code>accept()</code> 或 <code>dismiss()</code>。只读取提示文字会让页面继续等待。
-- <strong>页面没有显示保存成功</strong>　核对实际提示和网站中的草稿记录。确认操作结果后，再决定是否重试。
+- **确认框一闪而过**　没有注册监听器时，Playwright 默认会关闭浏览器对话框。请把监听器放在触发操作之前。
+- **点击一直没有完成**　注册监听器后，必须调用 `accept()` 或 `dismiss()`。只读取提示文字会让页面继续等待。
+- **页面没有显示保存成功**　核对实际提示和网站中的草稿记录。确认操作结果后，再决定是否重试。

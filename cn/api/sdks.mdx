@@ -2,7 +2,7 @@
 title: "SDK 概览"
 ---
 
-使用 Lexmount SDK 在 Python 或 Node.js 应用中创建云浏览器、管理配置文件、读取下载文件，或跟踪智能体任务。以下示例使用两个 SDK 的 <code>0.12.0</code> 版本。
+使用 Lexmount SDK 在 Python 或 Node.js 应用中创建云浏览器、管理配置文件、读取下载文件，或跟踪智能体任务。以下示例使用两个 SDK 的 `0.12.0` 版本。
 
 <CardGroup cols={2}>
 <Card title="Python SDK" icon="arrow-right" href="/python-sdk">
@@ -30,7 +30,7 @@ title: "SDK 概览"
 
 ## 选择运行环境 {#section-1879}
 
-| <strong>语言</strong> | <strong>仅使用 Lexmount SDK</strong> | <strong>运行本文的 Playwright 示例</strong> |
+| **语言** | **仅使用 Lexmount SDK** | **运行本文的 Playwright 示例** |
 | --- | --- | --- |
 | Python | Python 3.8 及以上 | Python 3.10 及以上 |
 | JavaScript | Node.js 18 及以上 | Node.js 20 及以上 |
@@ -39,7 +39,7 @@ Lexmount SDK 负责申请和管理云浏览器。Playwright 使用会话的连�
 
 ## 配置项目凭据 {#section-1882}
 
-从<a href="/guides/api-keys"><u>项目密钥</u></a>获取已生效的读写 API Key，在「设置」↓「项目」↓「项目详情」复制同一项目的 Project ID。在运行示例的终端中设置以下环境变量。
+从[项目密钥](/guides/api-keys)获取已生效的读写 API Key，在「设置」↓「项目」↓「项目详情」复制同一项目的 Project ID。在运行示例的终端中设置以下环境变量。
 
 ```bash Bash
 export LEXMOUNT_API_KEY='<your-api-key>'
@@ -47,4 +47,4 @@ export LEXMOUNT_PROJECT_ID='<your-project-id>'
 export LEXMOUNT_BASE_URL='https://api.lexmount.cn'
 ```
 
-使用com站时，请将 API 地址设为 <code>https://api.lexmount.com</code>，并使用对应的项目凭据。请在本地或服务端运行代码，避免将密钥和浏览器连接地址暴露在网页或公开日志中。
+使用com站时，请将 API 地址设为 `https://api.lexmount.com`，并使用对应的项目凭据。请在本地或服务端运行代码，避免将密钥和浏览器连接地址暴露在网页或公开日志中。
