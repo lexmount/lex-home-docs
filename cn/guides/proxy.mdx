@@ -1,201 +1,218 @@
 ---
-title: "配置浏览器代理"
-description: "为浏览器会话选择代理并验证连接。"
-sidebarTitle: "配置浏览器代理"
+title: "浏览器代理"
 ---
 
-## 一、选择一种代理来源 {#choose-one-proxy-source}
+创建会话时，你可以通过代理配置指定云浏览器访问目标网站的网络出口。
 
-官方代理、外部代理和 SDK 本地代理是互斥的会话选项。它们作用于浏览器流量，不应推断 SDK 自身的 API 请求或独立 Web Fetch 请求也经过相同代理。
+## 选择代理来源 {#section-663}
 
-```ts
-const session = await client.sessions.create({
-  browserMode: 'normal',
-  officialProxy: true,
-});
-```
+每个会话只能选择一种代理。代理设置只作用于该浏览器会话，不会改变 SDK 自身的 API 请求或独立 Web Fetch 请求的网络路径。
 
-官方代理需要项目有可用的代理流量额度。Free 每个用量周期包含 100 MB，Pro、Pro+ 和 Enterprise 每周期包含 1 GB。上传和下载流量都计入额度；耗尽后无法创建新的官方代理会话。自定义上游使用代理服务商提供的凭据：
+| <strong>代理来源</strong> | <strong>适用场景</strong> | <strong>使用前准备</strong> |
+| --- | --- | --- |
+| 官方代理 | 希望直接使用 Lexmount 管理的代理 IP 池。 | 在「方案与用量」中确认项目有可用的代理流量额度。 |
+| 外部代理 | 团队已有代理服务，想沿用指定的网络出口。 | 准备代理地址和端口。如果服务商需要认证，另准备用户名和密码。 |
+| 本地代理 | 需要访问公司内网、VPN 或本地开发站点。 | 运行 SDK 的电脑能够访问目标网站。项目具有 <code>custom_proxy</code> 权限，所选区域已启用本地代理。 |
 
-```ts
-const session = await client.sessions.create({
-  browserMode: 'normal',
-  proxy: {
-    type: 'external',
-    server: process.env.PROXY_SERVER!,
-    username: process.env.PROXY_USERNAME,
-    password: process.env.PROXY_PASSWORD,
-  },
-});
-```
+## 使用官方代理或外部代理 {#section-666}
 
-`PROXY_SERVER` 填服务商地址，包含协议和端口，例如 `http://proxy.example.net:8080`。以上是二选一的创建片段，不是连续执行两次；创建后必须在 `finally` 关闭会话。
+按<a href="/guides/getting-started"><u>创建浏览器会话</u></a>配置项目凭据，安装 Lexmount SDK 和 Playwright。将环境变量 <code>IP_CHECK_URL</code> 设为你信任的、仅返回纯文本 IP 地址的网页地址。根据代理来源设置以下环境变量。
 
-## 二、验证实际出口 {#verify-the-route}
+### 官方代理 {#section-668}
 
-在浏览器页面访问自有或可信的 IP 检查接口，对照服务商预期出口，再测试真正的目标网站。创建会话返回 HTTP 200 不代表代理认证或目标访问成功。不要在截图、分享 URL 或日志中包含代理密码。
+在<a href="https://browser.lexmount.cn/settings/sessions"><u>会话管理</u></a>中点击「+ 创建」，勾选「使用官方代理」，再点击「创建」。
 
-407 先检查上游认证；连接失败检查协议、端口、服务商白名单和网络可达性。代理请求成功不保证所有网站均可访问。参见[故障排查](/guides/troubleshooting)和[代理示例](/nodejs-sdk/examples)。
+![勾选「使用官方代理」后，浏览器通过官方代理访问网站，消耗项目的代理流量额度。](/images/guide/35-proxy.png)
 
-## 三、SDK 本地代理 {#sdk-local-proxy}
+<p className="text-center text-sm text-gray-500">勾选「使用官方代理」后，浏览器通过官方代理访问网站，消耗项目的代理流量额度。</p>
 
-需要从云浏览器访问 SDK 电脑可达的公司内网、VPN 或开发站点时，使用 `client.tunnels.open()`，再以 `proxy.type=local` 创建普通浏览器会话。完整 Node.js/Python 示例、同区域要求、生命周期和故障排查见 [本地代理指南](/guides/local-proxy)。
+将 <code>PROXY_SOURCE</code> 设为 <code>official</code>。示例会开启 <code>official_proxy</code>（Python）或 <code>officialProxy</code>（Node.js），无需提供代理服务器地址。
 
-## 四、什么是官方代理 IP 池？ {#4-what-is-the-official-proxy-ip-pool}
+官方代理池不保证分配固定或独享的 IP。上传和下载都会消耗代理额度，额度用尽后无法新建官方代理会话。
 
-官方代理 IP 池由 Lexmount 管理。创建会话时可选用官方代理池或自己的代理服务，两者不能同时使用。
+### 外部代理 {#section-674}
 
-官方代理池不保证每个会话使用独享或永久固定的 IP。请仅访问获得授权的资源。
+将 <code>PROXY_SOURCE</code> 设为 <code>external</code>，将 <code>PROXY_SERVER</code> 设为服务商提供的地址，包含协议和端口。需要认证时，再设置 <code>PROXY_USERNAME</code> 和 <code>PROXY_PASSWORD</code>。请勿把代理密码写入源代码或日志。
 
-官方代理示例 [Node.js](/nodejs-sdk/examples#extensions-and-proxies) · [Python](/python-sdk/examples#network-region-and-connection)
+### 查看实际出口 {#section-676}
 
-## 五、使用条件 {#5-requirements}
+运行以下任一示例。云浏览器将访问检查页，并在终端输出出口 IP。<code>PROXY_SOURCE</code> 和 <code>IP_CHECK_URL</code> 是示例脚本读取的环境变量。
 
-- 以下示例使用 Node.js 或 Python SDK **0.12.0** 和 Playwright **1.63.0**。按 [Node.js](/nodejs-sdk/quickstart) 或 [Python 快速开始](/python-sdk/quickstart) 设置 `LEXMOUNT_API_KEY`、`LEXMOUNT_PROJECT_ID`。
-- 项目需要 `custom_proxy` 权限，所选区域也必须已启用本地代理。
-- 使用 `browserMode: 'normal'` / `browser_mode="normal"`；Light/Moli 会话不支持该模式。
-- 隧道和浏览器必须使用同一项目、API Key 与区域。复用同一个客户端；可将 `LEXMOUNT_REGION` 设置为 `catalogInfo()` / `catalog_info()` 返回的区域 ID。
-- SDK 电脑需要能向服务的 HTTPS/WSS 入口和目标站点发起连接。无需开放入站端口、配置公网 IP 或修改云端 hosts。整个会话期间保持 SDK 进程和 VPN 运行。
+<strong>Python</strong>
 
-## 六、Node.js 示例 {#6-nodejs-example}
-
-安装依赖，将下面的 TypeScript 保存为 `local-proxy.ts`：
-
-```bash
-npm install lexmount@0.12.0 playwright@1.63.0
-npm install --save-dev tsx
-export LEXMOUNT_BASE_URL='https://api.lexmount.cn'
-export TARGET_URL='https://your-internal-site.example/'
-npx tsx local-proxy.ts
-```
-
-示例使用顶层 `await`，需要 ESM 项目（`package.json` 中设置 `"type": "module"`）。将目标替换为 SDK 电脑能访问的 HTTP(S) 地址，并先设置凭证环境变量。
-
-```ts
-import { Lexmount } from 'lexmount';
-import { chromium } from 'playwright';
-
-const target = process.env.TARGET_URL;
-if (!target) throw new Error('Set TARGET_URL to a reachable HTTP(S) URL');
-const client = new Lexmount({ region: process.env.LEXMOUNT_REGION });
-try {
-  const tunnel = await client.tunnels.open();
-  try {
-    const session = await client.sessions.create({
-      browserMode: 'normal',
-      proxy: { type: 'local', tunnelId: tunnel.id },
-    });
-    try {
-      const browser = await chromium.connectOverCDP(session.connectUrl);
-      try {
-        const context = browser.contexts()[0];
-        if (!context) throw new Error('No browser context');
-        const page = context.pages()[0] ?? await context.newPage();
-        await page.goto(target, { waitUntil: 'domcontentloaded', timeout: 60_000 });
-        console.log(await page.title());
-      } finally {
-        await browser.close();
-      }
-    } finally {
-      await session.close();
-    }
-  } finally {
-    await tunnel.close();
-  }
-} finally {
-  client.close();
-}
-```
-
-## 七、Python 示例 {#7-python-example}
-
-```bash
-python3 -m pip install lexmount==0.12.0 playwright==1.63.0
-export LEXMOUNT_BASE_URL='https://api.lexmount.cn'
-export TARGET_URL='https://your-internal-site.example/'
-python3 local_proxy.py
-```
-
-将下面内容保存为 `local_proxy.py`，并先设置凭证环境变量：
-
-```python
+```python Python
 import os
 from lexmount import Lexmount
 from playwright.sync_api import sync_playwright
 
-target = os.environ["TARGET_URL"]
-with Lexmount(region=os.getenv("LEXMOUNT_REGION") or None) as client:
+source = os.environ["PROXY_SOURCE"]
+url = os.environ["IP_CHECK_URL"]
+if source == "official":
+    options = {"official_proxy": True}
+elif source == "external":
+    options = {"proxy": {
+        "type": "external",
+        "server": os.environ["PROXY_SERVER"],
+        "username": os.getenv("PROXY_USERNAME", ""),
+        "password": os.getenv("PROXY_PASSWORD", ""),
+    }}
+else:
+    raise ValueError("PROXY_SOURCE 应为 official 或 external")
+
+with Lexmount() as client, sync_playwright() as pw:
+    with client.sessions.create(browser_mode="normal", **options) as session:
+        browser = pw.chromium.connect_over_cdp(session.connect_url)
+        try:
+            ctx = browser.contexts[0]
+            page = ctx.pages[0] if ctx.pages else ctx.new_page()
+            response = page.goto(url)
+            if not response or not response.ok:
+                raise RuntimeError("出口检查页访问失败")
+            print("出口 IP", page.locator("body").inner_text().strip())
+        finally:
+            browser.close()
+```
+
+<strong>Node.js</strong>
+
+```javascript Node.js
+import { Lexmount } from "lexmount";
+import { chromium } from "playwright";
+
+const { PROXY_SOURCE, IP_CHECK_URL, PROXY_SERVER } = process.env;
+if (!IP_CHECK_URL) throw new Error("请设置 IP_CHECK_URL");
+let options;
+if (PROXY_SOURCE === "official") {
+  options = { officialProxy: true };
+} else if (PROXY_SOURCE === "external" && PROXY_SERVER) {
+  options = { proxy: {
+    type: "external",
+    server: PROXY_SERVER,
+    username: process.env.PROXY_USERNAME,
+    password: process.env.PROXY_PASSWORD,
+  }};
+} else {
+  throw new Error("请检查 PROXY_SOURCE 和 PROXY_SERVER");
+}
+
+const client = new Lexmount();
+let session;
+let browser;
+
+try {
+  session = await client.sessions.create({ browserMode: "normal", ...options });
+  browser = await chromium.connectOverCDP(session.connectUrl);
+  const ctx = browser.contexts()[0];
+  const page = ctx.pages()[0] ?? await ctx.newPage();
+  const response = await page.goto(IP_CHECK_URL);
+  if (!response?.ok()) throw new Error("出口检查页访问失败");
+  console.log("出口 IP", (await page.locator("body").innerText()).trim());
+} finally {
+  try {
+    await browser?.close();
+  } finally {
+    try {
+      await session?.close();
+    } finally {
+      client.close();
+    }
+  }
+}
+```
+
+## 通过本地代理访问内网站点 {#section-682}
+
+本地代理通过隧道把 Chromium 的网页请求交给运行 SDK 的电脑。域名由这台电脑解析，连接也从这里发起。Moli 不支持本地代理。
+
+1. 在运行 SDK 的电脑上打开已获授权的测试站点。如果需要 VPN，先连接 VPN，并在整个会话期间保持连接。
+2. 按<a href="/guides/getting-started"><u>创建浏览器会话</u></a>配置项目凭据，安装 Lexmount SDK 和 Playwright。将 <code>TARGET_URL</code> 设为测试页的完整网址。
+3. 用同一个 SDK 客户端打开隧道并创建 Chromium 会话，确保两者使用相同的项目、API Key 和区域。
+
+示例会访问测试页，输出 HTTP 状态码和页面标题。运行结束后，依次断开浏览器连接、关闭会话、关闭隧道并释放客户端。
+
+<strong>Python</strong>
+
+```python Python
+import os
+from lexmount import Lexmount
+from playwright.sync_api import sync_playwright
+
+url = os.environ["TARGET_URL"]
+
+with Lexmount() as client, sync_playwright() as pw:
     with client.tunnels.open() as tunnel:
         with client.sessions.create(
             browser_mode="normal",
             proxy={"type": "local", "tunnel_id": tunnel.id},
         ) as session:
-            with sync_playwright() as playwright:
-                browser = playwright.chromium.connect_over_cdp(session.connect_url)
-                try:
-                    if not browser.contexts:
-                        raise RuntimeError("No browser context")
-                    context = browser.contexts[0]
-                    page = context.pages[0] if context.pages else context.new_page()
-                    page.goto(target, wait_until="domcontentloaded", timeout=60_000)
-                    print(page.title())
-                finally:
-                    browser.close()
+            browser = pw.chromium.connect_over_cdp(session.connect_url)
+            try:
+                ctx = browser.contexts[0]
+                page = ctx.pages[0] if ctx.pages else ctx.new_page()
+                response = page.goto(url, wait_until="domcontentloaded")
+                print("HTTP", response.status if response else "无响应")
+                print("页面标题", page.title())
+            finally:
+                browser.close()
 ```
 
-浏览器运行在云端，这两个示例通过 CDP 连接，不需要在本机安装 Chromium。
+<strong>Node.js</strong>
 
-## 八、隧道选项与生命周期 {#8-tunnel-options-and-lifecycle}
+```javascript Node.js
+import { Lexmount } from "lexmount";
+import { chromium } from "playwright";
 
-| Node.js | Python | 说明 |
-| --- | --- | --- |
-| `client.tunnels.open()` | `client.tunnels.open()` | 连接器 ready 后才返回 |
-| `tunnel.id` | `tunnel.id` | 传入会话的代理配置 |
-| `tunnel.regionId` | `tunnel.region_id` | 隧道实际使用的区域 |
-| `tunnel.ready` | `tunnel.ready` | 连接器当前是否 ready |
-| `reconnect` | `reconnect` | 打开隧道的选项，默认启用重连 |
-| `connectTimeoutMs` | `connect_timeout` | 打开隧道的选项，本地 DNS/TCP 连接超时，默认 15,000 毫秒 / 15 秒 |
-| `await tunnel.close()` | `tunnel.close()` | 关闭连接并撤销隧道 |
+const { TARGET_URL } = process.env;
+if (!TARGET_URL) throw new Error("请设置 TARGET_URL");
+const client = new Lexmount();
+let tunnel;
+let session;
+let browser;
 
-例如 `client.tunnels.open({ connectTimeoutMs: 20_000 })` 或 `client.tunnels.open(connect_timeout=20.0)`。这是连接时限，不是页面导航时限；Python 使用秒，Node.js 使用毫秒。
+try {
+  tunnel = await client.tunnels.open();
+  session = await client.sessions.create({
+    browserMode: "normal",
+    proxy: { type: "local", tunnelId: tunnel.id },
+  });
+  browser = await chromium.connectOverCDP(session.connectUrl);
+  const ctx = browser.contexts()[0];
+  const page = ctx.pages()[0] ?? await ctx.newPage();
+  const response = await page.goto(TARGET_URL, { waitUntil: "domcontentloaded" });
+  console.log("HTTP", response?.status() ?? "无响应");
+  console.log("页面标题", await page.title());
+} finally {
+  try {
+    await browser?.close();
+  } finally {
+    try {
+      await session?.close();
+    } finally {
+      try {
+        await tunnel?.close();
+      } finally {
+        client.close();
+      }
+    }
+  }
+}
+```
 
-按浏览器连接、云会话、隧道、SDK 客户端的顺序清理。示例在导航失败时也会执行这一顺序。只关闭隧道不会关闭浏览器会话，也不会停止会话计费。
+<Note>
+只关闭隧道不会结束浏览器会话。任务结束后，请在「会话管理」中确认会话已关闭。
+</Note>
 
-默认自动重连。隧道断开时现有 TCP 流会失败，重连后只有新连接使用恢复的隧道。连接器不会重放请求或表单提交，也不会回退到云端 DNS 或其他代理；写入操作重试前先确认结果。隧道七天后到期，最多承载 128 个并发 TCP 流；这是隧道连接数限制，不是浏览器会话配额。
+## 如何确认代理已生效 {#section-691}
 
-## 九、功能范围与计费 {#9-scope-and-billing}
+- <strong>官方代理或外部代理</strong>　将上一步输出的 IP 或所在地区与预期出口对照，再访问目标网站。直接在本机终端查询 IP 无法验证云浏览器的出口。
+- <strong>本地代理</strong>　将页面标题和页面中的环境标识与内网站点对照。即使返回 <code>200</code>，页面也可能是登录页。本地代理不会复制电脑上的 Cookie、登录状态或证书信任设置。
 
-- 支持基于 TCP 的 HTTP、HTTPS、WS 和 WSS 网页流量，不是通用 UDP/VPN 接口，浏览器自身限制仍适用。
-- local proxy、外部代理、`officialProxy` / `official_proxy` 三选一，不能同时开启。
-- 隧道提供网络可达性，不会复制本机 Cookie、浏览器登录态或证书信任。登录和私有 CA 仍需在云浏览器工作流中处理。
-- 本地出口流量与官方代理流量分别统计；浏览器时长、并发和项目权限限制仍然适用。
+## 常见问题 {#section-693}
 
-## 十、故障排查 {#10-troubleshooting}
-
-| 现象 | 检查项 |
+| <strong>现象</strong> | <strong>排查方法</strong> |
 | --- | --- |
-| 找不到 `tunnels` | 检查已安装的 SDK 版本，按示例使用 0.12.0 |
-| 打开隧道返回 `403` | 项目权限，以及 Key/Project ID 是否匹配 |
-| `503` / 本地代理不可用 | 所选区域是否已启用本地代理 |
-| 隧道与浏览器区域不一致 | 使用同一个客户端/区域，重新打开隧道 |
-| 隧道一直未 ready | 出站 WSS、VPN/防火墙限制和当前凭证 |
-| 导航超时 / `ERR_TUNNEL_CONNECTION_FAILED` | 保持连接器运行，在 SDK 电脑验证目标 DNS 和端口，再检查隧道 ready 状态 |
-| 证书或登录错误 | 云浏览器的证书信任和鉴权；本地网络访问不会导入这些状态 |
-
-隧道 ready、会话创建成功都只证明相应阶段完成，仍需验证真实目标地址。隧道到期后，新建隧道并用新 ID 创建会话。
-
-## 十一、现成示例脚本 {#11-maintained-demos}
-
-完成 [Node.js 示例环境安装](/nodejs-sdk/examples) 后运行：
-
-```bash
-npm run local-proxy-demo -- --url 'https://your-internal-site.example/'
-```
-
-完成 [Python 示例环境安装](/python-sdk/examples) 后运行：
-
-```bash
-python3 local_proxy_demo.py --url 'https://your-internal-site.example/'
-```
-
-两个脚本都支持 `--region`，或读取 `.env` 中的 `LEXMOUNT_REGION`。目标地址必须用 `--url` 传入，这两个现成脚本不读取 `TARGET_URL`。导航后会保存 `local_proxy_demo.png`，按任意键后清理退出。
+| 外部代理返回 <code>407</code> | 检查代理用户名和密码，确认服务商是否要求配置出口 IP 白名单。 |
+| 打开本地隧道返回 <code>403</code> | 检查项目的 <code>custom_proxy</code> 权限，以及 API Key 和 Project ID 是否匹配。 |
+| 打开本地隧道返回 <code>503</code> | 检查所选区域是否已启用本地代理。 |
+| 隧道已就绪，但网页打不开 | 在运行 SDK 的电脑上检查 VPN、域名解析和目标端口，再确认隧道与会话使用同一区域。 |
+| 提交表单时连接中断 | 恢复连接后，先检查网站是否已收到提交。隧道不会自动重放请求，确认未成功后再重试。 |

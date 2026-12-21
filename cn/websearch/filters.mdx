@@ -1,0 +1,34 @@
+---
+title: "限定搜索范围"
+---
+
+想优先查英文资料，可以指定语言。只接受官方文档时，请直接限定域名。
+
+## 选择语言和地区 {#section-1253}
+
+- <strong>语言</strong>　指定搜索结果的首选语言。
+- <strong>地区</strong>　指定搜索结果优先覆盖的地区。
+
+这两项都允许返回其他语言或地区的网页。更改地区偏好不会改变 API 的访问权限。
+
+## 只保留指定来源 {#section-1256}
+
+如果还想搜索 Python 官网的其他栏目，但希望排除论坛讨论，可以把搜索请求的正文换成下面的 JSON。
+
+```json JSON
+{
+  "query": "Python csv DictReader",
+  "filters": {
+    "include_domains": [
+      "python.org"
+    ],
+    "exclude_domains": [
+      "discuss.python.org"
+    ]
+  }
+}
+```
+
+<code>python.org</code> 会匹配主域名及其子域名，因此 <code>docs.python.org</code> 可以保留。<code>discuss.python.org</code> 在排除列表中，该域名及其子域名都会被过滤。
+
+填写域名时不要添加 <code>https://</code>、端口、路径或通配符。若包含和排除条件相互抵消，导致所有允许的域名都被排除，请先修改条件再提交。

@@ -1,0 +1,47 @@
+---
+title: "自定义浏览器镜像"
+---
+
+浏览器镜像决定会话启动时使用的运行环境。项目已有授权镜像时，可以在创建会话时指定镜像 ID。要在不同会话间复用网站登录状态，请使用<a href="/guides/contexts"><u>配置文件</u></a>。
+
+## 确认镜像权限 {#section-748}
+
+先确认当前项目可以使用目标镜像，并取得镜像 ID。请勿用项目 ID 或配置文件 ID 代替镜像 ID。
+
+## 指定镜像创建会话 {#section-750}
+
+完成<a href="/api/sdks#section-1882"><u>项目凭据配置</u></a>后，将 <code>&lt;IMAGE_ID&gt;</code> 替换为已授权的镜像 ID。以下代码使用 SDK 默认的 Chromium 模式，请先确认目标镜像适用于该模式。运行后会创建一个会话，输出会话 ID 并关闭会话。
+
+<strong>Python</strong>
+
+```python Python
+from lexmount import Lexmount
+
+with Lexmount() as client:
+    with client.sessions.create(custom_image_id="<IMAGE_ID>") as session:
+        print(session.id)
+```
+
+<strong>Node.js</strong>
+
+```javascript Node.js
+import { Lexmount } from "lexmount";
+
+const client = new Lexmount();
+try {
+  const session = await client.sessions.create({
+    customImageId: "<IMAGE_ID>",
+  });
+  try {
+    console.log(session.id);
+  } finally {
+    await session.close();
+  }
+} finally {
+  client.close();
+}
+```
+
+## 核对会话和镜像 {#section-756}
+
+在<a href="/guides/session-lifecycle"><u>会话管理</u></a>中按会话 ID 查找记录，确认会话已结束。会话 ID 只能用于定位会话，无法单独证明加载了指定版本的镜像。

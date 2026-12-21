@@ -1,0 +1,38 @@
+---
+title: "暂停、恢复与人工协助"
+---
+
+以下路径都以 <code>/v2/browser-agent/runs/&#123;id&#125;</code> 开头，<code>&#123;id&#125;</code> 是运行 ID。先查询当前状态，确认要处理的是同一次运行。
+
+## 控制接口 {#section-1828}
+
+| <strong>方法与路径后缀</strong> | <strong>JSON 请求正文</strong> |
+| --- | --- |
+| <code>POST /pause</code> | 传入 <code>&#123;&#125;</code>，等待状态变为 <code>paused</code>。 |
+| <code>POST /resume</code> | 传入 <code>&#123;"pause_id":"&lt;pause-id&gt;"&#125;</code>，使用当前 <code>data.pause.id</code>。 |
+| <code>POST /interventions/&#123;intervention_id&#125;/complete</code> | 在路径中填写 <code>data.intervention.id</code>，正文传入 <code>outcome</code>。要求答复时再填写 <code>response</code>。 |
+| <code>POST /cancel</code> | 传入 <code>&#123;&#125;</code>，继续查询直到运行进入终态。 |
+
+每次新的暂停、恢复或完成协助操作使用单独的 <code>Idempotency-Key</code>。同一个操作重试时沿用原键。暂停编号和协助编号用途不同，请勿混用。
+
+## 提交协助结果 {#section-1831}
+
+当运行处于 <code>waiting_for_human</code> 时，读取 <code>data.intervention.instructions</code>。按要求完成操作后，将下面的占位符替换为运行 ID 和当前协助 ID。以下请求用于提交文字答复，答复内容须符合当前协助请求的要求。
+
+```bash Bash
+export HELP_IDEMPOTENCY_KEY="$(uuidgen)"
+```
+
+```bash cURL
+curl -sS -X POST "https://api.lexmount.cn/v2/browser-agent/runs/<run-id>/interventions/<intervention-id>/complete" \
+  -H "API-Key: $LEXMOUNT_API_KEY" \
+  -H "Project-Id: $LEXMOUNT_PROJECT_ID" \
+  -H "Idempotency-Key: ${HELP_IDEMPOTENCY_KEY:?Set HELP_IDEMPOTENCY_KEY}" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "outcome": "resolved",
+    "response": "请用中文撰写摘要。"
+  }'
+```
+
+如果问题仍未解决，请用 <code>unresolved</code> 如实反馈。控制接口返回 HTTP <code>202</code> 只表示已受理。请再次查询运行状态。若收到 <code>409</code>，重新获取当前状态和编号，避免提交已过期的操作。

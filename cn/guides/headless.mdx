@@ -1,0 +1,70 @@
+---
+title: "什么是无头浏览器"
+---
+
+无头浏览器是一种无需显示图形用户界面（GUI）即可运行的浏览器。它可以通过代码自动访问网页、执行 JavaScript、点击按钮、填写表单和提取数据。
+
+与日常使用的浏览器相比，无头浏览器可以在没有显示器的服务器上运行，无需人工操作，因此广泛应用于网页自动化、数据采集、自动化测试和 AI Agent 等场景。
+
+## 无头浏览器是如何工作的 {#section-503}
+
+开发者可以通过 <a href="/guides/playwright"><u>Playwright</u></a> 或 <a href="/guides/puppeteer"><u>Puppeteer</u></a> 向无头浏览器发送指令，控制网页加载、操作页面元素并提取数据。浏览器在后台加载网页资源，解析 HTML 和 CSS，执行 JavaScript，并根据页面变化更新内容。
+
+即使不显示浏览器窗口，浏览器仍会计算页面布局并按需渲染。程序可以读取当前页面的状态，获取操作结果，再决定下一步执行什么指令。
+
+## 为什么使用无头浏览器 {#section-506}
+
+许多网站没有提供公开的 API，部分网页内容还需要执行 JavaScript、登录账户或进行交互后才能获取。
+
+无头浏览器可以像用户一样操作网页，帮助你自动完成这些任务。
+
+常见的使用场景包括：
+
+- <strong>网页数据采集</strong>　提取网页动态加载的数据。
+- <strong>网页自动化</strong>　自动登录网站、填写表单、下载文件及执行重复性操作。
+- <strong>自动化测试</strong>　验证网页功能、用户操作流程及页面显示效果。
+- <strong>网页截图</strong>　自动生成网页截图，用于页面监控和结果存档。
+- <strong>AI Agent</strong>　让智能体自主浏览网页、获取信息并执行任务。
+
+## 如何使用无头浏览器 {#section-511}
+
+### 在本地运行 Moli {#section-512}
+
+<a href="https://github.com/lexmount/moli#direct-installation"><u>安装 Moli</u></a> 后，你可以通过以下命令体验无头浏览器。 后，在终端运行以下命令，读取网页标题或保存截图。
+
+<strong>获取网页标题</strong>
+
+<strong>Bash</strong>
+
+```bash Bash
+moli fetch --eval 'document.title' https://browser.lexmount.cn/moli
+```
+
+<strong>运行结果</strong>
+
+```plaintext 运行结果
+Moli · 为 Agent 而生的开源浏览器内核 | Lexmount
+```
+
+<strong>获取网页截图</strong>
+
+即使没有显示浏览器窗口，你仍然可以通过开启页面渲染功能获取网页截图。
+
+<strong>Bash</strong>
+
+```bash Bash
+moli fetch --layout --resource --viewport 1280x720 \
+  --dump screenshot https://browser.lexmount.cn/moli > moli.png
+```
+
+执行完成后，网页截图将保存至当前目录下的 <code>moli.png</code> 文件。
+
+<strong>运行结果</strong>
+
+![什么是无头浏览器操作界面](/images/guide/29-moli.png)
+
+### 在云端运行浏览器 {#section-526}
+
+使用 Lexmount Cloud Browser 时，浏览器运行在云端，无需在本地安装浏览器。你可以根据任务需求选择 <a href="/guides/browser-modes"><u>Moli 或 Chromium</u></a>，通过 Lexmount SDK 创建会话，再使用自动化框架连接浏览器并操作网页。
+
+具体步骤请参阅<a href="/guides/connect"><u>连接并使用浏览器会话</u></a>。

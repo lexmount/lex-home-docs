@@ -1,0 +1,68 @@
+---
+title: "运行第一个任务"
+---
+
+创建一个「网页阅读示例」，让它阅读 <code>https://example.com/</code>，返回网页标题和一句中文摘要。你需要一个已开通 Browser Agent 的项目，无需在示例网站登录。
+
+## 创建智能体 {#section-1291}
+
+登录 Dashboard，选择项目，打开 <a href="https://browser.lexmount.cn/agents"><u>Browser Agent</u></a>，点击「创建 Agent」。
+
+| <strong>设置</strong> | <strong>填写内容</strong> |
+| --- | --- |
+| 名称 | 网页阅读示例 |
+| 起始网址 | <code>https://example.com/</code> |
+| 浏览器 Profile | 选择「不使用 Profile · 临时浏览器」。 |
+
+在「指令」中填写下面的规则。
+
+```plaintext 任务指令
+只读取起始网址对应的公开页面，保留原始标题，并用一句话概括正文。
+仅使用页面上能核实的内容，不打开其他链接，不登录，不提交表单。
+如果页面要求登录或没有可读正文，在摘要中说明原因，不推测原文内容。
+```
+
+## 设置结构化输出 {#section-1296}
+
+打开「结构化输出」，在「输出 Schema」中粘贴以下 JSON，点击「创建 Agent」。这段配置要求每次返回两个文本字段，分别保存标题和摘要。
+
+```json JSON
+{
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "网页的原始标题，保留原文"
+    },
+    "summary": {
+      "type": "string",
+      "description": "只根据起始页可见内容写出的一句话摘要"
+    }
+  },
+  "required": ["title", "summary"],
+  "additionalProperties": false
+}
+```
+
+![在「创建 Agent」窗口中填写指令，打开「结构化输出」并设置输出字段。](/images/guide/49-agent-create.png)
+
+<p className="text-center text-sm text-gray-500">在「创建 Agent」窗口中填写指令，打开「结构化输出」并设置输出字段。</p>
+
+## 发起运行 {#section-1301}
+
+打开刚保存的「网页阅读示例」，保留默认起始网址，输入并提交本次任务。
+
+<strong>读取起始页面，保留原始标题，用中文写一句话摘要。</strong>
+
+## 查看结果 {#section-1304}
+
+从<a href="https://browser.lexmount.cn/runs"><u>运行历史</u></a>打开本次运行，查看操作记录。状态变为「已完成」后，在运行详情的「输出类型」中查看结构化结果。
+
+```json JSON
+{
+  "title": "Example Domain",
+  "summary": "这个域名可用于文档示例，无需事先获得许可。"
+}
+```
+
+上面是一份示例结果。核对 <code>title</code> 是否为 <code>Example Domain</code>，再确认 <code>summary</code> 与原文相符。每次生成的摘要措辞可能不同。

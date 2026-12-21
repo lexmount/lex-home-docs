@@ -1,0 +1,30 @@
+---
+title: "Web Search 概览"
+---
+
+在com站的Web Search 试验场输入关键词，即可获取按相关性排列的网页链接、标题和摘要，帮助你找到值得阅读的来源。
+
+<CardGroup cols={2}>
+<Card title="完成第一次搜索" icon="arrow-right" href="/websearch/quickstart">
+  在试验场或终端里查找 Python 官方文档。
+</Card>
+<Card title="限定搜索范围" icon="arrow-right" href="/websearch/filters">
+  只保留指定网站的页面，排除论坛等无关来源。
+</Card>
+<Card title="从搜索结果读取原文" icon="arrow-right" href="/websearch/read-results">
+  选中一个链接，把文章正文交给应用处理。
+</Card>
+<Card title="结果不足或请求失败" icon="arrow-right" href="/websearch/troubleshooting">
+  看懂部分结果、空结果和额度用尽的区别。
+</Card>
+</CardGroup>
+
+## 搜索、提取还是操作网页？ {#section-1232}
+
+只有关键词时，用 Web Search 查找相关网页。已有公开网址时，用 <a href="/webfetch"><u>Web Fetch</u></a> 读取正文，或用 <a href="/webextract"><u>Web Extract</u></a> 提取标题、发布日期等指定字段。需要登录或操作页面时，使用<a href="/guides/getting-started"><u>云浏览器</u></a>。
+
+## 如何计算用量？ {#section-1234}
+
+每个账号每月包含 1,000 次搜索，账号下的项目和密钥共享额度。试验场和 API 都会消耗这份额度。每次成功搜索计 1 次，包括只返回部分结果或没有匹配结果的搜索。
+
+额度按账号的配额周期更新，未用完的次数不结转。搜索与网页提取分别计量。遇到 HTTP 429 时，请参阅<a href="/websearch/troubleshooting#section-1275"><u>区分额度不足和请求错误</u></a>。

@@ -1,0 +1,28 @@
+---
+title: "按接口定位错误"
+---
+
+排查时分别确认 API 请求是否成功、任务是否完成，以及目标网站是否返回预期内容。API 请求成功只表示接口已处理请求，仍需检查任务状态和目标网站的响应。
+
+## 看懂响应 {#section-1867}
+
+| <strong>场景</strong> | <strong>首先检查</strong> |
+| --- | --- |
+| Web Search 返回 200 | 查看 <code>status</code> 和 <code>returned</code>，区分完整结果、部分结果与无匹配。 |
+| Web Fetch 返回 200 | 核对 <code>result.status_code</code>、<code>final_url</code> 与正文，确认实际访问的网页。 |
+| Web Extract 返回 200 | 核对 <code>result</code> 中的字段名和类型是否符合 Schema。提取列表时，检查记录数量和每条记录的内容。详见<a href="/webextract/troubleshooting"><u>排查提取问题</u></a>。 |
+| Browser Agent 创建返回 201 | 保存 <code>data.id</code>，查询同一运行的状态和输出。 |
+| Browser Agent 控制返回 202 | 请求已受理，继续查询是否已完成状态转换。 |
+
+## 常见状态码 {#section-1869}
+
+| <strong>响应</strong> | <strong>建议处理</strong> |
+| --- | --- |
+| 400 参数错误 | 核对 HTTP 方法、字段类型和必填项。用量查询不要额外传入查询参数。 |
+| 401 鉴权失败 | 检查<a href="/api/reference"><u>接口鉴权</u></a>要求的请求头、站点与密钥有效性。 |
+| 403 无权访问 | 确认密钥与项目匹配，检查项目权益、剩余额度及区域限制。 |
+| 409 状态冲突 | Agent 操作先重新读取资源版本、当前暂停编号或协助编号。 |
+| 413 请求过大 | 减少本次请求体或附件大小，再提交。 |
+| 422 提取校验失败 | Web Fetch 请检查目标页面及提取条件。Web Extract 返回 <code>json_extract_empty_html</code> 时，检查抓取到的 HTML 是否为空，确认网页可公开访问。其他错误见 <a href="/webextract/troubleshooting"><u>Web Extract 错误码</u></a>。 |
+| 429 请求过多或额度耗尽 | 先读取错误码。如果额度耗尽，等待重置或调整方案。若为频率限制，遵循响应中的 <code>Retry-After</code>。 |
+| 500、502、503、504 | 记录请求编号与发生时间，区分内部错误、上游失败、暂不可用及超时。仅对可安全重复的操作有限重试。 |

@@ -1,0 +1,58 @@
+---
+title: "搜索与智能体任务"
+---
+
+## 搜索技术资料并提取原文 {#section-1721}
+
+请确保com站的同一项目已开通 Web Search 和 Web Fetch。按<a href="/api/reference"><u>鉴权说明</u></a>配置密钥和项目 ID。使用 Python 3 运行，先搜索 Python 官方文档，只提取首条符合域名条件的结果。
+
+```python Python
+import json
+import os
+from urllib.parse import urlsplit
+from urllib.request import Request, urlopen
+
+def post(path, payload):
+    req = Request("https://api.lexmount.com/v1/" + path,
+                  data=json.dumps(payload).encode(), headers={
+        "Content-Type": "application/json",
+        "X-API-Key": os.environ["LEXMOUNT_API_KEY"],
+        "X-Project-Id": os.environ["LEXMOUNT_PROJECT_ID"]
+    })
+    with urlopen(req, timeout=45) as response:
+        return json.load(response)
+
+search = post("search", {
+    "query": "Python csv DictReader", "limit": 3, "language": "en",
+    "filters": {"include_domains": ["docs.python.org"]}
+})
+url = next((item["url"] for item in search.get("results", [])
+            if urlsplit(item["url"]).hostname == "docs.python.org"), None)
+if not url:
+    raise SystemExit("没有找到目标来源")
+page = post("extract", {"extract": {"url": url}})["result"]
+print(page.get("final_url"), page.get("status_code"))
+print("正文提到 DictReader", "DictReader" in (page.get("main_text") or ""))
+```
+
+检查最终网址、目标状态码和正文。搜索摘要里有关键词，但正文没有出现时，请换一条来源核对。
+
+## 让 Browser Agent 核对公开服务状态 {#section-1725}
+
+在<a href="/agent/first-task"><u>运行第一个任务</u></a>中填入公开状态页 <code>https://www.githubstatus.com/</code>。输入以下任务，运行一次。
+
+```plaintext 任务指令
+只读取当前公开状态页。记录页面标题、整体状态、正在处理的事件标题及来源网址。页面未显示的内容标记为「未显示」。不要登录、订阅通知或提交表单。如果页面要求验证，停止并说明当前提示。
+```
+
+保存运行 ID 和检查时间。打开原始状态页，对照同一时间的事件标题。页面无法访问时记录「无法确认」，不要据此判断服务正常。需要按固定字段汇总时，参阅<a href="/agent/integration"><u>结构化结果</u></a>。
+
+### 结果不符合预期时先查哪里 {#section-1729}
+
+| <strong>现象</strong> | <strong>先检查</strong> |
+| --- | --- |
+| 找错网页或理解错任务 | 搜索范围、起始网址和任务指令。 |
+| 网页正确，按钮没有反应 | 当前标签页、元素定位和等待条件。 |
+| 页面要求重新登录 | 配置文件、目标账号和网站验证提示。 |
+| 代码结束后找不到结果 | 文件保存在本机、云浏览器会话还是 Runtime 存储。 |
+| 等待任务结束时希望收到通知 | 可先按运行 ID 查询状态。 |

@@ -1,0 +1,33 @@
+---
+title: "发布 HTTP 服务"
+---
+
+如果希望其他应用通过网址查询服务状态，可以在 Runtime 中提供一个公开的 HTTP 入口。下面的示例只返回固定文本，方便验证服务是否可达。
+
+## 创建健康检查接口 {#section-1452}
+
+在新的测试实例中粘贴以下代码。将最长运行时间设为 300 秒，点击「运行」。这里的 300 秒是本次测试的设置。
+
+```javascript JavaScript
+export default {
+  fetch(request) {
+    const path = new URL(request.url).pathname;
+    if (path === "/health") return new Response("ok");
+    return new Response("Not found", { status: 404 });
+  }
+};
+```
+
+## 验证访问结果 {#section-1455}
+
+1. 在实例列表中找到正在运行的测试实例，点击「访问」。
+2. 保留打开的网址域名，将路径改为 <code>/health</code>。看到 <code>ok</code>，说明该请求已由脚本处理。
+3. 访问其他路径，应返回 HTTP <code>404</code>。如果打开首页就看到 <code>Not found</code>，先核对访问路径。
+
+<strong>这个入口可以匿名访问。</strong> 若要返回业务数据，请在处理请求前验证调用方身份，避免公开密钥、日志或内部信息。
+
+## 调试并停止服务 {#section-1458}
+
+实例运行且可达时，在详情页点击「调试」，在 DevTools 的 Sources 面板打开入口文件，给路径判断语句设置断点，再访问 <code>/health</code>。调试期间仍会计算运行时间。
+
+测试完成后，在实例列表中点击「停止」。如果服务已经达到运行时限，需要重新运行后才能继续测试。

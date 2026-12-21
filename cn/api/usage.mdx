@@ -1,10 +1,57 @@
 ---
-title: 用量 API & SDK
-description: 从应用中查询项目的 Web Fetch 当前用量、剩余额度和历史用量。
-sidebarTitle: "用量"
-robots: "noindex, follow"
+title: "查询当前和历史用量"
 ---
 
-import Article from '/snippets/shared/usage.mdx';
+用量接口提供 Web Fetch 请求次数和额度。请先确认目标环境已启用这两个接口。两者均使用 GET，不带查询参数和请求正文。
 
-<Article />
+## 查询当前用量 {#section-1852}
+
+<code>GET /v1/usage/current</code>　获取当前配额周期的使用情况。
+
+```bash cURL
+curl -sS -X GET "https://api.lexmount.cn/v1/usage/current" \
+  -H "API-Key: $LEXMOUNT_API_KEY" \
+  -H "Project-Id: $LEXMOUNT_PROJECT_ID"
+```
+
+成功返回 HTTP <code>200</code>。以下数值仅用于说明响应结构。
+
+```json JSON
+{
+  "request_id": "<request-id>",
+  "data": {
+    "project_id": "<project-id>",
+    "usage": {
+      "webfetch_count": 30
+    },
+    "limits": {
+      "webfetch_count": 100
+    },
+    "remaining": {
+      "webfetch_count": 70
+    }
+  }
+}
+```
+
+<code>data.usage.webfetch_count</code> 是已用次数，<code>data.limits.webfetch_count</code> 是基础配额，<code>data.remaining.webfetch_count</code> 是当前剩余额度。剩余额度还可能包含赠送或购买的次数，请直接读取返回值。
+
+## 查询历史用量 {#section-1858}
+
+<code>GET /v1/usage/history</code>　查询与过去 365 天相交的配额周期，包含当前周期。<code>data.periods</code> 按时间从新到旧排列。
+
+```bash cURL
+curl -sS -X GET "https://api.lexmount.cn/v1/usage/history" \
+  -H "API-Key: $LEXMOUNT_API_KEY" \
+  -H "Project-Id: $LEXMOUNT_PROJECT_ID"
+```
+
+| <strong>字段</strong> | <strong>说明</strong> |
+| --- | --- |
+| <code>period_start</code>、<code>period_end</code> | 周期包含开始时刻，不含结束时刻。各周期可能受套餐变更影响。 |
+| <code>coverage</code> | <code>retained</code> 表示周期在保留范围内。<code>outside_retention</code> 表示该周期的数据不完整。 |
+| <code>usage</code> | 数据可用时读取 <code>webfetch_count</code>。若为 <code>null</code> 请标记为数据不完整，不能按 0 次统计。 |
+
+## 排查查询错误 {#section-1862}
+
+收到 <code>400</code> 时，移除查询参数，检查是否重复发送请求头。收到 <code>429</code> 时请降低查询频率。如果响应提供 <code>Retry-After</code>，按该值等待后再试。用量可能延迟更新，账单请以控制台中的记录为准。

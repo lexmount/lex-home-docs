@@ -1,61 +1,32 @@
 ---
-title: Web Fetch
-description: Lexmount Web Fetch 的公开概览文档。
-sidebarTitle: "概览"
+title: "Web Fetch 概览"
 ---
 
-Lexmount Web Fetch 是一个对外公开的网页提取 API，用来抓取页面、按需渲染，并直接返回结构化结果，无需自己搭建 scraping pipeline。
+给 Web Fetch 一个公开网页的网址，就能提取标题、正文和链接等信息。结果以 JSON 格式返回，无需先创建浏览器会话。
 
-## 一、主要能力 {#what-it-covers}
+<CardGroup cols={2}>
+<Card title="提取第一个网页" icon="arrow-right" href="/webfetch/quickstart">
+  在试验场输入一个网址，或用 cURL 发出请求，查看返回的网页标题。
+</Card>
+<Card title="读取提取结果" icon="arrow-right" href="/webfetch/results">
+  把文章存入知识库前，核对正文是否完整，保存来源网址和作者。
+</Card>
+<Card title="获取和复用网页快照" icon="arrow-right" href="/webfetch/snapshots">
+  查看抓到的 HTML，再用同一份快照提取正文，无需重新访问网站。
+</Card>
+<Card title="排查提取问题" icon="arrow-right" href="/webfetch/troubleshooting">
+  遇到正文缺失或请求失败时，判断该检查网页、项目凭据还是请求参数。
+</Card>
+</CardGroup>
 
-- `POST /v1/extract`：一体化结构化提取
-- `POST /v1/dom/dump`：获取抓取后的 HTML，并复用 DOM 快照
-- 支持通过 `dom_id` 串联抓取和提取链路
-- 支持 `trace` 和 `raw_dom` 调试字段
-- 提供常见 HTTP / API 错误排查说明
+## 读取正文、提取指定字段，还是操作网页？ {#section-1133}
 
-## 二、身份验证 {#authentication}
+- <strong>需要网页正文、链接或 HTML</strong>　使用 Web Fetch 读取公开网页。需要保存网页快照时，使用 Dump DOM。
+- <strong>只需要指定字段</strong>　使用 <a href="/webextract"><u>Web Extract</u></a> 定义字段名和类型，按指定的 JSON 结构获取结果。
+- <strong>页面需要登录、点击或填写表单</strong>　使用<a href="/guides/getting-started"><u>云浏览器</u></a>完成操作。Web Fetch 请求不会沿用浏览器会话中的登录状态、配置文件或代理设置。
 
-- 外部调用时，请求需要同时带 `X-API-Key` 和 `X-Project-Id`
-- 在「[项目密钥](https://browser.lexmount.cn/settings/api-keys)」获取 API Key，在「设置 → 项目 → [项目详情](/organization#project-id)」查看同一项目的 Project ID。
-- 中国站使用 `https://api.lexmount.cn`，API Key 和 Project ID 须属于同一项目
+## 一次提取会用掉多少额度？ {#section-1135}
 
-## 三、从哪里开始 {#start-here}
+使用 Web Fetch 读取文章正文时，直接调用 Extract 接口，成功后计 1 次。先用 Dump DOM 获取快照，再用 Extract 提取，两次调用都成功时，共计 2 次。复用快照可以避免再次访问网站，提取仍会计入用量。
 
-- 在[入门](/webfetch/quickstart)中发送第一条请求、了解响应格式与 Dump DOM 的适用场景
-- 在 [Web Extract 入门指南](/webextract/quickstart)中学习如何用 JSON Schema 指定输出字段
-- 在[一体化提取](/webfetch/reference/all-in-one-extract)中查看完整 `/v1/extract` 请求和响应契约
-- 在 [Dump DOM](/webfetch/reference/dump-dom) 中了解如何选择引擎、获取 HTML 及复用 `dom_id`
-- 在[常见错误](/webfetch/reference/common-errors)中排查集成问题
-
-## 四、常见流程 {#typical-workflow}
-
-1. 正常生产调用时，先用 `POST /v1/extract`，传 `extract.url`。
-2. 如果需要排查链路，再显式打开 `trace.include_steps`。
-3. 如果提取失败，或者要检查实际抓到的 HTML，再调用 `POST /v1/dom/dump`。
-4. 使用返回的 `dom_id` 再发起 `/v1/extract`，把抓取问题和提取问题拆开看。
-
-## 五、常见输出字段 {#common-output-fields}
-
-常见的结果字段包括以下各项。
-
-- `title`
-- `description`
-- `main_text`
-- `final_url`
-- `author`
-- `publish_time`
-- `links`
-- `images`
-- `engine`
-- `dom_id`
-
-## 六、集成范围与用量 {#integration-scope-and-usage}
-
-公开 API 提供上述两个 POST 端点。Web Fetch 面向公开的 HTTP 或 HTTPS 网页。登录、点击等操作请使用[云浏览器](/guides/browser-modes)。访问公司内网可参考 [SDK 本地代理](/guides/local-proxy)。
-
-两个端点调用成功都会计入 Web Fetch 用量。先抓取 DOM 再提取是两次调用，复用 `dom_id` 仍会计量。用量异步上报，客户端超时后也可能已记录用量。系统优先扣减套餐内额度，再扣减已购余额。在 [Plan & Usage](https://browser.lexmount.cn/settings/billing) 查看可用次数，在[定价页](https://browser.lexmount.cn/pricing)查看可购买的加量包。
-
-[Web Fetch Playground](https://browser.lexmount.cn/playground/webfetch) 可运行两个端点。登录后可使用自己的项目和 API Key。未登录先打开 Playground 时，身份验证后会返回原页面。
-
-Free 的内含 Web Fetch 额度按同一账号身份关联的项目汇总使用；更换 Key 或删除后重建项目不会重新获得一份免费额度。付费加量余额仍属于购买时选定的项目。
+你可以在<a href="https://browser.lexmount.cn/settings/billing"><u>方案与用量</u></a>中查看 Web Fetch 剩余额度。用量更新可能有延迟。

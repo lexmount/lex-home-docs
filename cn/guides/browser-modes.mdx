@@ -1,71 +1,144 @@
 ---
-title: "云浏览器"
-description: "创建 Lexmount 浏览器会话，连接到会话，并在完成后确认它已经关闭。"
-sidebarTitle: "入门指南"
+title: "Moli vs Chromium"
 ---
 
-**选择连接方式**
+Lexmount Browser 提供 Moli 和 Chromium 两种浏览器内核。你可以根据任务需求、网页兼容性和资源消耗，选择合适的浏览器内核。
 
-| | |
-| --- | --- |
-| 使用自动化框架 | [Playwright](/guides/playwright) · [Puppeteer](/guides/puppeteer) |
-| 在应用中管理会话 | [Python SDK](/python-sdk/quickstart) · [Node.js SDK](/nodejs-sdk/quickstart) |
-| 通过终端操作 | [Browser CLI](/guides/browser-cli) |
+## 什么是 Moli {#section-412}
 
-## 一、创建浏览器会话 {#chromium-and-moli}
+Moli 是 Lexmount 自主研发、专为 AI Agent 设计的开源浏览器内核。
 
-在 Dashboard 中打开 [Sessions](https://browser.lexmount.cn/settings/sessions)，选择 Create，打开会话表单。
+Moli 优先处理网页结构、文本内容和交互逻辑，并在需要时进行页面布局与渲染，从而减少不必要的计算和内存消耗。
 
-![创建浏览器会话](/images/docs/browser-zh.png)
+你可以独立部署 Moli，也可以通过 Lexmount Browser 直接创建托管的 Moli 浏览器会话。
 
-**选择 Chromium 或 Moli**
+## Moli 与 Chromium 的工作原理 {#section-416}
 
-- **Chromium (normal)** 完整浏览器流程、持久化上下文、扩展、已保存的下载文件和会话回放，请使用 Chromium。
-- **Moli (light)** 轻量内容处理和智能体任务可使用 Moli。请先验证目标网页以及所需的截图功能或特定 CDP 命令。
+Moli 和 Chromium 都能解析网页结构、执行 JavaScript 并响应页面交互。两者的主要区别在于何时计算页面布局和绘制页面。
 
-Moli 会禁用持久化回放。即使网页导航正常，部分 CDP 命令也可能不可用。
+<strong>Chromium</strong>
 
-等到会话状态变为 Active 后再连接。SDK 通常会自动等待。
+Chromium 在加载网页时计算元素的大小和位置，并绘制页面。网页内容或样式发生变化时，Chromium 会根据变化更新受影响的区域。
 
-默认激活超时为 600 秒。超时后，先检查 SDK 错误和 Sessions 列表再重试。系统可能已经分配会话 ID，再试一次可能创建第二个计费会话。
+<strong>Moli</strong>
 
-## 二、连接会话 {#connection-model}
+Moli 优先处理网页结构、文本内容和交互逻辑。只有当任务需要元素的位置或页面的视觉信息时，才执行相应的布局计算或绘制操作。
 
-当 Chromium 会话处于 Active 状态时，使用它的 CDP 连接 URL。
+对于不依赖页面视觉信息的任务，Moli 可以减少布局和绘制带来的计算开销。
 
-Node.js 使用 connectUrl，Python 使用 connect_url。
+## 功能与兼容性对比 {#section-423}
 
-- [Playwright](/guides/playwright) · Node.js: connectOverCDP · Python: connect_over_cdp
-- [Puppeteer](/guides/puppeteer) · connect
+| <strong>对比项</strong> | <strong>Moli</strong> | <strong>Chromium</strong> |
+| --- | --- | --- |
+| 产品定位 | 专为 AI Agent 设计的轻量浏览器内核 | 通用浏览器内核 |
+| 页面渲染 | 按需渲染 | 常规浏览器渲染 |
+| JavaScript 执行 | 支持 | 支持 |
+| 文本与链接提取 | 支持 | 支持 |
+| 表单填写与网页交互 | 支持，需验证目标网页 | 支持 |
+| 网页截图 | 支持按需渲染，需验证截图效果 | 支持 |
+| 跨会话复用登录状态 | 此类任务建议选择 Chromium | 支持 |
+| 浏览器扩展 | 不支持 Chromium 扩展 | 支持，受套餐限制 |
+| 下载文件存储 | 此类任务建议选择 Chromium | 支持 |
+| 持久化会话回放 | 不支持 | 支持 |
+| CDP 兼容性 | 部分命令可能不可用 | 兼容性更广泛 |
+| SDK 参数值 | <code>light</code> | <code>normal</code> |
 
-预期输出：所选快速入门示例会打印页面标题 Example Domain。
+## 性能与资源占用对比 {#section-425}
 
-## 三、检查并关闭会话 {#3-inspect-and-close-the-session}
+Moli 通过按需渲染和轻量化架构，降低浏览器运行过程中的资源消耗，尤其适用于需要同时运行大量浏览器实例的场景。
 
-### （1）查看会话详情 {#1-check-session-details}
+以下数据来自 Lexmount 内部强化学习训练任务的测试结果。
 
-在 Sessions 中，为要检查的会话打开 Details。查看状态及可用的录制或调试操作。请妥善保护带认证信息的连接 URL。
+| <strong>性能指标</strong> | <strong>Moli</strong> | <strong>Chromium</strong> |
+| --- | --- | --- |
+| 浏览器调试接口就绪时间 | 34.85 ms | 169.37 ms |
+| 峰值内存占用 | 102.46 MiB | 348.82 MiB |
+| 峰值进程数 | 1 | 11 |
+| 峰值线程数 | 24 | 123 |
 
-### （2）关闭连接与会话 {#2-close-the-connection-and-session}
+在该测试环境下，Moli 的冷启动速度约为 Chromium 的 <strong>5 倍</strong>，峰值内存占用约为 Chromium 的 <strong>1/3</strong>。
 
-自动化连接和云浏览器会话是两个独立资源。断开 Puppeteer 或关闭 Playwright 连接后，仍须关闭 Lexmount 会话。用嵌套的 try/finally 确保连接关闭出错时也会清理会话，最后关闭 HTTP 客户端。完整的 Playwright 示例展示了这个顺序。
+<Note>
+实际性能会受到目标网站、任务复杂度、网络环境和渲染需求等因素影响。建议使用你的实际业务场景进行测试。
+</Note>
 
-会话关闭可能是异步的。如果 Context 仍被锁定，请等会话彻底关闭、Context 可用后再复用或删除。Node SDK 的 `session.close()` 可能仅记录部分关闭错误。关键清理完成后，请通过 Dashboard 或会话 API 核实最终状态。仅凭 Promise 返回无法确认远端资源已释放。
+## 如何选择合适的浏览器内核 {#section-431}
 
-### （3）确认会话已停止 {#3-confirm-the-session-has-stopped}
+### 什么时候选择 Moli {#section-432}
 
-回到 Sessions 确认会话已停止。如果会话仍处于活动状态且不再使用，选择 Stop。
+如果你的任务主要依赖网页内容和结构，可以优先尝试 Moli。
 
-### 会话限制 {#bound-concurrency}
+- 网页文本与链接提取
+- 结构化字段采集
+- 自动填写表单
+- AI Agent 网页浏览与交互
+- 大规模并发网页处理
+- 对内存占用和启动速度敏感的任务
 
-将并发会话数限制在项目权限和剩余额度以内。工作进程应先占用一个并发名额，创建会话、完成限定工作、关闭会话，再释放名额。临时传输错误可在限定次数内退避重试。创建会话、认证失败或提交表单和付款的操作，请勿盲目重试。进程被强制结束可能跳过 finally，重新运行任务前请核对已记录的会话 ID。
+### 什么时候选择 Chromium {#section-435}
 
-如需使用 Context，请参阅[持久化上下文](/guides/contexts)。有关保留和计费的说明，请参阅功能和[定价](https://browser.lexmount.cn/pricing)。
+如果你的任务需要更广泛的网页兼容性或完整的浏览器功能，建议选择 Chromium。
 
-要查看活动会话或已有录像，可打开[实时查看与回放](/guides/live)。
+- 复杂网页交互
+- 跨会话复用网站登录状态
+- 浏览器扩展
+- 文件下载与存储
+- 会话录制与回放
+- 对页面视觉效果要求较高的截图任务
+- 依赖特定 CDP 命令的自动化任务
 
-### 在试验场体验 {#playground}
+如果你不确定应该选择哪种内核，可以在<a href="https://browser.lexmount.cn/playground"><u>试验场</u></a>中分别运行相同的任务，对比执行结果、运行耗时和兼容性。
 
-Cloud Browser 试验场的新会话默认选择 Moli（`light`）。需要 Chromium 的兼容性或功能时，可切换为 Chromium（`normal`）。恢复已有活动会话时，会保留该会话原本的浏览器类型。点击运行会创建会话并执行示例，用完后请停止。
+## 如何指定浏览器内核 {#section-439}
 
-[返回 Dashboard](https://browser.lexmount.cn/playground)
+### 通过控制台选择 {#section-440}
+
+1. 登录 Dashboard，进入「会话管理」。
+2. 点击「+ 创建」。
+3. 在浏览器模式中选择 Moli 或 Chromium。
+4. 根据需要调整其他配置，点击「创建」。
+
+### 通过 SDK 指定 {#section-442}
+
+创建浏览器会话时，你可以通过以下参数指定浏览器内核。
+
+| <strong>浏览器内核</strong> | <strong>Python</strong> | <strong>Node.js</strong> |
+| --- | --- | --- |
+| Moli | <code>browser_mode="light"</code> | <code>browserMode: "light"</code> |
+| Chromium | <code>browser_mode="normal"</code> | <code>browserMode: "normal"</code> |
+
+<strong>Python</strong>
+
+```python Python
+# 创建 Moli 浏览器会话
+session = client.sessions.create(browser_mode="light")
+```
+
+<strong>Node.js</strong>
+
+```javascript Node.js
+// 创建 Moli 浏览器会话
+const session = await client.sessions.create({
+  browserMode: "light"
+});
+```
+
+如需使用 Chromium，将示例中的 <code>light</code> 替换为 <code>normal</code> 即可。任务结束后，请关闭浏览器会话。
+
+## 常见问题 {#section-450}
+
+### Moli 可以执行 JavaScript 吗？ {#section-451}
+
+可以。Moli 支持 JavaScript 执行，能够处理动态网页内容及交互逻辑。
+
+### Moli 可以进行网页截图吗？ {#section-453}
+
+可以。Moli 支持按需渲染和截图。如果任务对页面布局、字体或视觉还原度有较高要求，建议优先使用 Chromium。
+
+### Moli 可以完全替代 Chromium 吗？ {#section-455}
+
+具体取决于你的任务需求。Moli 适合以网页结构和内容交互为主的任务。对于依赖浏览器扩展、持久化回放或特定 CDP 命令的任务，建议使用 Chromium。
+
+### Moli 的任务执行速度一定更快吗？ {#section-457}
+
+不一定。Moli 在浏览器启动速度和资源占用方面具有优势，但完整任务的执行时间还取决于网站响应速度、页面复杂度和具体操作流程。

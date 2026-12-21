@@ -1,0 +1,67 @@
+---
+title: "获取和复用网页快照（Dump DOM）"
+---
+
+网页上明明有正文，提取结果里却找不到。你可以先用 Dump DOM 查看 Web Fetch 实际抓到的 HTML，再从同一份内容中提取，方便判断正文在哪一步丢失。
+
+## 获取网页快照 {#section-1167}
+
+沿用<a href="/webfetch/quickstart#section-1147"><u>入门指南中的环境变量</u></a>，向 <code>POST /v1/dom/dump</code> 提交公开网址。这次把 <code>url</code> 直接放在请求正文的最外层。
+
+```bash cURL
+curl -sS -X POST "$LEXMOUNT_BASE_URL/v1/dom/dump" \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: $LEXMOUNT_API_KEY" \
+  -H "X-Project-Id: $LEXMOUNT_PROJECT_ID" \
+  -d '{"url": "https://example.com"}'
+```
+
+在响应最外层检查以下信息。
+
+| <strong>字段</strong> | <strong>检查内容</strong> |
+| --- | --- |
+| <code>status_code</code>、<code>final_url</code> | 目标网站返回了什么状态，最终打开了哪个页面。 |
+| <code>html</code> | 搜索原文中一段有辨识度的文字，确认页面是否已经包含它。 |
+| <code>engine</code> | 这次实际使用的抓取引擎。 |
+| <code>dom_id</code> | 这份快照的标识。复用时请原样保留字符串。 |
+
+## 从同一份快照提取正文 {#section-1172}
+
+确认 <code>html</code> 中有目标内容，且 <code>dom_id</code> 是非空字符串。把下面的 <code>&lt;dom-id&gt;</code> 替换为刚才返回的值，保留两侧的双引号，在同一区域调用 Extract。
+
+```bash cURL
+curl -sS -X POST "$LEXMOUNT_BASE_URL/v1/extract" \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: $LEXMOUNT_API_KEY" \
+  -H "X-Project-Id: $LEXMOUNT_PROJECT_ID" \
+  -d '{"extract": {"dom_id": "<dom-id>"}}'
+```
+
+检查 <code>result.main_text</code> 中是否出现了刚才找到的文字。传入 <code>extract.dom_id</code> 后，服务会使用已保存的快照。要读取网页的最新内容，请重新提交网址。使用 Web Extract 时，也可以<a href="/webextract/snapshots"><u>从同一份快照中提取指定字段</u></a>。
+
+## 快照里也没有正文怎么办？ {#section-1176}
+
+有些文章会在网页打开后再加载正文。先核对最终网址，再根据页面的加载方式选择引擎，重新按网址抓取。
+
+| <strong>页面情况</strong> | <strong>可以尝试的设置</strong> |
+| --- | --- |
+| 不确定网页如何加载 | 保留默认值 <code>auto</code>，查看响应中的 <code>engine</code>。 |
+| 直接返回的 HTML 已包含正文 | 使用 <code>http</code>，无需执行网页脚本。 |
+| 正文由网页脚本加载 | 尝试 <code>lightmount_domstable</code>，等页面结构趋于稳定后再取快照。仍需核对正文是否齐全。 |
+
+以下请求会等待页面结构趋于稳定。请将网址替换为需要检查的公开网页地址。
+
+```bash cURL
+curl -sS -X POST "$LEXMOUNT_BASE_URL/v1/dom/dump" \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: $LEXMOUNT_API_KEY" \
+  -H "X-Project-Id: $LEXMOUNT_PROJECT_ID" \
+  -d '{
+    "url": "https://example.com",
+    "options": {
+      "engine_preference": "lightmount_domstable"
+    }
+  }'
+```
+
+Dump DOM 使用 <code>options.engine_preference</code>，Extract 使用 <code>extract.options.engine_preference</code>。更换引擎时请传入网址，已有快照不会重新渲染。引擎选项见 <a href="/api/webfetch/snapshot"><u>Dump DOM 接口参考</u></a>。

@@ -1,0 +1,82 @@
+---
+title: "网络与事件排查"
+---
+
+会话回放记录页面上的操作。要确认浏览器是否发出请求、网站如何响应，请查看网络请求和浏览器事件。
+
+## 找到出错的时间和页面 {#section-1038}
+
+1. 打开<a href="https://browser.lexmount.cn/settings/sessions"><u>会话管理</u></a>，按会话 ID 进入「详情」。核对状态、开始时间和持续时长，对照脚本记录找到出错时刻。
+2. 在「标签页与页面」中选择发生操作的页面。若操作打开了新标签页，请同时核对原页面和新页面。
+3. 在「网络与事件」中查看所选页面的请求和耗时，再切换到「事件」查看对应时段的浏览器活动。
+
+![在下方的网络记录里对照请求地址、状态和耗时。图为英文界面，展示的是示例站点的请求。](/images/guide/45-network-events.png)
+
+<p className="text-center text-sm text-gray-500">在下方的网络记录里对照请求地址、状态和耗时。图为英文界面，展示的是示例站点的请求。</p>
+
+## 根据请求状态排查异常 {#section-1042}
+
+在回放中确认异常发生的时间，按时间、目标域名和请求路径定位对应请求，再检查响应状态和浏览器事件。
+
+| <strong>你查到的结果</strong> | <strong>接下来怎么做</strong> |
+| --- | --- |
+| 没有找到对应请求 | 核对页面和时间范围，回看是否有弹窗拦住了点击。确认该操作是否需要发起网络请求。 |
+| 请求返回 <code>403</code> | 检查当前网站账号是否有操作权限。此处的响应来自目标网站，先看请求发往哪个域名。 |
+| 请求显示 <code>Failed</code> | 对照浏览器事件和脚本异常，检查页面是否跳转、请求是否被取消或网络是否中断。 |
+| 请求返回 <code>200</code> 或 <code>202</code>，但任务未完成 | 核对响应内容和任务状态。异步请求被受理后，还需要查询最终结果。 |
+
+如果会话在任务完成前就结束了，先对照脚本最后一条错误、超时设置和关闭会话的代码。也可以通过 <a href="/sdk/sessions#section-1924"><u>SDK 查询会话状态</u></a>，Python 使用 <code>client.sessions.get(session_id)</code>，Node.js 使用 <code>await client.sessions.get(sessionId)</code>。仅凭状态无法判断是谁结束了会话。
+
+详情中的 CPU 使用时间、峰值内存和网络收发量可用来比较多次运行的消耗，单个指标不能直接说明失败原因。
+
+## 区分三类排查信息 {#section-1047}
+
+| <strong>想弄清的问题</strong> | <strong>在哪里查</strong> |
+| --- | --- |
+| 浏览器访问了哪个页面，请求花了多久？ | Lexmount 会话详情中的「标签页与页面」「网络与事件」。 |
+| 网页脚本有没有报错，有没有触发下载？ | 在自动化脚本中监听网页控制台、脚本异常和下载事件。 |
+| SDK 调用有没有失败？ | 查看运行脚本的终端或应用日志。需要更多日志时，从 <code>lexmount</code> 导入并调用 <code>set_log_level("INFO")</code>（Python）或 <code>setLogLevel("INFO")</code>（Node.js）。报错时可对照<a href="/sdk/errors#section-2014"><u>常见 SDK 异常</u></a>。 |
+
+### 用 Playwright 记录出错信号 {#section-1049}
+
+将下面的函数保存在示例文件中。Python 用 <code>from watch import watch</code> 导入，Node.js 用 <code>import &#123; watch &#125; from "./watch.mjs"</code> 导入。取得 <code>page</code> 后、打开目标网页前调用 <code>watch(page)</code>。如果操作打开了新标签页，也要为新页面注册监听。监听只记录注册后发生的事件。
+
+<strong>Python</strong>
+
+```python Python
+def watch(page):
+    page.on("console", lambda msg: print("网页控制台", msg.type))
+    page.on("pageerror", lambda _: print("网页脚本异常"))
+    page.on("requestfailed", lambda req: print("请求失败", req.method))
+    page.on("download", lambda _: print("已触发下载"))
+
+    def on_response(res):
+        if res.status >= 400:
+            print("HTTP 错误", res.request.method, res.status)
+
+    page.on("response", on_response)
+```
+
+<strong>Node.js</strong>
+
+```javascript Node.js
+export function watch(page) {
+  page.on("console", msg => console.log("网页控制台", msg.type()));
+  page.on("pageerror", () => console.log("网页脚本异常"));
+  page.on("requestfailed", req => console.log("请求失败", req.method()));
+  page.on("download", () => console.log("已触发下载"));
+  page.on("response", res => {
+    if (res.status() >= 400) {
+      console.log("HTTP 错误", res.request().method(), res.status());
+    }
+  });
+}
+```
+
+日志只记录消息类型、请求方法和错误状态，避免把业务数据或认证信息写入日志。
+
+如果终端显示 <code>HTTP 错误 POST 403</code>，说明收到了 HTTP 响应。如果显示「请求失败」，说明该请求没有正常完成。「已触发下载」只表示下载开始，请再确认<a href="/guides/downloads#section-940"><u>文件已保存且能打开</u></a>。
+
+## 提交可复现的问题 {#section-1057}
+
+按<a href="/contact#section-1689"><u>问题报告模板</u></a>整理会话 ID、发生时间和时区、浏览器内核、API 域名、SDK 版本、操作步骤与脱敏错误。标明异常发生时间和对应的响应状态。请移除 API Key、Cookie、带签名的地址和个人信息。

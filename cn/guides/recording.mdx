@@ -1,0 +1,188 @@
+---
+title: "保存会话录像"
+---
+
+要留存一次自动化操作，可以用会话 ID 查询可用的 MP4 地址，再把视频保存到本地。如果你要找的是网页导出的 CSV 或 Excel，请查看<a href="/guides/downloads"><u>获取下载文件</u></a>。
+
+## 准备会话 ID {#section-1061}
+
+选择一个已结束且开启了录制的 Chromium 会话。准备创建它时使用的项目凭据、API 地址和区域。按 <a href="/python-sdk"><u>Python SDK</u></a> 或 <a href="/nodejs-sdk"><u>Node.js SDK</u></a> 配置环境。
+
+以下示例使用 Lexmount SDK 0.12.0。选择一种语言安装依赖，在同一个终端中设置会话 ID。以下终端命令适用于 macOS 和 Linux。
+
+<strong>Python</strong>
+
+```bash Bash
+python -m pip install lexmount==0.12.0 httpx
+export LEXMOUNT_SESSION_ID='<完整会话ID>'
+```
+
+<strong>Node.js</strong>
+
+```bash Bash
+npm install lexmount@0.12.0
+export LEXMOUNT_SESSION_ID='<完整会话ID>'
+```
+
+## 查询回放状态和标签页 {#section-1068}
+
+将代码保存为 <code>check.py</code> 或 <code>check.mjs</code>，运行 <code>python check.py</code> 或 <code>node check.mjs</code>。程序只查询一次，不会创建或关闭会话。
+
+<strong>Python</strong>
+
+```python Python
+import os
+from lexmount import Lexmount, set_log_level
+
+set_log_level("CRITICAL")
+sid = os.getenv("LEXMOUNT_SESSION_ID", "").strip()
+if not sid:
+    raise SystemExit("请设置 LEXMOUNT_SESSION_ID")
+
+try:
+    with Lexmount(region=os.getenv("LEXMOUNT_REGION") or None) as client:
+        replay = client.sessions.get_replay(sid)
+except Exception:
+    raise SystemExit("查询失败，请检查会话 ID、项目凭据和区域。") from None
+
+print("已开启录制", replay.recording_persistent_enabled)
+print("回放状态", replay.replay_status)
+print("有可用视频地址", bool(replay.replay_url))
+for tab in replay.tabs:
+    print("标签页", tab.tab_id, "有可用视频地址", bool(tab.replay_url))
+```
+
+<strong>Node.js</strong>
+
+```javascript Node.js
+import { Lexmount, disableLogging } from "lexmount";
+
+disableLogging();
+const sid = process.env.LEXMOUNT_SESSION_ID?.trim();
+if (!sid) {
+  console.error("请设置 LEXMOUNT_SESSION_ID");
+  process.exit(1);
+}
+
+let client;
+try {
+  client = new Lexmount({ region: process.env.LEXMOUNT_REGION });
+  const replay = await client.sessions.getReplay(sid);
+  console.log("已开启录制", replay.recordingPersistentEnabled);
+  console.log("回放状态", replay.replayStatus);
+  console.log("有可用视频地址", Boolean(replay.replayUrl));
+  for (const tab of replay.tabs) {
+    console.log("标签页", tab.tabId, "有可用视频地址", Boolean(tab.replayUrl));
+  }
+} catch {
+  console.error("查询失败，请检查会话 ID、项目凭据和区域。");
+  process.exitCode = 1;
+} finally {
+  client?.close();
+}
+```
+
+- <strong>已开启录制</strong>　确认创建会话时是否启用了持久化录制。
+- <strong>回放状态</strong>　当状态为 <code>completed</code> 且有可用地址时，就可以保存视频。若仍在生成，稍后再查询。
+- <strong>标签页</strong>　记录目标标签页的 ID。若有多个可用视频，请根据出错页面选择对应的标签页。
+
+## 保存 MP4 文件 {#section-1075}
+
+默认保存第一条可用视频。若只想保存某个标签页，先运行 <code>export LEXMOUNT_TAB_ID='实际标签页ID'</code>。要恢复默认选择，运行 <code>unset LEXMOUNT_TAB_ID</code>。
+
+将以下代码保存为 <code>save.py</code> 或 <code>save.mjs</code>，运行 <code>python save.py</code> 或 <code>node save.mjs</code>。SDK 负责取得视频地址，示例用 HTTP 客户端把视频写到当前目录。
+
+<strong>Python</strong>
+
+```python Python
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import httpx
+from lexmount import Lexmount, set_log_level
+
+set_log_level("CRITICAL")
+sid = os.getenv("LEXMOUNT_SESSION_ID", "").strip()
+tab = os.getenv("LEXMOUNT_TAB_ID", "").strip() or None
+if not sid:
+    raise SystemExit("请设置 LEXMOUNT_SESSION_ID")
+
+try:
+    with Lexmount(region=os.getenv("LEXMOUNT_REGION") or None) as client:
+        url = client.sessions.get_replay_url(sid, tab_id=tab)
+    if not url:
+        raise SystemExit("暂无视频地址，请检查回放状态和标签页 ID。")
+    if not url.startswith("https://"):
+        raise SystemExit("仅下载 HTTPS 视频。")
+
+    # 下载成功后再创建目标文件，避免覆盖已有录像。
+    with TemporaryDirectory(dir=".") as folder:
+        tmp = Path(folder) / "video"
+        with httpx.stream("GET", url, timeout=60, follow_redirects=False) as res:
+            if res.status_code != 200:
+                raise SystemExit("下载失败，请重新查询视频地址。")
+            if res.headers.get("content-type", "").startswith("text/"):
+                raise SystemExit("返回的是文本，请确认视频地址是否有效。")
+            with tmp.open("xb") as out:
+                for chunk in res.iter_bytes():
+                    out.write(chunk)
+        if not tmp.stat().st_size:
+            raise SystemExit("下载内容为空。")
+        tmp.chmod(0o600)
+        os.link(tmp, "replay.mp4")
+    print("已保存 replay.mp4")
+except FileExistsError:
+    raise SystemExit("replay.mp4 已存在，未覆盖。") from None
+except Exception:
+    raise SystemExit("未保存录像，请检查凭据、网络和目录权限。") from None
+```
+
+<strong>Node.js</strong>
+
+```javascript Node.js
+import { Lexmount, disableLogging } from "lexmount";
+import { createWriteStream } from "node:fs";
+import { link, mkdtemp, rm, stat } from "node:fs/promises";
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
+
+disableLogging();
+const sid = process.env.LEXMOUNT_SESSION_ID?.trim();
+const tabId = process.env.LEXMOUNT_TAB_ID?.trim() || undefined;
+let client, dir;
+try {
+  if (!sid) throw new Error("missing-id");
+  client = new Lexmount({ region: process.env.LEXMOUNT_REGION });
+  const url = await client.sessions.getReplayUrl(sid, { tabId });
+  if (!url) throw new Error("no-video");
+  if (new URL(url).protocol !== "https:") throw new Error("insecure");
+  const res = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(60_000) });
+  if (res.status !== 200 || !res.body) throw new Error("download");
+  if (res.headers.get("content-type")?.startsWith("text/")) throw new Error("text");
+
+  // 下载成功后再创建目标文件，避免覆盖已有录像。
+  dir = await mkdtemp("./.replay-");
+  const tmp = dir + "/video";
+  await pipeline(Readable.fromWeb(res.body), createWriteStream(tmp, { mode: 0o600 }));
+  if (!(await stat(tmp)).size) throw new Error("empty");
+  await link(tmp, "replay.mp4");
+  console.log("已保存 replay.mp4");
+} catch (err) {
+  if (err.code === "EEXIST") console.error("replay.mp4 已存在，未覆盖。");
+  else if (err.message === "missing-id") console.error("请设置 LEXMOUNT_SESSION_ID");
+  else if (err.message === "no-video") console.error("暂无视频地址，请检查回放状态和标签页 ID。");
+  else console.error("未保存录像，请检查视频地址、凭据、网络和目录权限。");
+  process.exitCode = 1;
+} finally {
+  client?.close();
+  if (dir) await rm(dir, { recursive: true, force: true });
+}
+```
+
+看到「已保存 replay.mp4」后，打开文件，检查画面是否为目标标签页，再播放到出错时刻。保存另一段视频前，请先移动或重命名已有文件，示例不会覆盖它。
+
+## 没有地址或保存失败 {#section-1083}
+
+- <strong>没有视频地址</strong>　检查录制开关、生成状态和标签页 ID。生成出错时，可检查 Python 的 <code>replay_error</code> 或 Node.js 的 <code>replayError</code>，分享错误前请先脱敏。
+- <strong>视频地址已失效</strong>　在<a href="/guides/replay#section-1033"><u>录像保留期</u></a>内重新运行保存脚本，获取新地址。请勿把带签名的视频地址粘贴到公开日志或群聊中。
+- <strong>程序提示保存失败</strong>　检查目录权限和文件名。示例仅接受 HTTPS 直链，不跟随重定向，且需要当前文件系统支持硬链接。若报错来自查询步骤，先核对项目、区域和凭据。示例中的 60 秒用于限制下载等待时间，与云端录像生成时长无关。

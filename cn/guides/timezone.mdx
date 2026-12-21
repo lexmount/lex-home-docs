@@ -1,0 +1,88 @@
+---
+title: "浏览器时区"
+---
+
+同一时间点在不同时区可能对应不同日期。核对页面时间时，请先确认浏览器和目标网站各自使用的时区。
+
+## 读取当前页面的时区 {#section-916}
+
+在已连接的 Playwright 页面中执行 <code>Intl.DateTimeFormat().resolvedOptions().timeZone</code>，即可读取浏览器为该页面提供的默认时区。使用 <code>page.evaluate()</code> 可以让这段代码在云浏览器中运行。
+
+网站可以使用独立于浏览器的时区设置。请同时核对网站和当前账号的时区。
+
+## 比较同一时间点在不同时区的显示结果 {#section-919}
+
+在同一个页面中，给 <code>Intl.DateTimeFormat</code> 传入不同的 <code>timeZone</code> 值，就能对比同一时间点在两个时区的显示结果。这样只改变时间的显示方式，不会修改云浏览器的默认时区。
+
+按 <a href="/guides/playwright"><u>Playwright 快速入门</u></a> 配置凭据并安装依赖。将示例保存为 <code>timezone.py</code> 或 <code>timezone.mjs</code>，运行 <code>python timezone.py</code> 或 <code>node timezone.mjs</code>。
+
+示例先读取默认时区，再分别用 UTC 和上海时区显示同一个时间点 <code>2026-01-01T16:30:00Z</code>。末尾的 <code>Z</code> 表示该时间以 UTC 记录。
+
+<strong>Python</strong>
+
+```python Python
+from lexmount import Lexmount
+from playwright.sync_api import sync_playwright
+
+read_zone = "() => Intl.DateTimeFormat().resolvedOptions().timeZone"
+format_order = """zone => new Intl.DateTimeFormat("zh-CN", {
+    timeZone: zone, month: "long", day: "numeric",
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+}).format(new Date("2026-01-01T16:30:00Z"))"""
+
+with Lexmount() as client, sync_playwright() as pw:
+    with client.sessions.create(browser_mode="normal") as session:
+        browser = pw.chromium.connect_over_cdp(session.connect_url)
+        try:
+            ctx = browser.contexts[0]
+            page = ctx.pages[0] if ctx.pages else ctx.new_page()
+            print("默认时区", page.evaluate(read_zone))
+            for zone in ("UTC", "Asia/Shanghai"):
+                print(zone, page.evaluate(format_order, zone))
+        finally:
+            browser.close()
+```
+
+<strong>Node.js</strong>
+
+```javascript Node.js
+import { Lexmount } from "lexmount";
+import { chromium } from "playwright";
+
+const readZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
+const formatOrder = zone => new Intl.DateTimeFormat("zh-CN", {
+  timeZone: zone, month: "long", day: "numeric",
+  hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+}).format(new Date("2026-01-01T16:30:00Z"));
+
+const client = new Lexmount();
+let session;
+let browser;
+try {
+  session = await client.sessions.create({ browserMode: "normal" });
+  browser = await chromium.connectOverCDP(session.connectUrl);
+  const ctx = browser.contexts()[0];
+  const page = ctx.pages()[0] ?? await ctx.newPage();
+  console.log("默认时区", await page.evaluate(readZone));
+  for (const zone of ["UTC", "Asia/Shanghai"]) {
+    console.log(zone, await page.evaluate(formatOrder, zone));
+  }
+} finally {
+  try {
+    await browser?.close();
+  } finally {
+    try { await session?.close(); } finally { client.close(); }
+  }
+}
+```
+
+## 核对显示结果 {#section-927}
+
+第一行显示当前浏览器的默认时区。接下来两行显示同一时刻在两个时区的日期和时间。
+
+| <strong>时区</strong> | <strong>预期显示</strong> |
+| --- | --- |
+| <code>UTC</code> | 1 月 1 日 16:30 |
+| <code>Asia/Shanghai</code> | 1 月 2 日 00:30 |
+
+比较时间前，请先把时间值换算到同一时区。跨日时，日期也要一起换算。

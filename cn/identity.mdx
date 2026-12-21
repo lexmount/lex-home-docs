@@ -1,67 +1,119 @@
 ---
-title: "身份与资源"
-description: "为 Chromium 会话配置网站登录和浏览器资源。"
-sidebarTitle: "身份与资源"
+title: "身份与访问"
 ---
 
-- [复用网站登录](#profiles) 使用配置文件保存浏览器状态，并在后续 Chromium 会话中复用。
-- [连接 1Password](#credentials) 在凭据连接中添加 1Password 服务账号，并选择该账号可读取的保险库。
-- [添加浏览器扩展](#extensions) 在「浏览器扩展」中上传扩展，并在创建兼容的 Chromium 会话时选择它。
+让浏览器和 AI Agent 访问受保护的网站、完成身份验证，并跨会话复用登录状态。
 
-## 一、配置文件（Profiles） {#profiles}
+在实际的网页自动化任务中，浏览器可能遇到网络访问限制、验证码、账号登录或多因素身份验证。即使完成了登录，后续任务也可能因为登录状态失效而中断。
 
-配置文件可保存浏览器状态，例如网站登录，并在后续 Chromium 会话中复用。
+Lexmount Browser 将浏览器代理、自动验证码处理、凭据连接和配置文件整合到同一平台，帮助你管理从访问网站到保持登录状态的整个过程。
 
-1. 在 Dashboard 打开[「配置文件」](https://browser.lexmount.cn/settings/profiles)，新建一个配置文件或打开已有配置文件。
-2. 新建时选择「保存并设置登录态」，已有配置文件则选择「设置登录态」。Dashboard 会打开一个以读写模式绑定该配置文件的 Chromium 会话。
-3. 在嵌入式浏览器中登录所需网站。选择 「保存并关闭」，然后等待会话结束、配置文件重新可用。
-4. 创建下一次 Chromium 会话时选择同一个配置文件，再检查网站是否仍处于登录状态。
+## 访问目标网站 {#section-123}
 
-![ Dashboard · 创建新配置文件](/images/docs/identity-1-zh.png)
+网站可能根据访问来源、网络环境及自身的安全策略限制访问。
 
-Dashboard 中的 Profile 与 SDK/API 中的 Context 指同一份浏览器状态。
+### 浏览器代理 {#section-125}
 
-保存前关闭设置窗口，会话仍会运行。可在同一 Dashboard 标签页选择「设置登录态」 继续操作。网站登录过期后请重新登录。
+根据任务需求配置云浏览器的网络出口。
 
-配置文件的可用性和限制取决于项目套餐。复用或删除前请检查锁状态和关联会话。配置文件创建成功后，即使浏览器启动失败，它仍会留在列表中。
+- <strong>官方代理</strong>　使用 Lexmount 提供的代理资源访问目标网站。
+- <strong>外部代理</strong>　接入已有的代理服务，自定义浏览器的网络出口。
+- <strong>本地代理</strong>　通过 SDK 建立网络隧道，让云浏览器访问本机网络可达且已获授权的企业内网、VPN 或开发环境。
 
-[复用持久化上下文](/guides/contexts)
+了解如何配置<a href="/guides/proxy"><u>浏览器代理</u></a>。
 
-## 二、凭据连接 {#credentials}
+### 自动验证码处理 {#section-129}
 
-团队使用 1Password 保存网站凭据时，可在 「凭据连接」 中设置服务账号，让它读取所选保险库。
+在创建 Chromium 浏览器会话时启用自动验证码处理。浏览器遇到支持的验证码时，Lexmount 会尝试自动处理并将结果回填至网页，减少任务执行过程中的人工干预。
 
-1. 在 1Password 创建服务账号令牌，并选择可读取的保险库。Lexmount 连接表单中有设置说明。
-2. 在 Lexmount Dashboard 的「资源」下打开[「凭据连接」](https://browser.lexmount.cn/settings/credential-connections)，输入连接名称并粘贴以 ops_… 开头的服务账号令牌。保存后在列表中检查新连接的状态。
+该功能的可用性及处理额度取决于当前套餐。
 
-![在 Dashboard 添加凭据连接](/images/docs/cn/identity-2-zh.jpg)
+了解<a href="/guides/captcha"><u>自动验证码处理</u></a>支持的范围及使用方式。
 
-若页面提示连接服务暂不可用，请等恢复后先重试，再考虑更换令牌。
+## 管理网站登录凭据 {#section-133}
 
-无需另外复制连接密钥。可用功能取决于 Dashboard 站点、项目套餐和账号权限。
+当自动化任务需要访问登录后的内容时，浏览器需要使用具有相应访问权限的网站账号。
 
-## 三、扩展 {#extensions}
+### 手动登录 {#section-135}
 
-在 Dashboard 上传 .zip 或 .crx 扩展包，然后在创建兼容的 Chromium 会话时选择扩展。
+你可以在云浏览器的交互界面中直接输入账号和密码，完成网站登录及必要的身份验证。
 
-1. 在[浏览器扩展](https://browser.lexmount.cn/settings/extensions) 上传扩展包。
-   - 若界面要求配置 API Key 或升级套餐，请先按提示操作。
-- 在同一页面管理已上传的扩展。
-   - 功能可用性和限制取决于项目套餐。删除前请结束正在使用该扩展的会话。
-2. 创建兼容的 Chromium 会话时，选择要加载的扩展。
-   - Moli 不支持 Chromium 扩展。
+如果希望在后续任务中继续使用该账号，可以通过配置文件保存登录状态。
 
-![ Dashboard · 上传新扩展](/images/docs/identity-3-zh.png)
+### 凭据连接 {#section-138}
 
-扩展代码在云浏览器内运行。只上传来自可信来源且有权使用的扩展包。
+Lexmount 支持连接 <strong>1Password</strong>，让团队继续使用已有的密码管理工具集中管理网站登录凭据。
 
-## 四、OAuth 应用 {#oauth}
+通过 1Password 服务账号，你可以授权 Lexmount 读取指定保险库中的登录信息，并管理凭据的访问范围。
 
-1. 在提供 [OAuth 应用](https://browser.lexmount.cn/settings/oauth-apps) 的 Dashboard 站点，用具有应用管理权限的账号打开该页。
-2. 选择「创建应用」，填写「应用名称」和「回调 URL」（每行一个），再选择「保存」。
+添加凭据连接后，仍需完成目标网站的登录流程。
 
-![Dashboard · Create OAuth application form · Dashboard context](/images/docs/identity-4-zh.png)
+了解如何配置<a href="/guides/credentials-and-profiles"><u>凭据连接</u></a>。
 
-3. 将 Client ID 复制到要集成的应用中。
-- 编辑时可更新应用名称或允许的重定向 URI。
-   - 禁用前先核对确认提示。禁用会影响该应用的授权流程。
+## 完成人工身份验证 {#section-143}
+
+部分网站需要由用户本人完成身份验证，包括扫码登录、短信验证码、多因素身份验证（MFA）或其他安全确认。
+
+Browser Agent 支持在任务执行过程中引入人工协助，在完成必要操作后继续原有任务。
+
+### 人工协助 {#section-146}
+
+启用人工协助后，Browser Agent 可以在需要用户参与时发起协助请求，等待用户提供必要的信息或完成指定操作。
+
+### 浏览器接管 {#section-148}
+
+当任务需要直接操作网页时，你可以接管当前浏览器，在目标网站中完成登录或身份验证，再将控制权交还给 Agent。
+
+你也可以通过 API 或 SDK 主动暂停正在运行的任务，在完成人工操作后恢复执行。
+
+密码及验证码应直接在目标网站中输入，避免将敏感信息写入任务指令或协助回复。
+
+了解如何使用<a href="/agent/assistance"><u>人工协助与接管</u></a>。
+
+## 跨会话复用登录状态 {#section-153}
+
+通过配置文件，你可以持久化保存浏览器中的 Cookie、登录状态及浏览器存储，在不同的浏览器会话和 Agent 任务之间复用仍然有效的身份信息。
+
+### 保存登录状态 {#section-155}
+
+创建配置文件，在 Chromium 浏览器中完成网站登录并保存。会话结束后，相关浏览器数据将保留在配置文件中。
+
+### 在浏览器会话中复用 {#section-157}
+
+创建新的 Chromium 会话时，加载已有的配置文件，即可使用之前保存的浏览器状态。
+
+通过 SDK 使用时，配置文件对应持久化上下文，可以根据任务需求选择只读或读写模式。
+
+了解如何使用<a href="/guides/contexts"><u>配置文件</u></a>。
+
+### 在 Browser Agent 中复用 {#section-161}
+
+你可以为 Browser Agent 指定已有的配置文件，让 Agent 从已登录的浏览器环境开始执行任务，减少重复登录和人工验证。
+
+了解如何<a href="/agent/profiles"><u>复用已登录的配置文件</u></a>。
+
+登录状态的有效期由目标网站决定。如果登录状态过期或网站要求重新验证，请重新登录并更新配置文件。
+
+## 如何选择合适的身份与访问方式 {#section-165}
+
+不同功能可以根据任务需求组合使用。
+
+| <strong>你的需求</strong> | <strong>推荐功能</strong> |
+| --- | --- |
+| 配置浏览器的网络出口 | <a href="/guides/proxy"><u>浏览器代理</u></a> |
+| 访问已授权的企业内网或开发环境 | <a href="/guides/proxy#section-682"><u>本地代理</u></a> |
+| 自动处理支持的网页验证码 | <a href="/guides/captcha"><u>自动验证码处理</u></a> |
+| 集中管理网站账号和密码 | <a href="/guides/credentials-and-profiles"><u>凭据连接（1Password）</u></a> |
+| 在 Agent 运行期间完成扫码、验证或审批 | <a href="/agent/assistance"><u>人工协助与接管</u></a> |
+| 跨浏览器会话复用登录状态 | <a href="/guides/contexts"><u>配置文件</u></a> |
+| 让 Agent 使用已有的登录状态执行任务 | <a href="/agent/profiles"><u>复用已登录的配置文件</u></a> |
+
+## 保护身份与凭据信息 {#section-168}
+
+网站凭据和已登录的浏览器状态都可能包含敏感信息。使用 Lexmount Browser 时，建议遵循以下原则。
+
+- 仅访问已获得授权的网站和账号。
+- 为不同的网站账号使用独立的配置文件，避免混用登录状态。
+- 仅向 1Password 服务账号授予任务所需的保险库访问权限。
+- 避免将密码、验证码、API Key 或带有认证信息的连接地址写入公开代码、任务指令或共享日志。
+- 根据团队成员的职责分配项目资源访问权限。

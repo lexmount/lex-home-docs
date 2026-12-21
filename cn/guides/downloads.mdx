@@ -1,44 +1,141 @@
 ---
-title: "获取下载文件"
-description: "在远程浏览器中下载文件，并在应用中取回。"
-sidebarTitle: "获取下载文件"
+title: "文件下载"
 ---
 
-## 一、触发下载 {#1-trigger-a-download}
+在 Chromium 会话中下载文件后，使用会话 ID 查询下载列表。你可以按文件 ID 取回单个文件，也可以打包下载多个文件。
 
-使用支持存储下载文件的项目。创建兼容的浏览器会话并启用存储下载文件。按 SDK 入门指南配置下载目录，再连接浏览器、打开测试页面并触发下载。文件会保存在云端会话中。
+## 准备下载环境 {#section-938}
 
-## 二、取回文件或压缩包 {#2-retrieve-a-file-or-archive}
+1. 选择支持存储下载文件的项目，按 <a href="/guides/playwright"><u>Playwright 快速入门</u></a> 配置项目凭据并安装依赖。
+2. 创建 Chromium 会话。Lexmount SDK 0.12.0 默认开启下载存储，下面的示例会显式开启这项设置。
+3. 连接浏览器后，将远端下载目录设为 <code>/config/Downloads</code>，让文件写入会话的存储目录。
 
-用会话 ID 列出已完成的下载。按下载 ID 获取单个文件，或取回整次会话的下载压缩包。将返回的字节写入本地应用或批准的存储，确认文件能打开后再清除下载内容或关闭会话。
+## 下载并取回单个文件 {#section-940}
 
-配置[项目凭据](/guides/credentials-and-profiles#credentials)，运行 `npm install lexmount@0.12.0`。
+运行以下代码，在临时测试页触发下载，等待文件出现在下载列表中，再按文件 ID 取回文件。运行前请确认当前目录下没有同名的 <code>download.csv</code>。
 
-```js
-import { writeFile } from 'node:fs/promises';
-import { Lexmount } from 'lexmount';
+将代码保存为 <code>download.py</code> 或 <code>download.mjs</code>，运行 <code>python download.py</code> 或 <code>node download.mjs</code>。
 
-const [sessionId, downloadId, destination] = process.argv.slice(2);
-if (!sessionId) throw new Error('Pass your active session ID first.');
-const client = new Lexmount({ baseURL: 'https://api.lexmount.cn' });
+<strong>Python</strong>
+
+```python Python
+import time
+from lexmount import Lexmount
+from playwright.sync_api import sync_playwright
+
+with Lexmount() as client, sync_playwright() as pw:
+    with client.sessions.create(
+        browser_mode="normal", downloads={"enabled": True}
+    ) as session:
+        browser = pw.chromium.connect_over_cdp(session.connect_url)
+        try:
+            page = browser.contexts[0].new_page()
+            cdp = browser.new_browser_cdp_session()
+            cdp.send("Browser.setDownloadBehavior", {
+                "behavior": "allow",
+                "downloadPath": "/config/Downloads",
+                "eventsEnabled": True,
+            })
+            page.set_content(
+                '<a download="download.csv" '
+                'href="data:text/csv,id,value%0A1,ok">下载文件</a>'
+            )
+            page.get_by_text("下载文件").click()
+
+            downloads = client.sessions.downloads
+            for _ in range(30):
+                items = downloads.list(session.id).downloads
+                report = next((f for f in items if f.filename == "download.csv"
+                               and f.status.lower() in ("available", "completed")), None)
+                if report:
+                    data = downloads.get(session.id, report.id)
+                    with open("download.csv", "xb") as output:
+                        output.write(data)
+                    break
+                time.sleep(1)
+            else:
+                raise TimeoutError("下载列表中未找到已就绪的 download.csv")
+        finally:
+            browser.close()
+```
+
+<strong>Node.js</strong>
+
+```javascript Node.js
+import { writeFile } from "node:fs/promises";
+import { setTimeout as wait } from "node:timers/promises";
+import { Lexmount } from "lexmount";
+import { chromium } from "playwright";
+
+const client = new Lexmount();
+let session, browser;
 try {
+  session = await client.sessions.create({
+    browserMode: "normal", downloads: { enabled: true },
+  });
+  browser = await chromium.connectOverCDP(session.connectUrl);
+  const page = await browser.contexts()[0].newPage();
+  const cdp = await browser.newBrowserCDPSession();
+  await cdp.send("Browser.setDownloadBehavior", {
+    behavior: "allow",
+    downloadPath: "/config/Downloads",
+    eventsEnabled: true,
+  });
+  await page.setContent(
+    '<a download="download.csv" ' +
+    'href="data:text/csv,id,value%0A1,ok">下载文件</a>'
+  );
+  await page.getByText("下载文件").click();
+
   const downloads = client.sessions.downloads;
-  if (!downloadId) {
-    console.log(await downloads.list(sessionId));
-  } else {
-    if (!destination) throw new Error('Pass a new destination filename.');
-    const bytes = downloadId === '--archive'
-      ? await downloads.archive(sessionId)
-      : await downloads.get(sessionId, downloadId);
-    await writeFile(destination, bytes, { flag: 'wx' });
+  let report;
+  for (let i = 0; i < 30; i++) {
+    const { downloads: items } = await downloads.list(session.id);
+    report = items.find(f => f.filename === "download.csv" &&
+      ["available", "completed"].includes(f.status.toLowerCase()));
+    if (report) break;
+    await wait(1000);
   }
+  if (!report) throw new Error("下载列表中未找到已就绪的 download.csv");
+  const data = await downloads.get(session.id, report.id);
+  await writeFile("download.csv", data, { flag: "wx" });
 } finally {
-  client.close();
+  try { await browser?.close(); }
+  finally {
+    try { await session?.close(); }
+    finally { client.close(); }
+  }
 }
 ```
 
-把示例保存为 retrieve.mjs。执行 node retrieve.mjs SESSION_ID 列出下载。带 SESSION_ID DOWNLOAD_ID output.bin 再执行一次可保存单个文件，使用 SESSION_ID --archive downloads.zip 可保存全部文件。将示例目标文件名换成你需要的名称。
+打开当前目录中的 <code>download.csv</code>。核对文件内容与测试页生成的数据是否一致。
 
-## 三、清理 {#3-clean-up}
+接入自己的业务时，把示例中的测试页和点击操作换成实际网页及其导出按钮，并将文件名改为网站生成的名称。如果同一会话中可能出现同名文件，在点击前记下已有的文件 ID，只取回本次新增的文件。
 
-验证本地副本后，按需清除云端下载，再关闭浏览器连接与云端会话。复用上下文不会将下载的文件带入新会话。
+## 一次取回多个文件 {#section-949}
+
+需要保存整次会话的下载内容时，先检查下载列表，确认所有预期文件都已就绪，再在关闭会话前调用 <code>archive</code>。以下代码沿用上例的 <code>client</code> 和 <code>session</code>，保存到新文件 <code>downloads.zip</code>。
+
+把下面的代码放在上例的 <code>try</code> 中，紧接下载轮询之后、<code>finally</code> 之前。Python 示例与 <code>for</code> 这一行对齐。
+
+<strong>Python</strong>
+
+```python Python
+with open("downloads.zip", "xb") as output:
+    output.write(client.sessions.downloads.archive(session.id))
+```
+
+<strong>Node.js</strong>
+
+```javascript Node.js
+const zip = await client.sessions.downloads.archive(session.id);
+await writeFile("downloads.zip", zip, { flag: "wx" });
+```
+
+解压后核对文件数量和内容。若要清理云端副本，请注意 <code>client.sessions.downloads.delete(session.id)</code> 会清除该会话的全部下载文件。复用配置文件不会把这些下载带入下一次会话。
+
+## 下载列表里找不到文件 {#section-957}
+
+- <strong>列表为空</strong>　核对项目、会话 ID 和远端下载目录，确认下载存储已开启。
+- <strong>文件仍在生成</strong>　等待网站完成导出，再查询下载列表。根据文件大小和生成耗时调整等待时间。
+- <strong>网页只打开了预览</strong>　检查预览页上是否还有「下载」按钮。打开预览并不代表已经生成下载文件。

@@ -1,0 +1,47 @@
+---
+title: "操作多个标签页"
+---
+
+点击「查看详情」后，原页面可能保持不变，详情在新标签页中打开。先确认新页面的网址或标题，再读取内容。
+
+## 处理点击后打开的新页面 {#section-881}
+
+按<a href="/guides/connect"><u>连接并使用浏览器会话</u></a>取得 <code>page</code>。下面两个示例分别替换原示例中访问网页的部分，在空白测试页创建一个会打开新标签的链接。
+
+<strong>Python · Playwright</strong>
+
+```python Python
+page.set_content('<a target="_blank" href="https://example.com/">查看详情</a>')
+with page.expect_popup(timeout=10000) as popup:
+    page.get_by_text("查看详情").click()
+detail = popup.value
+try:
+    detail.wait_for_url("https://example.com/", timeout=10000)
+    print(detail.locator("h1").inner_text())
+finally:
+    detail.close()
+    page.bring_to_front()
+```
+
+<strong>Node.js · Puppeteer</strong>
+
+```javascript Node.js
+await page.setContent('<a target="_blank" href="https://example.com/">查看详情</a>');
+const [detail] = await Promise.all([
+  new Promise(resolve => page.once("popup", resolve)),
+  page.click("a")
+]);
+try {
+  await detail.waitForSelector("h1", { timeout: 10000 });
+  console.log(detail.url(), await detail.title());
+} finally {
+  await detail.close();
+  await page.bringToFront();
+}
+```
+
+确认输出包含 <code>Example Domain</code>，关闭详情页后，原来的「查看详情」链接仍在。先监听打开新页的事件再点击，以免错过新页面。
+
+## 查找已经打开的页面 {#section-888}
+
+Playwright 可以遍历 <code>page.context.pages</code>，Puppeteer 可以调用 <code>await browser.pages()</code>。按网址和标题识别页面。如果链接在原标签页内跳转，直接等待原页面出现目标内容即可。

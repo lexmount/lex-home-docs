@@ -1,0 +1,69 @@
+---
+title: "创建和查询运行"
+---
+
+<code>POST /v2/browser-agent/runs</code>　提交一次任务。可以临时指定任务，也可以使用已经保存的智能体。
+
+## 创建参数 {#section-1813}
+
+| <strong>字段</strong> | <strong>用法</strong> |
+| --- | --- |
+| <code>agent_id</code> | 已保存的智能体 ID。省略时必须提供 <code>query</code>。 |
+| <code>query</code> | 本次任务要求，长度为 1 至 8,000 个字符。 |
+| <code>start_url</code> | 本次任务的起始网址。提供时优先于智能体的默认网址。 |
+| <code>context_id</code> | 复用已保存的浏览器状态。使用前检查对应<a href="/guides/contexts"><u>配置文件</u></a>是否已解除占用。 |
+| <code>human_intervention_enabled</code> | 是否允许智能体请求人工协助。按项目支持情况开启。 |
+| <code>metadata</code> | 业务关联信息。请勿传入密钥或个人信息。 |
+
+## 提交一次性任务 {#section-1815}
+
+为每次新运行生成一个独立的幂等键。创建结果未知时，用同一个键和相同正文重试。已经拿到运行 ID 时，直接查询原运行。
+
+```bash Bash
+export RUN_IDEMPOTENCY_KEY="$(uuidgen)"
+```
+
+```bash cURL
+curl -sS -X POST "https://api.lexmount.cn/v2/browser-agent/runs" \
+  -H "API-Key: $LEXMOUNT_API_KEY" \
+  -H "Project-Id: $LEXMOUNT_PROJECT_ID" \
+  -H "Idempotency-Key: ${RUN_IDEMPOTENCY_KEY:?Set RUN_IDEMPOTENCY_KEY}" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "query": "只读取当前网页的标题。",
+    "start_url": "https://example.com/"
+  }'
+```
+
+创建成功返回 HTTP <code>201</code>。保存 <code>data.id</code>。下面的回执示例只表示任务已创建。
+
+```json JSON
+{
+  "request_id": "<request-id>",
+  "data": {
+    "id": "<run-id>",
+    "status": "queued",
+    "created_at": "2026-12-01T08:30:00Z"
+  }
+}
+```
+
+## 查询运行结果 {#section-1821}
+
+<code>GET /v2/browser-agent/runs/&#123;id&#125;</code>　把 <code>&lt;run-id&gt;</code> 替换为创建响应中的 <code>data.id</code>。
+
+```bash cURL
+curl -sS -X GET "https://api.lexmount.cn/v2/browser-agent/runs/<run-id>" \
+  -H "API-Key: $LEXMOUNT_API_KEY" \
+  -H "Project-Id: $LEXMOUNT_PROJECT_ID"
+```
+
+| <strong><code>data.status</code></strong> | <strong>应用如何处理</strong> |
+| --- | --- |
+| <code>queued</code>、<code>running</code> | 等待后继续查询同一运行。 |
+| <code>pausing</code>、<code>cancelling</code> | 控制请求正在生效，继续检查状态。 |
+| <code>paused</code>、<code>waiting_for_human</code> | 先区分暂停和人工协助，再使用相应编号处理。 |
+| <code>succeeded</code> | 读取 <code>data.output</code>，核对输出内容或结构。 |
+| <code>failed</code>、<code>timed_out</code>、<code>cancelled</code> | 停止轮询，检查 <code>data.error</code>、<code>data.stop_reason</code> 和最后一次动作。 |
+
+v2 需要应用保存运行 ID 并按 ID 查询。每次 HTTP 请求都有自己的请求编号。排查时保留运行 ID 和响应中可用的 <code>request_id</code>。

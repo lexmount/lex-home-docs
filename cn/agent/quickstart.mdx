@@ -1,80 +1,78 @@
 ---
-title: "浏览器智能体"
-description: "创建 Browser Agent，运行网页读取任务，并在 Dashboard 中核对结果。"
-sidebarTitle: "Browser Agent"
+title: "Browser Agent"
 ---
 
-## 一、快速入门：运行第一个智能体 {#1-quickstart-run-your-first-agent}
+用自然语言让 Browser Agent 阅读网页，返回标题和一句中文摘要。你需要一个已开通 Browser Agent 的项目。
 
-创建 「网页阅读示例」，让它读取 `example.com` 的页面标题，并返回一句话摘要。你可以查看其执行操作和结构化结果。你需要一个有 Browser Agent 权限的 Lexmount 项目，无需在目标网站创建账号。
+## 创建 Agent {#section-243}
 
-### （1）打开 Browser Agent {#1-open-browser-agent}
+登录控制台，选择项目，打开 <a href="https://browser.lexmount.cn/agents"><u>Browser Agent</u></a>，点击「创建 Agent」。
 
-登录 Lexmount Dashboard，选择项目，打开 [Browser Agent](https://browser.lexmount.cn/agents)。
+![在 Browser Agent 页面右上角点击「创建 Agent」。](/images/guide/17-10.png)
 
-![（1）打开 Browser Agent](/images/docs/agent-1-zh.png)
+<p className="text-center text-sm text-gray-500">在 Browser Agent 页面右上角点击「创建 Agent」。</p>
 
-### （2）创建 网页阅读示例 {#2-create-page-reader}
-
-用下方设置创建智能体。保存后可以复用配置。每次执行都对应一次独立运行。
-
-| 设置 | 值 |
+| <strong>设置</strong> | <strong>填写内容</strong> |
 | --- | --- |
 | 名称 | 网页阅读示例 |
-| 起始网址 | `https://example.com/` |
-| 指令 | 读取起始 URL 指向的公开网页。将页面标题作为 title 返回，并用一句话概括页面内容，作为 summary 返回。只使用该网页上可见的信息，不要登录、打开无关链接或提交表单。 |
-| 输出 Schema | `{"type":"object","properties":{"title":{"type":"string","description":"Title of the page."},"summary":{"type":"string","description":"A one-sentence factual summary."}},"required":["title","summary"],"additionalProperties":false}` |
+| 起始网址 | <code>https://example.com/</code> |
+| 浏览器 Profile | 选择「不使用 Profile · 临时浏览器」。 |
 
-指令规定每次运行应遵循的规则。打开「结构化输出」并填写输出 Schema，即可返回包含 title 和 summary 的 JSON 对象。
+在「指令」中填写每次运行都要遵循的规则。
 
-```json
+```plaintext 任务指令
+只读取起始网址对应的公开页面，保留原始标题，并用一句话概括正文。
+仅使用页面上能核实的内容，不打开其他链接，不登录，不提交表单。
+如果页面要求登录或没有可读正文，在摘要中说明原因，不推测原文内容。
+```
+
+## 设置返回结果 {#section-250}
+
+打开「结构化输出」，将以下 JSON 粘贴到「输出 Schema」，然后点击「创建 Agent」。这里用 title 保存标题，用 summary 保存摘要。
+
+```json JSON
 {
   "type": "object",
   "properties": {
     "title": {
       "type": "string",
-      "description": "Title of the page."
+      "description": "网页的原始标题，保留原文"
     },
     "summary": {
       "type": "string",
-      "description": "A one-sentence factual summary."
+      "description": "只根据起始页可见内容写出的一句话摘要"
     }
   },
-  "required": [
-    "title",
-    "summary"
-  ],
+  "required": ["title", "summary"],
   "additionalProperties": false
 }
 ```
 
-![（2）创建 网页阅读示例](/images/docs/agent-2-zh.png)
+![核对起始网址、指令和输出 Schema，点击右下角的「创建 Agent」。](/images/guide/18-11.png)
 
-### （3）发起第一次运行 {#3-start-your-first-run}
+<p className="text-center text-sm text-gray-500">核对起始网址、指令和输出 Schema，点击右下角的「创建 Agent」。</p>
 
-打开保存的 「网页阅读示例」，发起一次运行。保留智能体的默认起始 URL，再输入并提交下面的任务。
+## 运行任务 {#section-255}
 
-```text
-读取起始页面。
-```
+打开刚创建的「网页阅读示例」，保留默认起始网址，输入并提交本次任务。之后可以复用同一个 Agent，每次提交都会产生一条独立的运行记录。
 
-### （4）查看操作与输出 {#4-inspect-actions-and-output}
+<strong>读取起始页面，保留原始标题，用中文写一句话摘要。</strong>
 
-打开「运行详情」，查看运行状态和操作记录。状态变为「已完成」后，在「输出类型」中查看结构化结果。SDK 对应的成功状态是 succeeded。若暂无录像，仍可查看操作记录和输出。
+## 查看结果 {#section-258}
 
-![（4）查看操作与输出](/images/docs/agent-3-zh.png)
+打开<a href="/agent/runs"><u>运行历史</u></a>，进入本次运行详情，查看 Agent 访问的页面和执行的操作。运行完成后，检查输出中的 <code>title</code> 和 <code>summary</code>。
 
-下面是一次示例运行的结果。页面标题应为 Example Domain，摘要的具体措辞可能因运行而异。
+![在运行详情中查看左侧的操作记录和右下方的结构化输出。](/images/guide/19-12.png)
 
-```json
+<p className="text-center text-sm text-gray-500">在运行详情中查看左侧的操作记录和右下方的结构化输出。</p>
+
+返回结果示例如下。摘要的具体措辞可能不同。
+
+```json JSON
 {
   "title": "Example Domain",
-  "summary": "该页面说明 example.com 这个域名仅用于文档示例、无需获得许可，并强调它并非一项服务、不建议用于测试和监控目的。"
+  "summary": "这个域名可用于文档示例，无需事先获得许可。"
 }
 ```
 
-## 二、完成教程后 {#2-after-the-tutorial}
-
-可以保留 「网页阅读示例」，换一个起始 URL 再试。如果不再需要它，可以删除这个示例智能体。如果测试运行尚未结束，请取消并确认它已停止。
-
-接下来，参阅[使用 API & SDK 集成](/agent/integration)，在应用中运行同样的任务。
+如果标题不符，先核对本次运行的起始网址。如果缺少字段，请检查是否已启用结构化输出，并确认两个字段都在 <code>required</code> 中。需要人工确认时，请参阅<a href="/agent/assistance"><u>人工协助与接管</u></a>。

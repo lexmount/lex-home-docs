@@ -1,0 +1,16 @@
+---
+title: "从 v1 迁移至 v2"
+---
+
+## 调整运行接口 {#section-1845}
+
+| <strong>原接入方式</strong> | <strong>迁移操作</strong> |
+| --- | --- |
+| <code>/v1/browser-agent/agents</code> | 智能体资源仍用 v1 管理，保留已有智能体 ID。 |
+| <code>/v1/browser-agent/runs</code> | 新运行改为 <code>/v2/browser-agent/runs</code>。先在测试任务中验证。 |
+| <code>variables</code> | 移除该参数。将本次任务所需的非敏感信息整理到 <code>query</code> 中。 |
+| 等待或列出运行 | v2 不提供 <code>wait</code> 和 <code>list</code>。在应用中保存运行 ID，通过 <code>GET /v2/browser-agent/runs/&#123;id&#125;</code> 查询。 |
+
+## 验证迁移 {#section-1847}
+
+先提交一次只读任务，把返回的运行 ID 存入业务记录。查询同一个编号，检查 <code>status</code> 和 <code>output</code>。遇到暂停或人工协助时，分别处理 <code>pause.id</code> 与 <code>intervention.id</code>，参阅<a href="/api/agent/assist"><u>运行控制</u></a>。切换生产任务前，确认旧任务没有在重复执行。

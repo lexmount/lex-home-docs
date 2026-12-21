@@ -1,0 +1,26 @@
+---
+title: "结果不足或请求失败"
+---
+
+设置最多返回 5 条，实际只收到 2 条时，先查看 <code>status</code>。数量上限决定最多能拿到多少条，任务是否完成要看状态。
+
+## 判断是否需要继续搜索 {#section-1271}
+
+| <strong>状态</strong> | <strong>如何处理</strong> |
+| --- | --- |
+| <code>complete</code> | 搜索已完成。少于上限时仍可使用现有结果。 |
+| <code>partial</code> | 已返回的结果可用。即使当前为 0 条，也可能还有匹配页面。可以放宽筛选或适当延长搜索时间。 |
+| <code>empty</code> | 本次搜索已完成，没有匹配项。检查拼写，尝试去掉一个限制条件再搜索。 |
+| <code>unavailable</code> | 查看 <code>error.code</code> 和 <code>error.retryable</code>。仅在错误允许重试时，间隔一段时间再发起请求。 |
+
+## 调整等待时间 {#section-1273}
+
+默认搜索时间预算为 10 秒。若多次返回 <code>partial</code>，可以将 <code>timeout_ms</code> 调为 <code>20000</code>，并让客户端的超时时间略长于 20 秒，为网络传输留出时间。
+
+## 区分额度不足和请求错误 {#section-1275}
+
+- <strong>HTTP 400</strong>　检查查询词是否为空、域名写法是否正确，以及是否遗漏项目 ID。
+- <strong>HTTP 401 或 403</strong>　核对密钥、项目 ID 和项目状态，再查看错误信息中的访问限制。
+- <strong>HTTP 429</strong>　如果错误码为 <code>websearch_quota_exhausted</code>，请等待下一个额度周期。在同一账号下更换项目或密钥不会补充额度。
+
+反馈问题时，保留 <code>request_id</code> 或响应头中的 <code>X-Request-ID</code>。请勿附上密钥。

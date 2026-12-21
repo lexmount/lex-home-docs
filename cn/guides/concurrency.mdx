@@ -1,0 +1,46 @@
+---
+title: "批量运行与并发控制"
+---
+
+批量运行前，请确认套餐的并发上限和剩余时长。并发上限决定同一时间可以运行多少个会话，月度时长限制会话的累计使用时间。
+
+## 估算可以同时运行的任务数 {#section-859}
+
+每个任务独占一个会话时，可同时启动的任务数等于并发上限减去当前占用的会话数。可用名额会随会话的创建和结束变化，提交新任务前请重新核对。
+
+## 在程序中限制并发 {#section-861}
+
+以下示例在调用方安排任务。先完成 <a href="/python-sdk"><u>Python SDK</u></a> 配置，并安装 Playwright。代码最多同时创建两个 Chromium 会话，每个任务访问一个网页并返回标题。
+
+```python Python
+from concurrent.futures import ThreadPoolExecutor
+from lexmount import Lexmount
+from playwright.sync_api import sync_playwright
+
+def inspect(url):
+    try:
+        with Lexmount() as client:
+            with client.sessions.create(browser_mode="normal") as session:
+                with sync_playwright() as pw:
+                    browser = pw.chromium.connect_over_cdp(session.connect_url)
+                    page = browser.contexts[0].new_page()
+                    page.goto(url, timeout=15000)
+                    return url, page.title()
+    except Exception as exc:
+        return url, type(exc).__name__
+
+urls = ["https://example.com/", "https://example.org/", "https://example.net/"]
+with ThreadPoolExecutor(max_workers=2) as pool:
+    for result in pool.map(inspect, urls):
+        print(result)
+```
+
+输出应包含每个网址和对应标题或异常类型。多个进程同时运行时，各自的线程池只限制本进程，需要在应用中统一分配名额。
+
+## 达到上限时怎么办 {#section-865}
+
+先到<a href="/guides/session-lifecycle"><u>会话管理</u></a>检查未结束的任务，确认不用后再关闭。等名额释放再提交下一项。若使用同一份读写配置文件，还要等前一个会话释放占用。已提交的任务应先核对执行记录，再决定是否重试。
+
+## 定期检查运行状态 {#section-867}
+
+Runtime 的 <code>session.keepalive()</code> 可以定期查询状态并保留快照。

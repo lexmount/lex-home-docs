@@ -1,0 +1,43 @@
+---
+title: "人工协助与接管"
+---
+
+智能体遇到需要你做决定的步骤时，可以请求人工协助。你也可以通过 API 或 SDK 主动暂停正在执行的任务，完成操作后再交还控制权。
+
+## 在控制台处理协助请求 {#section-1334}
+
+使用已开放人工协助的项目。在任务指令中要求智能体先询问摘要语言，收到答复后再继续。
+
+在运行设置中开启「人工协助」，保留示例网址，提交下面的任务。
+
+```plaintext 运行任务
+阅读前，请发起人工协助，询问我希望用中文还是英文写摘要。
+等我回复后，保留网页原始标题，用我选择的语言写一句话摘要。
+```
+
+当状态变为 <code>waiting_for_human</code> 时，按以下步骤处理。
+
+1. 打开<a href="https://browser.lexmount.cn/runs"><u>运行历史</u></a>，进入这次运行，点击「打开人工协助」。
+2. 阅读协助请求。如果要求文字答复，输入「中文」并确认完成。需要操作网页时，先在工作台确认接管，再按提示操作。
+3. 回到原运行，查看进度是否继续更新。完成后检查标题是否保留原文、摘要是否使用中文。
+
+![运行详情中的人工协助入口。提示内容随任务而变化。](/images/guide/50-agent-assist.png)
+
+<p className="text-center text-sm text-gray-500">运行详情中的人工协助入口。提示内容随任务而变化。</p>
+
+如果网站需要登录，只在目标网站输入密码或验证码，不要写入任务指令或协助答复。
+
+如果项目支持持久化 Profile，可先在 Chromium 会话中登录并保存<a href="/guides/contexts"><u>浏览器配置文件</u></a>。关闭会话并等待配置文件解除占用后，在创建智能体时选择它。本次协助中完成的登录能否在下次运行中沿用，请用新任务核对。
+
+## 在应用中交还控制权 {#section-1344}
+
+使用 v2 运行接口。通过 SDK 操作时，以下说明对应 Lexmount Python 和 Node.js SDK 0.12.0。
+
+| <strong>任务如何停下</strong> | <strong>如何继续</strong> |
+| --- | --- |
+| 智能体主动请求协助 | 创建运行时设置 <code>human_intervention_enabled</code> 为 <code>true</code>。进入 <code>waiting_for_human</code> 后，读取 <code>intervention.instructions</code>，使用本次 <code>intervention.id</code> 提交结果。 |
+| 你主动暂停任务 | 对运行中的任务发起暂停，等状态变成 <code>paused</code> 后再操作。有 <code>preview_url</code> 时，可打开当前预览完成操作。恢复时使用本轮 <code>pause.id</code>。 |
+
+处理协助请求时，已解决则提交 <code>resolved</code>。如果 <code>response_required</code> 为 <code>true</code>，同时附上简短答复。无法解决时提交 <code>unresolved</code>，任务会结束，请查看最终错误。
+
+暂停编号和协助编号不能互换。收到 HTTP <code>202</code> 表示请求已被受理，请重新查询原运行确认状态。如果返回 <code>409</code>，先读取最新状态和编号，再决定下一步。

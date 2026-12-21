@@ -1,0 +1,58 @@
+---
+title: "浏览器运行区域"
+---
+
+运行区域决定 SDK 优先连接哪个区域的浏览器服务。需要指定网站访问流量的出口时，请配置<a href="/guides/proxy"><u>浏览器代理</u></a>。
+
+## 查询可选区域 {#section-731}
+
+打开<a href="https://api.lexmount.cn/v1/regions/catalog"><u>区域目录</u></a>，在 <code>regions</code> 列表中找到目标区域，复制 <code>region_id</code>。具体可用范围取决于项目。
+
+![区域目录查询结果。红框标出了创建会话时使用的区域 ID，实际可选区域以查询结果和项目权限为准。](/images/guide/37-catalog.png)
+
+<p className="text-center text-sm text-gray-500">区域目录查询结果。红框标出了创建会话时使用的区域 ID，实际可选区域以查询结果和项目权限为准。</p>
+
+也可以通过 SDK 查询同一份目录。Python 使用 <code>client.catalog_info()</code>，Node.js 使用 <code>await client.catalogInfo()</code>。
+
+## 指定运行区域 {#section-736}
+
+先<a href="/api/sdks#section-1882"><u>配置项目凭据</u></a>，确认服务地址为 <code>https://api.lexmount.cn</code>。将下方的 <code>&lt;REGION_ID&gt;</code> 替换为复制的区域 ID。初始化客户端时传入 <code>region</code>，后续使用同一个客户端创建会话。
+
+<strong>Python</strong>
+
+```python Python
+from lexmount import Lexmount
+
+region_id = "<REGION_ID>"
+with Lexmount(region=region_id) as client:
+    info = client.region_info()
+    if not info["using_region"] or info["selected_region"] != region_id:
+        raise RuntimeError("未选中指定区域，请检查区域 ID 和网络连接")
+    print(info["selected_region"])
+```
+
+<strong>Node.js</strong>
+
+```javascript Node.js
+import { Lexmount } from "lexmount";
+
+const regionId = "<REGION_ID>";
+const client = new Lexmount({ region: regionId });
+try {
+  const info = await client.regionInfo();
+  if (!info.usingRegion || info.selectedRegion !== regionId) {
+    throw new Error("未选中指定区域，请检查区域 ID 和网络连接");
+  }
+  console.log(info.selectedRegion);
+} finally {
+  client.close();
+}
+```
+
+## 核对区域选择结果 {#section-742}
+
+以上代码只检查 SDK 选中的服务区域，不创建浏览器会话。输出与传入的区域 ID 一致时，说明客户端已选中该区域。
+
+如果区域目录不可用、区域 ID 不匹配或区域连接检查失败，SDK 可能回退到默认服务地址。任务要求固定区域时，请先停止创建会话，核对区域 ID 和网络连通性，再重新初始化客户端。
+
+使用<a href="/guides/proxy"><u>本地代理</u></a>时，隧道和浏览器会话需使用同一项目、同一 API Key 和同一区域。

@@ -1,0 +1,97 @@
+---
+title: "自动验证码处理"
+---
+
+## 什么是自动验证码处理 {#section-696}
+
+在 Chromium 会话中访问网页时，Lexmount 可以自动检测并处理支持的验证码。此功能默认关闭，只对创建时开启它的会话生效。开启前，请先检查项目的套餐权益和剩余额度。
+
+## 开启自动验证码处理 {#section-701}
+
+### 通过控制台开启 {#section-702}
+
+1. 在控制台选择项目，打开<a href="https://browser.lexmount.cn/settings/sessions"><u>会话管理</u></a>，点击「+ 创建」。
+2. 选择 <strong>Chromium</strong>，勾选「自动处理验证码」，点击「创建」。
+3. 打开该会话的<a href="/guides/live"><u>实时查看</u></a>，确认网站是否进入预期页面。
+
+![创建会话时，「自动处理验证码」位于「存储下载文件」下方，默认未勾选。](/images/guide/36-captcha.png)
+
+<p className="text-center text-sm text-gray-500">创建会话时，「自动处理验证码」位于「存储下载文件」下方，默认未勾选。</p>
+
+### 通过 SDK 开启 {#section-706}
+
+请先<a href="/api/sdks#section-1882"><u>配置项目凭据</u></a>。使用 Lexmount SDK 0.6.1 或更高版本，在<a href="/sdk/sessions#section-1917"><u>创建会话</u></a>时，Python 传入 <code>enable_captcha=True</code>，Node.js 传入 <code>enableCaptcha: true</code>。
+
+<strong>Python</strong>
+
+```python Python
+from lexmount import Lexmount
+
+with Lexmount() as client:
+    with client.sessions.create(
+        browser_mode="normal",
+        enable_captcha=True,
+    ) as session:
+        print("Session ID:", session.id)
+```
+
+<strong>Node.js</strong>
+
+```javascript JavaScript
+import { Lexmount } from "lexmount";
+
+const client = new Lexmount();
+let session;
+try {
+  session = await client.sessions.create({
+    browserMode: "normal",
+    enableCaptcha: true,
+  });
+  console.log("Session ID:", session.id);
+} finally {
+  try {
+    await session?.close();
+  } finally {
+    client.close();
+  }
+}
+```
+
+示例会输出会话 ID，随后关闭会话。要在该会话中访问网页，请将<a href="/guides/connect"><u>连接并使用浏览器会话</u></a>中的网页操作放在会话关闭之前。
+
+## 验证码处理机制 {#section-713}
+
+开启此功能后，服务端会检测网页上的验证码。遇到支持的类型时，服务端会尝试处理，并将成功取得的结果填回网页。
+
+通过<a href="/guides/live"><u>实时查看</u></a>检查验证结果。如果网页已进入预期状态，可以继续执行任务。如果仍停留在验证页，请先查看网站提示，避免重复提交。
+
+脚本需要根据验证结果决定是否继续时，应检查目标页面是否已进入下一步。
+
+## 使用额度与计费规则 {#section-717}
+
+处理前，Lexmount 会检查项目的<a href="/plans#section-1663"><u>套餐权益</u></a>和剩余额度。Free 不含验证码处理次数。每月可用次数为 <strong>Pro 100 次、Pro+ 500 次、Enterprise 1,500 次</strong>。
+
+<strong>回填</strong>是指将验证码的处理结果填入网页。每个任务成功回填一次，扣减 1 次额度。网站是否接受该结果，以网页的提示为准。
+
+| <strong>任务进度</strong> | <strong>额度变化</strong> |
+| --- | --- |
+| 只检测到验证码 | 不扣次。 |
+| 正在处理 | 暂时预占 1 次。任务超时或结果尚未确定时，预占可能仍会保留。 |
+| 处理失败或最终没有回填 | 不扣次。 |
+| 成功回填 | 扣减 1 次。即使网站随后要求再次验证，本次回填仍计入用量。 |
+
+同一会话内的多次验证分别计量，最终扣减次数取决于成功回填的次数。
+
+## 常见问题 {#section-722}
+
+<strong>为什么已经回填，网页还要求验证？</strong>
+
+网站可能不接受本次结果，或发起新的验证。请在实时画面中检查网站提示，确认页面已进入下一步后再继续操作。
+
+<strong>额度用完后怎么办？</strong>
+
+可以升级套餐，或等待<a href="/usage#section-1638"><u>下一个用量周期</u></a>。此项额度暂不支持单独加购，用完后不会自动收取超额费用。
+
+<strong>在哪里查看用量？</strong>
+
+组织所有者可在「组织」↓「方案与用量」核对用量周期。

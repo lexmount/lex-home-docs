@@ -1,0 +1,50 @@
+---
+title: "提取文章列表"
+---
+
+在试验场选择「文章列表」。要一次返回多条记录，将顶层 <code>type</code> 设为 <code>"array"</code>，再用 <code>items</code> 定义每条记录的字段。以下请求提取排名前五的文章标题和完整链接。
+
+```json JSON
+{
+  "extract": {
+    "url": "https://news.ycombinator.com/",
+    "format": "json",
+    "options": {
+      "schema": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "title",
+            "url"
+          ]
+        }
+      },
+      "instruction": "提取排名前五的文章标题和对应的完整链接。"
+    }
+  }
+}
+```
+
+在试验场中，只需把 <code>options.schema</code> 的值填入「JSON Schema」，网址和提取指令分别填入对应输入框。通过 API 调用时，使用上面的完整请求体。
+
+检查返回的数组中每条记录是否包含 <code>title</code> 和 <code>url</code>。以下为格式示例，仅展示一条记录。
+
+```json JSON
+{
+  "result": [
+    {
+      "title": "示例文章",
+      "url": "https://example.com/story"
+    }
+  ]
+}
+```

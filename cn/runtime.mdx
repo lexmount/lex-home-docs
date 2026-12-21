@@ -1,44 +1,36 @@
 ---
-title: 概览
-description: 运行 JavaScript 项目，用数据库、对象或 KV 存储保留数据，并使用远程客户端和云浏览器。
-sidebarTitle: "概览"
+title: "Runtime 概览"
 ---
 
-运行时提供按需启动的 JavaScript 执行环境。在 Dashboard 创建实例、提交项目、查看结果和日志，并按需停止或删除实例。代码能够使用 Web API、持久存储、远程客户端和云浏览器。
+使用 Runtime 在云端运行 JavaScript。你可以执行一次网页检查、保存本次结果供下次读取，也可以将代码作为 HTTP 服务运行。
 
-## 一、可用入口 {#available-interfaces}
+<CardGroup cols={2}>
+<Card title="运行第一个任务" icon="arrow-right" href="/runtime/quickstart">
+  用几行 JavaScript 访问公开网页，在输出日志中检查网页是否能正常打开。
+</Card>
+<Card title="管理实例与执行记录" icon="arrow-right" href="/runtime/instances">
+  区分实例状态和执行结果，定位失败原因，加载历史代码重新运行。
+</Card>
+<Card title="操作云浏览器" icon="arrow-right" href="/runtime/browser">
+  等待网页标题出现，截取页面，并在任务结束前关闭浏览器会话。
+</Card>
+<Card title="在多次运行之间保存数据" icon="arrow-right" href="/runtime/storage">
+  关联存储资源，让脚本下次运行时能读到上一次的检查结果。
+</Card>
+<Card title="用 CLI 部署项目" icon="arrow-right" href="/runtime/cli">
+  从本地目录上传代码、跟踪云端日志，按需连接自己的设备。
+</Card>
+<Card title="发布 HTTP 服务" icon="arrow-right" href="/runtime/http">
+  让外部应用通过网址检查服务状态，完成测试后停止服务。
+</Card>
+</CardGroup>
 
-| 目标 | 接口 | 示例与参考 |
-| --- | --- | --- |
-| 创建、命名、运行、停止和删除实例 | 网页实例管理与代码编辑器 | [快速开始](/runtime/quickstart) |
-| 部署本地项目、跟随日志、管理实例与存储及客户端 | `runtime-cli` | [CLI 使用文档](/runtime/cli) |
-| 查看执行结果、历史代码和输出日志 | 实例详情的概览与执行历史 | [查看结果与再次运行](/runtime/quickstart#results) |
-| 上传多个文件、导入二进制资源和恢复项目 | 代码工作区，项目上限 8 MiB | [多文件与图片](/runtime/examples#projects) |
-| 读取实例保存的配置 | `lexmount:env` | [环境变量](/runtime/capabilities/env) |
-| 跨执行共享持久记录、文件与带过期时间的键值 | `lexmount:storage` 的 `IndexedDB`、`ObjectStorage`、`KVStorage` | [持久存储](/runtime/capabilities/storage) |
-| 请求公开 HTTP 服务、处理字节和异步任务 | `fetch`、Streams、WebCrypto、定时器等 Web API | [运行环境](/runtime/capabilities#environment) |
-| 读写客户端文件、查询和执行进程 | `lexmount:remote` 的 `fs`、`process` | [远程客户端能力](/runtime/capabilities/remote) |
-| 从客户端访问本机或内网 HTTP、建立 TCP 连接、监听服务 | `host.fetch`、`host.tcp`、`host.http` | [完整示例](/runtime/examples) |
-| 创建云浏览器、导航、交互、截图和导出 PDF | `lexmount:browser` | [浏览器能力](/runtime/capabilities/browser) |
-| 将任务作为公开 HTTP 服务运行 | `export default { fetch() {} }` | [公开 HTTP 服务示例](/runtime/examples#public-http) |
-| 查看客户端状态、配置权限和调试操作 | 网页客户端管理 | [客户端权限](/runtime/capabilities/remote#permissions) |
-| 设置断点并查看正在运行的执行 | Inspect / 复制 CDP | [调试实例](/runtime/examples#inspect) |
+## 什么时候使用 Runtime？ {#section-1376}
 
-## 二、从哪里开始 {#where-to-start}
+- <strong>已有一段 JavaScript</strong>　让 Runtime 在云端执行代码。任务需要点击或输入时，可以在代码里调用云浏览器。
+- <strong>已在自己的程序中运行自动化脚本</strong>　直接连接<a href="/guides/getting-started"><u>云浏览器</u></a>，由自己的程序控制页面。
+- <strong>只想描述任务目标</strong>　可以交给 Browser Agent 执行。
 
-1. 按[快速开始](/runtime/quickstart)在 Dashboard 运行第一个任务。
-   使用终端部署本地项目，见 [CLI工具使用文档](/runtime/cli)。
-2. 在[接口参考](/runtime/capabilities)中确认方法、参数和权限要求。
-3. 从[完整示例](/runtime/examples)复制独立脚本，替换客户端 ID、路径或目标地址。
+## 从哪里开始？ {#section-1378}
 
-运行时目前按项目开放。登录后可从侧栏的「运行时资源」进入[实例管理](https://browser.lexmount.cn/runtime/instances)、[存储管理](https://browser.lexmount.cn/runtime/storage)和[客户端管理](https://browser.lexmount.cn/runtime/clients)；入口是否显示取决于当前站点和项目的开通状态。
-
-## 三、实例与执行 {#instances-and-executions}
-
-每个实例有固定的实例 ID，保存名字、最新代码和执行历史；每次提交代码产生独立的执行记录和 JavaScript 环境。创建实例后尚未运行，首次点击「运行」时才启动计算资源。
-
-任务结束且没有待执行任务时，实例自动停止，清理完成后显示「已结束」。可以在原实例上再次运行；运行中的 HTTP 服务和定时器会保持任务活动。设置最长运行时间或点击「停止」可以结束长时间运行的任务。
-
-实例、客户端和存活额度按用户隔离，同一用户的多个 API key / project 共享这些资源。云浏览器操作使用本次提交任务的 key / project 身份。实例和最新代码保留至手动删除，旧执行历史与日志默认保留 30 天。
-
-存储资源按项目隔离，需显式关联实例。数据在执行结束、实例停止或删除后仍保留，删除实例仅移除该实例的关联。在[存储管理](https://browser.lexmount.cn/runtime/storage)独立管理资源，接入步骤见[跨执行保留数据](/runtime/examples#storage)。
+登录 Dashboard，在侧栏展开「运行时资源」。首次使用时，先到<a href="https://browser.lexmount.cn/runtime/instances"><u>实例管理</u></a>运行一个小任务。若看不到入口，请确认当前站点和项目是否已开通 Runtime。

@@ -1,0 +1,108 @@
+---
+title: "数据采集与网页操作"
+---
+
+## 把公开网页整理成 JSON {#section-1700}
+
+安装并授权 <a href="/webfetch/cli"><u>Web Fetch CLI</u></a>。下面的示例将提取结果保存到新建的临时目录，再用 Python 核对标题、正文和来源。
+
+```bash Bash
+(
+  set -eu
+  out="$(mktemp -d)"
+  webfetch-cli extract --url https://example.com/ --format json-full > "$out/page.json"
+  python3 -m json.tool "$out/page.json"
+  echo "$out/page.json"
+)
+```
+
+检查输出中是否有 <code>Example Domain</code> 和对应正文。程序能解析 JSON 只说明格式正确，还需核对页面内容。调用 HTTP API 时，可从<a href="/api/webfetch/read"><u>提取结果</u></a>读取 <code>result.title</code>、<code>result.main_text</code> 和 <code>result.final_url</code>。
+
+## 登录后检查指定账号 {#section-1704}
+
+先为测试账号保存<a href="/guides/contexts"><u>配置文件</u></a>。配置好 Lexmount Python SDK 和 Playwright，在终端设置 <code>PROFILE_ID</code>、<code>ACCOUNT_URL</code> 和 <code>EXPECTED_ACCOUNT</code>，分别填写配置文件 ID、授权访问的账户页、页面上唯一可见的测试账号名。
+
+```python Python
+import os
+from lexmount import Lexmount
+from playwright.sync_api import sync_playwright
+
+with Lexmount() as client, sync_playwright() as pw:
+    with client.sessions.create(
+        browser_mode="normal",
+        context={"id": os.environ["PROFILE_ID"], "mode": "read_only"}
+    ) as session:
+        browser = pw.chromium.connect_over_cdp(session.connect_url)
+        try:
+            page = browser.contexts[0].new_page()
+            page.goto(os.environ["ACCOUNT_URL"])
+            account = os.environ["EXPECTED_ACCOUNT"]
+            page.get_by_text(account, exact=True).wait_for(timeout=10000)
+            print("已找到预期账号")
+        finally:
+            browser.close()
+```
+
+只有页面出现预期名称时才输出成功。找不到名称时检查实时画面，区分登录过期、账号不对和网页改版。只读模式限制配置文件的回写，网站上的实际操作仍可能产生影响。
+
+## 填写表单并验证保存结果 {#section-1708}
+
+按<a href="/guides/connect"><u>连接示例</u></a>取得 Python Playwright 的 <code>page</code>，在专用空白页运行以下模拟表单。数据只保存在本页。
+
+```python Python
+page.set_content("""
+<form onsubmit="event.preventDefault();
+document.querySelector('output').textContent =
+document.querySelector('select').value + ' / ' + document.querySelector('input').value">
+<label>城市<select><option>北京</option><option>上海</option></select></label>
+<label>收件人<input></label>
+<button>保存</button></form><output></output>
+""")
+page.get_by_label("城市").select_option(label="上海")
+page.get_by_label("收件人").fill("测试用户")
+page.get_by_role("button", name="保存").click()
+page.get_by_text("上海 / 测试用户", exact=True).wait_for(timeout=5000)
+print(page.locator("output").inner_text())
+```
+
+看到 <code>上海 / 测试用户</code>，说明本页显示了刚提交的值。接入真实网站时，重新打开保存后的记录核对，避免仅凭按钮已点击判断结果。
+
+## 批量检查网页标题 {#section-1712}
+
+将<a href="/guides/concurrency"><u>批量运行示例</u></a>中的 <code>urls</code> 换成待检查的授权网址。先取两条验证，再按可用并发名额处理其余地址。下面代码替换示例中从 <code>with ThreadPoolExecutor</code> 开始的部分，复用原有的 <code>inspect</code> 函数。
+
+```python Python
+import json
+from pathlib import Path
+from uuid import uuid4
+
+path = Path("checks-" + uuid4().hex + ".jsonl")
+with ThreadPoolExecutor(max_workers=2) as pool, path.open("x", encoding="utf-8") as f:
+    for url, result in pool.map(inspect, urls):
+        f.write(json.dumps({"url": url, "result": result}, ensure_ascii=False) + "\n")
+        f.flush()
+print(path)
+```
+
+文件每行对应一个输入网址。核对行数，并将空标题、异常类型和意外出现的登录页单独检查。重跑前先排除已经成功的记录。
+
+## 保存截图与检查报告 {#section-1716}
+
+准备已连接的 Playwright 页面，在脚本所在的机器上生成一份 PNG 和一份 JSON 报告。使用唯一目录保存每次检查，避免覆盖旧结果。
+
+```python Python
+import json
+from pathlib import Path
+from uuid import uuid4
+
+folder = Path("report-" + uuid4().hex)
+folder.mkdir()
+page.goto("https://example.com/")
+page.get_by_role("heading", name="Example Domain").wait_for()
+page.screenshot(path=str(folder / "page.png"), full_page=True)
+report = {"title": page.title(), "url": page.url, "image": "page.png"}
+(folder / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+print(folder)
+```
+
+打开截图，核对标题和 JSON 中的来源地址。需要可打印的页面时，请参阅<a href="/guides/pdf"><u>生成 PDF</u></a>。

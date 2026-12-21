@@ -1,93 +1,130 @@
 ---
-title: "用 Playwright 启动第一个会话"
-description: "用 Playwright 连接 Lexmount 云浏览器，打开测试页并读取标题。脚本在你的环境中运行，Chromium 由 Lexmount 在云端运行。"
-sidebarTitle: "Playwright"
+title: "Playwright"
 ---
 
-<div id="download" className="template-cards">入门模板</div>
+使用 Playwright 运行你的第一个云浏览器会话。你的脚本在本机运行，通过 Lexmount SDK 创建云端 Chromium 会话，再用 Playwright 连接浏览器、打开网页并读取标题。
 
-- <a href="https://raw.githubusercontent.com/lexmount/lex-home-docs/c8b2480c9be28feb081ad3dffc557cb41a0c5255/cn/downloads/playwright-node.zip" download="playwright-node.zip">Node.js 模板</a> 包含脚本、依赖、凭据设置和运行说明。
-- <a href="https://raw.githubusercontent.com/lexmount/lex-home-docs/c8b2480c9be28feb081ad3dffc557cb41a0c5255/cn/downloads/playwright-python.zip" download="playwright-python.zip">Python 模板</a> 包含脚本、依赖、凭据设置和运行说明。
+已有 Playwright 脚本？你可以保留大部分网页操作，只需调整浏览器的启动、连接和关闭方式。想从现成项目开始？选择下方的 Python 或 Node.js 示例项目。
 
-## 一、获取项目凭据 {#credentials}
+<a href="https://github.com/Lexmount/lexmount-python-sdk-quickstart"><u>Playwright · Python 示例项目 ↗</u></a>　运行 <code>demo.py</code>，打开 Lexmount 官网，读取页面标题并保存截图。
 
-在 Dashboard 左侧的[「项目密钥」](https://browser.lexmount.cn/settings/api-keys)获取 API Key，再到「设置 → 项目 → 项目详情」复制同一项目的 Project ID。
+<a href="https://github.com/Lexmount/lexmount-js-sdk-quickstart"><u>Playwright · Node.js 示例项目 ↗</u></a>　运行 <code>npm run demo</code>，用 TypeScript 完成同样的操作。
 
-在运行示例的终端中设置以下环境变量。请用同一项目的实际值替换两个占位符。
+下方教程可以独立运行，无需下载示例项目。你将打开 <code>https://example.com</code>，并在终端看到页面标题 <code>Example Domain</code>。
 
-```bash Shell
+## 获取 API Key 和 Project ID {#section-271}
+
+在控制台的<a href="https://browser.lexmount.cn/settings/api-keys"><u>项目密钥</u></a>中复制 API Key，再到「设置 → 项目 → 项目详情」复制同一项目的 Project ID。<a href="/overview#section-69"><u>查看凭据所在位置</u></a>。
+
+![在「项目密钥」中复制 Key 列的值。](/images/guide/08-api-key.png)
+
+<p className="text-center text-sm text-gray-500">在「项目密钥」中复制 Key 列的值。</p>
+
+![打开「设置 → 项目 → 项目详情」，复制同一项目的 Project ID。](/images/guide/09-project.png)
+
+<p className="text-center text-sm text-gray-500">打开「设置 → 项目 → 项目详情」，复制同一项目的 Project ID。</p>
+
+在 Bash 或 zsh 中，将下方两个占位符替换为实际值。后续命令都在同一个终端中运行。请妥善保管 API Key 和会话连接地址。
+
+```bash Bash
 export LEXMOUNT_API_KEY='<your-api-key>'
 export LEXMOUNT_PROJECT_ID='<your-project-id>'
 export LEXMOUNT_BASE_URL='https://api.lexmount.cn'
 ```
 
-请妥善保护 API Key 和带认证信息的连接 URL。如果使用不同的 API 地址，请使用为该环境签发的凭据。
+## 安装 Lexmount SDK 和 Playwright {#section-279}
 
-![图中为当前项目的「项目密钥」列表。用于 API 请求的是「Key」列的密钥值。](/images/docs/session-guide-1-zh.png)
+Lexmount SDK 用于创建和关闭云浏览器会话，Playwright 用于连接浏览器并操作网页。选择 Python 或 Node.js，运行对应的安装命令即可，无需在本机下载 Chromium。
 
-图中为当前项目的「项目密钥」列表。用于 API 请求的是「Key」列的密钥值。
+如果你已下载官方示例项目，请按仓库 README 安装项目指定的版本，然后进入<a href="/guides/playwright#section-286"><u>第 3 步</u></a>。
 
-## 二、安装依赖 {#install}
+<strong>Python</strong>　使用 Python 3.10 或更高版本，建议在虚拟环境中安装。
 
-选择语言，在项目中安装 SDK 和 Playwright。示例通过 CDP 连接远端 Chromium，无需下载本地浏览器。
-
-<Tabs>
-
-<Tab title="Node.js" id="install-nodejs">
-
-**安装 Node.js 依赖**
-
-Playwright 要求 Node.js 20 或更高版本。下载模板使用 `--env-file`，需 Node.js 20.6 或更高版本。
-
-```bash Shell
-npm install lexmount@0.12.0 playwright@1.63.0
-```
-
-</Tab>
-
-<Tab title="Python" id="install-python">
-
-**安装 Python 依赖**
-
-使用 Python 3.10 或更高版本。
-
-```bash Shell
+```bash Bash
 python -m pip install lexmount==0.12.0 playwright==1.63.0
 ```
 
-</Tab>
+<strong>Node.js</strong>　使用 Node.js 20 或更高版本，在项目目录中运行以下命令。
 
-</Tabs>
+```bash Bash
+npm install lexmount@0.12.0 playwright@1.63.0
+```
 
-## 三、运行模板 {#run}
+## 修改现有代码或运行示例项目 {#section-286}
 
-先完成第 1、2 步中的项目凭据配置和依赖安装。两套模板都会在远端 Chromium 中打开 `example.com`，打印页面标题，并关闭会话。
+<strong>运行官方示例项目</strong>　完成<a href="/guides/playwright#section-271"><u>第 1 步</u></a>的配置后，在克隆或下载的项目目录中运行 <code>python demo.py</code>（Python）或 <code>npm run demo</code>（Node.js）。运行成功后，直接查看<a href="/guides/playwright#section-301"><u>第 4 步</u></a>。
 
-<Tabs>
+<strong>修改现有脚本</strong>　如果你使用 <code>chromium.launch()</code> 启动本地浏览器，将这一步替换为以下两步。
 
-<Tab title="Node.js" id="nodejs">
+<strong>创建会话。</strong> 调用 Lexmount SDK 的 <code>client.sessions.create()</code>，在云端启动 Chromium，获取会话 ID 和连接地址。
 
-将脚本保存为 example.mjs，然后在同一终端中运行 `node example.mjs`。
+<strong>连接浏览器。</strong> 将连接地址传给 Playwright，通过 Chrome DevTools Protocol（CDP）连接刚创建的会话。Python 使用 <code>connect_over_cdp()</code>，Node.js 使用 <code>connectOverCDP()</code>。
 
-<a href="https://raw.githubusercontent.com/lexmount/lex-home-docs/c8b2480c9be28feb081ad3dffc557cb41a0c5255/cn/downloads/playwright-node.zip" download="playwright-node.zip">下载 Node.js 模板（ZIP）</a>
+连接后，获取浏览器中的页面，即可继续执行原有的打开网页、点击和输入等操作。迁移现有脚本时，也请保留示例中释放云端会话的逻辑。
 
-```js JavaScript
-import { chromium } from 'playwright';
-import { Lexmount } from 'lexmount';
+如果从零开始，请按上一步选择的语言运行下面的完整示例。
+
+### Python {#section-293}
+
+将以下代码保存为 <code>example.py</code>。这里将 <code>session.connect_url</code> 传给 <code>connect_over_cdp()</code>。
+
+```python Python
+from lexmount import Lexmount
+from playwright.sync_api import sync_playwright
+
+with Lexmount() as client:
+    # 1. 用 Lexmount SDK 创建 Chromium 会话
+    with client.sessions.create(browser_mode="normal") as session:
+        print("Session ID:", session.id)
+
+        # 2. 用 Playwright 连接云浏览器
+        with sync_playwright() as pw:
+            browser = pw.chromium.connect_over_cdp(session.connect_url)
+
+            try:
+                context = browser.contexts[0]
+                page = context.pages[0] if context.pages else context.new_page()
+
+                # 3. 打开网页并读取标题
+                page.goto("https://example.com")
+                print("Page title:", page.title())
+            finally:
+                browser.close()
+```
+
+```bash Bash
+python example.py
+```
+
+### Node.js {#section-297}
+
+将以下代码保存为 <code>example.mjs</code>。这里将 <code>session.connectUrl</code> 传给 <code>connectOverCDP()</code>。
+
+```javascript Node.js
+import { Lexmount } from "lexmount";
+import { chromium } from "playwright";
 
 const client = new Lexmount();
 let session;
 let browser;
+
 try {
-  session = await client.sessions.create({ browserMode: 'normal' });
-  if (!session.connectUrl) throw new Error('Session has no CDP URL');
+  // 1. 用 Lexmount SDK 创建 Chromium 会话
+  session = await client.sessions.create({
+    browserMode: "normal"
+  });
+
+  console.log("Session ID:", session.id);
+
+  // 2. 用 Playwright 连接云浏览器
   browser = await chromium.connectOverCDP(session.connectUrl);
+
   const context = browser.contexts()[0];
-  if (!context) throw new Error('Default browser context is unavailable');
   const page = context.pages()[0] ?? await context.newPage();
-  await page.goto('https://example.com', { waitUntil: 'domcontentloaded' });
-  console.log('Session ID:', session.id);
-  console.log('Page title:', await page.title());
+
+  // 3. 打开网页并读取标题
+  await page.goto("https://example.com");
+  console.log("Page title:", await page.title());
 } finally {
   try {
     await browser?.close();
@@ -101,70 +138,43 @@ try {
 }
 ```
 
-</Tab>
-
-<Tab title="Python" id="python">
-
-将脚本保存为 `example.py`，然后在同一终端中运行 `python example.py`。
-
-<a href="https://raw.githubusercontent.com/lexmount/lex-home-docs/c8b2480c9be28feb081ad3dffc557cb41a0c5255/cn/downloads/playwright-python.zip" download="playwright-python.zip">下载 Python 模板（ZIP）</a>
-
-```python Python
-from lexmount import Lexmount
-from playwright.sync_api import sync_playwright
-
-def main() -> None:
-    with Lexmount() as client:
-        with client.sessions.create(browser_mode="normal") as session:
-            print(f"Session ID: {session.id}")
-            if not session.connect_url:
-                raise RuntimeError("Lexmount did not return a browser connection URL.")
-            with sync_playwright() as playwright:
-                browser = playwright.chromium.connect_over_cdp(session.connect_url)
-                try:
-                    if not browser.contexts:
-                        raise RuntimeError("The default browser context is unavailable.")
-                    context = browser.contexts[0]
-                    page = context.pages[0] if context.pages else context.new_page()
-                    page.goto("https://example.com", wait_until="domcontentloaded")
-                    print(f"Page title: {page.title()}")
-                finally:
-                    browser.close()
-
-if __name__ == "__main__":
-    main()
+```bash Bash
+node example.mjs
 ```
 
-</Tab>
+## 查看会话详情 {#section-301}
 
-</Tabs>
+打开控制台的<a href="https://browser.lexmount.cn/settings/sessions"><u>会话管理</u></a>。运行本文示例时，按终端输出的 <code>Session ID</code> 查找会话。如果你运行的是 GitHub 示例项目，终端没有显示会话 ID，可根据开始时间查找。点击右侧的「详情」，在<a href="/overview#section-58"><u>会话详情</u></a>中查看会话状态、开始时间和持续时长。
 
-## 四、检查已完成的会话 {#result}
+![在「会话管理」中找到本次 Chromium 会话，点击右侧的「详情」。](/images/guide/22-8.png)
 
-在 Dashboard 打开 [Sessions](https://browser.lexmount.cn/settings/sessions)，选择项目中最近的 Chromium 会话。Python 用户也可以按终端打印的会话 ID 搜索。打开 Details 查看最终状态及可用的调试或录制功能。如果该会话支持回放，可选择 Replay。
+<p className="text-center text-sm text-gray-500">在「会话管理」中找到本次 Chromium 会话，点击右侧的「详情」。</p>
 
-![Dashboard 示例：在 Sessions 中，打开已完成 Chromium 会话的 Details。](/images/docs/session-guide-2-zh.png)
+![在会话详情顶部核对状态和持续时长。图中为已完成的 Chromium 会话。](/images/guide/23-9.png)
 
-Dashboard 示例：在 Sessions 中，打开已完成 Chromium 会话的 Details。
+<p className="text-center text-sm text-gray-500">在会话详情顶部核对状态和持续时长。图中为已完成的 Chromium 会话。</p>
 
-![Dashboard 的 Chromium 示例在会话详情中显示 Completed 状态和录制控件。](/images/docs/session-guide-3-zh.png)
+## 预期输出 {#section-307}
 
-Dashboard 的 Chromium 示例在会话详情中显示 Completed 状态和录制控件。
+运行本文中的 <code>example.py</code> 或 <code>example.mjs</code> 后，终端会显示本次会话的 ID 和网页标题。
 
-### 预期输出 {#expected-output}
-
-两套模板都会先打印唯一的会话 ID，再打印页面标题。
-
-```text Node.js 示例输出
-Session ID: <session-id>
+```plaintext 运行结果
+Session ID: <your-session-id>
 Page title: Example Domain
 ```
 
-```text Python 示例输出
-Session ID: <session-id>
-Page title: Example Domain
-```
+看到 <code>Example Domain</code>，说明 Playwright 已连接云浏览器并成功读取页面标题。
 
-## 五、清理资源 {#cleanup}
+运行本文示例时，如果没有输出会话 ID，请检查项目凭据和创建会话时的报错。如果只有会话 ID，请查看终端报错，确认程序停在连接浏览器还是打开网页这一步。
 
-即使运行失败，脚本也会关闭 Playwright 连接和 Lexmount 会话。在 Dashboard 的 Sessions 中核实最终状态。会话仍处于活动状态时，选择 Stop。
+<strong>GitHub 示例项目</strong>　运行成功后，打开项目目录中的 <code>screenshot.png</code>，确认截图显示 Lexmount 官网。Python 示例会检查页面标题，默认不打印标题。Node.js 示例会在终端打印标题。
+
+## 关闭会话 {#section-313}
+
+本文的两个示例都会在运行结束时自动关闭会话，无需手动操作。
+
+<strong>Python</strong>　调用 <code>browser.close()</code> 断开 Playwright 连接。退出会话的 <code>with</code> 代码块时，Lexmount SDK 会关闭云端会话。
+
+<strong>Node.js</strong>　在 <code>finally</code> 中先调用 <code>browser.close()</code> 断开连接，再调用 <code>session.close()</code> 关闭云端会话。
+
+如果脚本意外中断，请在<a href="https://browser.lexmount.cn/settings/sessions"><u>会话管理</u></a>中核对状态。若会话仍在运行，请按<a href="/guides/stop-session"><u>手动结束会话</u></a>中的步骤手动停止。

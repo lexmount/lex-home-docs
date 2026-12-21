@@ -1,0 +1,46 @@
+---
+title: "在多次运行之间保存数据"
+---
+
+Runtime 可以通过存储在多次运行之间保留数据。需要比较前后两次运行结果时，请先读取上次保存的数据，再写入当前结果。
+
+## 选择存储类型 {#section-1418}
+
+| <strong>数据</strong> | <strong>存储类型</strong> | <strong>适用场景</strong> |
+| --- | --- | --- |
+| 少量键值 | KVStorage | 按键名保存和读取少量数据，可设置过期时间 |
+| 文件 | ObjectStorage | 按对象名称保存和读取文件 |
+| 结构化记录 | IndexedDB | 按索引查询多条检查记录，或在事务中更新数据 |
+
+## 创建并关联 KV 存储 {#section-1420}
+
+1. 在<a href="https://browser.lexmount.cn/runtime/storage"><u>存储管理</u></a>中为当前项目新建一个名为 <code>page-checks</code> 的 KV 存储。
+2. 确认目标实例已停止并完成清理，进入实例详情的「存储」↓「KV 存储」。
+3. 勾选 <code>page-checks</code>，点击「关联 KV 存储」。代码中的 <code>KVStorage.open()</code> 只能打开已关联的资源。
+
+## 连续运行两次 {#section-1422}
+
+将下面的代码粘贴到实例的入口文件中。等第一次运行成功后，再运行一次。
+
+```javascript JavaScript
+import { KVStorage } from "lexmount:storage";
+
+const cache = await KVStorage.open("page-checks");
+const key = "example:last-check";
+const previous = await cache.get(key);
+console.log("上次检查", previous ?? "无记录");
+
+const response = await fetch("https://example.com");
+const current = JSON.stringify({
+  status: response.status,
+  time: new Date().toISOString()
+});
+await cache.put(key, current);
+console.log("本次检查", current);
+```
+
+使用全新存储时，第一次的「上次检查」显示「无记录」。第二次的「上次检查」应与第一次的「本次检查」一致。示例只保留最近一次结果，新值会覆盖同一个键的旧值。
+
+## 找不到存储怎么办？ {#section-1426}
+
+如果收到 <code>StorageNotFound</code>，请检查项目、资源类型、完整名称和实例关联。存储按项目隔离，多个实例可以关联同一份存储。解除关联后，数据仍保留在原资源中。

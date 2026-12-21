@@ -1,27 +1,41 @@
 ---
-title: "实时查看与回放"
-description: "集中查看活动会话，并在任务结束后查看可用的录像。"
-sidebarTitle: "实时查看与回放"
+title: "实时查看"
 ---
 
-## 一、监控活动会话 {#1-monitor-active-sessions}
+任务运行时间超出预期时，请核对当前页面、登录状态和脚本等待的条件。
 
-在 Dashboard 打开[实时会话看板](https://browser.lexmount.cn/settings/sessions/live)。能否使用预览取决于浏览器和会话状态。预览不可用时，可以到会话列表查看实际状态。 从「会话概览」选择「查看实时会话」，即可进入看板。
+## 查看一个正在运行的会话 {#section-997}
 
-![Dashboard live-entry](/images/docs/live-view-1-zh.png)
+1. 在 Dashboard 中选择任务所在的项目，打开<a href="https://browser.lexmount.cn/settings/sessions"><u>会话管理</u></a>。
+2. 输入完整的会话 ID，找到状态为「运行中」的会话。
+3. 点击该行的「实时查看」，核对页面地址、当前账号和网页提示。
 
-会话概览 · 选择「查看实时会话」打开看板。
+![单条会话右侧是「实时查看」。要同时查看多个会话，使用上方「会话概览」中的「查看实时会话」。](/images/guide/42-live-view-1-zh.png)
 
-![ Dashboard · 实时会话看板](/images/docs/live-view-2-zh.png)
+<p className="text-center text-sm text-gray-500">单条会话右侧是「实时查看」。要同时查看多个会话，使用上方「会话概览」中的「查看实时会话」。</p>
 
-实时会话看板 · 没有运行中的会话时，显示空状态。
+## 同时查看多个会话 {#section-1001}
 
-## 二、查看录像 {#2-review-a-recording}
+在「会话概览」中点击「查看实时会话」，进入<a href="https://browser.lexmount.cn/settings/sessions/live"><u>实时会话看板</u></a>。每个预览显示相应会话当前的活动标签页。浏览器切换标签页后，画面随之更新。
 
-在[会话列表](https://browser.lexmount.cn/settings/sessions)中打开详情，查看是否有录像或回放入口。仅在已有录像可用时显示相关入口。请妥善保管带鉴权的连接 URL。 如需回放，创建 Chromium 会话时开启录像。会话结束且录像可用后，点击播放，并用时间轴定位。
+![多个会话并行时，可以先在看板里找出停在登录页或空白页的任务。图为英文界面。](/images/guide/43-live-sessions.png)
 
-![Dashboard replay-player](/images/docs/live-view-3-zh.png)
+<p className="text-center text-sm text-gray-500">多个会话并行时，可以先在看板里找出停在登录页或空白页的任务。图为英文界面。</p>
 
-会话详情 · 播放、时间轴和倍速控件。
+## 网站要求重新登录时怎么办 {#section-1005}
 
-有关会话状态和资源释放，请查看[会话](/guides/session-lifecycle)。
+如果当前 Chromium 会话支持实时交互，可以在同一个浏览器里完成登录，让脚本在当前会话中继续执行。
+
+1. 暂停脚本或 Agent 的页面操作，保持当前会话运行。
+2. 打开该会话的交互页面，完成网站要求的登录或验证。
+3. 确认页面显示预期的账号和内容，再恢复自动化操作。
+
+看板用于查看进度。要输入账号或点击按钮，请先确认当前会话提供交互入口。需要在下次任务中复用登录状态，可提前绑定<a href="/guides/contexts"><u>配置文件</u></a>。
+
+如果网页需要拍摄画面，请参阅<a href="/guides/camera"><u>在实时预览中使用本机摄像头</u></a>，了解如何授权、查看画面和停止共享。
+
+## 看不到实时画面 {#section-1010}
+
+- <strong>看板为空</strong>　检查所选项目和会话状态。已经结束的会话请到「详情」查看<a href="/guides/replay"><u>回放</u></a>。
+- <strong>会话运行中，预览不可用</strong>　回到会话列表，检查该会话的内核、状态和可用操作。预览暂不可用时，结合脚本输出判断任务进度。
+- <strong>有画面，程序却连不上</strong>　预览和程序连接各自独立。按<a href="/dashboard/troubleshooting#section-1680"><u>浏览器连接排查</u></a>核对连接地址与网络。
