@@ -1,6 +1,6 @@
 // Keep the selected documentation section when a shared article links to another.
 (() => {
-  const shared = /^\/(?:runtime\/capabilities(?:\/.*)?|web(?:fetch|search)\/reference\/.+|(?:nodejs|python)-sdk(?:\/(?:quickstart|capabilities|examples))?|agent\/(?:integration|reference)|usage)$/;
+  const shared = /^\/(?:runtime\/capabilities(?:\/.*)?|web(?:fetch|extract|search)\/reference\/.+|(?:nodejs|python)-sdk(?:\/(?:quickstart|capabilities|examples))?|agent\/(?:integration|reference)|usage)$/;
   const primaryOnly = new Set(['/runtime/quickstart', '/guides/session-lifecycle',
     '/guides/browser-agent-takeover', '/guides/extract-content']);
   const supplemental = {

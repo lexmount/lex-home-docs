@@ -1,0 +1,60 @@
+---
+title: Getting started with Web Extract
+description: Extract the main heading of a page with a single HTTP request.
+sidebarTitle: "Getting started"
+---
+
+## 1\. Try it in the Playground {#playground}
+
+In the [Web Extract Playground](https://browser.lexmount.com/playground/webextract), select **Page heading** and click **Run**. The example uses `https://example.com` and asks for one string named `heading`.
+
+![Web Extract Playground showing the heading schema, optional instruction and extracted data](/images/docs/webextract-en.png)
+
+Switch between **Extracted data** and **Full response**. The copy button copies the current view. The cURL preview updates as you edit the URL, JSON Schema or instruction.
+
+## 2\. Get credentials {#authentication}
+
+Get a read-write API key from [Project keys](https://browser.lexmount.com/settings/api-keys) and the Project ID from [Project details](/organization#project-id). Use credentials from the same project. Run requests on your server and keep the key out of client-side code.
+
+## 3\. Send the first request {#send-your-first-request}
+
+Replace the two placeholders with your credentials. Set `extract.format` to `"json"` and pass the schema as an object in `extract.options.schema`. The `instruction` field is optional.
+
+```bash
+API_KEY='<your-api-key>'
+PROJECT_ID='<your-project-id>'
+
+curl -sS -X POST https://api.lexmount.com/v1/extract \
+  -H 'Content-Type: application/json' \
+  -H "X-API-Key: $API_KEY" \
+  -H "X-Project-Id: $PROJECT_ID" \
+  -d '{
+    "extract": {
+      "url": "https://example.com",
+      "format": "json",
+      "options": {
+        "schema": {
+          "type": "object",
+          "properties": { "heading": { "type": "string" } },
+          "required": ["heading"]
+        },
+        "instruction": "Extract the main heading of the page."
+      }
+    }
+  }'
+```
+
+## 4\. Read the result {#read-the-result}
+
+On success, read `result.heading`. You can keep `request_id` to help diagnose a specific request. This response excerpt shows both fields.
+
+```json
+{
+  "request_id": "01964d0f-5f3a-7c3d-8a41-1234567890ab",
+  "result": {
+    "heading": "Example Domain"
+  }
+}
+```
+
+To extract multiple rows, use the [article list example](/webextract/reference/extract#article-list). If the request fails, check the [error code](/webextract/reference/common-errors).

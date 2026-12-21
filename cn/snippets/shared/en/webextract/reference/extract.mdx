@@ -1,0 +1,74 @@
+## 1\. Endpoint and headers {#authentication}
+
+Send `POST https://api.lexmount.cn/v1/extract` with `Content-Type: application/json`. Supply <span className="keep-term">`X-API-Key`</span> and <span className="keep-term">`X-Project-Id`</span> from the same project. See [Getting started](/en/webextract/quickstart#send-your-first-request) for a complete cURL command.
+
+## 2\. Request fields {#request-fields}
+
+Web Extract uses the same endpoint as [Web Fetch](/en/webfetch/reference/all-in-one-extract#json-output). Set `format` inside `extract` to select JSON output.
+
+| Field | Type | How to use it |
+| --- | --- | --- |
+| `extract.url` | string | Public HTTP or HTTPS URL. Required when there is no `dom_id`. |
+| `extract.dom_id` | string | ID of an existing DOM snapshot. Takes precedence over `url`. |
+| `extract.format` | string | Set to `"json"`. Omitting it selects standard Web Fetch output. |
+| <span className="keep-term">`extract.options.schema`</span> | object | Required for JSON output. Send the JSON Schema directly as an object. |
+| <span className="keep-term">`extract.options.instruction`</span> | string | Optional. Specify which records to include, how to order them or which units to keep. |
+
+## 3\. Extract a list of articles {#article-list}
+
+Use `type: "array"` in the schema and define one article in `items`. The instruction limits the selection to the first five stories.
+
+```json
+{
+  "extract": {
+    "url": "https://news.ycombinator.com/",
+    "format": "json",
+    "options": {
+      "schema": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "title": { "type": "string" },
+            "url": { "type": "string" }
+          },
+          "required": ["title", "url"]
+        }
+      },
+      "instruction": "Extract the titles and absolute URLs of the top five stories."
+    }
+  }
+}
+```
+
+## 4\. Read the response {#response}
+
+The API returns the extracted JSON value in `result`. In the list example, read `result[0].title` if the list contains at least one item. Here is an illustrative response with one item shown.
+
+```json
+{
+  "result": [
+    { "title": "Example story", "url": "https://example.com/story" }
+  ]
+}
+```
+
+A schema can also describe an object or a single value. Check for the presence of `result` so that `false`, `0` and `null` remain valid values. Check the HTTP status and any `error` first. Save `request_id` or the `X-Request-ID` response header for [troubleshooting](/en/webextract/reference/common-errors).
+
+## 5\. Reuse a DOM snapshot {#snapshot-reuse}
+
+Replace `123` with a `dom_id` returned by [Dump DOM](/en/webfetch/reference/dump-dom#snapshot-reuse-and-response-checks). The request reads the captured page and asks for a single string. It omits the optional instruction.
+
+```json
+{
+  "extract": {
+    "dom_id": "123",
+    "format": "json",
+    "options": {
+      "schema": { "type": "string", "description": "Main heading of the page" }
+    }
+  }
+}
+```
+
+To read the latest page, send `url` without `dom_id`.

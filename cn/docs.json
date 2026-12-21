@@ -104,6 +104,15 @@
                     ]
                   },
                   {
+                    "group": "Web Extract",
+                    "pages": [
+                      "webextract",
+                      "webextract/quickstart",
+                      "webextract/reference/extract",
+                      "webextract/reference/common-errors"
+                    ]
+                  },
+                  {
                     "group": "Browser Agent",
                     "pages": [
                       "agent",
@@ -242,6 +251,13 @@
                     ]
                   },
                   {
+                    "group": "Web Extract",
+                    "pages": [
+                      "api/webextract/reference/extract",
+                      "api/webextract/reference/common-errors"
+                    ]
+                  },
+                  {
                     "group": "Runtime",
                     "pages": [
                       "api/runtime/capabilities",
@@ -368,6 +384,15 @@
                         ]
                       },
                       "en/webfetch/reference/common-errors"
+                    ]
+                  },
+                  {
+                    "group": "Web Extract",
+                    "pages": [
+                      "en/webextract",
+                      "en/webextract/quickstart",
+                      "en/webextract/reference/extract",
+                      "en/webextract/reference/common-errors"
                     ]
                   },
                   {
@@ -506,6 +531,13 @@
                       "en/api/webfetch/reference/all-in-one-extract",
                       "en/api/webfetch/reference/dump-dom",
                       "en/api/webfetch/reference/common-errors"
+                    ]
+                  },
+                  {
+                    "group": "Web Extract",
+                    "pages": [
+                      "en/api/webextract/reference/extract",
+                      "en/api/webextract/reference/common-errors"
                     ]
                   },
                   {
