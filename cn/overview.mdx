@@ -27,14 +27,36 @@ title: "概览"
 | --- | --- |
 | [项目密钥](https://browser.lexmount.cn/settings/api-keys) | 获取当前项目的 API Key，用于通过 API 或 SDK 调用 Lexmount 服务。 |
 | 构建 → [浏览器试验场](https://browser.lexmount.cn/playground) | 在线编写和运行脚本，对照实时画面查看执行结果。 |
-| 构建 → [Web Extract](/webextract) | 输入网页地址，定义需要返回的字段，运行示例并对照提取结果和完整响应。 |
+| 构建 → [Web Fetch](https://browser.lexmount.cn/playground/webfetch) | 输入网页地址，查看网页正文、链接或 HTML。 |
+| 构建 → [Web Extract](https://browser.lexmount.cn/playground/webextract) | 输入网页地址，用 JSON Schema 指定要提取的字段，运行后查看提取结果和完整响应。 |
+| 构建 → [Browser Agent](https://browser.lexmount.cn/agents) | 用自然语言描述任务，运行任务并查看执行记录。 |
 | 监控 → [会话管理](https://browser.lexmount.cn/settings/sessions) | 查看运行中和已结束的会话，查找记录或停止会话。 |
 | [方案与用量](https://browser.lexmount.cn/settings/billing) | 查看当前组织的方案和资源用量。 |
 | [设置](https://browser.lexmount.cn/settings/profile) | 管理个人账号，并根据权限查看或管理组织和项目。 |
 
-![控制台左侧是功能导航。图中打开的是「会话管理」，顶部显示会话总数、已完成和运行中的数量。](/images/guide/03-nav-docs.png)
+<Tabs>
+<Tab title="Web Extract">
 
-*控制台左侧是功能导航。图中打开的是「会话管理」，顶部显示会话总数、已完成和运行中的数量。*
+![Web Extract](/images/docs/cn/dashboard-extract-zh.jpg)
+
+*在「构建」下打开 Web Extract。在左侧填写网址和 JSON Schema，点击「运行」后，在右侧查看结果。*
+
+</Tab>
+<Tab title="Browser Agent">
+
+![Browser Agent](/images/guide/17-10.png)
+
+*在「构建」下打开 Browser Agent，输入任务描述或选择官方模板。*
+
+</Tab>
+<Tab title="会话管理">
+
+![会话管理](/images/guide/03-nav-docs.png)
+
+*在「监控」下打开「会话管理」，查看会话状态，点击「详情」查看单次会话记录。*
+
+</Tab>
+</Tabs>
 
 ## 了解组织与项目 {#section-36}
 

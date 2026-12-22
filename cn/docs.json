@@ -35,7 +35,6 @@
                   {
                     "group": "快速入门",
                     "pages": [
-                      "quickstarts",
                       "cli-mcp",
                       "agent/quickstart",
                       "guides/playwright",
@@ -358,7 +357,6 @@
                   {
                     "group": "Quickstarts",
                     "pages": [
-                      "en/quickstarts",
                       "en/cli-mcp",
                       "en/agent/quickstart",
                       "en/guides/playwright",
