@@ -2,6 +2,8 @@
 title: "Python SDK 快速入门"
 ---
 
+使用同步客户端 `Lexmount` 管理浏览器会话。下面的示例创建一个 Chromium 会话，访问示例网站并读取标题。
+
 **准备凭据**
 
 在 Dashboard 左侧的[「项目密钥」](https://browser.lexmount.cn/settings/api-keys)获取 API Key，再到「设置 → 项目 → [项目详情](/dashboard/keys#project-id)」复制同一项目的 Project ID。要了解 Dashboard，请参阅 [Dashboard 快速入门](/overview#section-31)。
@@ -10,10 +12,12 @@ title: "Python SDK 快速入门"
 
 以下固定版本的 Playwright 依赖要求 Python 3.10 或更高版本。
 
+在项目目录中创建并激活虚拟环境。以下命令适用于 macOS 和 Linux。
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install lexmount==0.12.0 playwright==1.63.0 python-dotenv
+python -m pip install lexmount==0.12.0 playwright==1.63.0 python-dotenv
 ```
 
 ## 配置凭据 {#2-configure-credentials}
@@ -28,6 +32,17 @@ export LEXMOUNT_BASE_URL=https://api.lexmount.cn
 
 请显式设置 `https://api.lexmount.cn`。不要把 API Key 提交到源码仓库。
 
+## 初始化客户端 {#section-1891}
+
+配置好项目环境变量后，用 `Lexmount()` 读取凭据。也可以按需向构造函数传入以下关键字参数。
+
+| **参数** | **用途** |
+| --- | --- |
+| `api_key`、`project_id` | 指定 API Key 和对应的项目 ID。 |
+| `base_url` | 设置所属站点的 API 地址。 |
+| `region` | 按区域 ID 选择浏览器运行区域。 |
+| `timeout` | 浏览器客户端发起单次请求的超时设置，单位为秒，默认 `60`。 |
+
 ## 创建并控制 Chromium {#3-create-and-control-chromium}
 
 将以下代码保存为 `example.py`，运行 `python example.py`。
@@ -36,21 +51,24 @@ export LEXMOUNT_BASE_URL=https://api.lexmount.cn
 from lexmount import Lexmount
 from playwright.sync_api import sync_playwright
 
-with Lexmount() as client:
+with Lexmount() as client, sync_playwright() as pw:
     with client.sessions.create(browser_mode="normal") as session:
-        print("session:", session.id)
-
-        with sync_playwright() as p:
-            browser = p.chromium.connect_over_cdp(session.connect_url)
+        print("Session ID:", session.id)
+        browser = pw.chromium.connect_over_cdp(session.connect_url)
+        try:
             context = browser.contexts[0]
             page = context.pages[0] if context.pages else context.new_page()
-
             page.goto("https://example.com", wait_until="domcontentloaded")
-            print("title:", page.title())
+            print("Title:", page.title())
+        finally:
             browser.close()
 ```
 
-即使浏览器代码抛出异常，context manager 也会关闭 HTTP client 和 session。
+终端先打印会话 ID，随后显示 `Title: Example Domain`。离开内层 `with` 时，SDK 会请求关闭云会话。保留会话 ID，便于后续核对状态。
+
+`AsyncLexmount` 在此版本中提供 Browser Agent 和项目用量的异步方法。普通浏览器会话请使用 `Lexmount`。
+
+即使脚本抛出异常，退出外层 `with` 时也会关闭 HTTP 客户端。
 
 ## 创建 Moli 会话 {#4-create-moli}
 
@@ -113,3 +131,5 @@ client.close()
 继续阅读 [Python 核心能力](/python-sdk/capabilities)，或运行 [Python 示例](/python-sdk/examples)中的脚本。
 
 [Browser Agent 指南](/python-sdk/capabilities#browser-agent)：使用 SDK 0.12.0，通过自然语言指令执行任务。
+
+- [PyPI · lexmount](https://pypi.org/project/lexmount/)
