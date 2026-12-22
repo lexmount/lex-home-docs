@@ -1,76 +1,53 @@
 ---
-title: "Plans & pricing"
-description: "Compare Lexmount plans, included usage, and browser capabilities."
-sidebarTitle: "Plans & pricing"
+title: "Plans and features"
 ---
 
-## 1\. Pick a plan {#1-pick-a-plan}
+If you still have browser hours but cannot start another session, check your concurrency limit. File downloads and browser extensions also require an eligible plan.
 
-<div className="docs-plans">
-<div><strong>Free</strong><b>&#36;0</b>Try Lexmount with small browser tasks.</div>
-<div><strong>Pro</strong><b>&#36;12</b><small>One-time for one month</small>Run browser automations in production.</div>
-<div><strong>Pro+</strong><b>&#36;60</b><small>One-time for one month</small>Run larger batches of browser tasks in parallel.</div>
-<div><strong>Enterprise</strong><b>&#36;180</b><small>One-time for one month</small>Run high-volume browser workloads with up to 250 concurrent browsers.</div>
-</div>
+## Monthly prices {#1-pick-a-plan}
 
-## 2\. What’s included {#2-whats-included}
+| Plan | One month (USD) | Best suited for |
+| --- | --- | --- |
+| Free | $0 | Individual testing and small tasks |
+| Pro | $12 | Recurring automation |
+| Pro+ | $60 | Higher concurrency and team use |
+| Enterprise | $180 | Large workloads and custom integrations |
 
-Compare the monthly allowances, browser capacity, and capabilities available on each plan.
+Paid plans are one-time purchases for one month. Unused browser hours expire at the end of the billing cycle. Check [pricing](https://browser.lexmount.com/pricing) and the checkout total before purchasing.
 
-### (1) Browser usage and limits {#1-browser-usage-and-limits}
+## Compare plans {#section-1660}
 
-| Usage or limit | Free | Pro | Pro+ | Enterprise |
-| --- | --- | --- | --- | --- |
-| Cloud Browser hours / month | 10 | 100 | 500 | 1,500 |
-| Official proxy traffic / month | 30 MB | 1 GB | 1 GB | 1 GB |
-| Concurrent browsers | 3 | 25 | 100 | 250 |
-| Profiles | 0 | 10 | 50 | 1,000,000 |
+Compare browser hours, concurrency limits, Web Fetch requests, and Lexmount proxy traffic below. To check your organization’s usage, see [Remaining allowances and reset dates](/usage#section-1638).
 
-### (2) API allocations {#2-api-allocations}
+| **Plan** | **Monthly browser hours and concurrency limit** | **Monthly Web Fetch requests and Lexmount proxy traffic** |
+| --- | --- | --- |
+| Free | 10 hours, up to 3 concurrent sessions | 1,000 requests, 30 MB |
+| Pro | 100 hours, up to 25 concurrent sessions | 1,000 requests, 1 GB |
+| Pro+ | 500 hours, up to 100 concurrent sessions | 10,000 requests, 1 GB |
+| Enterprise | 1,500 hours, up to 250 concurrent sessions | 10,000 requests, 1 GB |
 
-| API allowance | Free | Pro | Pro+ | Enterprise |
-| --- | --- | --- | --- | --- |
-| Web Fetch requests / month | 1,000 | 1,000 | 10,000 | 10,000 |
+Each account also receives 1,000 free [Web Search requests](/usage#search-usage) per month across all projects. This allowance is separate from Web Fetch.
 
-Each account includes 1,000 free Web Search requests per month, shared across its projects. Additional requests are currently unavailable for purchase.
+## Check feature availability {#section-1663}
 
-### (3) Browser capabilities {#3-browser-capabilities}
+Free excludes profiles, automatic CAPTCHA handling, custom extensions, custom proxies, and file downloads. Pro, Pro+, and Enterprise include custom extensions, custom proxies, and downloads. The following limits apply to profiles and CAPTCHA handling.
 
-| Capability | Free | Pro | Pro+ | Enterprise |
-| --- | --- | --- | --- | --- |
-| CAPTCHA uses / month | 0 | 100 | 500 | 1,500 |
-| Custom extensions | Not included | Included | Included | Included |
-| Custom proxy | Not included | Included | Included | Included |
-| File downloads | Not included | Included | Included | Included |
+| **Plan** | **Maximum profiles** | **CAPTCHAs per month** |
+| --- | --- | --- |
+| Pro | 10 | 100 |
+| Pro+ | 50 | 500 |
+| Enterprise | 1,000,000 | 1,500 |
 
-You can enable automatic CAPTCHA processing for a Chromium session. One use is deducted when a CAPTCHA is successfully filled in on the page.
+## Estimate batch usage {#section-1666}
 
-- Custom extensions — Upload a .zip or .crx extension and load it by extension ID when creating a Chromium session.
-- Custom proxy — Provide your proxy endpoint and credentials when creating a session. Each session can use either a custom proxy or the Lexmount official proxy pool.
-- File downloads — Files downloaded by the cloud browser are saved to session storage. Use the SDK to retrieve files you want to keep before session cleanup.
+Add the duration of all sessions to estimate browser usage. To estimate elapsed time, account for concurrency, queueing, startup, and retries. Check [Plan & Usage](/usage) for actual usage.
 
-## 3\. Add-ons {#3-add-ons}
+Check which resource you need and which limit you reached before buying an add-on. Web Fetch request quotas and browser concurrency limits are separate.
 
-Web Fetch request packs are a one-time purchase. The price depends on your project’s current plan.
+[Compare Web Fetch pack prices and usage order](/dashboard/packs#web-fetch-request-packs)
 
-### Web Fetch request packs {#web-fetch-request-packs}
-
-| Requests per pack | Free | Pro | Pro+ | Enterprise |
-| --- | --- | --- | --- | --- |
-| 10,000 | $5.10 | $4.70 | $4.30 | $3.90 |
-| 100,000 | $51 | $47 | $43 | $39 |
-| 1,000,000 | $510 | $470 | $430 | $390 |
-
-Web Fetch uses the included monthly allowance first. Unused purchased requests carry over and remain available after plan changes.
-
-### Official proxy traffic {#official-proxy-traffic}
-
-| Add-on | Free | Pro | Pro+ | Enterprise |
-| --- | --- | --- | --- | --- |
-| Official proxy traffic · per GB | $10.00 | $9.30 | $8.70 | $8.00 |
-
-[View add-on packs and prices ↗](https://browser.lexmount.com/pricing)
-
-## 4\. Custom plans {#4-custom-plans}
+## Custom plans {#4-custom-plans}
 
 [Contact sales](https://browser.lexmount.com/contact?source=docs&topic=partnership) if you need dedicated capacity or custom integrations.
+
+A successful CAPTCHA fill in Chromium uses one credit. Review [metering](/guides/captcha#section-717), [extension requirements](/guides/extensions), [proxy settings](/guides/proxy), and [downloads](/guides/downloads).

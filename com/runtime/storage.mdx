@@ -1,0 +1,46 @@
+---
+title: "Persist data across runs"
+---
+
+Runtime can retain data across multiple runs. When comparing results between runs, first read the data saved in the previous run, then write the current result.
+
+## Select storage type {#section-1418}
+
+| **Data** | **Storage type** | **Best for** |
+| --- | --- | --- |
+| A small number of key-value pairs | KVStorage | Save and retrieve small amounts of data by key name, with optional expiration times |
+| File | ObjectStorage | Save and retrieve files by object name |
+| Structured record logging | IndexedDB | Query multiple check records by index, or update data within a transaction |
+
+## Create and associate KV storage {#section-1420}
+
+1. In the [Storage Management](https://browser.lexmount.com/runtime/storage), create a new KV storage named `page-checks` for the current project.
+2. Ensure the target instance has stopped and been fully cleaned up, then navigate to the instance details → “Storage” ↓ “KV Storage”.
+3. Select `page-checks` and click “Associate KV Storage”. The `KVStorage.open()` in code can only open resources that have been associated.
+
+## Run the process twice consecutively {#section-1422}
+
+Paste the following code into the entry file of the instance. After the first run succeeds, run it again.
+
+```javascript JavaScript
+import { KVStorage } from "lexmount:storage";
+
+const cache = await KVStorage.open("page-checks");
+const key = "example:last-check";
+const previous = await cache.get(key);
+console.log("Previous check", previous ?? "No record");
+
+const response = await fetch("https://example.com");
+const current = JSON.stringify({
+  status: response.status,
+  time: new Date().toISOString()
+});
+await cache.put(key, current);
+console.log("Current check", current);
+```
+
+When using a new storage, the first run's “Last Check” shows “No records”. The second run's “Last Check” should match the first run's “Current Check”. The example retains only the most recent result, and new values overwrite existing values for the same key.
+
+## What if the storage cannot be found? {#section-1426}
+
+If you receive a `StorageNotFound` error, verify the project, resource type, full name, and instance association. Storage is project-isolated, and multiple instances can associate with the same storage. After disassociation, data remains in the original resource.

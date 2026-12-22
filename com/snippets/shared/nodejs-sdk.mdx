@@ -23,7 +23,7 @@ Keep `normal` and `light` in code. The product UI displays them as Chromium and 
 - Region catalog discovery and explicit region selection
 - Persistent context create/list/get/fork/delete and emergency force-release
 - Extension upload/list/get/delete and session mounting
-- Custom images, window size, custom or official proxy, and LightMount options
+- Window size, custom or official proxy, and LightMount options
 - Structured errors, logging, CDP helpers, and integrated-auth callbacks
 - [Browser Agent](/nodejs-sdk/capabilities#browser-agent): create saved Agents, run tasks, inspect results, and cancel Runs (SDK 0.12.0).
 
@@ -33,15 +33,15 @@ Keep `normal` and `light` in code. The product UI displays them as Chromium and 
 export LEXMOUNT_API_KEY='<your-api-key>'
 export LEXMOUNT_PROJECT_ID='<your-project-id>'
 
-# Optional; defaults to this API base URL
+# Set the API base URL explicitly
 export LEXMOUNT_BASE_URL=https://api.lexmount.com
 ```
 
-Constructor options take precedence over environment variables. Never commit an API Key.
+Use `https://api.lexmount.com` as the API base URL. Constructor options take precedence over environment variables. Never commit an API Key.
 
 ## 5\. Package and examples {#package-and-examples}
 
-- [Node.js SDK (npm)](https://www.npmjs.com/package/lexmount)
+- [Node.js SDK package metadata](https://registry.npmjs.org/lexmount/0.12.0)
 - [Runnable Node.js quickstarts](https://github.com/lexmount/lexmount-js-sdk-quickstart)
 
 Continue with [Quick Start](/nodejs-sdk/quickstart), [Capabilities](/nodejs-sdk/capabilities), or [Examples](/nodejs-sdk/examples).

@@ -1,0 +1,74 @@
+---
+title: "Resume interrupted tasks"
+---
+
+After a connection interruption, first check if the original session is still running, then verify the actual task progress on the target website to prevent duplicate submissions.
+
+## Check the original session {#section-844}
+
+In the [Sessions](https://browser.lexmount.com/settings/sessions) page, search for the full session ID, or set it as the environment variable `LEXMOUNT_SESSION_ID`. Use the project credentials and region from when the session was created to run `python progress.py` or `node progress.mjs`. The example only queries once and does not create or close the session.
+
+**Python**
+
+```python Python
+import os
+from lexmount import Lexmount
+
+sid = os.environ["LEXMOUNT_SESSION_ID"]
+with Lexmount(region=os.getenv("LEXMOUNT_REGION") or None) as client:
+    status = client.sessions.get(sid).status
+
+print("Session status", status)
+if status == "active":
+    print("Check the existing page and task status first.")
+elif status == "creating":
+    print("Session creation is in progress. Check again later.")
+elif status == "closed":
+    print("Session closed. Check the original task on the site.")
+elif status == "create_failed":
+    print("Session creation failed. Check the error first.")
+```
+
+**Node.js**
+
+```javascript Node.js
+import { Lexmount } from "lexmount";
+
+const sid = process.env.LEXMOUNT_SESSION_ID;
+if (!sid) throw new Error("Set LEXMOUNT_SESSION_ID");
+const client = new Lexmount({ region: process.env.LEXMOUNT_REGION });
+try {
+  const { status } = await client.sessions.get(sid);
+  console.log("Session status", status);
+  if (status === "active") {
+    console.log("Check the existing page and task status first.");
+  } else if (status === "creating") {
+    console.log("Session creation is in progress. Check again later.");
+  } else if (status === "closed") {
+    console.log("Session closed. Check the original task on the site.");
+  } else if (status === "create_failed") {
+    console.log("Session creation failed. Check the error first.");
+  }
+} finally {
+  client.close();
+}
+```
+
+When manual verification is needed, pause the script from clicking or submitting, then inspect the current page. **Even if the script is paused or the connection is interrupted, the cloud session may continue running.** After confirming the original session is no longer needed, press [manually end session](/guides/stop-session) to release resources and verify the final state.
+
+## Proceed with the task by number {#section-851}
+
+After re-entering the target website, verify the current account, then query the latest status using the task number saved before interruption, and decide how to proceed.
+
+| **Records on the website** | **What to do next** |
+| --- | --- |
+| Ready | [Download existing files](/guides/downloads) to confirm the content matches the current task. |
+| Processing | Continue reviewing the same record to avoid duplicate submission requests. |
+| Failed | Check website prompts to confirm the failure reason and whether partial results exist, then determine the retry scope. |
+| Record not found | Verify the account, filtering conditions, and submission time. If uncertain whether the task was submitted, first check the website's operation logs. |
+
+## Continue in a new session {#section-854}
+
+If the original session has been closed, create a new Chromium session. For sessions with previously saved login states, wait until the [profile](/guides/contexts) becomes available again before reloading to verify the login account on the website.
+
+Profiles can reuse cookies and browser storage. The program must also save task IDs, execution progress, and processed data ranges. On recovery, first verify the results of the last submission, then process the remaining data.

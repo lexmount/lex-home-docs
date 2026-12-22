@@ -1,0 +1,67 @@
+---
+title: "Handle errors and release resources"
+---
+
+If a script errors after session creation, first record the session ID, verify the cloud status, then decide whether to recreate.
+
+## Verify the original session by ID {#section-2005}
+
+In a terminal with configured project credentials, replace the placeholder with the session ID to query. Use either example with the original project and region. These examples only query status and do not create or close sessions.
+
+```bash Bash
+export SESSION_ID='<your-session-id>'
+```
+
+### Python {#section-2008}
+
+Save as `inspect_session.py`, run `python inspect_session.py`.
+
+```python Python
+import os
+from lexmount import Lexmount, SessionNotFoundError
+
+session_id = os.environ["SESSION_ID"]
+with Lexmount() as client:
+    try:
+        info = client.sessions.get(session_id)
+        print(info.id, info.status)
+    except SessionNotFoundError:
+        print("Session not found. Check the session ID, project, and region.")
+```
+
+### Node.js {#section-2011}
+
+Save as `inspect_session.mjs`, run `node inspect_session.mjs`.
+
+```javascript Node.js
+import { Lexmount, SessionNotFoundError } from "lexmount";
+
+const id = process.env.SESSION_ID;
+if (!id) throw new Error("Set SESSION_ID");
+const client = new Lexmount();
+try {
+  const info = await client.sessions.get(id);
+  console.log(info.id, info.status);
+} catch (error) {
+  if (!(error instanceof SessionNotFoundError)) throw error;
+  console.log("Session not found. Check the session ID, project, and region.");
+} finally {
+  client.close();
+}
+```
+
+## Identify common errors {#section-2014}
+
+| **SDK errors** | **What to do** |
+| --- | --- |
+| `AuthenticationError` | Verify that the key is valid and that the project and site are consistent. |
+| `SessionNotFoundError` | Check session ID, project, and region; if needed, check records in the Dashboard. |
+| `ContextLockedError` | Python reads `active_session_id`, Node.js reads `activeSessionId`. If a session ID is occupied, first verify whether the task is still running. |
+| `NetworkError`, `TimeoutError` | The request may have been sent. First check the original session to confirm whether a new one is needed. |
+| `APIError` | Python checks `status_code`, Node.js checks `statusCode`. When providing troubleshooting information, remove credentials and connection addresses. |
+
+## Confirm that resources have been released {#section-2016}
+
+Disconnect Playwright, request that the cloud session close, and then close the SDK client. In version `0.12.0`, both SDKs log a warning if `session.close()` fails. The method can return even if the cloud session is still running.
+
+Query again using the original session ID. If the status remains `active` and the task has completed, manually end the session following the steps in [manually end a session](/guides/stop-session), and confirm the status changes to `closed`.

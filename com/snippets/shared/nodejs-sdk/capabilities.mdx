@@ -35,15 +35,14 @@ const session = await client.sessions.create({
 | `proxy` / `officialProxy`          | Select a local, external, or official proxy    |
 | `downloads`                        | Enable or disable stored session downloads                   |
 | `recording`                        | Enable or disable persistent replay; forced off for Moli     |
-| `customImageId`                    | Start an approved custom browser image                       |
 | `windowSize`                       | Set ACE browser size as `width,height`                       |
-| `enableLightmountLayout`           | Enable the LightMount layout integration; defaults to `true` |
-| `enableLightmountResource`         | Override layout-resource integration for this session        |
+| `enableLightmountLayout` | Controls page layout processing in Moli. Defaults to `true` |
+| `enableLightmountResource` | Controls image and web font loading in Moli. Ignored when layout processing is off. Defaults to `true` |
 | `enableCaptcha` | Request automatic CAPTCHA processing for this session; disabled by default |
 | `asyncCreate`                      | Use async create and wait for `active`; defaults to `true`   |
 | `pollIntervalMs` / `pollTimeoutMs` | Control activation polling                                   |
 
-`officialProxy: true` and `proxy` are mutually exclusive. Plan capabilities determine whether contexts, extensions, proxies, and custom images are available.
+`officialProxy: true` and `proxy` are mutually exclusive. Plan capabilities determine whether contexts, extensions and proxies are available.
 
 ### (2) Automatic CAPTCHA processing {#automatic-captcha-processing}
 
@@ -65,7 +64,7 @@ The default is `false`. This preference applies only to the new session; other s
 
 The service automatically detects and processes CAPTCHAs for opted-in sessions with eligible project access. Availability and usage depend on the project's [plan and remaining CAPTCHA allowance](https://browser.lexmount.com/pricing). Continue controlling the browser with the existing SDK or CDP connection.
 
-See [session lifecycle](/guides/session-lifecycle#automatic-captcha-processing) for the corresponding Dashboard option.
+See [Enable automatic CAPTCHA handling in the dashboard](/guides/captcha#section-702).
 
 ### (3) Read, list, targets, and close {#read-list-targets-and-close}
 

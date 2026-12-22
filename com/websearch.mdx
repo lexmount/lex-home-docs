@@ -6,7 +6,7 @@ sidebarTitle: "Overview"
 
 Web Search finds public web pages from a text query. `POST /v1/search` returns a ranked list of links, titles, and snippets, with optional language, region, and domain filters.
 
-Send Web Search requests to `https://api.lexmount.com/v1/search`. Get the API key from [Project keys](https://browser.lexmount.com/settings/api-keys). Find the same project’s ID under Settings → Project → [Project details](/organization#project-id).
+Send Web Search requests to `https://api.lexmount.com/v1/search`. Get the API key from [Project keys](https://browser.lexmount.com/settings/api-keys). Find the same project’s ID under Settings → Project → [Project details](/organization#section-1594).
 
 ## 1\. Try a search {#try-a-search}
 
@@ -27,6 +27,6 @@ The listed rate is **US$0.75 per 1,000 requests**. Additional requests are not a
 
 ## 4\. Search, extract, or interact {#search-extract-or-interact}
 
-Use Web Search to **find pages** from a query. Its snippets are search summaries, not full page content. To retrieve a result's page content, pass its URL to [Web Fetch](/webfetch). To sign in, click, or interact with a page, use [Cloud Browser](/guides/browser-modes).
+Use Web Search to **find pages** from a query. Its snippets are search summaries, not full page content. To retrieve a result's page content, pass its URL to [Web Fetch](/webfetch). To extract specific fields, pass the URL to [Web Extract](/webextract). To sign in, click, or interact with a page, use [Cloud Browser](/guides/browser-modes).
 
 Language and region are search preferences. They do not change API access restrictions. Domain filters restrict the returned links; the result count can be lower than the requested limit.

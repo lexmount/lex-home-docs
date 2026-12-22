@@ -1,0 +1,66 @@
+---
+title: "Why Lexmount Browser?"
+---
+
+Running one local browser with Playwright or Puppeteer is straightforward. Managing concurrent tasks, persisting login state, and debugging failures on remote servers all add work.
+
+Lexmount Browser manages the infrastructure so you can focus on automation and AI agents.
+
+## Run browsers without maintaining infrastructure {#section-92}
+
+When you host browsers yourself, you install the browser and its dependencies, maintain the environment, and release resources after each task.
+
+With Lexmount Browser, create cloud sessions on demand and manage their lifecycle through the API or SDK.
+
+[Compare managed and self-hosted browsers](/guides/managed).
+
+## Choose a browser engine {#section-96}
+
+Lexmount Browser offers two engines. Choose the one that fits your task.
+
+| **Browser engine** | **Best for** |
+| --- | --- |
+| **Moli** | A lightweight engine for AI agents that extract content, analyze page structure, and interact with forms. |
+| **Chromium** | Tasks that require full rendering, complex interactions, browser extensions, saved login state, or session replay. |
+
+Specify the engine when you create the session.
+
+See [Moli vs. Chromium](/guides/browser-modes) for a detailed comparison.
+
+## Keep your automation framework {#section-101}
+
+If you already use Playwright or Puppeteer, keep your existing language and framework.
+
+After you create a Chromium session with the Lexmount SDK, use the returned URL to connect over the Chrome DevTools Protocol (CDP).
+
+| **Environment** | **Automation framework** |
+| --- | --- |
+| **Python** | Playwright |
+| **Node.js** | Playwright, Puppeteer |
+
+Learn how to [connect to and use a session](/guides/connect).
+
+## Reuse login state across sessions {#section-106}
+
+Profiles persist cookies and browser storage. Load a profile when you create a Chromium session to reuse a valid login.
+
+Learn how to use [profiles](/guides/contexts).
+
+## Monitor and troubleshoot tasks {#section-109}
+
+When a script or agent fails, the error alone may not tell you what happened on the page.
+
+Use these tools to inspect browser activity.
+
+- [Live View](/guides/live) shows what the browser is doing as the task runs.
+- [Session replay](/guides/replay) lets you inspect recorded actions after a session ends to find the cause of a failure.
+
+Enable recording when you create a Chromium session if you need replay.
+
+## Run tasks in parallel {#section-114}
+
+Create separate sessions to process pages in batches, run test suites in parallel, or isolate tasks for different users.
+
+Lexmount hosts the browser instances. Set your concurrency according to your workload and plan limit.
+
+Learn about [batch processing and concurrency](/guides/concurrency).

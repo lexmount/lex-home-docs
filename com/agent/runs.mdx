@@ -1,30 +1,47 @@
 ---
-title: "View and manage Runs"
-description: "Track a run, review its actions and output, and respond when the agent needs help."
-sidebarTitle: "View and manage Runs"
+title: "View and manage runs"
 ---
 
-## 1\. Inspect progress {#1-inspect-progress}
+After initiating a task, you can view progress in the [Run History](https://browser.lexmount.com/runs). An agent might have executed multiple times—first locate the current run based on task content and initiation time.
 
-Open a task in [Runs](https://browser.lexmount.com/runs) or retrieve it with SDK get. Use these fields to understand its progress:
+![Search by task or Run ID and filter by agent and status.](/images/docs/run-history.png)
 
-| Content | How to use it |
+*Search by task or Run ID and filter by agent and status.*
+
+## Confirm which step the agent reached {#section-1322}
+
+1. Open the run details and verify the input and starting URL.
+2. Review the operation log in sequence to confirm the agent opened the expected pages. When redirected to a login page, first verify the account used and login state.
+3. If real-time preview is available, view the current screen. After the task ends, if a recording exists, replay key steps. Without a recording, you can still view operation logs and outputs.
+
+## Decide on the next step based on the run status {#section-1324}
+
+The following lists v2 run status values for reference in your application.
+
+| **Status** | **What to do next** |
 | --- | --- |
-| status | Determine whether the task is active, waiting for help, or finished. |
-| actions | Read recorded steps and their outcomes in seq order. |
-| output | Read the result after checking the terminal state, then validate its contents. |
-| error | Read code and message for task failures. |
-| usage | Inspect credits and duration_ms. |
+| `queued`, `running` | The task is being queued or executed. Continue monitoring the progress of the original run. |
+| `pausing`, `cancelling` | Pause or cancel request is being processed. Wait for status updates before taking further action. |
+| `paused` | The task has been paused. After completing manual operations, resume using the current pause ID. |
+| `waiting_for_human` | The agent is waiting for human assistance. Open the assistance request, complete the operation as prompted, and submit the result. |
+| `succeeded` | The task execution succeeded. Review the output and verify whether all required information is complete. |
+| `failed`, `timed_out` | Task failed or timed out. Check the error and last operation, and verify if the website produced actual results. |
+| `cancelled` | Task canceled. If a form was previously submitted, verify the submission result on the target website. |
 
-Poll GET Run to follow progress. Whether you connect midway through execution or after completion, you can read its current state and recorded actions. Use seq to avoid displaying the same action twice.
+## Track runs within the app {#section-1327}
 
-![Search tasks and filter by agent and status in Run history](/images/docs/run-history.png)
+Before accessing the v2 run interface, ensure the project has the corresponding permissions, and prepare read-write keys and Project ID from the same site and project. [API keys](/dashboard/keys)
 
-## 2\. Preview and replay {#2-preview-and-replay}
+- **Repeat task** Save the Agent ID. Pass the Agent ID along with the current task and starting URL each time. For one-off tasks, you can omit `agent_id` and submit the full `query` directly.
+- **Check progress** After creation, immediately save the Run ID. Use this ID to query the same run, sorting and deduplicating by `seq` in the `actions`. Only treat `output` as a successful result when the status is `succeeded`.
+- **Request timeout** If a Run ID exists, first query the original run. When creation results are unclear, if the first request has an idempotency key, retry with the same key and identical request content to avoid duplicate task creation.
+- **Stop a task** Ending the local script does not cancel the remote task. To stop a task, submit a cancellation request, then query the original run until the status shows "cancelled" or the task has ended.
 
-When preview_url is available, open it to view the live browser. Use the pause or human-assistance flow for manual interaction. After the task ends, replay_url provides a replay when available. Use the returned URLs directly.
+## What should be recorded when a run fails? {#section-1330}
 
-## 3\. Pause, resume, and cancel {#3-pause-resume-and-cancel}
+Keep the Run ID, request number, and occurrence time. Verify `error.code`, `error.message`, and the last operation. Before sharing troubleshooting details, remove keys, preview URLs, and assistance links.
+
+## Pause, resume, and cancel {#3-pause-resume-and-cancel}
 
 To temporarily stop an active task, call pause and wait for paused. After the operator finishes, resume with the current pause.id, then keep querying the same Run.
 
@@ -57,13 +74,3 @@ with Lexmount() as client:
 ```
 
 When a task is no longer needed, call `client.browser_agent.v2.runs.cancel(run_id)` and continue GET until terminal. cancelling means cancellation is in progress; cancelled means it has completed.
-
-## 4\. Understand Run states {#4-understand-run-states}
-
-![Run states and transitions](/images/docs/run-states.png)
-
-succeeded, failed, timed_out, and cancelled are terminal states. paused and waiting_for_human await further action: resume the former with pause.id and complete assistance for the latter with intervention.id.
-
-<span id="assist" />
-
-When `waiting_for_human` appears in [Runs](https://browser.lexmount.com/runs), open the assistance request, read its instructions, and complete the requested step. Use `intervention.id`, not the pause ID. Submit `resolved` with a response if required, or `unresolved` to stop. [Complete Node.js and Python examples](/guides/browser-agent-takeover).

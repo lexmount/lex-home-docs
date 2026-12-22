@@ -1,0 +1,114 @@
+---
+title: "Manage agents and control runs"
+---
+
+The following example is written in Python and Node.js SDK 0.12.0. First, complete [SDK Integration](/api/sdks) and use project credentials with operational permissions. The method is represented by `client` indicating an initialized client.
+
+## Manage agents {#section-1979}
+
+In Python, use `client.browser_agent.agents`; in Node.js, use `client.browserAgent.agents`. Stable rules are placed in `instruction`, while dynamic requirements are included in the `query` of each run.
+
+**Python**
+
+```python Python
+agent = client.browser_agent.agents.create(
+    name="Check sample page",
+    instruction="Read only the main heading. Do not follow links.",
+    start_url="https://example.com/"
+)
+print(agent.id, agent.revision)
+```
+
+**Node.js**
+
+```javascript Node.js
+const agent = await client.browserAgent.agents.create({
+  name: "Check sample page",
+  instruction: "Read only the main heading. Do not follow links.",
+  start_url: "https://example.com/"
+});
+console.log(agent.id, agent.revision);
+```
+
+Choose one of the two options. Create a session to save the agent; to execute a task, you must also create a run. When modifying, first retrieve the current version; if a conflict occurs, verify changes made by others. Field details are available in [Agent Management](/api/agent/manage).
+
+## Initiate a run using a reference image {#section-1986}
+
+Prepare a de-identified `reference.png`. When image input is supported, select a language to run. Alternatively, remove `images` and switch to text-only tasks.
+
+```python Python
+runs = client.browser_agent.v2.runs
+receipt = runs.create(
+    query="Check only whether the page title matches the reference image.",
+    start_url="https://example.com/",
+    images=["reference.png"]
+)
+print(receipt.id)
+```
+
+```javascript Node.js
+const runs = client.browserAgent.v2.runs;
+const receipt = await runs.create({
+  query: "Check only whether the page title matches the reference image.",
+  start_url: "https://example.com/",
+  images: ["reference.png"]
+});
+console.log(receipt.id);
+```
+
+## Pause and resume {#section-1990}
+
+Set `rid` to the current run ID. Send a pause request only for an active run that needs to be paused. Wait until the status changes to `paused`, then manually complete the operation before executing the resume code.
+
+| **Action** | **Python / Node.js** |
+| --- | --- |
+| Pause | `runs.pause(rid)` / `await runs.pause(rid)` |
+| Check status | `runs.get(rid)` / `await runs.get(rid)` |
+| Cancel | `runs.cancel(rid)` / `await runs.cancel(rid)` |
+
+**Python · Resume a paused run**
+
+```python Python
+runs = client.browser_agent.v2.runs
+run = runs.get(rid)
+if run.status == "paused" and run.pause:
+    runs.resume(rid, run.pause.id)
+print(runs.get(rid).status)
+```
+
+**Node.js · Resume a paused run**
+
+```javascript Node.js
+const runs = client.browserAgent.v2.runs;
+const run = await runs.get(rid);
+if (run.status === "paused" && run.pause) {
+  await runs.resume(rid, run.pause.id);
+}
+console.log((await runs.get(rid)).status);
+```
+
+## Complete human assistance {#section-1997}
+
+When the status is `waiting_for_human`, read the request first. Use the following response only if the agent asks for a summary language and the user has selected English. Never send passwords or verification codes in your response.
+
+```python Python
+runs = client.browser_agent.v2.runs
+run = runs.get(rid)
+if run.status == "waiting_for_human" and run.intervention:
+    runs.complete_intervention(
+        rid, run.intervention.id,
+        outcome="resolved", response="Use English."
+    )
+```
+
+```javascript Node.js
+const runs = client.browserAgent.v2.runs;
+const run = await runs.get(rid);
+if (run.status === "waiting_for_human" && run.intervention) {
+  await runs.completeIntervention(rid, run.intervention.id, {
+    outcome: "resolved", response: "Use English."
+  });
+}
+```
+
+After submission, continue querying the original run until the status updates. If assistance is not complete, report `unresolved` based on actual results. If a conflict is indicated, re-read the current request to avoid submitting the previous run ID.

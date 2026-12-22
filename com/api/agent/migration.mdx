@@ -1,0 +1,16 @@
+---
+title: "Migrate from v1 to v2"
+---
+
+## Adjust the run interface {#section-1845}
+
+| **Original access method** | **Migration procedure** |
+| --- | --- |
+| `/v1/browser-agent/agents` | Agent resources continue to be managed via v1, retaining existing Agent IDs. |
+| `/v1/browser-agent/runs` | New runs are routed to `/v2/browser-agent/runs`. Validate in test tasks first. |
+| `variables` | Remove this parameter. Consolidate non-sensitive information required for the task into the `query`. |
+| Wait or list runs | v2 does not support `wait` or `list`. Save the run ID in your application and query it via `GET /v2/browser-agent/runs/{id}`. |
+
+## Validate the migration {#section-1847}
+
+First submit a read-only task, store the returned run ID in your business record. Query the same run ID to check `status` and `output`. Handle pauses or human assistance separately using `pause.id` and `intervention.id`, as described in [Run Control](/api/agent/assist). Before switching to production tasks, confirm that the old task is not being re-executed.

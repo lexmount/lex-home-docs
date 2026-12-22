@@ -1,67 +1,119 @@
 ---
-title: "Identity"
-description: "Set up website access and browser resources for your Chromium sessions."
-sidebarTitle: "Identity"
+title: "Identity and access"
 ---
 
-- [Reuse a website sign-in](#profiles) Use Profiles to save browser state and reuse it in later Chromium sessions.
-- [Connect 1Password](#credentials) Use Credential connections to connect a 1Password service account and choose which vaults it can read.
-- [Add a browser extension](#extensions) Use Extensions to upload an extension and select it when creating a compatible Chromium session.
+Give browsers and AI agents access to protected sites, complete authentication, and reuse login state across sessions.
 
-## 1\. Profiles {#profiles}
+Websites can restrict network access or require a CAPTCHA, sign-in, or multifactor authentication. A later task may need to sign in again if the previous login state was lost or has expired.
 
-A Profile saves browser state, such as website sign-ins, for use in later Chromium sessions.
+Lexmount Browser combines proxies, automatic CAPTCHA handling, credential connections, and profiles to manage access and reuse signed-in sessions.
 
-1. Open [Profiles](https://browser.lexmount.com/settings/profiles) in the Dashboard, then create a Profile or open an existing one.
-2. Choose Save and set up authentication for a new Profile, or Set up authentication for an existing one. The Dashboard opens an embedded Chromium session with read-write access to the Profile.
-3. Sign in to the websites you need in the embedded browser. Choose Save and close, then wait for the session to end and the Profile to become available.
-4. When creating your next Chromium session, select the same Profile. Verify that the website still shows you as signed in.
+## Access a website {#section-123}
 
-![Dashboard · Create profile form · Dashboard context](/images/docs/identity-1-en.png)
+A website may restrict access based on the source network and its security policies.
 
-Dashboard Profile = SDK/API Context. Both names refer to the same saved browser state.
+### Browser proxies {#section-125}
 
-If you dismiss the setup window before saving, the session keeps running. Reopen Set up authentication in the same Dashboard tab to resume. If the website sign-in has expired, sign in again.
+Choose how the cloud browser connects to the site.
 
-Profile availability and limits depend on your project plan. Check the Profile’s lock and associated sessions before reusing or deleting it. If startup fails after the Profile is created, it stays in the list.
+- **Lexmount proxy** routes traffic through a proxy provided by Lexmount.
+- **External proxy** routes traffic through your existing proxy service.
+- **Local proxy** uses an SDK tunnel to reach authorized private networks, VPN resources, or development environments accessible from your machine.
 
-[Reuse a persistent Context](/guides/contexts)
+Learn how to configure [browser proxies](/guides/proxy).
 
-## 2\. Credential connections {#credentials}
+### Automatic CAPTCHA handling {#section-129}
 
-Use Credential connections if your team stores website credentials in 1Password and wants a service account to read selected vaults.
+Enable automatic CAPTCHA handling when you create a Chromium session. When a supported challenge appears, Lexmount attempts to solve it and enter the result on the page.
 
-1. In 1Password. Create a service account token and select the vaults it can read. The instructions in the Lexmount connection form explain how to set up the service account.
-2. In the Lexmount Dashboard, open [Credential connections](https://browser.lexmount.com/settings/credential-connections) under Resources, give the connection a name, paste the service account token starting with ops_…, and save. Check the new entry’s status in the connections list.
+Availability and quotas depend on your plan.
 
-![Dashboard · Add credential connection form · Dashboard context](/images/docs/identity-2-en.png)
+See [Automatic CAPTCHA handling](/guides/captcha) for supported challenges and setup.
 
-If the page reports that the connection service is unavailable, wait for it to recover and retry before replacing your token.
+## Manage site credentials {#section-133}
 
-After saving, check the connection name and status in the list. There is no separate connection key. The controls available to you depend on the Dashboard site, project plan, and your account permissions.
+To access content that requires a login, use an account with permission to access that content.
 
-## 3\. Extensions {#extensions}
+### Sign in manually {#section-135}
 
-Upload a .zip or .crx extension package in the Dashboard, then select the extension when creating a compatible Chromium session.
+If the website asks you to sign in, check its address in the cloud browser, enter your credentials directly on the site, and complete any required verification.
 
-1. In [Browser extensions](https://browser.lexmount.com/settings/extensions), upload the package.
-   - Follow any API key or plan upgrade prompt before uploading.
-- Manage your uploads from the same page.
-   - Availability and limits depend on your project plan. End any active session using an extension before deleting it.
-2. When creating a compatible Chromium session, select the extensions to load.
-   - Chromium extensions are unavailable in Moli.
+Save the login state in a profile to reuse the account for future tasks.
 
-![Dashboard · Upload extension form · Dashboard context](/images/docs/identity-3-en.png)
+### Credential connections {#section-138}
 
-Extension code runs inside the cloud browser. Upload only packages from sources you trust and that you have permission to use.
+In the dashboard, go to **Resources** → **Credential connections** to connect **1Password**.
 
-## 4\. OAuth applications {#oauth}
+Use a 1Password service account to grant Lexmount read access to login items in a specific vault. Limit access to the items the task needs.
 
-1. On a Dashboard site that exposes [OAuth applications](https://browser.lexmount.com/settings/oauth-apps), open the page with an account authorized to manage applications.
-2. Create an application, enter its name, and add the allowed redirect URIs, one per line.
+Once you add the connection, you still need to complete the website's sign-in flow.
 
-![Dashboard · Create OAuth application form · Dashboard context](/images/docs/identity-4-en.png)
+Set up a [credential connection](/guides/credentials-and-profiles).
 
-3. Copy the Client ID into the application you are integrating.
-- To edit an application, update its name or allowed redirect URIs.
-   - If you disable it, review the confirmation first. Disabling affects its authorization flow.
+## Complete identity verification yourself {#section-143}
+
+Some websites require you to scan a QR code, enter an SMS code, complete multifactor authentication (MFA), or approve a security prompt.
+
+Browser Agent can pause for human assistance and resume the same task when you finish.
+
+### Human assistance {#section-146}
+
+When assistance is enabled, Browser Agent can request input or wait for you to complete an action.
+
+### Take over the browser {#section-148}
+
+Take control of the current browser to sign in or verify your identity on the website. Return control to the agent when you finish.
+
+You can also pause a running task through the API or SDK and resume it after completing the manual step.
+
+Enter passwords and verification codes directly on the website. Keep sensitive information out of task instructions and assistance replies.
+
+Learn about [human assistance and takeover](/agent/assistance).
+
+## Reuse login state across sessions {#section-153}
+
+A profile persists cookies and browser storage so that browser sessions and agent tasks can share a valid login.
+
+### Save login state {#section-155}
+
+Create a profile, sign in to the website in Chromium, and save the profile. The profile retains browser data after the session ends.
+
+### Reuse a profile in a browser session {#section-157}
+
+Load an existing profile when you create a Chromium session to restore its saved state.
+
+The SDK represents a profile as a persistent context. Choose read-only or read-write access for your task.
+
+Learn how to use [profiles](/guides/contexts).
+
+### Reuse a profile in Browser Agent {#section-161}
+
+Assign a signed-in profile to Browser Agent to reduce repeated logins and manual verification.
+
+Learn how to [reuse a signed-in profile](/agent/profiles).
+
+The website determines how long a login remains valid. If the session expires or the site requires verification, sign in again and update the profile.
+
+## Choose an access method {#section-165}
+
+Combine these options to meet your task requirements.
+
+| **Goal** | **Recommended feature** |
+| --- | --- |
+| Choose how the browser reaches the internet | [Browser proxies](/guides/proxy) |
+| Access an authorized private network or development environment | [Local proxy](/guides/proxy#section-682) |
+| Handle supported website challenges automatically | [Automatic CAPTCHA handling](/guides/captcha) |
+| Manage website credentials centrally | [Credential connections (1Password)](/guides/credentials-and-profiles) |
+| Scan a QR code, verify your identity, or approve an action during an agent run | [Human assistance and takeover](/agent/assistance) |
+| Reuse login state across browser sessions | [Profiles](/guides/contexts) |
+| Start an agent task with an existing login | [Reuse a signed-in profile](/agent/profiles) |
+
+## Protect identities and credentials {#section-168}
+
+Website credentials and signed-in browser data can contain sensitive information. Follow these practices when using Lexmount Browser.
+
+- Access only websites and accounts you have permission to use.
+- Use a separate profile for each account to keep login state isolated.
+- Grant the 1Password service account access only to the vaults the task requires.
+- Keep passwords, verification codes, API keys, and authenticated connection URLs out of public code, task instructions, and shared logs.
+- Assign project permissions according to each team member's responsibilities.

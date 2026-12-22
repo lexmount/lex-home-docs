@@ -343,3 +343,15 @@ html.dark {
 @media (min-width: 1024px) {
   #content-area { max-width: 744px; min-width: 0; }
 }
+
+/* Focus shared Dashboard screenshots on the task panel, excluding the site-specific sidebar. */
+.docs-control-detail {
+  overflow: hidden;
+  margin: 1.25rem 0;
+}
+.docs-control-detail img {
+  display: block;
+  width: 126.6%;
+  max-width: none;
+  margin: 0 0 0 -26.6%;
+}

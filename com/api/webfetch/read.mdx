@@ -1,0 +1,236 @@
+---
+title: "Fetch page content"
+---
+
+`POST /v1/extract` submits a public URL or an existing snapshot ID using Web Fetch, returning structured content such as title, body, and links. To define custom return fields, see [Web Extract](/api/webextract/extract).
+
+## Request parameters {#section-1766}
+
+| **Field** | **Type** | **Rule** |
+| --- | --- | --- |
+| `extract` | Object, required | Provide at least either `url` or `dom_id`. |
+| `extract.url` | string | A public HTTP or HTTPS web page URL. |
+| `extract.dom_id` | string | Reuse a snapshot from the same region. Passing a snapshot ID bypasses re-accessing the URL; recommend using only snapshot IDs. |
+| `extract.options` | object | Use `engine_preference` to specify the browser engine, or use `user_agent` to set the User-Agent. |
+| `trace.include_steps` | boolean | When set to `true`, returns processing steps. |
+| `trace.include_raw_dom` | boolean | When set to `true`, requests the raw DOM; actual return depends on whether the snapshot content is available. |
+
+## Request example {#section-1768}
+
+```bash cURL
+curl -sS -X POST "https://api.lexmount.com/v1/extract" \
+  -H "X-API-Key: $LEXMOUNT_API_KEY" \
+  -H "X-Project-Id: $LEXMOUNT_PROJECT_ID" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "extract": {
+      "url": "https://example.com"
+    }
+  }'
+```
+
+## Response {#section-1770}
+
+```json JSON
+{
+  "request_id": "<request-id>",
+  "result": {
+    "title": "Example Domain",
+    "url": "https://example.com",
+    "final_url": "https://example.com/",
+    "status_code": 200,
+    "main_text": "Example Domain This domain is for use in documentation examples…"
+  },
+  "metadata": {
+    "dom_id": "<dom-id>"
+  }
+}
+```
+
+The example shows only partial fields. `result.status_code` comes from the target website, `result.final_url` is the URL after redirection. Fields such as `result.main_text`, `author`, `publish_time` may be missing. Check required fields before use.
+
+The server's current extraction timeout is 30 seconds. `extract.options.timeout_ms` cannot extend this limit. When encountering `422`, enable `trace.include_steps` and [check the extraction result](/webfetch/troubleshooting).
+
+## Extraction Options {#extraction-options}
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `extract.options.engine_preference` | string | Defaults to `auto`; see [Dump DOM](/api/webfetch/snapshot#engine-behavior) for engine values |
+| `extract.options.user_agent` | string | Optional fetch User-Agent |
+| `extract.options.schema` | object | Required in JSON mode. Defines the output using JSON Schema. |
+| `extract.options.instruction` | string | Optional guidance on what to extract. |
+
+```json
+{
+  "extract": {
+    "url": "https://example.com",
+    "options": {
+      "engine_preference": "chrome_cdp",
+      "user_agent": "MyFetcher/1.0"
+    }
+  },
+  "trace": { "include_steps": true }
+}
+```
+
+When `extract.dom_id` is present, extraction reuses the snapshot instead of fetching the URL. Prefer sending only the returned `dom_id` rather than an unrelated URL. Changing the engine cannot re-render an existing snapshot; fetch the URL again for that.
+
+`/v1/extract` currently uses a service-controlled 30-second extraction deadline. `extract.options.timeout_ms` does not override it, and the legacy `workflow` field does not configure it. The public gateway has its own timeout. Script/style filtering belongs to Dump DOM, not to an extraction output switch. `template_id` is no longer supported; templates are matched automatically. Do not rely on internal template-debug or force-generation fields. Unknown JSON fields are rejected.
+
+## Response Shape {#response-shape}
+
+Top-level response fields:
+
+| Field | Description |
+| --- | --- |
+| `request_id` | Request correlation ID. Also returned in the `X-Request-ID` response header |
+| `result` | Standard page content or the JSON value extracted using your schema |
+| `metadata` | Extra metadata such as `dom_id` and `server_elapsed_ms` |
+| `error` | Error object on failure |
+| `trace` | Workflow trace steps; returned only when `include_steps=true` |
+| `raw_dom` | Raw DOM content; returned only when `include_raw_dom=true` |
+
+Use `request_id` when you need to report a problem or correlate a client-side response with server-side request logs.
+
+The default `result` object includes these fields.
+
+- `url`
+- `final_url`
+- `status_code`
+- `title`
+- `description`
+- `main_text`
+- `publish_time`
+- `author`
+- `language`
+- `links`
+- `images`
+- `engine`
+- `dom_id`
+
+## Reuse an Existing `dom_id` {#reuse-an-existing-dom_id}
+
+```bash
+curl -sS -X POST https://api.lexmount.com/v1/extract \
+  -H 'Content-Type: application/json' \
+  -H "X-API-Key: $API_KEY" \
+  -H "X-Project-Id: $PROJECT_ID" \
+  -d '{
+    "extract": {
+      "dom_id": "123"
+    }
+  }'
+```
+
+## Enable Trace {#enable-trace}
+
+By default, `POST /v1/extract` does not return `trace`.
+
+To inspect workflow diagnostics, explicitly enable it:
+
+```bash
+curl -sS -X POST https://api.lexmount.com/v1/extract \
+  -H 'Content-Type: application/json' \
+  -H "X-API-Key: $API_KEY" \
+  -H "X-Project-Id: $PROJECT_ID" \
+  -d '{
+    "extract": {
+      "url": "https://example.com"
+    },
+    "trace": {
+      "include_steps": true
+    }
+  }'
+```
+
+## Return Raw DOM {#return-raw-dom}
+
+By default, `raw_dom` is not returned.
+
+Enable it only when you actually need the captured DOM in the response:
+
+```bash
+curl -sS -X POST https://api.lexmount.com/v1/extract \
+  -H 'Content-Type: application/json' \
+  -H "X-API-Key: $API_KEY" \
+  -H "X-Project-Id: $PROJECT_ID" \
+  -d '{
+    "extract": {
+      "url": "https://example.com"
+    },
+    "trace": {
+      "include_raw_dom": true
+    }
+  }'
+```
+
+- `raw_dom` can be very large and is not recommended for normal production calls
+
+## Debug Mode {#debug-mode}
+
+Turn on both debug fields only when you need to inspect the workflow and the captured page:
+
+```bash
+curl -sS -X POST https://api.lexmount.com/v1/extract \
+  -H 'Content-Type: application/json' \
+  -H "X-API-Key: $API_KEY" \
+  -H "X-Project-Id: $PROJECT_ID" \
+  -d '{
+    "extract": {
+      "url": "https://example.com"
+    },
+    "trace": {
+      "include_steps": true,
+      "include_raw_dom": true
+    }
+  }'
+```
+
+- `trace` makes responses larger
+- `raw_dom` can be very large and is not recommended for normal production calls
+
+For common failures, see [Common Errors](/api/webfetch/reference/common-errors).
+
+## Field Types and Optional Output {#field-types-and-optional-output}
+
+- `result.status_code` is the target page's status, not the API response's HTTP status.
+- `result.fetched_at` is a timestamp string; `publish_time`, when present, is also a timestamp string.
+- A `links` entry is `{ "text": "Example", "href": "https://example.com/" }`; an `images` entry is `{ "src": "https://example.com/image.png", "alt": "Example" }`.
+- `description`, `main_text`, `author`, `publish_time`, `language`, `links`, `images`, `debug`, and `extra` may be omitted. Handle absent arrays before iterating them.
+- `extra` may contain Open Graph, JSON-LD, or DOM summaries; its content varies by page and extraction method.
+- `metadata` may contain `dom_id`, an opaque `template_id`, and `server_elapsed_ms`. The template identifier is not a supported input option.
+- Even when requested, `raw_dom` may be omitted if no snapshot content is available. Individual `trace` steps also vary with the processing path.
+
+See [Dump DOM](/api/webfetch/snapshot#snapshot-reuse-and-response-checks) for snapshot reuse and recovery.
+
+## Web Extract custom JSON output {#json-output}
+
+Send the following body to `POST /v1/extract`. The required `schema` is a JSON object and can describe an object, an array, or a single value. The `instruction` is optional.
+
+```json
+{
+  "extract": {
+    "url": "https://example.com",
+    "format": "json",
+    "options": {
+      "instruction": "Extract the main heading of the page.",
+      "schema": {
+        "type": "object",
+        "properties": { "heading": { "type": "string" } },
+        "required": ["heading"]
+      }
+    }
+  }
+}
+```
+
+The `result` field contains the extracted JSON value directly. This example shows part of the response.
+
+```json
+{ "result": { "heading": "Example Domain" } }
+```
+
+A missing or non-object `schema` returns `400 invalid_request`. Empty page HTML returns `422`. An unavailable extraction service returns `503`, a timeout returns `504`, and other extraction failures return `502`.
+
+- [Getting started with Web Extract](/webextract/quickstart#section-1203) shows how to run a Playground example and copy cURL.
+- [Web Extract API reference](/api/webextract/extract) includes examples for array output and DOM snapshot reuse.
