@@ -2,6 +2,8 @@
 title: "Node.js SDK Quickstart"
 ---
 
+In Node.js, initialize the client with `new Lexmount()`. For resource methods returning a Promise, use `await` before reading the fields of the returned object.
+
 **Prepare credentials first**
 
 Get an API key from [Project keys](https://browser.lexmount.cn/en/settings/api-keys) in the Dashboard sidebar. Copy the same project's Project ID from Settings → Project → [Project details](/en/dashboard/keys#project-id). For a tour of the Dashboard, see [Dashboard Quick Start](/en/overview#section-31).
@@ -9,6 +11,8 @@ Get an API key from [Project keys](https://browser.lexmount.cn/en/settings/api-k
 ## Install {#1-install}
 
 Use Node.js 20 or later for these pinned Playwright dependencies.
+
+Run the following command in your Node.js project directory.
 
 ```bash
 npm install lexmount@0.12.0 playwright@1.63.0 dotenv
@@ -24,6 +28,17 @@ export LEXMOUNT_PROJECT_ID='<your-project-id>'
 export LEXMOUNT_BASE_URL=https://api.lexmount.cn
 ```
 
+## Initialize the client {#section-1904}
+
+After configuring project environment variables, you can directly use `new Lexmount()`. Alternatively, pass a configuration object to the constructor.
+
+| **Option** | **Purpose** |
+| --- | --- |
+| `apiKey`, `projectId` | Specify the API Key and the corresponding project ID. |
+| `baseUrl` | Set the API endpoint for your site, also accepting `baseURL`. |
+| `region` | Select the browser runtime region by region ID. |
+| `timeout` | Timeout setting for a single request initiated by the browser client, in milliseconds, default `60000`. |
+
 ## Create and control Chromium {#3-create-and-control-chromium}
 
 Save the following as `example.mjs` and run `node example.mjs`.
@@ -37,13 +52,14 @@ let session;
 let browser;
 try {
   session = await client.sessions.create({ browserMode: 'normal' });
+  console.log('Session ID:', session.id);
   if (!session.connectUrl) throw new Error('Session has no CDP URL');
   browser = await chromium.connectOverCDP(session.connectUrl);
   const context = browser.contexts()[0];
   if (!context) throw new Error('Default browser context is unavailable');
   const page = context.pages()[0] ?? await context.newPage();
   await page.goto('https://example.com', { waitUntil: 'domcontentloaded' });
-  console.log(await page.title());
+  console.log('Title:', await page.title());
 } finally {
   try {
     await browser?.close();
@@ -57,7 +73,7 @@ try {
 }
 ```
 
-Always close the session in `finally` so a browser is not left running after an exception.
+Seeing the session ID and `Title: Example Domain` indicates the session has been created and the program can read the page. Even if opening the web page fails, the `finally` block will attempt to close the browser connection, cloud session, and SDK client in sequence.
 
 ## Create Moli {#4-create-moli}
 
@@ -118,3 +134,5 @@ If catalog lookup or host probing is unavailable, the SDK falls back to `LEXMOUN
 Continue with [Node.js Capabilities](/en/nodejs-sdk/capabilities) or run a script from [Node.js Examples](/en/nodejs-sdk/examples).
 
 [Browser Agent guide](/en/nodejs-sdk/capabilities#browser-agent): run a task from a natural-language instruction with SDK 0.12.0.
+
+- [npm package metadata](https://registry.npmjs.org/lexmount/0.12.0) · Run `npm view lexmount version` to check the latest version.

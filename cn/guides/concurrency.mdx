@@ -10,7 +10,7 @@ title: "批量运行与并发控制"
 
 ## 在程序中限制并发 {#section-861}
 
-以下示例在调用方安排任务。先完成 [Python SDK](/python-sdk) 配置，并安装 Playwright。代码最多同时创建两个 Chromium 会话，每个任务访问一个网页并返回标题。
+以下示例在调用方安排任务。先完成 [Python SDK](/python-sdk/quickstart) 配置，并安装 Playwright。代码最多同时创建两个 Chromium 会话，每个任务访问一个网页并返回标题。
 
 ```python Python
 from concurrent.futures import ThreadPoolExecutor
