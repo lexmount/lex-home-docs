@@ -4,13 +4,6 @@ title: "API key management"
 
 Use personal debugging keys when testing on your own computer. Use project keys when deploying tasks to a server or handing them over to a team for long-term operation.
 
-## Project ID {#project-id}
-
-Select the target project in the Dashboard. Go to **Settings → Project → Project details** and copy the **Project ID**.
-
-- Unique, permanent identifier: The system generates a Project ID when it creates the project. The ID identifies which project a request belongs to. Renaming the project, rotating a key, or revoking a key does not change the Project ID.
-- Pairing a key with a project: A project key and Project ID must belong to the same project. With a personal debug key, change the Project ID to specify which authorized project you want to access.
-
 ## Compare the two key types {#4-compare-the-two-key-types}
 
 | What to compare | Project key | Personal debug key |
@@ -49,9 +42,14 @@ You can use one personal debug key across projects you have access to. Change `L
 - Key limit: A project can have only a limited number of keys. If it has reached the limit, revoke an unused key first.
 - Key-read audit: The key value is hidden by default. Each time someone views or copies the key value, the organization’s [Audit log](/en/dashboard/members#section-1619) records a Read Key event.
 
+## Project ID {#project-id}
+
+- Unique, permanent identifier: The system generates a Project ID when it creates the project. The ID identifies which project a request belongs to. Renaming the project, rotating a key, or revoking a key does not change the Project ID.
+- Pairing a key with a project: A project key and Project ID must belong to the same project. With a personal debug key, change the Project ID to specify which authorized project you want to access.
+
 ## Credentials and service address {#credentials}
 
-Set these variables in the shell that starts your application.
+Copy the Project ID from Settings → Project → Project details. Set these variables in the shell that starts your application.
 
 ```bash
 export LEXMOUNT_API_KEY='replace-with-your-api-key'
