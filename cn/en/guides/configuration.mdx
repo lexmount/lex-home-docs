@@ -7,7 +7,7 @@ Select a [browser engine](/en/guides/browser-modes), then configure login state,
 ## Available configuration options {#section-549}
 
 - [Profile](/en/guides/contexts) Save cookies and browser storage to reuse valid login sessions across subsequent Chromium sessions.
-- [Credential Connection](/en/guides/credentials-and-profiles) Connect to a 1Password vault and log in to websites using authorized accounts. Ensure the project has enabled this feature first.
+- [Credential connections](/en/guides/credentials-and-profiles) Grant Lexmount read access to login items in a 1Password vault under **Resources** → **Credential connections**.
 - [Window Size](/en/guides/window-size) Set the width and height of the browser window to control the displayed web page area.
 - [Browser Extensions](/en/guides/extensions) Load uploaded extensions into a Chromium session.
 - [Browser Proxy](/en/guides/proxy) Choose official, external, or local proxies to specify the network egress when accessing websites.
@@ -23,7 +23,6 @@ The two columns below correspond to options in the console under "Session Manage
 | --- | --- | --- | --- |
 | [Browser Mode](/en/guides/browser-modes) | Chromium | Moli | `browser_mode` / `browserMode`, enter either `normal` or `light` |
 | [Profiles](/en/guides/contexts) | Select a profile | No Dashboard option | `context`, to reuse login state, select Chromium |
-| [Credential connection](/en/guides/credentials-and-profiles) | No Dashboard option | No Dashboard option | Manage website credentials separately; not available in session creation. Scope is subject to project permissions |
 | [Window size](/en/guides/window-size) | No Dashboard option | No Dashboard option | `window_size` / `windowSize` |
 | [Browser Extensions](/en/guides/extensions) | Select extensions | No Dashboard option | `extension_ids` / `extensionIds`, for Chromium extensions |
 | [Official proxy](/en/guides/proxy) | Use official proxy | Use official proxy | `official_proxy` / `officialProxy` |
@@ -88,5 +87,5 @@ The example loads the profile in read-only mode, so changes made during this ses
 ## Locate the resources used by the task {#section-1607}
 
 - **Reuse login state** Open [Profiles](/en/guides/contexts) and confirm the task uses the profile where you saved your login.
-- **Use 1Password credentials** Check the status under [Credential connections](/en/guides/credentials-and-profiles). After connecting, complete the sign-in process on the target website.
+- **Check vault access** Open [Credential connections](/en/guides/credentials-and-profiles) to check the connection status. You still need to sign in to the website.
 - **Load a browser extension** Check the uploaded extension in [Extensions](https://browser.lexmount.cn/en/settings/extensions), then follow [Browser extensions](/en/guides/extensions) to create a compatible Chromium session.

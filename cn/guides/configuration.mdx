@@ -7,7 +7,7 @@ title: "配置概览"
 ## 可用配置项 {#section-549}
 
 - [配置文件](/guides/contexts)　保存 Cookie 和浏览器存储，在后续 Chromium 会话中复用仍然有效的登录状态。
-- [凭据连接](/guides/credentials-and-profiles)　连接 1Password 保险库，使用已授权的账号登录网站。请先确认项目已开通此功能。
+- [凭据连接](/guides/credentials-and-profiles)　在「资源」→「凭据连接」中授权 Lexmount 读取指定 1Password 保险库中的登录信息。
 - [浏览器窗口尺寸](/guides/window-size)　设置浏览器窗口的宽度和高度，控制网页的显示范围。
 - [浏览器扩展](/guides/extensions)　为 Chromium 会话加载已上传的扩展。
 - [浏览器代理](/guides/proxy)　选择官方代理、外部代理或本地代理，指定访问网站时使用的网络出口。
@@ -23,7 +23,6 @@ title: "配置概览"
 | --- | --- | --- | --- |
 | [浏览器模式](/guides/browser-modes) | Chromium | Moli | `browser_mode` / `browserMode`，分别填 `normal` 或 `light` |
 | [配置文件](/guides/contexts) | 选择配置文件 | 无入口 | `context`，复用登录状态请选择 Chromium |
-| [凭据连接](/guides/credentials-and-profiles) | 无入口 | 无入口 | 单独管理网站凭据，非会话创建选项。可用范围以项目权限为准 |
 | [窗口尺寸](/guides/window-size) | 无入口 | 无入口 | `window_size` / `windowSize` |
 | [浏览器扩展](/guides/extensions) | 选择扩展 | 无入口 | `extension_ids` / `extensionIds`，适用于 Chromium 扩展 |
 | [官方代理](/guides/proxy) | 使用官方代理 | 使用官方代理 | `official_proxy` / `officialProxy` |
@@ -88,5 +87,5 @@ try {
 ## 找到任务使用的资源 {#section-1607}
 
 - **复用登录状态**　打开[配置文件](/guides/contexts)，确认任务使用了上次保存登录状态的 Profile。
-- **使用 1Password 凭据**　打开[凭据连接](/guides/credentials-and-profiles)，检查连接状态。连接成功后，还需要在目标网站完成登录。
+- **检查保险库授权**　打开[凭据连接](/guides/credentials-and-profiles)查看连接状态。连接可用后，仍需在目标网站完成登录。
 - **加载浏览器扩展**　到[扩展管理](https://browser.lexmount.cn/settings/extensions)核对已上传的扩展，再按[浏览器扩展](/guides/extensions)中的说明创建兼容的 Chromium 会话。
