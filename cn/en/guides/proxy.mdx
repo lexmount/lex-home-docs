@@ -26,6 +26,10 @@ Set `PROXY_SOURCE` to `official`. This enables `official_proxy` (Python) or `off
 
 The official proxy pool does not guarantee fixed or exclusive IP addresses. Both upload and download consume proxy quota; once the quota is exhausted, new official proxy sessions cannot be created.
 
+![Select Use official proxy when creating the session.](/images/docs/cn/review-proxy-en.jpg)
+
+*Select Use official proxy when creating the session.*
+
 ### External proxies {#section-674}
 
 Set `PROXY_SOURCE` to `external` and `PROXY_SERVER` to the provider's address, including protocol and port. Set `PROXY_USERNAME` and `PROXY_PASSWORD` if authentication is required. Do not include proxy passwords in source code or logs.
@@ -212,3 +216,7 @@ Closing only the tunnel does not terminate the browser session. After task compl
 | Local Tunnel Returns `503` | Confirm that the selected region has local proxy enabled. |
 | Tunnel is ready, but the web page cannot open | On the computer running the SDK, check for VPN, DNS resolution, and target port settings, and verify that the tunnel and session use the same region. |
 | Connection drops when submitting a form | After reconnecting, first verify whether the website received the submission. The tunnel does not automatically replay requests; retry only after confirming the request failed. |
+
+Include the scheme and port in an external proxy address. For SDK tunnels, set `proxy.type` to `local` and use the same region for the session and tunnel. See [local proxy setup and cleanup](/en/guides/local-proxy).
+
+Include the scheme and port in an external proxy address. For SDK tunnels, set `proxy.type` to `local` and use the same region for the session and tunnel. See [local proxy setup and cleanup](/en/guides/local-proxy).

@@ -6,9 +6,9 @@ A profile can save website login states. When creating a new Chromium session, l
 
 In the console, **Profile** and **Context** in the SDK refer to the same browser data. Profiles can save cookies and browser storage. After a session ends, the profile remains usable; screenshots, replays, and file downloads must be saved separately.
 
-## Save login state in the console {#section-570}
+## Save login state in the Dashboard {#section-570}
 
-1. In Dashboard, go to “Resources” ↓ “[Profile](https://browser.lexmount.cn/en/settings/profiles)”, then click “Create”.
+1. In Dashboard, go to “Resources” ↓ “[Profiles](https://browser.lexmount.cn/en/settings/profiles)”, then click “Create”.
 2. Enter a descriptive name, then click “Save and Set Login State”. If a profile already exists, select “Set Login State” instead.
 3. Access the target website in the opened Chromium window, complete login, and confirm the expected account is displayed.
 4. Click “Save and Close”, then wait for the session to end and the profile to become available again.
@@ -128,3 +128,7 @@ If the timeout occurs, first verify whether the page redirects to the login page
 - **Handle lock** When encountering a `ContextLockedError`, first check the session currently using it. Wait until the session ends normally and the profile is unlocked before retrying. Follow the steps in [Session Lifecycle and Status](/en/guides/session-lifecycle).
 - **Create a copy** To test a new workflow while preserving the original state, after the profile is unlocked, create a copy using Python's `client.contexts.fork(profile_id)` or Node.js's `await client.contexts.fork(profileId)`. Use the returned new ID for subsequent testing.
 - **Delete a profile** First, check associated sessions and confirm the data is no longer needed, then delete the profile from the profile list. Different accounts should use separate profiles.
+
+[Context methods](/en/api/contexts)
+
+If a write lock is held, check whether the original session has fully stopped. Do not force a lock release during a write. See `context-basic`, `context-modes`, and `context-lock-handling` in the [Node.js examples](/en/nodejs-sdk/examples).

@@ -2,56 +2,228 @@
 title: "查询当前和历史用量"
 ---
 
-用量接口提供 Web Fetch 请求次数和额度。请先确认目标环境已启用这两个接口。两者均使用 GET，不带查询参数和请求正文。
+这两个接口只统计 Web Fetch 请求次数和额度。
 
-## 查询当前用量 {#section-1852}
+## 发送第一条请求 {#availability}
 
-`GET /v1/usage/current`　获取当前配额周期的使用情况。
+确认目标环境已启用用量 API，再从可信服务端使用同一项目的 `API-Key` 和 `Project-Id` 请求头。两条接口只接受 GET，无查询参数，不需要请求体或浏览器会话。
 
-```bash cURL
-curl -sS -X GET "https://api.lexmount.cn/v1/usage/current" \
+将 `LEXMOUNT_BASE_URL` 设为目标环境的 API origin，不带 `/v1` 或其他路径。每个鉴权请求头只发送一次。请勿在 URL、前端代码或日志中放置密钥。
+
+```sh
+export LEXMOUNT_BASE_URL='https://api.lexmount.cn' # 换成实际已部署的目标环境
+export LEXMOUNT_API_KEY='YOUR_API_KEY'
+export LEXMOUNT_PROJECT_ID='YOUR_PROJECT_ID'
+
+curl --silent --show-error \
   -H "API-Key: $LEXMOUNT_API_KEY" \
-  -H "Project-Id: $LEXMOUNT_PROJECT_ID"
+  -H "Project-Id: $LEXMOUNT_PROJECT_ID" \
+  "$LEXMOUNT_BASE_URL/v1/usage/current"
 ```
 
-成功返回 HTTP `200`。以下数值仅用于说明响应结构。
+## 当前用量 {#section-1852}
 
-```json JSON
+返回当前配额周期的已用量、基础配额和剩余额度。成功 HTTP 200，响应结构为 `{ "request_id": "...", "data": {...} }`。
+
+| data 字段 | 类型 | 含义 |
+| --- | --- | --- |
+| `project_id` | string | 查询的项目 |
+| `as_of` | string | 查询时刻，RFC 3339 时间戳 |
+| `timezone` | string | 固定 `Asia/Shanghai`，配额周期计算时区 |
+| `plan` | string | 当前生效套餐标识 |
+| `period_start` / `period_end` | string | 周期开始/结束时间戳，起点包含、终点不包含 |
+| `usage` | object | 已用量，见下表 |
+| `limits` | object | 基础配额：`webfetch_count` |
+| `remaining` | object | 剩余额度，同 limits 字段，包含适用的赠送或购买额度 |
+
+`remaining` 不一定等于 `limits - usage`，也可能超过基础配额。应直接使用服务端返回值，不自行从历史计数推导钱包余额。
+
+**usage 计数**
+
+| 字段 | 单位 | 含义 |
+| --- | --- | --- |
+| `webfetch_count` | 次 | Web Fetch 用量 |
+
+以下是结构示例，不是真实账户返回值；数值不代表任何套餐承诺：
+
+```json
 {
-  "request_id": "<request-id>",
+  "request_id": "example-request-id",
   "data": {
-    "project_id": "<project-id>",
-    "usage": {
-      "webfetch_count": 30
-    },
-    "limits": {
-      "webfetch_count": 100
-    },
-    "remaining": {
-      "webfetch_count": 70
-    }
+    "project_id": "example-project-id",
+    "as_of": "2026-11-05T08:00:00.000Z",
+    "timezone": "Asia/Shanghai",
+    "plan": "pro",
+    "period_start": "2026-10-31T16:00:00.000Z",
+    "period_end": "2026-11-30T16:00:00.000Z",
+    "usage": {"webfetch_count": 3},
+    "limits": {"webfetch_count": 100},
+    "remaining": {"webfetch_count": 97}
   }
 }
 ```
 
-`data.usage.webfetch_count` 是已用次数，`data.limits.webfetch_count` 是基础配额，`data.remaining.webfetch_count` 是当前剩余额度。剩余额度还可能包含赠送或购买的次数，请直接读取返回值。
+## 历史用量 {#section-1858}
 
-## 查询历史用量 {#section-1858}
-
-`GET /v1/usage/history`　查询与过去 365 天相交的配额周期，包含当前周期。`data.periods` 按时间从新到旧排列。
-
-```bash cURL
-curl -sS -X GET "https://api.lexmount.cn/v1/usage/history" \
+```sh
+curl --silent --show-error \
   -H "API-Key: $LEXMOUNT_API_KEY" \
-  -H "Project-Id: $LEXMOUNT_PROJECT_ID"
+  -H "Project-Id: $LEXMOUNT_PROJECT_ID" \
+  "$LEXMOUNT_BASE_URL/v1/usage/history"
 ```
 
-| **字段** | **说明** |
+返回与过去 365 天相交的配额周期，按时间倒序排列，包含当前周期。不是固定自然月分桶，也不保证恰好 12 条；项目创建时间、套餐切换和配额锚点会影响周期数量。最早相交周期的起点可能早于 `window_start`。
+
+成功 HTTP 200，同样包在 `request_id` 和 `data` 中。
+
+| data 字段 | 类型 | 含义 |
+| --- | --- | --- |
+| `project_id` / `as_of` / `timezone` | string | 与 current 对应字段含义相同 |
+| `window_start` | string | 查询时刻往前 365 天 |
+| `retained_since` | string | 账本保留范围起点 |
+| `accounting_basis` | string | 固定 `retained_reset_adjusted` |
+| `periods` | array | 周期列表，最新在前 |
+
+每个 period：
+
+| 字段 | 类型 | 含义 |
+| --- | --- | --- |
+| `period_start` / `period_end` | string | 配额周期边界 |
+| `plan` | string | 该段生效套餐标识 |
+| `coverage` | string | `retained` 或 `outside_retention` |
+| `usage` | object 或 null | 保留范围内包含 `webfetch_count`，范围外为 null |
+
+Free 及专用 WebFetch 套餐使用共享身份配额；数字可能聚合该身份当前关联的多个项目，不只当前项目。响应不会泄露其他成员项目 ID。付费项目配额仅统计所查询的项目。
+
+若周期起点早于保留起点，即便只有一部分超出保留范围，也返回 `coverage: "outside_retention"` 和 `usage: null`，不能当作 0。完整保留但没有用量的周期返回的 `webfetch_count` 为 0。
+
+历史数据来自仍保留且按重置规则调整后的配额账本。管理重置、删除、延迟上报及共享身份成员变化可能影响统计；它不是不可变账单，也不返回历史钱包余额。当前周期尚未结束，计数可能继续增长。
+
+历史响应中的单个不可用周期示例：
+
+```json
+{
+  "period_start": "2025-10-31T16:00:00.000Z",
+  "period_end": "2025-11-30T16:00:00.000Z",
+  "plan": "free",
+  "coverage": "outside_retention",
+  "usage": null
+}
+```
+
+## SDK 示例 {#sdk-examples}
+
+请确认目标环境已启用用量 API。以下示例使用 0.12.0 版 SDK 的 `client.usage`，读取本期 Web Fetch 已用次数和剩余次数。
+
+### Node.js SDK {#nodejs-sdk}
+
+需要包含 `usage` 的 SDK 版本。示例显式指定 API origin，使用构造器参数，不进行 session 地域发现。
+
+```ts
+import { Lexmount } from 'lexmount';
+
+const client = new Lexmount({
+  apiKey: process.env.LEXMOUNT_API_KEY!,
+  projectId: process.env.LEXMOUNT_PROJECT_ID!,
+  baseURL: process.env.LEXMOUNT_BASE_URL!,
+});
+
+const current = await client.usage.current();
+console.log(current.usage.webfetch_count, current.remaining.webfetch_count);
+
+const history = await client.usage.history();
+for (const period of history.periods) {
+  if (period.usage === null) {
+    console.log(period.period_start, '历史数据不完整');
+    continue;
+  }
+  console.log(period.period_start, period.usage);
+}
+
+const response = await client.usage.current({
+  withResponse: true,
+  requestTimeoutMs: 30000,
+  maxRetries: 2,
+});
+console.log(response.request_id, response.status_code, response.data);
+```
+
+默认直接返回 API 的 `data`。`withResponse: true` 返回包含 data/request_id/status_code/headers 的对象。超时单位是毫秒。
+
+### Python SDK {#python-sdk}
+
+```python
+import os
+from lexmount import Lexmount
+
+with Lexmount(
+    api_key=os.environ['LEXMOUNT_API_KEY'],
+    project_id=os.environ['LEXMOUNT_PROJECT_ID'],
+    base_url=os.environ['LEXMOUNT_BASE_URL'],
+) as client:
+    current = client.usage.current()
+    print(current.usage.webfetch_count, current.remaining.webfetch_count)
+    history = client.usage.history()
+    for period in history.periods:
+        if period.usage is None:
+            print(period.period_start, '历史数据不完整')
+        else:
+            print(period.period_start, period.usage)
+    response = client.usage.current(
+        with_response=True, request_timeout=30.0, max_retries=2,
+    )
+    print(response.request_id, response.status_code, response.data)
+```
+
+Python 默认返回 dataclass，通过属性访问字段；`with_response=True` 返回 SDKResponse。超时单位是秒。
+
+异步调用：
+
+```python
+import asyncio
+import os
+from lexmount import AsyncLexmount
+
+async def main():
+    async with AsyncLexmount(
+        api_key=os.environ['LEXMOUNT_API_KEY'],
+        project_id=os.environ['LEXMOUNT_PROJECT_ID'],
+        base_url=os.environ['LEXMOUNT_BASE_URL'],
+    ) as client:
+        current = await client.usage.current()
+        history = await client.usage.history()
+        print(current.usage, len(history.periods))
+
+asyncio.run(main())
+```
+
+JS/Python 默认请求超时为 30 秒、重试次数为 2（允许 0–5）。网络错误、超时及 HTTP 429/502/503/504 使用有界退避重试；其他状态不自动重试。对高频监控请自行设置合理采样间隔。
+
+## 错误与限流 {#section-1862}
+
+| HTTP 状态 | 常见含义 |
 | --- | --- |
-| `period_start`、`period_end` | 周期包含开始时刻，不含结束时刻。各周期可能受套餐变更影响。 |
-| `coverage` | `retained` 表示周期在保留范围内。`outside_retention` 表示该周期的数据不完整。 |
-| `usage` | 数据可用时读取 `webfetch_count`。若为 `null` 请标记为数据不完整，不能按 0 次统计。 |
+| 400 | 非法参数或重复安全请求头 |
+| 401 | 缺少或无效密钥 |
+| 403 | 项目与密钥不匹配，或账户/项目状态不允许访问 |
+| 404 | 接口路径不存在 |
+| 405 | 不支持的方法；应使用 GET |
+| 429 | 请求限流 |
+| 503 | 用量服务暂不可用 |
 
-## 排查查询错误 {#section-1862}
+Gateway 错误格式示例：
 
-收到 `400` 时，移除查询参数，检查是否重复发送请求头。收到 `429` 时请降低查询频率。如果响应提供 `Retry-After`，按该值等待后再试。用量可能延迟更新，账单请以控制台中的记录为准。
+```json
+{
+  "request_id": "example-request-id",
+  "error": {
+    "code": "invalid_request",
+    "message": "Usage queries do not accept query parameters.",
+    "details": {}
+  }
+}
+```
+
+Kong 提前拒绝的请求（例如鉴权、限流）可能使用不同错误结构，应先检查 HTTP 状态，不要假设所有错误都有上述字段。Gateway 响应包含 `Cache-Control: no-store` 和 `X-Request-Id`。
+
+默认限流为每 consumer、每 Kong 节点每秒 2 次、每分钟 30 次，部署可以调整；不应把它理解为跨节点全局配额。收到 429 时降低轮询频率，并遵循响应中的 Retry-After（若有）。

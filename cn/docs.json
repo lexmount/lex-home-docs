@@ -153,8 +153,10 @@
                       "agent",
                       "agent/first-task",
                       "agent/instructions",
+                      "agent/examples",
                       "agent/runs",
                       "agent/assistance",
+                      "guides/browser-agent-takeover",
                       "agent/profiles",
                       "agent/images",
                       "agent/integration",
@@ -170,8 +172,10 @@
                       "runtime/browser",
                       "runtime/storage",
                       "runtime/cli",
+                      "runtime/commands",
                       "runtime/http",
-                      "runtime/modules"
+                      "runtime/modules",
+                      "runtime/examples"
                     ]
                   }
                 ]
@@ -187,7 +191,7 @@
                 "group": "管理与支持",
                 "pages": [
                   {
-                    "group": "入门指南",
+                    "group": "控制台",
                     "pages": [
                       "console",
                       "organization",
@@ -198,15 +202,24 @@
                     "group": "团队与权限",
                     "pages": [
                       "dashboard/members",
+                      "dashboard/roles",
                       "dashboard/keys"
                     ]
                   },
                   {
-                    "group": "方案与账户",
+                    "group": "账户设置",
                     "pages": [
-                      "usage",
                       "account",
-                      "plans"
+                      "dashboard/notifications",
+                      "dashboard/rewards"
+                    ]
+                  },
+                  {
+                    "group": "套餐与账单",
+                    "pages": [
+                      "plans",
+                      "usage",
+                      "dashboard/packs"
                     ]
                   },
                   {
@@ -214,6 +227,7 @@
                     "pages": [
                       "capability-faq",
                       "dashboard/troubleshooting",
+                      "dashboard/updates",
                       "contact"
                     ]
                   }
@@ -242,17 +256,30 @@
                     ]
                   },
                   {
+                    "group": "云浏览器",
+                    "pages": [
+                      "api/sessions",
+                      "api/contexts",
+                      "api/downloads",
+                      "api/extensions"
+                    ]
+                  },
+                  {
                     "group": "网页读取与数据提取",
                     "pages": [
                       "api/webfetch/read",
                       "api/webfetch/snapshot",
-                      "api/webextract/extract"
+                      "api/webextract/extract",
+                      "api/webfetch/reference/common-errors",
+                      "api/webextract/reference/common-errors"
                     ]
                   },
                   {
                     "group": "Browser Agent",
                     "pages": [
                       "api/agent/manage",
+                      "api/agent/integration",
+                      "api/agent/reference",
                       "api/agent/run",
                       "api/agent/assist",
                       "api/agent/images",
@@ -271,6 +298,35 @@
                       "api/errors",
                       "api/retries"
                     ]
+                  },
+                  {
+                    "group": "Runtime",
+                    "pages": [
+                      "api/runtime/capabilities",
+                      "api/runtime/capabilities/fetch",
+                      "api/runtime/capabilities/env",
+                      "api/runtime/capabilities/browser",
+                      {
+                        "group": "存储",
+                        "pages": [
+                          "api/runtime/capabilities/storage",
+                          "api/runtime/capabilities/storage/indexeddb",
+                          "api/runtime/capabilities/storage/object-storage",
+                          "api/runtime/capabilities/storage/kv-storage"
+                        ]
+                      },
+                      {
+                        "group": "远程客户端",
+                        "pages": [
+                          "api/runtime/capabilities/remote",
+                          "api/runtime/capabilities/remote/fs",
+                          "api/runtime/capabilities/remote/fetch",
+                          "api/runtime/capabilities/remote/process",
+                          "api/runtime/capabilities/remote/tcp",
+                          "api/runtime/capabilities/remote/http"
+                        ]
+                      }
+                    ]
                   }
                 ]
               },
@@ -283,6 +339,22 @@
                       "api/sdks",
                       "python-sdk",
                       "nodejs-sdk"
+                    ]
+                  },
+                  {
+                    "group": "Python SDK",
+                    "pages": [
+                      "python-sdk/quickstart",
+                      "python-sdk/capabilities",
+                      "python-sdk/examples"
+                    ]
+                  },
+                  {
+                    "group": "Node.js SDK",
+                    "pages": [
+                      "nodejs-sdk/quickstart",
+                      "nodejs-sdk/capabilities",
+                      "nodejs-sdk/examples"
                     ]
                   },
                   {
@@ -475,8 +547,10 @@
                       "en/agent",
                       "en/agent/first-task",
                       "en/agent/instructions",
+                      "en/agent/examples",
                       "en/agent/runs",
                       "en/agent/assistance",
+                      "en/guides/browser-agent-takeover",
                       "en/agent/profiles",
                       "en/agent/images",
                       "en/agent/integration",
@@ -492,8 +566,10 @@
                       "en/runtime/browser",
                       "en/runtime/storage",
                       "en/runtime/cli",
+                      "en/runtime/commands",
                       "en/runtime/http",
-                      "en/runtime/modules"
+                      "en/runtime/modules",
+                      "en/runtime/examples"
                     ]
                   }
                 ]
@@ -509,7 +585,7 @@
                 "group": "Administration and support",
                 "pages": [
                   {
-                    "group": "Getting started",
+                    "group": "Dashboard",
                     "pages": [
                       "en/console",
                       "en/organization",
@@ -520,15 +596,24 @@
                     "group": "Team and permissions",
                     "pages": [
                       "en/dashboard/members",
+                      "en/dashboard/roles",
                       "en/dashboard/keys"
                     ]
                   },
                   {
-                    "group": "Plans and accounts",
+                    "group": "Account settings",
                     "pages": [
-                      "en/usage",
                       "en/account",
-                      "en/plans"
+                      "en/dashboard/notifications",
+                      "en/dashboard/rewards"
+                    ]
+                  },
+                  {
+                    "group": "Plans and billing",
+                    "pages": [
+                      "en/plans",
+                      "en/usage",
+                      "en/dashboard/packs"
                     ]
                   },
                   {
@@ -536,6 +621,7 @@
                     "pages": [
                       "en/capability-faq",
                       "en/dashboard/troubleshooting",
+                      "en/dashboard/updates",
                       "en/contact"
                     ]
                   }
@@ -564,17 +650,30 @@
                     ]
                   },
                   {
+                    "group": "Cloud Browser",
+                    "pages": [
+                      "en/api/sessions",
+                      "en/api/contexts",
+                      "en/api/downloads",
+                      "en/api/extensions"
+                    ]
+                  },
+                  {
                     "group": "Web Fetch and Web Extract",
                     "pages": [
                       "en/api/webfetch/read",
                       "en/api/webfetch/snapshot",
-                      "en/api/webextract/extract"
+                      "en/api/webextract/extract",
+                      "en/api/webfetch/reference/common-errors",
+                      "en/api/webextract/reference/common-errors"
                     ]
                   },
                   {
                     "group": "Browser Agent",
                     "pages": [
                       "en/api/agent/manage",
+                      "en/api/agent/integration",
+                      "en/api/agent/reference",
                       "en/api/agent/run",
                       "en/api/agent/assist",
                       "en/api/agent/images",
@@ -593,6 +692,35 @@
                       "en/api/errors",
                       "en/api/retries"
                     ]
+                  },
+                  {
+                    "group": "Runtime",
+                    "pages": [
+                      "en/api/runtime/capabilities",
+                      "en/api/runtime/capabilities/fetch",
+                      "en/api/runtime/capabilities/env",
+                      "en/api/runtime/capabilities/browser",
+                      {
+                        "group": "Storage",
+                        "pages": [
+                          "en/api/runtime/capabilities/storage",
+                          "en/api/runtime/capabilities/storage/indexeddb",
+                          "en/api/runtime/capabilities/storage/object-storage",
+                          "en/api/runtime/capabilities/storage/kv-storage"
+                        ]
+                      },
+                      {
+                        "group": "Remote clients",
+                        "pages": [
+                          "en/api/runtime/capabilities/remote",
+                          "en/api/runtime/capabilities/remote/fs",
+                          "en/api/runtime/capabilities/remote/fetch",
+                          "en/api/runtime/capabilities/remote/process",
+                          "en/api/runtime/capabilities/remote/tcp",
+                          "en/api/runtime/capabilities/remote/http"
+                        ]
+                      }
+                    ]
                   }
                 ]
               },
@@ -605,6 +733,22 @@
                       "en/api/sdks",
                       "en/python-sdk",
                       "en/nodejs-sdk"
+                    ]
+                  },
+                  {
+                    "group": "Python SDK",
+                    "pages": [
+                      "en/python-sdk/quickstart",
+                      "en/python-sdk/capabilities",
+                      "en/python-sdk/examples"
+                    ]
+                  },
+                  {
+                    "group": "Node.js SDK",
+                    "pages": [
+                      "en/nodejs-sdk/quickstart",
+                      "en/nodejs-sdk/capabilities",
+                      "en/nodejs-sdk/examples"
                     ]
                   },
                   {

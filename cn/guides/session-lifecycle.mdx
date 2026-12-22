@@ -89,3 +89,7 @@ try {
 - [方案与用量](https://browser.lexmount.cn/settings/billing)　查看当前套餐的云浏览器已用时长、剩余额度及用量重置时间。
 
 ![会话生命周期与状态操作界面](/images/guide/39-usage.png)
+
+## 核实远端资源已释放 {#verify-cleanup}
+
+断开自动化连接后，仍需调用 `session.close()`。关闭可能异步完成，请在[会话管理](https://browser.lexmount.cn/settings/sessions)核对最终状态，再释放并发名额。上下文仍被锁定时，先查占用它的会话，等写入完成后再复用或删除。进程异常退出后，按原会话 ID 查询，避免重复创建。

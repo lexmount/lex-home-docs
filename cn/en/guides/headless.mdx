@@ -6,7 +6,7 @@ Headless browser is a browser that runs without a graphical user interface (GUI)
 
 Compared to regular browsers, headless browsers can run on servers without a display, requiring no human intervention, making them widely used in web automation, data scraping, automated testing, and AI Agent scenarios.
 
-## How do headless browsers work? {#section-503}
+## How headless browsers work {#section-503}
 
 Developers can send commands to headless browsers via [Playwright](/en/guides/playwright) or [Puppeteer](/en/guides/puppeteer), controlling web page loading, interacting with page elements, and extracting data. The browser loads web resources in the background, parses HTML and CSS, executes JavaScript, and updates content based on page changes.
 
@@ -37,13 +37,13 @@ Common use cases include:
 **Bash**
 
 ```bash Bash
-moli fetch --eval 'document.title' https://browser.lexmount.cn/moli
+moli fetch --eval 'document.title' https://browser.lexmount.cn/en/moli
 ```
 
 **Run result**
 
 ```plaintext Output
-Moli · Open-source browser engine for AI Agents | Lexmount
+Moli · An Open Source Browser Engine for AI Agents | Lexmount
 ```
 
 **Capture web page screenshot**
@@ -54,12 +54,14 @@ Even without displaying a browser window, you can obtain screenshots by enabling
 
 ```bash Bash
 moli fetch --layout --resource --viewport 1280x720 \
-  --dump screenshot https://browser.lexmount.cn/moli > moli.png
+  --dump screenshot https://browser.lexmount.cn/en/moli > moli.png
 ```
 
 After execution, the web page screenshot will be saved to `moli.png` in the current directory.
 
-**Run result**
+![The English Moli page used in the screenshot command.](/images/docs/cn/review-moli-en.jpg)
+
+*The English Moli page used in the screenshot command.*
 
 ### Run browser in the cloud {#section-526}
 

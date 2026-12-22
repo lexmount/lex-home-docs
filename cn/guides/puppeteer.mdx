@@ -28,6 +28,15 @@ export LEXMOUNT_PROJECT_ID='<your-project-id>'
 export LEXMOUNT_BASE_URL='https://api.lexmount.cn'
 ```
 
+
+## 下载可运行的模板 {#templates}
+
+解压后，按压缩包内的 README 配置本地 `.env`，填写同一项目的 API Key 和 Project ID。请勿将此文件提交到代码仓库。以下命令仅适用于下载的 ZIP 模板。使用模板时无需再执行下一节的安装命令。
+
+| 模板 | 安装 | 运行 |
+| --- | --- | --- |
+| [Node.js ZIP](https://raw.githubusercontent.com/lexmount/lex-home-docs/c8b2480c9be28feb081ad3dffc557cb41a0c5255/cn/downloads/puppeteer-node.zip) | `npm install` | `node --env-file=.env example.mjs` |
+
 ## 安装 Lexmount SDK 和 Puppeteer {#section-330}
 
 Lexmount SDK 用于创建和关闭云浏览器会话，Puppeteer 用于连接浏览器并操作网页。示例使用 `puppeteer-core`，无需在本机下载 Chromium。

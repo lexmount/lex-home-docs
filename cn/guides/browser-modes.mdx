@@ -142,3 +142,5 @@ const session = await client.sessions.create({
 ### Moli 的任务执行速度一定更快吗？ {#section-457}
 
 不一定。Moli 在浏览器启动速度和资源占用方面具有优势，但完整任务的执行时间还取决于网站响应速度、页面复杂度和具体操作流程。
+
+新建试验场会话默认使用 Moli（`light`）。需要 Chromium 时，请在运行前选择 `normal`。恢复活动会话会保留原内核。

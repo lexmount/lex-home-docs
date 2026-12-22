@@ -14,9 +14,9 @@ title: "提取第一个网页"
 2. 输入 `https://example.com`，选择 `POST /v1/extract`，点击「运行」。
 3. 在返回结果中找到 `result.title`，检查标题是否为 `Example Domain`。
 
-![Web Fetch 试验场（英文界面）。红框中可以填写网址、选择接口并运行请求。](/images/guide/47-console.png)
+![输入目标 URL，选择请求接口，再点击「运行」。](/images/docs/cn/fetch-zh.jpg)
 
-*Web Fetch 试验场（英文界面）。红框中可以填写网址、选择接口并运行请求。*
+*输入目标 URL，选择请求接口，再点击「运行」。*
 
 想在自己的应用中复用这次请求，可以复制试验场生成的 cURL 命令。分享命令前请移除密钥。
 
@@ -57,3 +57,37 @@ curl -sS -X POST "$LEXMOUNT_BASE_URL/v1/extract" \
 ```
 
 换成自己的文章后，除了核对标题，还要检查 `result.main_text` 是否包含你需要的段落。部分网页可能没有正文或作者信息。
+
+## 何时使用 Dump DOM {#when-to-use-dump-dom}
+
+当你需要直接拿到抓取后的 HTML、检查页面渲染结果、或者希望复用某次抓取得到的 `dom_id` 时，使用 `POST /v1/dom/dump`。
+
+```bash
+curl -sS -X POST https://api.lexmount.cn/v1/dom/dump \
+  -H 'Content-Type: application/json' \
+  -H "X-API-Key: $API_KEY" \
+  -H "X-Project-Id: $PROJECT_ID" \
+  -d '{"url":"https://example.com"}' \
+  | jq '{final_url, engine, dom_id, html_len:(.html|length)}'
+```
+
+## 可选调试字段 {#optional-debug-fields}
+
+`POST /v1/extract` 默认不返回 `trace` 或 `raw_dom`。
+
+- 如需诊断处理流程，请参阅[启用 Trace](/api/webfetch/read#enable-trace)
+- 如需在响应中返回 `raw_dom`，请参阅[返回原始 DOM](/api/webfetch/read#return-raw-dom)
+
+## 相关参考 {#next}
+
+- 完整的 `/v1/extract` 请求和响应结构请参阅 [All-in-One Extract](/api/webfetch/read)。
+- `/v1/dom/dump` 的选项及复用方式请参阅 [Dump DOM](/api/webfetch/snapshot)。
+- 故障排查请参阅[常见错误](/api/webfetch/reference/common-errors)。
+
+## 集成检查清单 {#integration-checklist}
+
+- 示例响应仅展示部分字段。`main_text`、作者、发布时间、链接和图片可能缺失；HTTP 200 不保证正文完整。请检查业务所需内容。
+- 没有匹配模板时会尝试通用提取；后台模板生成并不表示当前请求会等待新模板完成。
+- 引擎和 User-Agent 放在 `extract.options` 下，详情见[请求参考](/api/webfetch/read)。Dump DOM 则使用顶层 `options`。
+- 处理错误时先检查 HTTP 状态，再兼容 `error` 对象、`error` 字符串和 `message`。鉴权/额度网关提前拒绝时可能没有 JSON `request_id`；保存响应头和原始响应体。详见 [常见错误](/api/webfetch/reference/common-errors)。
+- 请从你自己的服务端调用。公开接口的浏览器 CORS 为 Dashboard 配置。请勿将项目密钥写入公开网页，也不要依赖任意来源的浏览器访问。

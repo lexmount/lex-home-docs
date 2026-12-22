@@ -8,7 +8,7 @@ title: "Browser CLI"
 
 按照[安装 CLI 和 Skill](/cli-mcp#section-175)中的步骤安装 Cloud Browser 工具，将对应 Skill 的 `bin` 目录加入 `PATH`。如果已经完成授权，直接运行 `browser-cli doctor` 检查当前项目。
 
-首次授权时，在终端运行以下命令，按浏览器提示选择项目并确认授权。使用com站时，请将授权地址替换为 `https://browser.lexmount.com`。
+首次授权时，在终端运行以下命令，按浏览器提示选择项目并确认授权。使用 com 站时，请将授权地址替换为 `https://browser.lexmount.com`。
 
 ```bash Bash
 browser-cli version
@@ -74,6 +74,23 @@ browser-cli session get --session-id "$SESSION_ID"
 
 状态变为 `closed` 表示会话已结束。如果终端意外退出，请到[会话管理](/guides/session-lifecycle)中按会话 ID 检查并停止仍在运行的会话。
 
+
+## 脚本退出时自动关闭会话 {#script-cleanup}
+
+将下方脚本保存为 `inspect.sh`，填入新创建的会话 ID，再执行 `bash inspect.sh`。脚本在命令失败时通过 EXIT 钩子关闭会话。若进程被强制终止，请在控制台核实会话状态。
+
+```bash
+set -euo pipefail
+SESSION_ID='replace-with-returned-session-id'
+trap 'browser-cli session close --session-id "$SESSION_ID"' EXIT
+browser-cli action open-url --session-id "$SESSION_ID" --url https://example.com
+browser-cli action wait-text --session-id "$SESSION_ID" --text "Example Domain" --timeout-ms 5000
+browser-cli action eval --expression "document.title" --session-id "$SESSION_ID" | grep -F "Example Domain"
+browser-cli action snapshot --session-id "$SESSION_ID"
+browser-cli session close --session-id "$SESSION_ID"
+trap - EXIT
+```
+
 ## 常用命令与参数 {#section-1548}
 
 以下命令均以 `browser-cli` 开头。操作网页时，用 `--session-id` 指定会话，需要选择标签页时再加 `--target-id`。
@@ -108,3 +125,5 @@ browser-cli action click --help
 **只想获取网页正文，也需要创建会话吗？**
 
 如果已有公开网址且无需交互，可以直接使用 [Web Fetch CLI](/webfetch/cli) 提取正文。要在云端部署 JavaScript 项目，请使用 [Runtime CLI](/runtime/cli)。
+
+运行 `browser-cli session --help` 查看会话命令。使用 `browser-cli action <command> --help` 查看当前版本的操作参数，将 `<command>` 换成具体命令。

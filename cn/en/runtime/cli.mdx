@@ -70,3 +70,5 @@ Runtime executes JavaScript in ES module format. Use `.js` or `.mjs` as entry po
 A remote client is needed only when a task requires access to resources on your own computer or server. Cloud `fetch()` accesses only public networks; to access authorized internal network services, use the client's `host.fetch()` method.
 
 On authorized devices, run `runtime-cli daemon start`, then verify device online and reachable in the "Client Management" section. The proxy runs as the system user that started it and by default allows file reading and command execution on first connection. Adjust permissions as needed in "Configuration" and confirm they take effect before running tasks. Use the full client ID when selecting a device, and stop the local proxy with `runtime-cli daemon stop` after completion.
+
+[Review project files, storage bindings, remote connections, and flags](/en/runtime/commands)

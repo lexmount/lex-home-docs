@@ -36,3 +36,15 @@ In Dashboard, go to“Settings”↓“Personal”↓“Personal Debug Key”, s
 3. Update all applications and scheduled tasks using the old key to confirm the old key is no longer in use, then disable the old key according to the [key rotation instructions](/en/dashboard/keys#section-1631).
 
 **Keys cannot be recovered after deletion.** Browser connections established with it will be terminated. To end running cloud sessions, check their status in [Sessions](https://browser.lexmount.cn/en/settings/sessions) and manually terminate as needed.
+
+## Credentials and service address {#credentials}
+
+Get an API key from [Project keys](https://browser.lexmount.cn/en/settings/api-keys) in the Dashboard sidebar. Copy the same project's Project ID from Settings → Project → [Project details](/en/dashboard/keys#project-id). Set both in the shell that launches your program.
+
+```bash
+export LEXMOUNT_API_KEY='replace-with-your-api-key'
+export LEXMOUNT_PROJECT_ID='replace-with-your-project-id'
+export LEXMOUNT_BASE_URL='https://api.lexmount.cn'
+```
+
+Use `https://api.lexmount.cn` with credentials issued by this site. The API key and project ID must belong to the same project. Never put keys or authenticated CDP URLs in browser-side code, screenshots, Git, or shared logs.

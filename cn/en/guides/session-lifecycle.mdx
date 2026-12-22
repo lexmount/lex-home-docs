@@ -89,3 +89,7 @@ You can view browser session runtime and resource consumption through the Dashbo
 - [Plan & Usage](https://browser.lexmount.cn/en/settings/billing) to view current plan's cloud browser usage duration, remaining quota, and reset time.
 
 ![Review usage for your current plan.](/images/docs/cn/summary-en.png)
+
+## Verify that resources were released {#verify-cleanup}
+
+After disconnecting your automation client, call `session.close()`. Closure may be asynchronous. Check the final status in [Sessions](https://browser.lexmount.cn/en/settings/sessions) before releasing the concurrency slot. If a context remains locked, check which session holds it and wait for the write to finish before reusing or deleting it. If the process exits unexpectedly, look up the original session ID before creating another session.

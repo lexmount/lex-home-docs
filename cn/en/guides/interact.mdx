@@ -26,3 +26,5 @@ print(page.locator("output").inner_text())
 ## Determine whether a real submission was successful {#section-877}
 
 On actual websites, before submission, record the object ID and original value. After submission, reopen the details page and verify the new value under the same ID. If a timeout occurs, first check the record before deciding whether to retry. Especially avoid duplicate submissions when handling payments or email operations.
+
+For the CLI, check input options with `browser-cli action fill --help` and wait conditions with `browser-cli action wait-text --help`.

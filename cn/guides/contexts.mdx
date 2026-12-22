@@ -128,3 +128,7 @@ try {
 - **处理占用**　遇到 `ContextLockedError` 时，先检查正在使用它的会话。等该会话正常结束、配置文件解锁后再重试。操作步骤见[会话生命周期与状态](/guides/session-lifecycle)。
 - **创建副本**　要在保留原始状态的同时测试新流程，等配置文件解锁后，用 Python 的 `client.contexts.fork(profile_id)` 或 Node.js 的 `await client.contexts.fork(profileId)` 创建副本。后续测试使用返回的新 ID。
 - **删除配置文件**　先检查关联会话并确认数据不再需要，再在配置文件列表中删除。不同账号建议分别使用独立的配置文件。
+
+[上下文管理方法](/api/contexts)
+
+遇到写锁冲突时，先检查原会话是否已完全停止。不要强制释放仍在写入的锁。可在 [Node.js 示例项目](/nodejs-sdk/examples)中查看 `context-basic`、`context-modes` 和 `context-lock-handling`。

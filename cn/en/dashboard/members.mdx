@@ -6,8 +6,8 @@ When a colleague needs to view project sessions in the console, first add them t
 
 ## Add team members {#section-1612}
 
-1. Ask your colleague to log in to their account, go to Settings ↓ Personal ↓ Account & Security, and click "Copy User ID".
-2. Open “Settings” ↓ “Organization” ↓ “Members”, click “Add Member”, and enter the other party's User ID.
+1. Ask your colleague to log in to their account, go to Settings → Personal → Account & Security, and click "Copy User ID".
+2. Open “Settings” → “Organization” → “Members”, click “Add Member”, and enter the other party's User ID.
 3. Select “Regular Member” and check the projects they need access to. Resource permissions default to “Read-only”. To access the resource console, select “Read and Write” before submission.
 
 After submission, the member will receive an in-app notification. Search for the member by name or User ID to verify their role, projects, and resource permissions.
@@ -25,10 +25,31 @@ After submission, the member will receive an in-app notification. Search for the
 | Can manage sessions but can't see project keys | Project keys are managed by org owners and administrators. Regular members can request personal debugging keys for local debugging. |
 | Administrators can't see plans and usage | Have the organization owner check the plan, quota, and billing. |
 
+## Edit permissions or remove members {#3-edit-permissions-or-remove-members}
+
+Use the actions on the right of the member list to edit a member’s role and permissions or remove them from the organization. When removal is confirmed, the member loses all access to that organization immediately.
+
+These are the member-management actions each role can take:
+
+| Your role | Roles you can add | Who you can edit or remove |
+| --- | --- | --- |
+| Owner | Administrators and regular members | Any administrator or regular member. You cannot remove yourself. |
+| Administrator | Regular members | Regular members only. You cannot manage the owner or other administrators. |
+| Regular member | None | No one. You can only view the member list. |
+
 ## View permission change records {#section-1619}
 
 Owners and administrators can open the "Activity Log" in the upper-right corner of the "Members" section to view the last 200 management records. Locate the corresponding member change, verify the operator, timestamp, and change details. If retention is needed, click "Export CSV."
 
+
+The log covers organization creation, name changes, ownership transfers and departures, project renames, membership changes, and project key creation, reads, and revocations. When a member leaves, check which project keys they read and [rotate affected keys](/en/dashboard/keys#section-1631).
+
 ## Hand over organizational management permissions {#section-1621}
 
-Only owners can add or modify administrators. When an owner needs to exit, ensure the successor has joined the organization, then go to "Settings" ↓ "Organization" ↓ "General," select "Transfer Ownership," confirm, and the successor takes over organizational management and billing, while the original owner becomes a regular member.
+Only owners can add or modify administrators. When an owner needs to exit, ensure the successor has joined the organization, then go to "Settings" → "Organization" → "General," select "Transfer Ownership," confirm, and the successor takes over organizational management and billing, while the original owner becomes a regular member.
+
+## When do changes to roles or permissions take effect? {#3-when-do-changes-to-roles-or-permissions-take-effect}
+
+Changes take effect as soon as you save them. Members do not need to sign in again. Access through their personal debug key is updated immediately for the affected project.
+
+[Compare role and resource permissions](/en/dashboard/roles)

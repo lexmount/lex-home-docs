@@ -27,3 +27,10 @@ After modifying instructions, rerun the task using the same URL and task. Verify
 - **Pass to application processing** — enable structured output with a JSON Schema defining fields and types. Use `object` as the root type. If multiple records are needed, define an array field `items` within the object.
 
 `required` only specifies which fields must appear. Agree in instructions on how to handle missing information; the application must still verify key facts upon receiving results.
+
+
+For list output, define the empty result as `{ "items": [], "note": "" }` and specify what to put in `note` when no records match.
+
+## Validate an instruction change {#4-validate-an-instruction-change}
+
+Create a new Run with the same query and starting URL, then compare the result with the source. Check completeness and correctness before comparing speed. A successful state still needs to meet your application’s acceptance criteria.

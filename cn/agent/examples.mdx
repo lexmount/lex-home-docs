@@ -1,10 +1,8 @@
 ---
-title: "示例"
-description: "以下三种用法围绕同一个页面，分别展示结构化结果、临时任务和人工协助。"
-sidebarTitle: "示例"
+title: "任务示例"
 ---
 
-## 一、结构化页面读取 {#1-structured-page-reading}
+## 结构化页面读取 {#1-structured-page-reading}
 
 | 参数 | 值 |
 | --- | --- |
@@ -14,7 +12,7 @@ sidebarTitle: "示例"
 
 成功时 output 是包含 title、summary 的对象。核对 title 为 Example Domain，摘要与原页面一致。
 
-## 二、一次性摘要 {#2-one-off-summary}
+## 一次性摘要 {#2-one-off-summary}
 
 | 参数 | 值 |
 | --- | --- |
@@ -24,7 +22,7 @@ sidebarTitle: "示例"
 
 成功时 output 为自由文本。
 
-## 三、先询问摘要语言 {#3-ask-for-a-summary-language}
+## 先询问摘要语言 {#3-ask-for-a-summary-language}
 
 | 参数 | 值 |
 | --- | --- |
@@ -33,4 +31,4 @@ sidebarTitle: "示例"
 | start_url | https://example.com/ |
 | query | Before reading the page, use the runtime human-assistance mechanism to ask the operator which language to use for the summary: English or Spanish. Stop and wait for the response. After the operator answers, read the starting page and return its page title as title and a one-sentence summary in that language. |
 
-出现 [waiting_for_human](/agent/runs#assist) 后，回复 English 并提交 outcome=resolved，再查询同一个 Run。成功时 output 包含 title 和 summary，summary 使用英语。
+出现 [waiting_for_human](/agent/assistance) 后，回复 English 并提交 outcome=resolved，再查询同一个 Run。成功时 output 包含 title 和 summary，summary 使用英语。

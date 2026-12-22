@@ -41,3 +41,5 @@ Use the v2 run interface. When operating via SDK, the following applies to Lexmo
 When handling assistance requests, submit `resolved` if the issue is resolved. If `response_required` is `true`, include a brief response. If unable to resolve, submit `unresolved` and the task will end—review the final error.
 
 Session and assistance IDs cannot be interchanged. An HTTP `202` response indicates the request has been accepted; check the original run status again. If a `409` is returned, first retrieve the latest status and ID before proceeding.
+
+[Handle requests for assistance and take over a run with the SDK](/en/guides/browser-agent-takeover)

@@ -1,18 +1,14 @@
 ---
-title: "Browser 会话参考"
-description: "通过 Lexmount Python 或 Node.js SDK 创建、连接和管理云端浏览器会话。"
-sidebarTitle: "会话"
+title: "会话生命周期"
 ---
-
-## 一、会话生命周期 {#1-session-lifecycle}
 
 用 `client.sessions.create()` 创建会话，等待会话就绪，再用会话的 CDP 连接地址接入自动化客户端。用 `client.sessions.get()` 查单个会话，或用 `client.sessions.list()` 列出会话。任务结束后，先断开自动化客户端，再通过 `session.close()` 关闭云端会话。
 
-[Python SDK 功能](/api/python-sdk/capabilities)
+[Python SDK 功能](/python-sdk/capabilities)
 
-[Node.js SDK 功能](/api/nodejs-sdk/capabilities)
+[Node.js SDK 功能](/nodejs-sdk/capabilities)
 
-## 二、上下文与下载 {#2-contexts-and-downloads}
+## 上下文与下载 {#2-contexts-and-downloads}
 
 用 SDK 的 Context 接口在 Chromium 会话之间复用浏览器状态。使用会话下载接口列出、获取或打包云端保存的文件。创建会话时可配置相关选项，可用能力取决于项目和套餐。
 
@@ -22,7 +18,7 @@ sidebarTitle: "会话"
 
 [扩展参考](/api/extensions)
 
-## 三、操作指南 {#3-browser-guides}
+## 操作指南 {#3-browser-guides}
 
 在 Dashboard 查找或停止会话、管理上下文、查看实时画面或回放，请参考对应的 Docs 指南。
 

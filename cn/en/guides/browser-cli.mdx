@@ -74,6 +74,23 @@ browser-cli session get --session-id "$SESSION_ID"
 
 When the status changes to `closed`, the session has ended. If the terminal unexpectedly exits, check and stop any running sessions by session ID in [Sessions](/en/guides/session-lifecycle).
 
+
+## Close the session when the script exits {#script-cleanup}
+
+Save the script as `inspect.sh`, insert the ID of a newly created session, and run `bash inspect.sh`. The EXIT trap closes the session if a command fails. If the process is killed, verify the session status in the Dashboard.
+
+```bash
+set -euo pipefail
+SESSION_ID='replace-with-returned-session-id'
+trap 'browser-cli session close --session-id "$SESSION_ID"' EXIT
+browser-cli action open-url --session-id "$SESSION_ID" --url https://example.com
+browser-cli action wait-text --session-id "$SESSION_ID" --text "Example Domain" --timeout-ms 5000
+browser-cli action eval --expression "document.title" --session-id "$SESSION_ID" | grep -F "Example Domain"
+browser-cli action snapshot --session-id "$SESSION_ID"
+browser-cli session close --session-id "$SESSION_ID"
+trap - EXIT
+```
+
 ## Common commands and parameters {#section-1548}
 
 Commands all start with `browser-cli`. When operating web pages, specify the session with `--session-id`; add `--target-id` when selecting a tab.
@@ -108,3 +125,5 @@ First check the page snapshot, then use `session targets` to confirm a new tab i
 **Do you still need to create a session to just retrieve web page content?**
 
 If a public URL is available and no interaction is needed, directly extract content using [Web Fetch CLI](/en/webfetch/cli). To deploy a JavaScript project in the cloud, use [Runtime CLI](/en/runtime/cli).
+
+Run `browser-cli session --help` to list session commands. Replace `<command>` in `browser-cli action <command> --help` with an action name to check the flags in your installed version.

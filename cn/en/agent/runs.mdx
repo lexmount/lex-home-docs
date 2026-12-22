@@ -4,6 +4,10 @@ title: "View and manage runs"
 
 After initiating a task, you can view progress in the [Run History](https://browser.lexmount.cn/en/runs). An agent might have executed multiple times—first locate the current run based on task content and initiation time.
 
+![Search by task or Run ID and filter by agent and status.](/images/docs/cn/runs-en.jpg)
+
+*Search by task or Run ID and filter by agent and status.*
+
 ## Confirm which step the agent reached {#section-1322}
 
 1. Open the run details and verify the input and starting URL.
@@ -36,3 +40,37 @@ Before accessing the v2 run interface, ensure the project has the corresponding 
 ## What should be recorded when a run fails? {#section-1330}
 
 Keep the Run ID, request number, and occurrence time. Verify `error.code`, `error.message`, and the last operation. Before sharing troubleshooting details, remove keys, preview URLs, and assistance links.
+
+## Pause, resume, and cancel {#3-pause-resume-and-cancel}
+
+To temporarily stop an active task, call pause and wait for paused. After the operator finishes, resume with the current pause.id, then keep querying the same Run.
+
+Save this as pause-resume.py. Set RUN_ID to an active v2 Run and run python pause-resume.py in an interactive terminal:
+
+```python
+# Use an existing running v2 Run; save its Run ID first.
+import os
+import time
+import uuid
+from lexmount import Lexmount
+with Lexmount() as client:
+    runs = client.browser_agent.v2.runs
+    run_id = os.environ["RUN_ID"]
+    runs.pause(run_id, idempotency_key=str(uuid.uuid4()))
+    for _ in range(60):
+        run = runs.get(run_id)
+        if run.status != "pausing" and run.status != "running":
+            break
+        time.sleep(1)
+    if run.status != "paused" or not run.pause:
+        raise SystemExit(f"Not paused: {run.status}; inspect before retrying")
+    # If needed, use the current preview_url privately while the Run is paused.
+    input("After the operator is finished, press Enter to return control: ")
+    current = runs.get(run_id)
+    if current.status != "paused" or not current.pause or current.pause.id != run.pause.id:
+        raise SystemExit("Pause changed; re-read the Run")
+    response = runs.resume(run_id, current.pause.id, idempotency_key=str(uuid.uuid4()), with_response=True)
+    print(response.data.status, response.request_id)
+```
+
+When a task is no longer needed, call `client.browser_agent.v2.runs.cancel(run_id)` and continue GET until terminal. cancelling means cancellation is in progress; cancelled means it has completed.

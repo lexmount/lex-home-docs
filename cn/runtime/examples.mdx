@@ -1,12 +1,10 @@
 ---
-title: 示例
-description: 可复制运行的持久数据库、对象与 KV 存储、HTTP 服务、远程客户端和云浏览器示例。
-sidebarTitle: "示例"
+title: "Runtime 代码示例"
 ---
 
-每个 JavaScript 代码块都可独立粘贴到实例的「代码」页，然后点击「运行」。远程示例需先启动客户端，将 `<client-id>` 替换为完整 ID，并在客户端管理中确认相应[权限](/runtime/capabilities/remote#permissions)已应用。示例中的相对文件路径位于客户端启动目录。
+每个 JavaScript 代码块都可独立粘贴到实例的「代码」页，然后点击「运行」。远程示例需先启动客户端，将 `<client-id>` 替换为完整 ID，并在客户端管理中确认相应[权限](/api/runtime/capabilities/remote#permissions)已应用。示例中的相对文件路径位于客户端启动目录。
 
-## 一、发布公开 HTTP 服务 {#public-http}
+## 发布公开 HTTP 服务 {#public-http}
 
 ```js
 export default {
@@ -23,7 +21,7 @@ export default {
 
 `env` 是冻结的空对象。`ctx.waitUntil()` 可登记响应后的工作，但停止、替换或超时可能中断它，不保证后台工作完成。服务保持运行，直至手动停止、替换代码或达到网页中设置的最长运行时间。它与下文在客户端监听的 `host.http.serve()` 是两个不同的服务入口。
 
-## 二、多文件和图片 {#projects}
+## 多文件和图片 {#projects}
 
 在「代码」中导入多个文件或整个目录，也可直接新建文件。导入目录保留内部相对路径，跳过 `.git` 和 `node_modules`。入口需为 JS/MJS，默认依次选择根目录 `main.js`、`main.mjs`。支持本地静态和动态 import，例如 `import { value } from './lib/value.mjs'`。
 
@@ -44,7 +42,7 @@ export default {
 
 路径相对于导入文件解析，需写出扩展名。也支持动态 `import()`：`const { default: image } = await import('./assets/logo.png')`。本地非 JS/MJS 文件均按二进制字节加载，包括文本和 JSON，需在代码中自行解码或解析。仅上传图片不会自动生成公开 URL。
 
-## 三、跨执行保留数据 {#storage}
+## 跨执行保留数据 {#storage}
 
 1. 打开[存储管理](https://browser.lexmount.cn/runtime/storage)，选择「数据库」「对象存储」或「KV 存储」。
 2. 创建有名称的资源。例如运行 [KV 示例](/runtime/examples#kv-storage)时，选择 KV 存储并创建 `cache`。
@@ -52,9 +50,9 @@ export default {
 4. 在实例详情的「存储」Tab 选择对应类型、勾选资源，点击「关联 KV 存储」或对应的数据库／对象存储关联按钮。
 5. 使用完全相同的资源名称运行示例，在输出日志中查看结果；其他关联同一资源的实例也可访问已保存的数据。
 
-每次运行使用新的 JavaScript 环境，但关联存储中的数据持续保留。解除关联或删除实例不会删除资源和数据；删除资源前需解除所有实例的关联。共享、容量限制、TTL 与删除规则见[存储接口参考](/runtime/capabilities/storage)。
+每次运行使用新的 JavaScript 环境，但关联存储中的数据持续保留。解除关联或删除实例不会删除资源和数据；删除资源前需解除所有实例的关联。共享、容量限制、TTL 与删除规则见[存储接口参考](/api/runtime/capabilities/storage)。
 
-## 四、用 IndexedDB 持久保存结构化记录 {#indexeddb}
+## 用 IndexedDB 持久保存结构化记录 {#indexeddb}
 
 在[存储管理](https://browser.lexmount.cn/runtime/storage)创建名为 `application` 的数据库；实例停止后，在「存储 → 数据库」中关联它。无需远程客户端或数据库驱动：
 
@@ -95,9 +93,9 @@ try {
 }
 ```
 
-第一次打开会在已有数据库内创建 object store，后续运行更新同一主键；其他关联 `application` 的实例可读取已提交记录。验证跨执行保留时，可移除写入事务后再次运行。确认事务 complete 后再报告成功，跨实例升级表结构需统一协调。参见[数据库行为与限制](/runtime/capabilities/storage/indexeddb)。
+第一次打开会在已有数据库内创建 object store，后续运行更新同一主键；其他关联 `application` 的实例可读取已提交记录。验证跨执行保留时，可移除写入事务后再次运行。确认事务 complete 后再报告成功，跨实例升级表结构需统一协调。参见[数据库行为与限制](/api/runtime/capabilities/storage/indexeddb)。
 
-## 五、保存并提供文件下载 {#object-storage}
+## 保存并提供文件下载 {#object-storage}
 
 在[存储管理](https://browser.lexmount.cn/runtime/storage)创建名为 `uploads` 的对象存储，停止实例后在「存储 → 对象存储」中关联。设置最长运行时间，例如 120 秒。本例上传并列举文本文件，再以流式正文提供下载：
 
@@ -132,9 +130,9 @@ export default {
 };
 ```
 
-点击「访问」并打开 `/hello.txt`。Handler 直接转发下载流，避免重复读取正文；实例停止后文件仍保留。`await uploads.head('examples/hello.txt')` 可查看元数据，`await uploads.delete('examples/hello.txt')` 仅删除该文件。上传项目内的 Binary Module 字节也可传给 `put()`。参见[对象存储限制](/runtime/capabilities/storage/object-storage)。
+点击「访问」并打开 `/hello.txt`。Handler 直接转发下载流，避免重复读取正文；实例停止后文件仍保留。`await uploads.head('examples/hello.txt')` 可查看元数据，`await uploads.delete('examples/hello.txt')` 仅删除该文件。上传项目内的 Binary Module 字节也可传给 `put()`。参见[对象存储限制](/api/runtime/capabilities/storage/object-storage)。
 
-## 六、在 KV 存储中保存带 TTL 的 JSON {#kv-storage}
+## 在 KV 存储中保存带 TTL 的 JSON {#kv-storage}
 
 在[存储管理](https://browser.lexmount.cn/runtime/storage)创建名为 `cache` 的 KV 存储，实例停止后在「存储 → KV 存储」中关联：
 
@@ -156,9 +154,9 @@ do {
 } while (cursor !== undefined);
 ```
 
-数据在写入一小时后过期，再次 put 会重设 TTL；有效期内其他关联实例可以读取。`await cache.delete('user:1')` 删除该 key，put 时省略过期选项则改为永久保留。不存在或已过期的值均返回 null。参见 [KV 限制与过期规则](/runtime/capabilities/storage/kv-storage)。
+数据在写入一小时后过期，再次 put 会重设 TTL；有效期内其他关联实例可以读取。`await cache.delete('user:1')` 删除该 key，put 时省略过期选项则改为永久保留。不存在或已过期的值均返回 null。参见 [KV 限制与过期规则](/api/runtime/capabilities/storage/kv-storage)。
 
-## 七、云浏览器导航、截图与快照 {#browser}
+## 云浏览器导航、截图与快照 {#browser}
 
 不需要安装远程客户端。浏览器能力使用本次提交的项目凭证，需要对应项目拥有浏览器权益。可为本例设置 900 秒运行上限，覆盖创建和清理所需时间：
 
@@ -191,9 +189,9 @@ try {
 
 截图返回 PNG 字节，日志只展示长度；需要保留文件时，可在有写权限的客户端上调用 `host.fs.writeFile(path, bytes)`。表单交互使用 `session.fill(selector, value, options)` 和 `session.click(selector, options)`，PDF 使用 `session.pdf(options)`。
 
-创建的会话在 `finally` 中显式关闭。已有会话可通过 `browser.get(sessionId)` 接入，不会因任务结束自动取得清理所有权。更多参数见[云浏览器接口](/runtime/capabilities/browser)。
+创建的会话在 `finally` 中显式关闭。已有会话可通过 `browser.get(sessionId)` 接入，不会因任务结束自动取得清理所有权。更多参数见[云浏览器接口](/api/runtime/capabilities/browser)。
 
-## 八、发现客户端 {#hosts}
+## 发现客户端 {#hosts}
 
 ```js
 import { getRemoteHosts, remoteHosts } from 'lexmount:remote';
@@ -206,7 +204,7 @@ for (const info of await getRemoteHosts()) {
 
 每行主机信息包含客户端 ID、操作系统、CPU、内存等；空列表表示当前没有可用客户端。后续脚本显式选择 ID，避免误选其他电脑。
 
-## 九、在网页中调试客户端 {#debug}
+## 在网页中调试客户端 {#debug}
 
 1. 在[客户端管理](https://browser.lexmount.cn/runtime/clients)中找到在线且可达的客户端，点击「调试」。
 2. 选择模块和操作。例如选择文件系统的 `readDir`，路径填写 `.`，查看客户端启动目录。
@@ -215,7 +213,7 @@ for (const info of await getRemoteHosts()) {
 
 调试区也支持 HTTP 请求、进程查询与执行、TCP 连接或监听、HTTP 服务。需要写文件或执行命令时，先在客户端的「配置」中确认相应权限已应用。需要组合多个操作时，可使用[示例](/runtime/examples)编写自己的任务。
 
-## 十、读取文件与目录 {#read-files-and-directories}
+## 读取文件与目录 {#read-files-and-directories}
 
 ```js
 import { getRemoteHosts, remoteHosts } from 'lexmount:remote';
@@ -236,7 +234,7 @@ console.log((await host.fs.readTextFile(path)).slice(0, 2000));
 
 输出最多 10 条目录项、文件元数据及前 2000 个文本字符。`readTextFile` 仍会读取整个文件，展示截断不能限制读取内存。
 
-## 十一、写入文件 {#write-a-file}
+## 写入文件 {#write-a-file}
 
 先开启客户端的 `fs.allow_write`。本例创建专用示例目录，覆盖其中的 `result.txt`：
 
@@ -258,7 +256,7 @@ console.log(await host.fs.readTextFile('runtime-docs-example/result.txt'));
 
 如需二进制写入，使用 `writeFile(path, new TextEncoder().encode(text))`。清理示例目录可调用 `remove('runtime-docs-example', { recursive: true })`。
 
-## 十二、从客户端请求本机或内网服务 {#request-a-service-on-the-clients-local-or-private-network}
+## 从客户端请求本机或内网服务 {#request-a-service-on-the-clients-local-or-private-network}
 
 将 URL 替换为该客户端可达的 HTTP(S) 服务。本例假设客户端本机已有 `8080` 端口的 `/health` 接口，并为请求及正文读取设置 5 秒取消计时：
 
@@ -286,7 +284,7 @@ try {
 
 这里的 `127.0.0.1` 指客户端电脑。切换为全局 `fetch` 会从云端发起，且不允许该本机地址。
 
-## 十三、查询与执行进程 {#inspect-and-execute-processes}
+## 查询与执行进程 {#inspect-and-execute-processes}
 
 ```js
 import { getRemoteHosts, remoteHosts } from 'lexmount:remote';
@@ -345,7 +343,7 @@ try {
 
 输出应包含 `Hello stdin`。本例用 `Response.text()` 收集小量输出；大输出可改用两个并发的 reader 循环，按块处理，不必将全部内容保存在内存中。
 
-## 十四、TCP 连接与监听 {#connect-and-listen-over-tcp}
+## TCP 连接与监听 {#connect-and-listen-over-tcp}
 
 在客户端回环地址分配临时端口，自行连接并回显一段字节；需要 `tcp.enabled`。写 EOF 后继续读取回显，最后分别关闭连接和监听器：
 
@@ -390,7 +388,7 @@ try {
 
 输出应包含 `Hello TCP`。连接其他服务时，将 `connect` 参数替换为 `{ hostname, port }`；监听地址与网络可达性由客户端所在网络决定。
 
-## 十五、在客户端监听 HTTP {#listen-for-http-on-the-client}
+## 在客户端监听 HTTP {#listen-for-http-on-the-client}
 
 本例使用空闲端口启动回环 HTTP 服务，再通过同一客户端请求它。需要 `http_server.enabled`；不会生成公开任务 URL。
 
@@ -420,7 +418,7 @@ try {
 
 输出为 `{"path":"/hello"}`。需要持续提供服务时改为等待 `server.finished`，再从其他程序访问实际地址；结束任务时运行时会清理监听器。
 
-## 十六、调试实例 {#inspect}
+## 调试实例 {#inspect}
 
 实例运行且可达时，在详情页点击 **Inspect** 打开 DevTools。在 Sources 中打开入口文件（例如 `main.mjs`）并设置断点，再触发 HTTP 请求或异步回调；在 Console 中求值表达式、查看对象。使用自己的 CDP 客户端时，点击 **复制 CDP**，连接复制的 WebSocket 地址。地址按实例固定且没有有效期，任何持有该地址的人都可调试当前执行，无需 API key 或 ticket，请勿公开分享。
 

@@ -34,3 +34,15 @@ title: "Runtime 概览"
 ## 从哪里开始？ {#section-1378}
 
 登录 Dashboard，在侧栏展开「运行时资源」。首次使用时，先到[实例管理](https://browser.lexmount.cn/runtime/instances)运行一个小任务。若看不到入口，请确认当前站点和项目是否已开通 Runtime。
+
+## 实例与执行 {#instances-and-executions}
+
+每个实例有固定的实例 ID，保存名字、最新代码和执行历史；每次提交代码产生独立的执行记录和 JavaScript 环境。创建实例后尚未运行，首次点击「运行」时才启动计算资源。
+
+任务结束且没有待执行任务时，实例自动停止，清理完成后显示「已结束」。可以在原实例上再次运行；运行中的 HTTP 服务和定时器会保持任务活动。设置最长运行时间或点击「停止」可以结束长时间运行的任务。
+
+实例、客户端和存活额度按用户隔离，同一用户的多个 API key / project 共享这些资源。云浏览器操作使用本次提交任务的 key / project 身份。实例和最新代码保留至手动删除，旧执行历史与日志默认保留 30 天。
+
+存储资源按项目隔离，需显式关联实例。数据在执行结束、实例停止或删除后仍保留，删除实例仅移除该实例的关联。在[存储管理](https://browser.lexmount.cn/runtime/storage)独立管理资源，接入步骤见[跨执行保留数据](/runtime/examples#storage)。
+
+要持续响应 HTTP 请求，请从入口模块导出 `export default { fetch() {} }`，并在处理函数中返回 Response。请参阅[发布 HTTP 服务](/runtime/examples#public-http)。

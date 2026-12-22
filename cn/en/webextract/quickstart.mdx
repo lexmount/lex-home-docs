@@ -14,6 +14,10 @@ title: "Extract your first page title"
 }
 ```
 
+![Enter the URL and JSON Schema on the left. Run the request to see results on the right.](/images/docs/cn/dashboard-extract-en.jpg)
+
+*Enter the URL and JSON Schema on the left. Run the request to see results on the right.*
+
 ## Understand the fields and extraction instructions {#section-1206}
 
 The JSON Schema defines the output structure. The following schema requires a returned object containing a string field named `heading`.
@@ -39,3 +43,50 @@ Enter the instruction “Extract the page's main heading” in the “Extraction
 The “Extraction Results” directly display the content of `result`. The “Full Response” also includes information like request ID. The copy button in the top-right corner copies the current view's content.
 
 When you modify the URL, schema, or extraction instructions in the Playground, the cURL preview updates in real time. To initiate requests in your own application, see the [Web Extract API Reference](/en/api/webextract/extract), run the full example, and read `result.heading`.
+
+## Get credentials {#authentication}
+
+Get a read-write API key from [Project keys](https://browser.lexmount.cn/en/settings/api-keys) and the Project ID from [Project details](/en/dashboard/keys#project-id). Use credentials from the same project. Run requests on your server and keep the key out of client-side code.
+
+## Send the first request {#send-your-first-request}
+
+Replace the two placeholders with your credentials. Set `extract.format` to `"json"` and pass the schema as an object in `extract.options.schema`. The `instruction` field is optional.
+
+```bash
+API_KEY='<your-api-key>'
+PROJECT_ID='<your-project-id>'
+
+curl -sS -X POST https://api.lexmount.cn/v1/extract \
+  -H 'Content-Type: application/json' \
+  -H "X-API-Key: $API_KEY" \
+  -H "X-Project-Id: $PROJECT_ID" \
+  -d '{
+    "extract": {
+      "url": "https://example.com",
+      "format": "json",
+      "options": {
+        "schema": {
+          "type": "object",
+          "properties": { "heading": { "type": "string" } },
+          "required": ["heading"]
+        },
+        "instruction": "Extract the main heading of the page."
+      }
+    }
+  }'
+```
+
+## Read the result {#read-the-result}
+
+On success, read `result.heading`. You can keep `request_id` to help diagnose a specific request. This response excerpt shows both fields.
+
+```json
+{
+  "request_id": "01964d0f-5f3a-7c3d-8a41-1234567890ab",
+  "result": {
+    "heading": "Example Domain"
+  }
+}
+```
+
+To extract multiple rows, use the [article list example](/en/api/webextract/extract#article-list). If the request fails, check the [error code](/en/api/webextract/reference/common-errors).

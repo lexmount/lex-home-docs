@@ -5,3 +5,21 @@ title: "Web Extract overview"
 Web Extract reads the fields you specify from public pages and returns a single record or a list matching your JSON schema.
 
 To retrieve web page body, links, or HTML, use [Web Fetch](/en/webfetch). To retain only specified fields, use **Web Extract**. If you already have a web page snapshot, you can directly extract from the snapshot.
+
+## Define the output {#define-the-output}
+
+- Use `schema` to define the field names and types. For a list, describe each entry in `items`.
+- Use the optional `instruction` to narrow the selection. Specify how many records to return, their order, and the link format.
+- Read `result` directly. Its shape follows your schema, so a list appears as a JSON array.
+
+## Integrate Web Extract {#integrate}
+
+- [Getting started](/en/webextract/quickstart) walks through credentials, a cURL request and the response.
+- [API reference](/en/api/webextract/extract) covers request fields, arrays and DOM snapshots.
+- [Common errors](/en/api/webextract/reference/common-errors) explains how to diagnose a rejected schema, an empty page or a timeout.
+
+## Choose a page source {#page-source}
+
+Pass a public URL to fetch the latest version of a page. If you already have a [DOM snapshot](/en/api/webfetch/snapshot#snapshot-reuse-and-response-checks), pass its `dom_id` to extract a different set of fields from the same page.
+
+For standard page content such as the title and body text, use [Web Fetch](/en/webfetch). For tasks that require signing in or clicking, use [Cloud Browser](/en/guides/browser-modes).

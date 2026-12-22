@@ -26,3 +26,5 @@ print(page.locator("output").inner_text())
 ## 判断真实提交是否成功 {#section-877}
 
 在实际网站上，提交前记录对象编号和原值。提交后重新打开详情，核对同一编号下的新值。若等待超时，先查记录，再决定是否重试。涉及付款、发信等操作时尤其要避免重复提交。
+
+通过命令行操作时，用 `browser-cli action fill --help` 查看输入参数，用 `browser-cli action wait-text --help` 确认等待条件。

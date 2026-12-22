@@ -22,3 +22,11 @@ title: "故障排查"
 1. API 调用失败时，先检查本机 DNS、HTTPS 连接与项目鉴权。
 2. 已拿到会话 ID 但 CDP 连接失败时，确认公司网关允许对应的加密 WebSocket 连接。提交给网络管理员时，只提供脱敏后的主机名与时间。
 3. 已经连接但打不开目标网页时，再检查[代理设置](/guides/proxy)和网站访问权限。代理返回 407 时核对代理认证信息。
+
+## 诊断兼容性问题 {#diagnose-compatibility}
+
+用单个网页和具体操作复现问题。记录 SDK 版本、引擎、会话 ID 和失败的方法，省略凭据。在 Chromium 上重试同一网页，以区分引擎兼容性、认证、网络或目标站点问题。
+
+## CDP 连接失败时应检查什么？ {#3-what-should-i-check-if-the-cdp-connection-fails}
+
+创建新的会话，直接使用返回的 connectUrl。核对项目凭据、地区 API 端点、会话状态和网络访问。不要把连接 URL 复制到公开日志。清理及故障处理详见[会话生命周期](/guides/session-lifecycle)。

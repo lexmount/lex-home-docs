@@ -20,6 +20,10 @@ Copy the API key from [Project keys](https://browser.lexmount.cn/en/settings/api
 
 *Use a project key from the same project as your session.*
 
+![Open Settings → Project details and copy the Project ID for the same project.](/images/docs/cn/review-project-en.jpg)
+
+*Open Settings → Project details and copy the Project ID for the same project.*
+
 In Bash or zsh, replace both placeholders with your credentials. Run the remaining commands in the same terminal. Keep your API key and session connection URL private.
 
 ```bash Bash
@@ -27,6 +31,16 @@ export LEXMOUNT_API_KEY='<your-api-key>'
 export LEXMOUNT_PROJECT_ID='<your-project-id>'
 export LEXMOUNT_BASE_URL='https://api.lexmount.cn'
 ```
+
+
+## Download a runnable template {#templates}
+
+Unzip the template and follow its README to set the API key and project ID for the same project in a local `.env` file. Keep that file out of version control. Use these commands for the ZIP files and skip the installation step in the next section.
+
+| Template | Install | Run |
+| --- | --- | --- |
+| [Python ZIP](https://raw.githubusercontent.com/lexmount/lex-home-docs/c8b2480c9be28feb081ad3dffc557cb41a0c5255/cn/downloads/playwright-python.zip) | `python -m pip install -r requirements.txt` | `python -m dotenv run -- python example.py` |
+| [Node.js ZIP](https://raw.githubusercontent.com/lexmount/lex-home-docs/c8b2480c9be28feb081ad3dffc557cb41a0c5255/cn/downloads/playwright-node.zip) | `npm install` | `node --env-file=.env example.mjs` |
 
 ## Install Playwright and the Lexmount SDK {#section-279}
 
@@ -45,6 +59,9 @@ python -m pip install lexmount==0.12.0 playwright==1.63.0
 ```bash Bash
 npm install lexmount@0.12.0 playwright@1.63.0
 ```
+
+
+If your Node.js template uses `--env-file`, use Node.js 20.6 or later and follow the minimum version specified by the template.
 
 ## Modify existing code or run the example project {#section-286}
 

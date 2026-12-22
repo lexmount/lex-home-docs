@@ -34,3 +34,5 @@ print(records[:3])
 ```
 
 The second section applies only to web pages with data rows. When paginating, after clicking "next page," first verify that the page number or first record ID has changed, then deduplicate by unique ID. If results are empty, check the account, filters, and tab.
+
+If you read the raw `href` attribute, use `new URL(href, document.baseURI).href` to resolve a relative path against the document base URL.

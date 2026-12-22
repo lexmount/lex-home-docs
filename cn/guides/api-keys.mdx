@@ -36,3 +36,15 @@ title: "API Key 与访问权限"
 3. 更新所有使用旧密钥的应用和定时任务，确认旧密钥不再被使用，再按[密钥轮换说明](/dashboard/keys#section-1631)停用旧密钥。
 
 **销毁密钥后无法恢复。** 使用它建立的浏览器连接会断开。要释放仍在运行的云会话，请在[会话管理](https://browser.lexmount.cn/settings/sessions)核对状态，按需手动结束。
+
+## 凭据与服务地址 {#credentials}
+
+在 Dashboard 左侧的[「项目密钥」](https://browser.lexmount.cn/settings/api-keys)获取 API Key，再到「设置 → 项目 → [项目详情](/dashboard/keys#project-id)」复制同一项目的 Project ID。在启动程序的终端中设置以下环境变量。
+
+```bash
+export LEXMOUNT_API_KEY='replace-with-your-api-key'
+export LEXMOUNT_PROJECT_ID='replace-with-your-project-id'
+export LEXMOUNT_BASE_URL='https://api.lexmount.cn'
+```
+
+使用 `https://api.lexmount.cn` 和本站签发的凭据。API Key 与 Project ID 必须属于同一项目。请勿将密钥或带认证信息的 CDP URL 放入前端代码、截图、Git 仓库或共享日志。

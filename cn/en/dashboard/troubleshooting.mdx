@@ -22,3 +22,11 @@ Under the corporate network, the program calling the platform API, connecting to
 1. When the API call fails, first check the local DNS, HTTPS connectivity, and project authorization.
 2. When you have the session ID but CDP connection fails, verify that the company gateway allows the corresponding encrypted WebSocket connection. When reporting to the network administrator, provide only de-identified hostnames and timestamps.
 3. If connected but unable to open the target web page, check the [proxy settings](/en/guides/proxy) and website access permissions. When the proxy returns a 407, verify the proxy authentication information.
+
+## Diagnose compatibility {#diagnose-compatibility}
+
+Reproduce with one page and the exact operation. Record the SDK version, engine, session ID, and failed method without credentials. Try the same page on Chromium to separate engine compatibility from authentication, network, and target-site failures. See troubleshooting.
+
+## What should I check if the CDP connection fails? {#3-what-should-i-check-if-the-cdp-connection-fails}
+
+Create a fresh session and use its returned connectUrl without rewriting it. Check the project credentials, regional API endpoint, session status, and network access. Do not copy connection URLs into public logs. See session lifecycle for cleanup and failure handling.

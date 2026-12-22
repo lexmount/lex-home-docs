@@ -37,3 +37,36 @@ console.log(JSON.stringify({
 *脚本执行结束后，仍可在「概览」中查看输出日志。*
 
 Runtime 的 `fetch()` 直接请求网页，拿到的是网站返回的内容。只需要网页标题和正文时，可以使用 [Web Fetch](/webfetch)。需要从公开网页提取指定字段时，可以使用 [Web Extract](/webextract)。如果内容要等网页脚本执行后才显示，可在 Runtime 中打开云浏览器。
+
+## 停止、删除和查找实例 {#manage}
+
+- **停止**：在实例列表中点击「停止」，或在详情的「代码」页停止当前任务。等待清理完成后，实例显示「已结束」；代码、历史和日志仍然保留。
+- **批量停止**：在列表中勾选实例后点击「停止选中项」，或使用「停止全部未结束实例」处理自己的全部存活实例。
+- **删除**：在实例列表中点击「删除」并确认。实例会先停止并清理，然后删除代码、执行历史和日志；已关联的存储资源及数据保留。删除不可撤销，资源仍在清理时稍后重试。
+- **查找**：在列表中使用状态筛选，或输入完整实例 ID 精确查找。进入详情后，可以在概览中修改名字。
+
+## 下一步 {#4-where-to-go-next}
+
+在 [Runtime 示例](/runtime/examples)中查看可运行的项目和调试方式，或使用 [CLI 工具](/runtime/cli)部署本地项目。
+
+- [多文件和图片](/runtime/examples#projects)
+- [跨执行保留数据](/runtime/examples#storage)
+- [运行环境](/api/runtime/capabilities#environment)
+- [调试实例](/runtime/examples#inspect)
+- [在网页中调试客户端](/runtime/examples#debug)
+
+### 使用自己的电脑或服务器 {#use-your-computer-or-server}
+
+按 [CLI 工具说明](/runtime/commands#use-client)连接自己的设备。将客户端 API 地址设为 `https://api.lexmount.cn`。
+
+```bash
+export LEXMOUNT_BASE_URL='https://api.lexmount.cn'
+```
+
+### 数据库 {#databases}
+
+在 Dashboard 打开[数据库](https://browser.lexmount.cn/runtime/databases)，确认当前项目后，为实例选择对应的数据库。
+
+### 存储 {#storage-resources}
+
+在[存储](https://browser.lexmount.cn/runtime/storage)查看当前项目的存储资源。先把资源绑定到实例，再[读写数据](/api/runtime/capabilities/storage)。

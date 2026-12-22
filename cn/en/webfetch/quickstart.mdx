@@ -14,9 +14,9 @@ Select a project with Web Fetch enabled and remaining quota. Use the already syn
 2. Input `https://example.com`, select `POST /v1/extract`, click “Run”.
 3. In the returned result, locate `result.title` and verify the title is `Example Domain`.
 
-![Enter the URL, select the request type, and run the request.](/images/guide/47-console.png)
+![Enter the target URL, select an endpoint, and click Run.](/images/docs/cn/fetch-en.jpg)
 
-*Enter the URL, select the request type, and run the request.*
+*Enter the target URL, select an endpoint, and click Run.*
 
 To reuse this request in your application, copy the cURL command generated in the Playground. Remove keys before sharing the command.
 
@@ -57,3 +57,37 @@ The following is a simplified example response; the body has been truncated. The
 ```
 
 After switching to your own article, in addition to verifying the title, also check whether `result.main_text` contains the required paragraph. Some web pages may lack body content or author information.
+
+## When To Use Dump DOM {#when-to-use-dump-dom}
+
+Use `POST /v1/dom/dump` when you need the captured HTML itself, want to inspect rendering output, or want to reuse a `dom_id` in a later extraction request.
+
+```bash
+curl -sS -X POST https://api.lexmount.cn/v1/dom/dump \
+  -H 'Content-Type: application/json' \
+  -H "X-API-Key: $API_KEY" \
+  -H "X-Project-Id: $PROJECT_ID" \
+  -d '{"url":"https://example.com"}' \
+  | jq '{final_url, engine, dom_id, html_len:(.html|length)}'
+```
+
+## Optional Debug Fields {#optional-debug-fields}
+
+`POST /v1/extract` does not return `trace` or `raw_dom` by default.
+
+- If you need workflow diagnostics, see [Enable Trace](/en/api/webfetch/read#enable-trace)
+- If you need `raw_dom` in the response, see [Return Raw DOM](/en/api/webfetch/read#return-raw-dom)
+
+## Related references {#next}
+
+- See [All-in-One Extract](/en/api/webfetch/read) for the full `/v1/extract` request and response shape
+- See [Dump DOM](/en/api/webfetch/snapshot) for `/v1/dom/dump` options and reuse patterns
+- See [Common Errors](/en/api/webfetch/reference/common-errors) for troubleshooting guidance
+
+## Integration Checklist {#integration-checklist}
+
+- The sample response shows a subset of fields. `main_text`, author, publication time, links, and images may be absent; HTTP 200 does not guarantee complete body text. Validate the content your application needs.
+- A missing template uses generic extraction when possible. Background template generation does not mean the current request waits for a new template.
+- Engine and User-Agent options belong under `extract.options`; see the [request reference](/en/api/webfetch/read). Dump DOM uses top-level `options` instead.
+- Check HTTP status first, then handle an `error` object, an `error` string, or a `message`. See [Common Errors](/en/api/webfetch/reference/common-errors).
+- Call from your own server. Public-endpoint browser CORS is configured for the Lexmount Dashboard; do not embed a project key in a public webpage or depend on arbitrary-origin browser access.
