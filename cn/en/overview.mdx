@@ -27,10 +27,11 @@ Use the sidebar to open the Playground, manage sessions, and check usage.
 | --- | --- |
 | [Project keys](https://browser.lexmount.cn/en/settings/api-keys) | Get an API key for the current project to use with the API or SDK. |
 | Build → [Browser Playground](https://browser.lexmount.cn/en/playground) | Write and run scripts online and watch the browser as your code runs. |
-| Build → [Web Fetch](https://browser.lexmount.cn/en/playground/webfetch) | Enter a URL to view the page text, links, or HTML. |
-| Build → [Web Extract](https://browser.lexmount.cn/en/playground/webextract) | Enter a URL, define the fields in JSON Schema, and run the request to compare the extracted data with the full response. |
-| Build → [Browser Agent](https://browser.lexmount.cn/en/agents) | Describe a task in plain language, run it, and review its history. |
-| Monitor → [Sessions](https://browser.lexmount.cn/en/settings/sessions) | Find running and completed sessions, inspect session history, or stop a session. |
+| Build → [Web Fetch](https://browser.lexmount.cn/en/playground/webfetch) | Check the title, body, and links in the response. Save the request ID for [troubleshooting](/en/webfetch/troubleshooting). |
+| Build → [Web Extract](https://browser.lexmount.cn/en/playground/webextract) | Inspect the fields in Extracted data and the request ID in Full response. See [Check results](/en/webextract/quickstart#section-1210). |
+| [Browser Agent](https://browser.lexmount.cn/en/agents) · [Run history](https://browser.lexmount.cn/en/runs) | Locate the current run by task content and initiation time, then view the output or error steps at [this run](/en/agent/runs). |
+| [Instance management](https://browser.lexmount.cn/en/runtime/instances) | Open the instance hosting the run code and navigate to the corresponding [execution record](/en/runtime/instances) to verify logs and execution results. |
+| Monitor → [Sessions](https://browser.lexmount.cn/en/settings/sessions) | Enter the full session ID. During execution, you can [view in real time](/en/guides/live); after completion, if a recording exists, open the [session replay](/en/guides/replay). |
 | [Plan & Usage](https://browser.lexmount.cn/en/settings/billing) | Check your organization's plan and resource usage. |
 | [Settings](https://browser.lexmount.cn/en/settings/profile) | Manage your account and, depending on your permissions, view or manage organizations and projects. |
 
@@ -136,7 +137,7 @@ See [Session lifecycle and status](/en/guides/session-lifecycle) for details on 
 
 Integrate Lexmount into your application or connect an AI tool to automate browser tasks.
 
-Before creating a session in code, copy your **API key** from [Project keys](https://browser.lexmount.cn/en/settings/api-keys). In Settings → Project → Project details, copy the **Project ID** for the same project. Keep your key out of public code. See [API keys and permissions](/en/guides/api-keys).
+Before creating a session in code, copy your **API key** from [Project keys](https://browser.lexmount.cn/en/settings/api-keys). In Settings → Project → Project details, copy the **Project ID** for the same project. Keep your key out of public code. See [API key management](/en/dashboard/keys).
 
 ![Use a project key from the same project as your session.](/images/docs/cn/session-guide-1-en.png)
 

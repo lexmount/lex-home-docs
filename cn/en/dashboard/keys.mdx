@@ -1,8 +1,21 @@
 ---
-title: "Request and rotate API keys"
+title: "API key management"
 ---
 
 Use personal debugging keys when testing on your own computer. Use project keys when deploying tasks to a server or handing them over to a team for long-term operation.
+
+## Compare the two key types {#4-compare-the-two-key-types}
+
+| What to compare | Project key | Personal debug key |
+| --- | --- | --- |
+| When to use it | Production services, scheduled jobs, automated pipelines, and shared team deployments | Trying the cloud platform, debugging locally, and switching between organizations when testing |
+| Belongs to | A specific project | An individual account |
+| Where to manage it | Project keys in the main sidebar | Lower left: Settings → Personal → Personal debug key |
+| Who can create one | Owners and administrators only | Any signed-in user can request one |
+| How many are allowed | Multiple per project, up to the project limit | One active key per person at a time |
+| How long it is valid | Until someone revokes it or the organization is deleted | Time-limited, for up to 30 days |
+| Permissions | Fixed at creation as read-write or read-only. They cannot be changed. | Updates immediately with the user’s role and project access in the target organization. |
+| Effect of member changes | Does not expire automatically when an individual’s membership changes. | Changes immediately when the user’s access changes or they leave the organization. |
 
 ## Apply for a personal debugging key {#section-1625}
 
@@ -19,13 +32,32 @@ You can use one personal debug key across projects you have access to. Change `L
 2. Select “Read-only” when only querying resource information or usage. Select “Read-write” when creating browser sessions or executing Web Fetch.
 3. Wait until the key status changes from “Synchronizing” to “Active”, copy the value from the “Key” column, and use it with the Project ID of the same project.
 
-**Key ID** is used to locate a key in the list. When authenticating an application, enter the key value; for specific configuration instructions, see [API Key and Access Permissions](/en/guides/api-keys).
+![Use the Key value for authentication. Key ID identifies the key in the list.](/images/docs/cn/session-guide-1-en.png)
+
+*Use the Key value for authentication. Key ID identifies the key in the list.*
 
 ### Sync status and key-read auditing {#2-sync-status-and-key-read-auditing}
 
 - Regional sync: A new key starts in Syncing. Use it after it becomes Active, once sync across regions is complete.
 - Key limit: A project can have only a limited number of keys. If it has reached the limit, revoke an unused key first.
 - Key-read audit: The key value is hidden by default. Each time someone views or copies the key value, the organization’s [Audit log](/en/dashboard/members#section-1619) records a Read Key event.
+
+## Project ID {#project-id}
+
+- Unique, permanent identifier: The system generates a Project ID when it creates the project. The ID identifies which project a request belongs to. Renaming the project, rotating a key, or revoking a key does not change the Project ID.
+- Pairing a key with a project: A project key and Project ID must belong to the same project. With a personal debug key, change the Project ID to specify which authorized project you want to access.
+
+## Credentials and service address {#credentials}
+
+Copy the Project ID from Settings → Project → Project details. Set these variables in the shell that starts your application.
+
+```bash
+export LEXMOUNT_API_KEY='replace-with-your-api-key'
+export LEXMOUNT_PROJECT_ID='replace-with-your-project-id'
+export LEXMOUNT_BASE_URL='https://api.lexmount.cn'
+```
+
+Use a key issued by this site. Keep keys and authenticated CDP URLs out of screenshots and shared logs.
 
 ## Replace the API key used by online services {#section-1631}
 
@@ -34,21 +66,6 @@ After creating a project key, permissions cannot be modified. To adjust permissi
 Perform an actual business operation using the new key. If the service depends on existing persistent configuration files, verify that the new key can open those files. If the interface still prompts for the original key, retain the original key and address compatibility issues first.
 
 After confirming all services have switched and the old key is no longer in use, destroy the old key. **The key cannot be recovered after deletion; browser connections created with this key will be immediately terminated.** Please check [Sessions](/en/guides/session-lifecycle) to verify active sessions.
-
-## Compare the two key types {#4-compare-the-two-key-types}
-
-Use project keys for production services, automated pipelines, and shared team deployments. Personal debug keys are more convenient for trying the cloud platform, debugging locally, and switching between organizations when testing.
-
-| What to compare | Project key | Personal debug key |
-| --- | --- | --- |
-| When to use it | Production services, scheduled jobs, automated pipelines, and shared team deployments | Trying the cloud platform, debugging locally, and switching between organizations when testing |
-| Belongs to | A specific project | An individual account |
-| Where to manage it | Project keys in the main sidebar | Lower left: Settings → Personal → Personal debug key |
-| Who can create one | Owners and administrators only | Any signed-in user can request one |
-| How many are allowed | Multiple per project, up to the project limit | One active key per person at a time |
-| How long it is valid | Until someone revokes it or the organization is deleted | Time-limited, for up to 30 days |
-| Permissions | Fixed at creation as read-write or read-only. They cannot be changed. | Updates immediately with the user’s role and project access in the target organization. |
-| Effect of member changes | Does not expire automatically when an individual’s membership changes. | Changes immediately when the user’s access changes or they leave the organization. |
 
 ## Membership changes and security practices {#5-membership-changes-and-security-practices}
 
@@ -70,8 +87,3 @@ The two key types respond differently when someone’s role changes or they leav
 2. Use a key per service and grant only what it needs: Create a separate, clearly named project key for each production service. Issue a read-only key when a service only queries usage or performs status checks.
 3. Review and rotate keys when a member leaves: If the member used only a personal debug key, removing them from the organization automatically revokes their access. If they were an owner or administrator or had seen a project key value, check their Read Key events in the Audit log after removing them. [Rotate and revoke](/en/dashboard/keys#section-1631) the affected project keys.
 4. Protect key values: Do not hardcode API Keys or connection URLs containing authentication parameters into frontend code, client bundles, code repositories, or public logs.
-
-## Project ID {#project-id}
-
-- Unique, permanent identifier: The system generates a Project ID when it creates the project. The ID identifies which project a request belongs to. Renaming the project, rotating a key, or revoking a key does not change the Project ID.
-- Pairing a key with a project: A project key and Project ID must belong to the same project. With a personal debug key, change the Project ID to specify which authorized project you want to access.

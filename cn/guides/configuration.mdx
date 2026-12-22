@@ -86,3 +86,9 @@ try {
 会话就绪后，示例会输出会话 ID，随后关闭会话。示例不会访问目标网站或验证登录状态。
 
 示例以只读方式加载配置文件，本次会话的更改不会写回。要确认网站登录是否有效，请在关闭会话前访问目标网站，检查当前账号。
+
+## 找到任务使用的资源 {#section-1607}
+
+- **复用登录状态**　打开[配置文件](/guides/contexts)，确认任务使用了上次保存登录状态的 Profile。
+- **使用 1Password 凭据**　打开[凭据连接](/guides/credentials-and-profiles)，检查连接状态。连接成功后，还需要在目标网站完成登录。
+- **加载浏览器扩展**　到[扩展管理](https://browser.lexmount.cn/settings/extensions)核对已上传的扩展，再按[浏览器扩展](/guides/extensions)中的说明创建兼容的 Chromium 会话。

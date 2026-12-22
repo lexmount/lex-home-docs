@@ -22,3 +22,9 @@ title: "Session management"
   Limit the number of concurrent running sessions and schedule pending tasks.
 </Card>
 </CardGroup>
+
+## How to find the session created by code? {#section-1590}
+
+Open the site corresponding to the API endpoint used by the code, select the project matching the code's `LEXMOUNT_PROJECT_ID`. After switching projects in the console, your local application continues using its own configuration.
+
+If the session has ended but no files are found locally, first confirm whether the web page triggered a download, then refer to [file download](/en/guides/downloads) for instructions on retrieving files.

@@ -120,7 +120,6 @@
                         "group": "安全与访问控制",
                         "pages": [
                           "guides/security",
-                          "guides/api-keys",
                           "guides/local-proxy",
                           "guides/privacy"
                         ]
@@ -191,23 +190,15 @@
                 "group": "管理与支持",
                 "pages": [
                   {
-                    "group": "控制台",
+                    "group": "组织与项目",
                     "pages": [
-                      "console",
                       "organization",
-                      "dashboard/resources"
-                    ]
-                  },
-                  {
-                    "group": "团队与权限",
-                    "pages": [
                       "dashboard/members",
-                      "dashboard/roles",
                       "dashboard/keys"
                     ]
                   },
                   {
-                    "group": "账户设置",
+                    "group": "个人账户",
                     "pages": [
                       "account",
                       "dashboard/notifications",
@@ -215,7 +206,7 @@
                     ]
                   },
                   {
-                    "group": "套餐与账单",
+                    "group": "套餐与计费",
                     "pages": [
                       "plans",
                       "usage",
@@ -227,7 +218,6 @@
                     "pages": [
                       "capability-faq",
                       "dashboard/troubleshooting",
-                      "dashboard/updates",
                       "contact"
                     ]
                   }
@@ -514,7 +504,6 @@
                         "group": "Security and access control",
                         "pages": [
                           "en/guides/security",
-                          "en/guides/api-keys",
                           "en/guides/local-proxy",
                           "en/guides/privacy"
                         ]
@@ -585,23 +574,15 @@
                 "group": "Administration and support",
                 "pages": [
                   {
-                    "group": "Dashboard",
+                    "group": "Organizations and projects",
                     "pages": [
-                      "en/console",
                       "en/organization",
-                      "en/dashboard/resources"
-                    ]
-                  },
-                  {
-                    "group": "Team and permissions",
-                    "pages": [
                       "en/dashboard/members",
-                      "en/dashboard/roles",
                       "en/dashboard/keys"
                     ]
                   },
                   {
-                    "group": "Account settings",
+                    "group": "Personal account",
                     "pages": [
                       "en/account",
                       "en/dashboard/notifications",
@@ -621,7 +602,6 @@
                     "pages": [
                       "en/capability-faq",
                       "en/dashboard/troubleshooting",
-                      "en/dashboard/updates",
                       "en/contact"
                     ]
                   }
@@ -809,5 +789,57 @@
   },
   "icons": {
     "library": "lucide"
-  }
+  },
+  "redirects": [
+    {
+      "source": "/console",
+      "destination": "/overview#section-31",
+      "permanent": false
+    },
+    {
+      "source": "/dashboard/resources",
+      "destination": "/overview#section-31",
+      "permanent": false
+    },
+    {
+      "source": "/dashboard/roles",
+      "destination": "/dashboard/members#matrix",
+      "permanent": false
+    },
+    {
+      "source": "/guides/api-keys",
+      "destination": "/dashboard/keys",
+      "permanent": false
+    },
+    {
+      "source": "/dashboard/updates",
+      "destination": "https://browser.lexmount.cn/changelog",
+      "permanent": false
+    },
+    {
+      "source": "/en/console",
+      "destination": "/en/overview#section-31",
+      "permanent": false
+    },
+    {
+      "source": "/en/dashboard/resources",
+      "destination": "/en/overview#section-31",
+      "permanent": false
+    },
+    {
+      "source": "/en/dashboard/roles",
+      "destination": "/en/dashboard/members#matrix",
+      "permanent": false
+    },
+    {
+      "source": "/en/guides/api-keys",
+      "destination": "/en/dashboard/keys",
+      "permanent": false
+    },
+    {
+      "source": "/en/dashboard/updates",
+      "destination": "https://browser.lexmount.cn/en/changelog",
+      "permanent": false
+    }
+  ]
 }

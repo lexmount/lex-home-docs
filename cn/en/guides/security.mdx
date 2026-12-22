@@ -5,7 +5,7 @@ title: "Security and access control"
 Before using the cloud browser, ensure the session has access permissions, the target website has no network restrictions, and task data retention scopes are defined.
 
 <CardGroup cols={2}>
-<Card title="API keys and permissions" icon="arrow-right" href="/en/guides/api-keys">
+<Card title="API key management" icon="arrow-right" href="/en/dashboard/keys">
   Choose appropriate keys for local debugging and online services, and assign permissions based on task requirements.
 </Card>
 <Card title="Access restricted sites and private networks" icon="arrow-right" href="/en/guides/local-proxy">
@@ -22,6 +22,6 @@ Project keys determine whether the program can call the Lexmount API. Whether th
 
 | **Issues encountered** | **Where to check first** |
 | --- | --- |
-| When creating a session, the Lexmount API returns 401 or 403 | Check [API keys and project permissions](/en/guides/api-keys) to ensure the correct project ID and API endpoint are used in the request. |
+| When creating a session, the Lexmount API returns 401 or 403 | Check [API keys and project permissions](/en/dashboard/keys) to ensure the correct project ID and API endpoint are used in the request. |
 | The target website rejects the current source IP | Have the network administrator verify the [browser's actual exit IP](/en/guides/local-proxy) and confirm it's within the website's allowed IP range. |
 | The actual logged-in account does not match expectations | Pause the task and verify [profile and website account settings](/en/guides/privacy) to ensure accuracy before resuming. |

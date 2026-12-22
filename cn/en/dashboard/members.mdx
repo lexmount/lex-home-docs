@@ -1,8 +1,10 @@
 ---
-title: "Invite members and assign roles"
+title: "Members and permissions"
 ---
 
 When a colleague needs to view project sessions in the console, first add them to the organization, then assign them project and resource permissions.
+
+[Compare role permissions](#matrix)
 
 ## Add team members {#section-1612}
 
@@ -16,14 +18,13 @@ After submission, the member will receive an in-app notification. Search for the
 
 *Review member roles.*
 
-## Why can't colleagues see the entry point? {#section-1617}
+## Roles and how access is granted {#1-roles-and-how-access-is-granted}
 
-| **Situations colleagues encounter** | **How to handle it** |
-| --- | --- |
-| Can't see project details after joining the organization | Check whether the target project is checked under “Projects Access”. |
-| Can copy the Project ID but can't see session management | Read-only members with assigned projects can view project details. To access the resource console, they need “Resource Read and Write” permissions. Confirm with the other party that they actually need to operate resources before granting access. |
-| Can manage sessions but can't see project keys | Project keys are managed by org owners and administrators. Regular members can request personal debugging keys for local debugging. |
-| Administrators can't see plans and usage | Have the organization owner check the plan, quota, and billing. |
+An organization has three roles: owner, administrator, and regular member. Each role is defined below:
+
+- Owner: Each organization has exactly one owner. The owner has all permissions, including billing, renaming the organization, managing administrators, transferring ownership, and deleting the organization.
+- Administrator: Manages day-to-day collaboration and operations. Administrators have access to all project resources by default and can manage [project keys](/en/dashboard/keys#section-1628), regular members, and [audit log](/en/dashboard/members#section-1619)s. Their role does not include billing, plan management, or organization ownership actions.
+- Regular member: Uses Lexmount for day-to-day development and operations and has no organization management permissions by default. Access depends on Accessible projects and Resource permissions. A member can enter the resource Dashboard only when they have an assigned project and read-write access. The sidebar hides the resource Dashboard entry for read-only members and members with no assigned project.
 
 ## Edit permissions or remove members {#3-edit-permissions-or-remove-members}
 
@@ -37,6 +38,19 @@ These are the member-management actions each role can take:
 | Administrator | Regular members | Regular members only. You cannot manage the owner or other administrators. |
 | Regular member | None | No one. You can only view the member list. |
 
+## When do changes to roles or permissions take effect? {#3-when-do-changes-to-roles-or-permissions-take-effect}
+
+Changes take effect as soon as you save them. Members do not need to sign in again. Access through their personal debug key is updated immediately for the affected project.
+
+## Why can't colleagues see the entry point? {#section-1617}
+
+| **Situations colleagues encounter** | **How to handle it** |
+| --- | --- |
+| Can't see project details after joining the organization | Check whether the target project is checked under “Projects Access”. |
+| Can copy the Project ID but can't see session management | Read-only members with assigned projects can view project details. To access the resource console, they need “Resource Read and Write” permissions. Confirm with the other party that they actually need to operate resources before granting access. |
+| Can manage sessions but can't see project keys | Project keys are managed by org owners and administrators. Regular members can request personal debugging keys for local debugging. |
+| Administrators can't see plans and usage | Have the organization owner check the plan, quota, and billing. |
+
 ## View permission change records {#section-1619}
 
 Owners and administrators can open the "Activity Log" in the upper-right corner of the "Members" section to view the last 200 management records. Locate the corresponding member change, verify the operator, timestamp, and change details. If retention is needed, click "Export CSV."
@@ -46,10 +60,39 @@ The log covers organization creation, name changes, ownership transfers and depa
 
 ## Hand over organizational management permissions {#section-1621}
 
-Only owners can add or modify administrators. When an owner needs to exit, ensure the successor has joined the organization, then go to "Settings" → "Organization" → "General," select "Transfer Ownership," confirm, and the successor takes over organizational management and billing, while the original owner becomes a regular member.
+To change the organization owner, follow [Transfer ownership](/en/organization#1-transfer-ownership).
 
-## When do changes to roles or permissions take effect? {#3-when-do-changes-to-roles-or-permissions-take-effect}
+## Role permissions matrix {#matrix}
 
-Changes take effect as soon as you save them. Members do not need to sign in again. Access through their personal debug key is updated immediately for the affected project.
+The table shows which Dashboard actions each role can take. ✓ means allowed, and ✕ means unavailable. Both regular-member columns refer to members who have been assigned a project.
 
-[Compare role and resource permissions](/en/dashboard/roles)
+| Area / action | Owner | Admin | Member · Read-write | Member · Read-only |
+| --- | --- | --- | --- | --- |
+| **Organization settings** |  |  |  |  |
+| View organization details and copy the organization ID | ✓ | ✓ | ✓ | ✓ |
+| Rename the organization | ✓ | ✕ | ✕ | ✕ |
+| Transfer ownership / Delete organization | ✓ | ✕ | ✕ | ✕ |
+| Leave organization | ✕ | ✓ | ✓ | ✓ |
+| **Plan & Usage** |  |  |  |  |
+| View or change plans, manage allowances, and manage billing | ✓ | ✕ | ✕ | ✕ |
+| **Members and audit logs** |  |  |  |  |
+| View and search the member list | ✓ | ✓ | ✓ | ✓ |
+| Add, edit, or remove regular members | ✓ | ✓ | ✕ | ✕ |
+| Add, edit, or remove administrators | ✓ | ✕ | ✕ | ✕ |
+| View audit logs and export CSV | ✓ | ✓ | ✕ | ✕ |
+| **Project settings** |  |  |  |  |
+| View project details and copy the Project ID | ✓ | ✓ | ✓ | ✓ |
+| Rename projects | ✓ | ✓ | ✕ | ✕ |
+| **Resource Dashboard** |  |  |  |  |
+| Manage sessions | ✓ | ✓ | ✓ | ✕ |
+| Browser playground / Web Fetch | ✓ | ✓ | ✓ | ✕ |
+| Profiles / Extensions | ✓ | ✓ | ✓ | ✕ |
+| Runtime resources | ✓ | ✓ | ✓ | ✕ |
+| Browser Agent and run history | ✓ | ✓ | ✓ | ✕ |
+| **API Key** |  |  |  |  |
+| Create, view, copy, or revoke project keys | ✓ | ✓ | ✕ | ✕ |
+| Request, view, copy, or revoke personal debug keys | ✓ | ✓ | ✓ | ✓ |
+| **Personal settings** |  |  |  |  |
+| Account & security, copying a User ID, and changing a profile or password | ✓ | ✓ | ✓ | ✓ |
+
+> Regular members without projects: If no projects are assigned, a regular member cannot enter the resource Dashboard or view project details or a [Project ID](/en/dashboard/keys#project-id). They can only view basic organization information and the member list, leave the organization, and manage personal account settings.

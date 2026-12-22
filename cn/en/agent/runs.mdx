@@ -30,7 +30,7 @@ The following lists v2 run status values for reference in your application.
 
 ## Track runs within the app {#section-1327}
 
-Before accessing the v2 run interface, ensure the project has the corresponding permissions, and prepare read-write keys and Project ID from the same site and project. [API keys](/en/guides/api-keys)
+Before accessing the v2 run interface, ensure the project has the corresponding permissions, and prepare read-write keys and Project ID from the same site and project. [API keys](/en/dashboard/keys)
 
 - **Repeat task** Save the Agent ID. Pass the Agent ID along with the current task and starting URL each time. For one-off tasks, you can omit `agent_id` and submit the full `query` directly.
 - **Check progress** After creation, immediately save the Run ID. Use this ID to query the same run, sorting and deduplicating by `seq` in the `actions`. Only treat `output` as a successful result when the status is `succeeded`.
