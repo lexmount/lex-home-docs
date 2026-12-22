@@ -59,13 +59,13 @@ export LEXMOUNT_BASE_URL='https://api.lexmount.cn'
 
 Use a key issued by this site. Keep keys and authenticated CDP URLs out of screenshots and shared logs.
 
-## Replace the API key used by online services {#section-1631}
+## Rotate a production API key {#section-1631}
 
 After creating a project key, permissions cannot be modified. To adjust permissions or replace a key, first create a new key, wait for it to take effect, then update the server's `LEXMOUNT_API_KEY`.
 
-Perform an actual business operation using the new key. If the service depends on existing persistent configuration files, verify that the new key can open those files. If the interface still prompts for the original key, retain the original key and address compatibility issues first.
+Test the new key with a request your service normally makes. If your service reuses browser profiles, verify that it can open an existing profile with the new key. If the original key is still required, keep it until you resolve the issue.
 
-After confirming all services have switched and the old key is no longer in use, destroy the old key. **The key cannot be recovered after deletion; browser connections created with this key will be immediately terminated.** Please check [Sessions](/en/guides/session-lifecycle) to verify active sessions.
+After confirming all services have switched and the old key is no longer in use, destroy the old key. **The key cannot be recovered after deletion. Deleting it immediately disconnects any browsers that still use it.** Please check [Sessions](/en/guides/session-lifecycle) to verify active sessions.
 
 ## Membership changes and security practices {#5-membership-changes-and-security-practices}
 

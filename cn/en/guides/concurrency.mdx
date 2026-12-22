@@ -37,10 +37,10 @@ with ThreadPoolExecutor(max_workers=2) as pool:
 
 The output should include each URL and its corresponding title or exception type. When multiple processes run concurrently, each process's thread pool is limited to its own instance; you must manage allocation uniformly within your application.
 
-## What if the quota is reached? {#section-865}
+## What if you reach the concurrency limit? {#section-865}
 
-First check [session management](/en/guides/session-lifecycle) for unfinished tasks and confirm they're no longer needed before closing them. Wait for available quotas before submitting the next task. If using the same read-write configuration file, also wait for the previous session to release its occupancy. Before retrying, verify execution records of already submitted tasks.
+Check [active sessions](/en/guides/session-lifecycle) and close only those you no longer need. Wait for a slot to open before starting another task. If the next task needs write access to the same browser profile, wait for the previous session to release its lock. Check the status of submitted tasks before retrying them.
 
-## Regularly check the runtime status {#section-867}
+## Monitor session status in Runtime {#section-867}
 
-The Runtime's `session.keepalive()` can periodically query the status and retain snapshots.
+In Runtime, use `session.keepalive()` to check the session status at regular intervals and retain a snapshot of each check.
