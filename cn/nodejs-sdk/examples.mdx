@@ -2,9 +2,11 @@
 title: "Node.js SDK 示例项目"
 ---
 
-持续维护的脚本位于 [Node.js quickstart 仓库](https://github.com/lexmount/lexmount-js-sdk-quickstart)。需要运行示例时请 clone 该仓库；本页只提供导航，不再复制每个脚本的实现。
+先用 [Node.js 示例项目](https://github.com/lexmount/lexmount-js-sdk-quickstart) 连接云浏览器并保存第一张截图，再按任务选择脚本。点击文件名可在 GitHub 查看完整源码。
 
-## 设置 {#setup}
+## 安装与配置 {#setup}
+
+安装 Git 和 Node.js 18.17 或更高版本及 npm。在 macOS 或 Linux 终端中运行以下命令。项目通过 [package.json](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/package.json) 安装 Lexmount SDK 0.11.0。
 
 ```bash
 git clone https://github.com/lexmount/lexmount-js-sdk-quickstart.git
@@ -13,70 +15,93 @@ npm install
 cp .env.example .env
 ```
 
-填写 `LEXMOUNT_API_KEY` 和 `LEXMOUNT_PROJECT_ID`，然后从下面的命令开始：
+打开项目根目录的 `.env`，将接口地址改为 `https://api.lexmount.cn`，用同一项目的 ID 和 API 密钥替换占位符。已有 `.env` 时跳过复制步骤，直接修改文件。
+
+```dotenv
+LEXMOUNT_BASE_URL=https://api.lexmount.cn
+LEXMOUNT_PROJECT_ID=YOUR_PROJECT_ID
+LEXMOUNT_API_KEY=YOUR_API_KEY
+```
+
+请勿提交 `.env` 或分享含密钥的连接地址。以下命令都在项目根目录运行。
+
+## 运行第一个示例 {#browser-creation-and-connection}
+
+运行 [demo.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/demo.ts)。脚本创建云浏览器会话，通过 Playwright 打开 Lexmount 首页，检查标题中是否包含 Lexmount。
 
 ```bash
 npm run demo
 ```
 
+在当前目录打开 `screenshot.png`，确认截图显示 Lexmount 首页。脚本截图后自动关闭浏览器连接和会话。
+
+以下示例可单独运行。请将命令中的大写 ID 替换为当前项目的实际值。查询回放需要会话已开启录制。视频仍在处理时，稍后重新查询。
+
+| 功能与源码 | 运行命令 |
+| --- | --- |
+| [light-demo.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/light-demo.ts) — 创建 Moli 会话，启用布局和资源加载，读取页面链接。 | `npm run light-demo` |
+| [inspect-url-demo.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/inspect-url-demo.ts) — 输出实时查看地址，在会话结束前打开链接观察页面。 | `npm run inspect-url-demo` |
+| [session-targets.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/session-targets.ts) — 列出调试目标、标题、网址和 WebSocket 地址。 | `npm run session-targets` |
+| [session-list.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/session-list.ts) — 创建两个会话，对比全部和活跃会话列表，最后清理这两个会话。 | `npm run session-list` |
+| [session-downloads.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/session-downloads.ts) — 触发下载，查询文件并将 ZIP 压缩包保存到本地。 | `npm run session-downloads` |
+| [session-replay.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/session-replay.ts) — 查询已有会话的回放状态和视频地址。可追加 `--tab-id TAB_ID` 选择标签页。 | `npm run session-replay -- --session-id SESSION_ID` |
+| [usage-demo.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/usage-demo.ts) — 查看当前和历史用量，无需新建浏览器会话。 | `npm run usage-demo` |
+
 ## Browser Agent {#browser-agent}
 
-使用 SDK 0.12.0，并选择已启用 Browser Agent 的项目。配置、幂等键和结果处理见 [Browser Agent 指南](/nodejs-sdk/capabilities#browser-agent)。
+选择有 Browser Agent 权限的项目。通过 `BROWSER_AGENT_QUERY` 和 `BROWSER_AGENT_START_URL` 设置基础任务和起始网址。
 
-| 命令 | 用途 |
+| 功能与源码 | 运行命令 |
 | --- | --- |
-| `npm run browser-agent` | 基础 Run |
-| `npm run browser-agent-advanced` | 已保存 Agent 与结构化输出 |
-| `npm run browser-agent-recovery` | 恢复已有请求 |
+| [browser-agent.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/browser-agent.ts) — 提交任务并等待结果，查看运行 ID、状态、输出和用量。 | `npm run browser-agent` |
+| [browser-agent-advanced.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/browser-agent-advanced.ts) — 创建并运行可复用的 Agent，按指定结构返回结果。 | `npm run browser-agent-advanced` |
+| [browser-agent-recovery.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/browser-agent-recovery.ts) — 保存任务信息，中断后在同一目录重新运行，按原记录继续查询。 | `npm run browser-agent-recovery` |
+| [browser-agent-takeover.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/browser-agent-takeover.ts) — 先设置 RUN_ID。在私人终端中暂停运行或响应协助请求，处理后恢复任务。 | `npm run browser-agent-takeover` |
 
-保存 Run ID 和幂等键；恢复查询无需创建替代 Run。
-
-## 浏览器创建和连接 {#browser-creation-and-connection}
-
-| 命令                        | 演示内容                                          |
-| --------------------------- | ------------------------------------------------- |
-| `npm run demo`              | 创建 Chromium、用 Playwright 连接、访问页面并截图 |
-| `npm run light-demo`        | 创建 Moli（`browserMode: 'light'`）并提取链接     |
-| `npm run catalog-info`      | 查看区域目录和实际选择的 endpoint                 |
-| `npm run connection-demo`   | 通过直接 `/connection` endpoint 连接              |
-| `npm run custom-image-demo` | 使用 `customImageId` 启动 session                 |
-| `npm run window-size-demo`  | 设置并验证 ACE 窗口尺寸                           |
-| `npm run inspect-url-demo`  | 输出 Dashboard View URL                               |
-| `npm run session-list`      | 查询 session 状态和元数据                         |
-| `npm run session-targets`   | 从 `/json` 查询页面/target 元数据                 |
-| `npm run session-downloads` | 触发下载并保存存储下载压缩包                      |
+等待超时后，任务可能仍在执行。保留运行 ID 和幂等键，先查询原任务，避免重复提交。详见 [Browser Agent 指南](/nodejs-sdk/capabilities#browser-agent)。
 
 ## 持久化上下文 {#persistent-contexts}
 
-| 命令                                   | 演示内容                          |
-| -------------------------------------- | --------------------------------- |
-| `npm run context-basic`                | 创建 context 并以读写模式挂载     |
-| `npm run context-list-get`             | 查询 context 列表和单条详情       |
-| `npm run context-fork -- <context_id>` | 复制 available 状态的离线 context |
-| `npm run context-modes`                | 对比读写和只读访问                |
-| `npm run context-lock-handling`        | 处理锁冲突和重试信息              |
+| 功能与源码 | 运行命令 |
+| --- | --- |
+| [context-basic.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/context-basic.ts) — 创建上下文并在读写会话中使用它。 | `npm run context-basic` |
+| [context-list-get.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/context-list-get.ts) — 创建两个临时上下文，查询列表和详情后清理。 | `npm run context-list-get` |
+| [context-fork.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/context-fork.ts) — 将可用的上下文复制为独立副本。 | `npm run context-fork -- CONTEXT_ID` |
+| [context-lock-handling.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/context-lock-handling.ts) — 尝试并发写入，查看如何处理上下文锁冲突。 | `npm run context-lock-handling` |
+| [context-modes.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/context-modes.ts) — 对比读写会话和多个只读会话对同一上下文的访问。 | `npm run context-modes` |
 
-## 扩展和代理 {#extensions-and-proxies}
+## 扩展与代理 {#extensions-and-proxies}
 
-| 命令                          | 演示内容                       |
-| ----------------------------- | ------------------------------ |
-| `npm run extension-basic`     | 上传扩展压缩包并挂载到 session |
-| `npm run extension-list-get`  | 查询已上传扩展列表和详情       |
-| `npm run proxy-demo`          | 使用带鉴权的自定义上游代理     |
-| `npm run official-proxy-demo` | 使用 Lexmount 官方代理池       |
+使用自有代理时，在 `.env` 中设置 `LEXMOUNT_PROXY_SERVER`。需要认证时填写 `LEXMOUNT_PROXY_USERNAME` 和 `LEXMOUNT_PROXY_PASSWORD`。
 
-部分脚本需要 `.env.example` 中说明的额外值，例如扩展路径、自定义镜像 ID 或代理凭据。具体能力是否可用取决于项目套餐。
+| 功能与源码 | 运行命令 |
+| --- | --- |
+| [extension-basic.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/extension-basic.ts) — 将 LEXMOUNT_EXTENSION_PATH 设为扩展包路径，上传并在会话中加载扩展。 | `npm run extension-basic` |
+| [extension-list-get.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/extension-list-get.ts) — 查询扩展。若设置了扩展包路径，还会上传并删除本次上传的扩展。 | `npm run extension-list-get` |
+| [catalog-info.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/catalog-info.ts) — 查看可用区域的 ID 和服务地址。 | `npm run catalog-info` |
+| [connection-demo.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/connection-demo.ts) — 通过 /connection 建立 WebSocket 连接并保存页面截图。 | `npm run connection-demo` |
+| [proxy-demo.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/proxy-demo.ts) — 使用自有代理访问网页，保存截图。 | `npm run proxy-demo` |
+| [official-proxy-demo.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/official-proxy-demo.ts) — 通过 Lexmount 官方代理访问网页并截图。 | `npm run official-proxy-demo` |
 
-## 清理资源 {#cleanup}
+## 窗口、镜像与诊断 {#runtime-shape-and-diagnostics}
 
-示例会在 `finally` 中关闭浏览器连接、session 和 SDK client。进程意外中断时，请先在 Dashboard 检查 active session，再重新运行。
+运行前先确认项目具备所需的镜像、代理、上下文或扩展权限。
 
-## 本地网络代理示例 {#local-network-proxy-demo}
+| 功能与源码 | 运行命令 |
+| --- | --- |
+| [window-size-demo.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/window-size-demo.ts) — 将窗口设为 1280 × 720 像素，打开网页并读取标题。 | `npm run window-size-demo -- --window_size 1280,720` |
+| [custom-image-demo.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/custom-image-demo.ts) — 使用项目有权访问的镜像创建会话。 | `npm run custom-image-demo -- --custom_image_id IMAGE_ID` |
 
-安装上面的示例仓库后，在能访问目标站点的电脑上运行：
+## 本地网络代理 {#local-network-proxy-demo}
+
+确认项目有 `custom_proxy` 权限。在能访问目标网站的电脑上运行 [local-proxy-demo.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/local-proxy-demo.ts)，将网址替换为获准访问的地址。
 
 ```bash
 npm run local-proxy-demo -- --url 'https://your-internal-site.example/'
 ```
 
-使用 `--region` 或 `.env` 的 `LEXMOUNT_REGION` 指定区域；导航后按任意键退出并清理。先确认项目有 `custom_proxy` 权限。SDK 版本、隧道与会话配置见 [本地代理指南](/guides/local-proxy)。
+用 `--region` 或 `.env` 中的 `LEXMOUNT_REGION` 指定区域。页面打开后按任意键退出并清理资源。详见 [本地代理指南](/guides/local-proxy)。
+
+## 清理资源 {#cleanup}
+
+脚本意外退出或创建会话超时后，先在控制台的「会话管理」中查看是否有遗留的测试会话，关闭后再重试。确认不再需要时，删除测试用的上下文和扩展。
