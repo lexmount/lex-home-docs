@@ -234,49 +234,6 @@
                 "group": "实战案例",
                 "pages": [
                   "examples",
-                  {
-                    "group": "API 参考",
-                    "pages": [
-                      {
-                        "group": "接入准备",
-                        "pages": [
-                          "api/reference"
-                        ]
-                      },
-                      {
-                        "group": "网页搜索与提取",
-                        "pages": [
-                          "api/search",
-                          "api/webfetch/read",
-                          "api/webfetch/snapshot",
-                          "api/webextract/extract"
-                        ]
-                      },
-                      {
-                        "group": "Browser Agent",
-                        "pages": [
-                          "api/agent/manage",
-                          "api/agent/run",
-                          "api/agent/assist",
-                          "api/agent/images",
-                          "api/agent/migration"
-                        ]
-                      },
-                      {
-                        "group": "项目用量",
-                        "pages": [
-                          "api/usage"
-                        ]
-                      },
-                      {
-                        "group": "请求错误与重试",
-                        "pages": [
-                          "api/errors",
-                          "api/retries"
-                        ]
-                      }
-                    ]
-                  },
                   "examples/browser",
                   "examples/search-agent"
                 ]
@@ -286,6 +243,49 @@
           {
             "tab": "API & SDK",
             "groups": [
+              {
+                "group": "API 参考",
+                "pages": [
+                  {
+                    "group": "接入准备",
+                    "pages": [
+                      "api/reference"
+                    ]
+                  },
+                  {
+                    "group": "网页搜索与提取",
+                    "pages": [
+                      "api/search",
+                      "api/webfetch/read",
+                      "api/webfetch/snapshot",
+                      "api/webextract/extract"
+                    ]
+                  },
+                  {
+                    "group": "Browser Agent",
+                    "pages": [
+                      "api/agent/manage",
+                      "api/agent/run",
+                      "api/agent/assist",
+                      "api/agent/images",
+                      "api/agent/migration"
+                    ]
+                  },
+                  {
+                    "group": "项目用量",
+                    "pages": [
+                      "api/usage"
+                    ]
+                  },
+                  {
+                    "group": "请求错误与重试",
+                    "pages": [
+                      "api/errors",
+                      "api/retries"
+                    ]
+                  }
+                ]
+              },
               {
                 "group": "SDK 参考",
                 "pages": [
