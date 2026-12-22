@@ -201,8 +201,7 @@
                     "group": "个人账户",
                     "pages": [
                       "account",
-                      "dashboard/notifications",
-                      "dashboard/rewards"
+                      "dashboard/notifications"
                     ]
                   },
                   {
@@ -585,8 +584,7 @@
                     "group": "Personal account",
                     "pages": [
                       "en/account",
-                      "en/dashboard/notifications",
-                      "en/dashboard/rewards"
+                      "en/dashboard/notifications"
                     ]
                   },
                   {

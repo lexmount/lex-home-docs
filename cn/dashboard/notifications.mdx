@@ -2,8 +2,27 @@
 title: "消息通知"
 ---
 
-点击 Dashboard 顶部的铃铛，打开[通知](https://browser.lexmount.cn/settings/notifications)。你可以查看加入组织、个人调试密钥到期和付款等消息。收到密钥到期提醒后，请同步更新本地调试环境中的密钥。
+点击控制台右上角的铃铛，打开[通知](https://browser.lexmount.cn/settings/notifications)。页面分为「账户通知」和「支付通知」，每个区域都可以单独刷新。
 
-收到付款通知后，先查看订单的支付状态，再回到「方案与用量」核对套餐和余额。若页面提供邮件订阅设置，可以在此调整订阅内容。
+![控制台右上角的通知入口，以及账户通知和支付通知各自的刷新按钮。](/images/docs/cn/notifications-zh.jpg)
 
-[核对付款结果](/dashboard/packs#section-1643)
+*点击对应区域右上角的「刷新」，查看最新消息。*
+
+## 查看账户通知 {#account-notifications}
+
+在「账户通知」中查看组织成员变动和个人调试密钥到期提醒。
+
+| 收到的通知 | 接下来怎么做 |
+| --- | --- |
+| 已加入组织 | 在控制台左上角切换到对应组织，再选择项目。看不到目标项目时，请管理员核对[项目授权](/dashboard/members#section-1617)。 |
+| 个人调试密钥已到期 | [重新申请个人调试密钥](/dashboard/keys#section-1625)，更新本地环境变量 `LEXMOUNT_API_KEY`，再重新运行脚本。 |
+
+## 核对支付通知 {#payment-notifications}
+
+付款成功且套餐或 Web Fetch 加量额度生效后，「支付通知」中才会显示相应记录。
+
+1. 付款后，先在「支付状态」页[核对订单结果](/dashboard/packs#section-1643)。
+2. 返回「通知」，点击「支付通知」右侧的「刷新」。
+3. 在[方案与用量](https://browser.lexmount.cn/settings/billing)中核对当前套餐或 Web Fetch 剩余次数。
+
+如果订单已支付但仍显示「暂无支付通知」，请先确认当前组织和项目，再检查[剩余额度](/usage#section-1638)。请勿重复付款。若额度仍未更新，请[联系支持](/contact)。
