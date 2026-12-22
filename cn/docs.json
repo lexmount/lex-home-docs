@@ -325,9 +325,7 @@
                   {
                     "group": "安装与接入",
                     "pages": [
-                      "api/sdks",
-                      "python-sdk",
-                      "nodejs-sdk"
+                      "api/sdks"
                     ]
                   },
                   {
@@ -708,9 +706,7 @@
                   {
                     "group": "Installation and setup",
                     "pages": [
-                      "en/api/sdks",
-                      "en/python-sdk",
-                      "en/nodejs-sdk"
+                      "en/api/sdks"
                     ]
                   },
                   {
@@ -837,6 +833,26 @@
     {
       "source": "/en/dashboard/updates",
       "destination": "https://browser.lexmount.cn/en/changelog",
+      "permanent": false
+    },
+    {
+      "source": "/python-sdk",
+      "destination": "/python-sdk/quickstart",
+      "permanent": false
+    },
+    {
+      "source": "/nodejs-sdk",
+      "destination": "/nodejs-sdk/quickstart",
+      "permanent": false
+    },
+    {
+      "source": "/en/python-sdk",
+      "destination": "/en/python-sdk/quickstart",
+      "permanent": false
+    },
+    {
+      "source": "/en/nodejs-sdk",
+      "destination": "/en/nodejs-sdk/quickstart",
       "permanent": false
     }
   ]

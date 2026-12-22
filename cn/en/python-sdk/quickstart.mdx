@@ -2,6 +2,8 @@
 title: "Python SDK Quickstart"
 ---
 
+Use the synchronous client `Lexmount` to manage browser sessions. The following example creates a Chromium session, accesses an example website, and reads the page title.
+
 **Prepare credentials first**
 
 Get an API key from [Project keys](https://browser.lexmount.cn/en/settings/api-keys) in the Dashboard sidebar. Copy the same project's Project ID from Settings → Project → [Project details](/en/dashboard/keys#project-id). For a tour of the Dashboard, see [Dashboard Quick Start](/en/overview#section-31).
@@ -10,10 +12,12 @@ Get an API key from [Project keys](https://browser.lexmount.cn/en/settings/api-k
 
 Use Python 3.10 or later for these pinned Playwright dependencies.
 
+Create and activate a virtual environment in your project directory. The following commands are suitable for macOS and Linux.
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install lexmount==0.12.0 playwright==1.63.0 python-dotenv
+python -m pip install lexmount==0.12.0 playwright==1.63.0 python-dotenv
 ```
 
 ## Configure credentials {#2-configure-credentials}
@@ -28,6 +32,17 @@ export LEXMOUNT_BASE_URL=https://api.lexmount.cn
 
 Use `https://api.lexmount.cn` as the API base URL. Never commit the API Key to source control.
 
+## Initialize the client {#section-1891}
+
+After configuring project environment variables, use `Lexmount()` to retrieve credentials. You can also pass the following keyword arguments as needed.
+
+| **Parameter** | **Purpose** |
+| --- | --- |
+| `api_key`, `project_id` | Specify the API Key and the corresponding project ID. |
+| `base_url` | Set the API address for your site. |
+| `region` | Select the browser runtime region by region ID. |
+| `timeout` | Set the timeout for a single request initiated by the browser client, in seconds, defaulting to `60`. |
+
 ## Create and control Chromium {#3-create-and-control-chromium}
 
 Save the following as `example.py` and run `python example.py`.
@@ -36,21 +51,24 @@ Save the following as `example.py` and run `python example.py`.
 from lexmount import Lexmount
 from playwright.sync_api import sync_playwright
 
-with Lexmount() as client:
+with Lexmount() as client, sync_playwright() as pw:
     with client.sessions.create(browser_mode="normal") as session:
-        print("session:", session.id)
-
-        with sync_playwright() as p:
-            browser = p.chromium.connect_over_cdp(session.connect_url)
+        print("Session ID:", session.id)
+        browser = pw.chromium.connect_over_cdp(session.connect_url)
+        try:
             context = browser.contexts[0]
             page = context.pages[0] if context.pages else context.new_page()
-
             page.goto("https://example.com", wait_until="domcontentloaded")
-            print("title:", page.title())
+            print("Title:", page.title())
+        finally:
             browser.close()
 ```
 
-The context managers close the HTTP client and session even if browser code raises an exception.
+The terminal first prints the session ID, followed by `Title: Example Domain`. When exiting the inner `with` block, the SDK requests to close the cloud session. Retain the session ID for later verification of session status.
+
+In this version, `AsyncLexmount` provides asynchronous methods for Browser Agent and project usage. For regular browser sessions, use `Lexmount`.
+
+The outer `with` block also closes the HTTP client if the script raises an exception.
 
 ## Create Moli {#4-create-moli}
 
@@ -113,3 +131,5 @@ If catalog lookup or host probing is unavailable, the SDK falls back to `LEXMOUN
 Continue with [Python Capabilities](/en/python-sdk/capabilities) or run a script from [Python Examples](/en/python-sdk/examples).
 
 [Browser Agent guide](/en/python-sdk/capabilities#browser-agent): run a task from a natural-language instruction with SDK 0.12.0.
+
+- [PyPI · lexmount](https://pypi.org/project/lexmount/)
