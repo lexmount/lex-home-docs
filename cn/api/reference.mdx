@@ -2,12 +2,9 @@
 title: "接口概览与鉴权"
 ---
 
-从服务端发送 HTTP 请求，搜索网页、读取正文、[按指定字段提取数据](/api/webextract/extract)、运行智能体或查询 Web Fetch 用量。先确定产品和站点，再选择对应的请求头。
+从服务端发送 HTTP 请求，读取网页正文、[按指定字段提取数据](/api/webextract/extract)、运行智能体或查询 Web Fetch 用量。先确定产品和站点，再选择对应的请求头。
 
 <CardGroup cols={2}>
-<Card title="搜索网页" icon="arrow-right" href="/api/search">
-  向英文站提交关键词，通过域名筛选找到相关网页。
-</Card>
 <Card title="提取网页内容" icon="arrow-right" href="/api/webfetch/read">
   提交网址或快照 ID，读取网页标题、正文和来源。
 </Card>
@@ -38,7 +35,7 @@ title: "接口概览与鉴权"
 | cn站 | `https://api.lexmount.cn` |
 | com站 | `https://api.lexmount.com` |
 
-Web Search 示例使用com站，其他示例默认使用cn站。请使用与目标环境匹配的 API 地址和同一项目的 API Key、Project ID。
+本页示例默认使用 cn 站。请使用与目标环境匹配的 API 地址和同一项目的 API Key、Project ID。
 
 ## 配置请求头 {#section-1741}
 
@@ -51,7 +48,7 @@ export LEXMOUNT_PROJECT_ID='<your-project-id>'
 
 | **产品** | **密钥请求头** | **项目请求头** |
 | --- | --- | --- |
-| Web Search、Web Fetch | `X-API-Key` | `X-Project-Id` |
+| Web Fetch | `X-API-Key` | `X-Project-Id` |
 | [Web Extract](/api/webextract/extract) | X-API-Key | X-Project-Id |
 | Browser Agent、用量查询 | `API-Key` | `Project-Id` |
 

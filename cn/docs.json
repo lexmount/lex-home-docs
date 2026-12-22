@@ -149,16 +149,6 @@
                     ]
                   },
                   {
-                    "group": "Web Search（仅com站）",
-                    "pages": [
-                      "websearch",
-                      "websearch/quickstart",
-                      "websearch/filters",
-                      "websearch/read-results",
-                      "websearch/troubleshooting"
-                    ]
-                  },
-                  {
                     "group": "Browser Agent",
                     "pages": [
                       "agent",
@@ -253,9 +243,8 @@
                     ]
                   },
                   {
-                    "group": "网页搜索与提取",
+                    "group": "网页读取与数据提取",
                     "pages": [
-                      "api/search",
                       "api/webfetch/read",
                       "api/webfetch/snapshot",
                       "api/webextract/extract"

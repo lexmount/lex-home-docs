@@ -8,7 +8,6 @@ title: "按接口定位错误"
 
 | **场景** | **首先检查** |
 | --- | --- |
-| Web Search 返回 200 | 查看 `status` 和 `returned`，区分完整结果、部分结果与无匹配。 |
 | Web Fetch 返回 200 | 核对 `result.status_code`、`final_url` 与正文，确认实际访问的网页。 |
 | Web Extract 返回 200 | 核对 `result` 中的字段名和类型是否符合 Schema。提取列表时，检查记录数量和每条记录的内容。详见[排查提取问题](/webextract/troubleshooting)。 |
 | Browser Agent 创建返回 201 | 保存 `data.id`，查询同一运行的状态和输出。 |
