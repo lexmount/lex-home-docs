@@ -255,6 +255,34 @@
     }
   }
 
+  // Cross-page navigation may apply the fragment before the article mounts.
+  // Retry only for Project ID and stop on user input or history restoration.
+  function alignProjectId() {
+    if (slug(location.pathname) !== '/dashboard/keys' || location.hash !== '#project-id') return;
+    const controller = new AbortController();
+    const stop = () => controller.abort();
+    const {signal} = controller;
+    for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown', 'popstate', 'pagehide']) {
+      window.addEventListener(type, stop, {signal, passive: true});
+    }
+    const started = performance.now();
+    function align() {
+      if (signal.aborted) return;
+      if (slug(location.pathname) !== '/dashboard/keys' || location.hash !== '#project-id' ||
+          performance.now() - started > 2000) return stop();
+      const heading = document.getElementById('project-id');
+      if (heading && heading.getClientRects().length) {
+        const top = heading.getBoundingClientRect().top;
+        if (window.scrollY === 0 && top > 120) heading.scrollIntoView({behavior: 'instant'});
+        return stop();
+      }
+      requestAnimationFrame(align);
+    }
+    requestAnimationFrame(align);
+  }
+  if (performance.getEntriesByType('navigation')[0]?.type === 'navigate') alignProjectId();
+  window.addEventListener('mintlify:navigate', alignProjectId);
+
   let events;
   function init() {
     const url = new URL(location.href);
