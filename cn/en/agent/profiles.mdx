@@ -1,0 +1,17 @@
+---
+title: "Reuse a signed-in profile"
+---
+
+Agents can reuse valid login sessions via profiles. First confirm that the project supports profiles and that you have access rights to the target account.
+
+## Save and verify login {#section-1351}
+
+1. In the [profile](/en/guides/contexts), create a separate configuration and log in to the target site using Chromium. Verify the login account, save it, and close.
+2. Wait for the profile to be released. When creating an agent, select this profile and set the start page to a page requiring login.
+3. First run a read-only task to verify the returned results, then proceed with subsequent actions.
+
+```plaintext Task instructions
+Open the start page, check the login status, and return the current account identifier. Do not modify page data. If re-login is needed, stop the operation and note the page prompt.
+```
+
+If redirected to the login page, verify the profile is selected correctly and the session hasn't expired. When a website requires re-authentication, use [human assistance and takeover](/en/agent/assistance) or update the original profile. Save separate profiles for different accounts to avoid mixing login states.

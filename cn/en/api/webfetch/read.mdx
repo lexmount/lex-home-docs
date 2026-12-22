@@ -1,0 +1,52 @@
+---
+title: "Fetch page content"
+---
+
+`POST /v1/extract` submits a public URL or an existing snapshot ID using Web Fetch, returning structured content such as title, body, and links. To define custom return fields, see [Web Extract](/en/api/webextract/extract).
+
+## Request parameters {#section-1766}
+
+| **Field** | **Type** | **Rule** |
+| --- | --- | --- |
+| `extract` | Object, required | Provide at least either `url` or `dom_id`. |
+| `extract.url` | string | A public HTTP or HTTPS web page URL. |
+| `extract.dom_id` | string | Reuse a snapshot from the same region. Passing a snapshot ID bypasses re-accessing the URL; recommend using only snapshot IDs. |
+| `extract.options` | object | Use `engine_preference` to specify the browser engine, or use `user_agent` to set the User-Agent. |
+| `trace.include_steps` | boolean | When set to `true`, returns processing steps. |
+| `trace.include_raw_dom` | boolean | When set to `true`, requests the raw DOM; actual return depends on whether the snapshot content is available. |
+
+## Request example {#section-1768}
+
+```bash cURL
+curl -sS -X POST "https://api.lexmount.cn/v1/extract" \
+  -H "X-API-Key: $LEXMOUNT_API_KEY" \
+  -H "X-Project-Id: $LEXMOUNT_PROJECT_ID" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "extract": {
+      "url": "https://example.com"
+    }
+  }'
+```
+
+## Response {#section-1770}
+
+```json JSON
+{
+  "request_id": "<request-id>",
+  "result": {
+    "title": "Example Domain",
+    "url": "https://example.com",
+    "final_url": "https://example.com/",
+    "status_code": 200,
+    "main_text": "Example Domain This domain is for use in documentation examples…"
+  },
+  "metadata": {
+    "dom_id": "<dom-id>"
+  }
+}
+```
+
+The example shows only partial fields. `result.status_code` comes from the target website, `result.final_url` is the URL after redirection. Fields such as `result.main_text`, `author`, `publish_time` may be missing. Check required fields before use.
+
+The server's current extraction timeout is 30 seconds. `extract.options.timeout_ms` cannot extend this limit. When encountering `422`, enable `trace.include_steps` and [check the extraction result](/en/webfetch/troubleshooting).

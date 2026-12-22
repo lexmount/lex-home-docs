@@ -1,0 +1,34 @@
+---
+title: "Invite members and assign roles"
+---
+
+When a colleague needs to view project sessions in the console, first add them to the organization, then assign them project and resource permissions.
+
+## Add team members {#section-1612}
+
+1. Ask your colleague to log in to their account, go to Settings ↓ Personal ↓ Account & Security, and click "Copy User ID".
+2. Open “Settings” ↓ “Organization” ↓ “Members”, click “Add Member”, and enter the other party's User ID.
+3. Select “Regular Member” and check the projects they need access to. Resource permissions default to “Read-only”. To access the resource console, select “Read and Write” before submission.
+
+After submission, the member will receive an in-app notification. Search for the member by name or User ID to verify their role, projects, and resource permissions.
+
+![Review member roles.](/images/docs/cn/organization-2-en.png)
+
+*Review member roles.*
+
+## Why can't colleagues see the entry point? {#section-1617}
+
+| **Situations colleagues encounter** | **How to handle it** |
+| --- | --- |
+| Can't see project details after joining the organization | Check whether the target project is checked under “Projects Access”. |
+| Can copy the Project ID but can't see session management | Read-only members with assigned projects can view project details. To access the resource console, they need “Resource Read and Write” permissions. Confirm with the other party that they actually need to operate resources before granting access. |
+| Can manage sessions but can't see project keys | Project keys are managed by org owners and administrators. Regular members can request personal debugging keys for local debugging. |
+| Administrators can't see plans and usage | Have the organization owner check the plan, quota, and billing. |
+
+## View permission change records {#section-1619}
+
+Owners and administrators can open the "Activity Log" in the upper-right corner of the "Members" section to view the last 200 management records. Locate the corresponding member change, verify the operator, timestamp, and change details. If retention is needed, click "Export CSV."
+
+## Hand over organizational management permissions {#section-1621}
+
+Only owners can add or modify administrators. When an owner needs to exit, ensure the successor has joined the organization, then go to "Settings" ↓ "Organization" ↓ "General," select "Transfer Ownership," confirm, and the successor takes over organizational management and billing, while the original owner becomes a regular member.

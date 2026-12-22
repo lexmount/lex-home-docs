@@ -1,9 +1,51 @@
 ---
-title: Overview
-description: "Build cloud browser workflows in Python or hand off web tasks to Lexmount’s Browser Agent."
-sidebarTitle: "Overview"
+title: "Python SDK"
 ---
 
-import Article from '/snippets/shared/en/python-sdk.mdx';
+Use the synchronous client `Lexmount` to manage browser sessions. The following example creates a Chromium session, accesses an example website, and reads the page title.
 
-<Article />
+## Install {#section-1888}
+
+Create and activate a virtual environment in your project directory. The following commands are suitable for macOS and Linux.
+
+```bash Bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install lexmount==0.12.0 playwright==1.63.0
+```
+
+## Initialize the client {#section-1891}
+
+After configuring project environment variables, use `Lexmount()` to retrieve credentials. You can also pass the following keyword arguments as needed.
+
+| **Parameter** | **Purpose** |
+| --- | --- |
+| `api_key`, `project_id` | Specify the API Key and the corresponding project ID. |
+| `base_url` | Set the API address for your site. |
+| `region` | Select the browser runtime region by region ID. |
+| `timeout` | Set the timeout for a single request initiated by the browser client, in seconds, defaulting to `60`. |
+
+## Create a session and read the page title {#section-1894}
+
+Save the following code as `title.py` and run `python title.py`.
+
+```python Python
+from lexmount import Lexmount
+from playwright.sync_api import sync_playwright
+
+with Lexmount() as client, sync_playwright() as pw:
+    with client.sessions.create(browser_mode="normal") as session:
+        print("Session ID:", session.id)
+        browser = pw.chromium.connect_over_cdp(session.connect_url)
+        try:
+            context = browser.contexts[0]
+            page = context.pages[0] if context.pages else context.new_page()
+            page.goto("https://example.com", wait_until="domcontentloaded")
+            print("Title:", page.title())
+        finally:
+            browser.close()
+```
+
+The terminal first prints the session ID, followed by `Title: Example Domain`. When exiting the inner `with` block, the SDK requests to close the cloud session. Retain the session ID for later verification of session status.
+
+In this version, `AsyncLexmount` provides asynchronous methods for Browser Agent and project usage. For regular browser sessions, use `Lexmount`.

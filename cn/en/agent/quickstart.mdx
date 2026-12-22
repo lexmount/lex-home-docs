@@ -1,82 +1,78 @@
 ---
-title: "Browser Agents"
-description: "Create a Browser Agent, run a page-reading task, and verify the result in the Dashboard."
-sidebarTitle: "Browser Agents"
+title: "Browser Agent"
 ---
 
-## 1\. Quickstart: run your first Agent {#1-quickstart-run-your-first-agent}
+Use Browser Agent to read a page and return its title and a one-sentence summary in English. Your project must have Browser Agent enabled.
 
-Create a Page reader that reads the title of `example.com` and returns a one-sentence summary. Inspect its actions and structured result. You need a Lexmount project with Browser Agent access; no account on the target website is required.
+## Create an Agent {#section-243}
 
-### (1) Open Browser Agent {#1-open-browser-agent}
+Log in to the Dashboard, select a project, open [Browser Agent](https://browser.lexmount.cn/en/agents), and click “Create Agent”.
 
-Sign in to the Lexmount Dashboard, select your project, and open [Browser Agent](https://browser.lexmount.cn/en/agents).
+![Open Browser Agent in the Dashboard.](/images/docs/cn/agent-1-en.png)
 
-![(1) Open Browser Agent](/images/docs/cn/agent-1-en.png)
+*Open Browser Agent in the Dashboard.*
 
-### (2) Create Page reader {#2-create-page-reader}
-
-Create an Agent with the settings below. Save it to reuse this configuration. Each execution creates a separate Run.
-
-| Setting | Value |
+| **Settings** | **Fill in the details** |
 | --- | --- |
 | Name | Page reader |
 | Starting URL | `https://example.com/` |
-| Instruction | Read the public page at the starting URL. Return its page title as title and summarize its content in one sentence as summary. Use only information visible on that page. Do not sign in, follow unrelated links, or submit forms. |
-| Output schema | `{"type":"object","properties":{"title":{"type":"string","description":"Title of the page."},"summary":{"type":"string","description":"A one-sentence factual summary."}},"required":["title","summary"],"additionalProperties":false}` |
+| Browser Profile | Select “No Profile · Temporary Browser”. |
 
-Instruction defines the rules for every execution. Output schema specifies a JSON object with title and summary for your application.
+Enter rules that must be followed during each run in the “Instructions” field.
 
-```json
+```plaintext Task instructions
+Only read publicly available content from the starting URL, preserve the original title, and provide a one-sentence summary of the body.
+Use only verifiable content visible on the page; do not open other links, log in, or submit forms.
+If login is required or no readable content is available, explain the reason in the summary; do not infer or speculate about the original content.
+```
+
+## Define the output {#section-250}
+
+Enable Structured output, paste the JSON below into Output schema, and click Create Agent. The title field holds the page title and summary holds the one-sentence summary.
+
+```json JSON
 {
   "type": "object",
   "properties": {
     "title": {
       "type": "string",
-      "description": "Title of the page."
+      "description": "Original page title, verbatim"
     },
     "summary": {
       "type": "string",
-      "description": "A one-sentence factual summary."
+      "description": "A one-sentence summary based only on visible content on the start page"
     }
   },
-  "required": [
-    "title",
-    "summary"
-  ],
+  "required": ["title", "summary"],
   "additionalProperties": false
 }
 ```
 
-![(2) Create Page reader](/images/docs/cn/agent-2-en.png)
+![Review the agent settings before saving.](/images/docs/cn/agent-2-en.png)
 
-### (3) Start your first Run {#3-start-your-first-run}
+*Review the agent settings before saving.*
 
-Open the saved Page reader and start a Run. Enter this query, keep the Agent’s default starting URL, and submit:
+## Run the task {#section-255}
 
-```text
-Read the starting page.
-```
+Open the newly created "Web Reading Example", keep the default starting URL, enter and submit the task. You can reuse the same Agent; each submission generates a separate run record.
 
-### (4) Inspect actions and output {#4-inspect-actions-and-output}
+**Read the start page. Keep the original title and write a one-sentence summary in English.**
 
-Open the Run to inspect its status, Actions, and browser view. When the Dashboard shows Completed, check Output. The SDK reports a successful Run as succeeded.
+## View the results {#section-258}
 
-![(4) Inspect actions and output](/images/docs/cn/agent-3-en.png)
+Open the [Run History](/en/agent/runs) to access the details of this run, view the pages the Agent visited and actions performed. After completion, check the `title` and `summary` in the output.
 
-![Structured output](/images/docs/agent-4-en.png)
+![Inspect the actions and output in the run details.](/images/docs/cn/agent-3-en.png)
 
-Here is an actual result. The title should be Example Domain, and the summary should describe the source page. Summary wording may vary.
+*Inspect the actions and output in the run details.*
 
-```json
+Sample result format shown below. The exact wording of the summary may vary.
+
+```json JSON
 {
   "title": "Example Domain",
-  "summary": "The Example Domain page states that the domain is reserved for use in documentation examples without needing permission, that it is not a service, and that it should not be relied on for testing or monitoring purposes."
+  "summary": "You can use this domain in documentation without prior permission."
 }
 ```
 
-## 2\. After the tutorial {#2-after-the-tutorial}
-
-Keep Page reader to try another starting URL. Delete the tutorial Agent when you no longer need it. If a test Run is still active, cancel it and confirm it has ended.
-
-Next: Continue to [Integrate with the API and SDK](/en/agent/integration) to run the same task from your application.
+If the title does not match, first verify the starting URL of this run. If a field is missing, ensure structured output is enabled and confirm both fields are in `required`. For human verification, refer to [Human Assistance and Takeover](/en/agent/assistance).

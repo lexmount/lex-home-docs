@@ -1,0 +1,7 @@
+---
+title: "Limit retries"
+---
+
+For query requests encountering temporary failures, gradually increase intervals and limit retry attempts within the application. Stop retrying after reaching the limit and record the last error.
+
+Create a runtime; if a runtime ID is available, query that runtime directly. If the result is unknown, retain the original idempotency key. When creating a regular browser session times out, first check the session list. After a website submission times out, first query the business record to avoid duplicate creation or charges.

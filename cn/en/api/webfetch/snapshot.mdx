@@ -1,0 +1,47 @@
+---
+title: "Capture a page snapshot (Dump DOM)"
+---
+
+`POST /v1/dom/dump` returns the captured HTML and a snapshot ID for Extract. Pass both `url` and `options` at the top level of the request body.
+
+## Request parameters {#section-1776}
+
+| **Field** | **Type** | **Rule** |
+| --- | --- | --- |
+| `url` | String, required | The full URL of the public web page |
+| `options.engine_preference` | string | Default `auto`. Optional `http`, `chrome`, `chrome_cdp`, `lightmount_lite`, `lightmount_dcl`, or `lightmount_domstable`. |
+| `options.timeout_ms` | integer | Timeout for request capture, positive integer in milliseconds. Gateway has its own timeout limits. |
+| `options.user_agent` | string | Custom User-Agent for requests. |
+| `options.filter_scripts_styles` | boolean | After enabling, both returned HTML and saved snapshots will remove script and style tags. |
+
+## Request example {#section-1778}
+
+```bash cURL
+curl -sS -X POST "https://api.lexmount.cn/v1/dom/dump" \
+  -H "X-API-Key: $LEXMOUNT_API_KEY" \
+  -H "X-Project-Id: $LEXMOUNT_PROJECT_ID" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "url": "https://example.com",
+    "options": {
+      "engine_preference": "auto",
+      "timeout_ms": 15000
+    }
+  }'
+```
+
+## Response and reuse {#section-1780}
+
+First verify the top-level `status_code`, `final_url`, and `html`. Even if the API returns HTTP `200`, the target website might return `403` or `404`. `engine` indicates the actual engine used.
+
+If the response contains a non-empty string `dom_id`, you can directly include it in the request body and send it to `POST /v1/extract`.
+
+```json JSON
+{
+  "extract": {
+    "dom_id": "<dom-id>"
+  }
+}
+```
+
+Two successful requests each count toward Web Fetch usage. When encountering `dom_snapshot_not_found`, re-capture the URL in the original region and use the new ID. For long-term storage of body content, save it in your own application.

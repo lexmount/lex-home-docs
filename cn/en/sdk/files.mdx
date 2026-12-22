@@ -1,0 +1,30 @@
+---
+title: "File downloads and session recordings"
+---
+
+Downloaded files are retrieved by file ID; browser operations are queried by session ID and tab ID. The following uses `sid` to represent session ID.
+
+## Reads the downloaded file {#section-1954}
+
+Call the methods under `client.sessions.downloads`. First verify the filename and status from the `downloads` list returned by `list(sid)`, then use the target file's `id` as `fid`.
+
+| **Two SDK methods** | **Return value and use** |
+| --- | --- |
+| `list(sid)` | `SessionDownloadsListResponse`, containing `downloads` and `summary`. |
+| `get(sid, fid)` | Content of a single file. Returns `bytes` in Python and `Buffer` in Node.js. |
+| `archive(sid)` | A ZIP-compressed package of all downloaded files. Same return type as a single file. |
+| `delete(sid)` | Clear all downloaded files for this session. Returns `SessionDownloadsDeleteResponse`, with deletion count visible in Python as `deleted_count` or in Node.js as `deletedCount`. |
+
+Before clearing cloud files, save the content you need to retain locally and verify it. See the complete example in [File Download](/en/guides/downloads).
+
+## Query recording {#section-1958}
+
+These methods are called from `client.sessions`. `tid` represents the ID of a tab in the replay.
+
+| **Python** | **Node.js** | **Result** |
+| --- | --- | --- |
+| `get_replay(sid)` | `getReplay(sid)` | `SessionReplayInfo`. Check `replay_status` or `replayStatus`, and retrieve the list of tabs from `tabs`. |
+| `get_replay_url(sid)` | `getReplayUrl(sid)` | The first available video URL; if no URL is available, it returns `None` or `null`. |
+| `get_replay_url(sid, tab_id=tid)` | `getReplayUrl(sid, { tabId: tid })` | The video URL for a specific tab. Returns a null value if the tab does not exist. |
+
+If no URL is available, verify that the session has enabled persistent recording and that the video has been fully generated. If generation fails, check `replay_error` or `replayError`. See [Session Recording](/en/guides/recording) for details.

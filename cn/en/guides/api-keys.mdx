@@ -1,0 +1,38 @@
+---
+title: "API keys and permissions"
+---
+
+Different applications and runtime environments within the same project can use separate keys for easier management of access permissions and revocation.
+
+## Select a key and permissions {#section-1094}
+
+| **Use cases** | **Recommended usage** | **Permission details** |
+| --- | --- | --- |
+| For local development or debugging | Personal debugging key | Access scope changes based on your authorization in the target project. Keys expire and must be re-applied. |
+| Service only needs to query resource information | Read-only project key | Suitable for queries with no browser control permissions. |
+| Service requires creating and operating browsers | Read-write project key | Use the target project's key, configured separately for development, testing, and production environments. |
+
+## Obtain keys and project IDs {#section-1096}
+
+### Run scripts with a personal debugging key {#section-1097}
+
+In Dashboard, go to“Settings”↓“Personal”↓“Personal Debug Key”, select expiration period, and click“Apply Personal Key”. Use the key along with the target project's Project ID for local debugging. When switching projects, verify you have the appropriate project permissions.
+
+### Create a project key for online services {#section-1099}
+
+1. As an organization owner or administrator, navigate to the target project and open [Project Key](https://browser.lexmount.cn/en/settings/api-keys), then click“Create Key”.
+2. Enter a descriptive name and select read-only or read-write permissions. Permissions cannot be modified after creation.
+3. Wait for the key status to change from“Synchronizing”to“Active”. Copy the value from the“Key”column, then copy the Project ID from the same project in“Settings”↓“Project”↓“Project Details”.
+4. Follow the preparation steps in [Create a Browser Session](/en/guides/getting-started) to configure your runtime environment. The key is for use only on the server or in local scripts—do not include it in frontend code, code repositories, or public logs.
+
+![Check the project key settings.](/images/docs/cn/session-guide-1-en.png)
+
+*Check the project key settings.*
+
+## Replace or disable a project key {#section-1103}
+
+1. Create a new key in the same project and wait for its status to change to "active".
+2. Replace the key in a test task to confirm the required operations can be completed. If the task depends on an existing profile, verify that the new key can open that profile.
+3. Update all applications and scheduled tasks using the old key to confirm the old key is no longer in use, then disable the old key according to the [key rotation instructions](/en/dashboard/keys#section-1631).
+
+**Keys cannot be recovered after deletion.** Browser connections established with it will be terminated. To end running cloud sessions, check their status in [Sessions](https://browser.lexmount.cn/en/settings/sessions) and manually terminate as needed.

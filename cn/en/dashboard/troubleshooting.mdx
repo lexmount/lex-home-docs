@@ -1,0 +1,24 @@
+---
+title: "Troubleshooting"
+---
+
+## Investigate based on observed behavior {#section-1680}
+
+| **Issues encountered** | **First step** |
+| --- | --- |
+| There is no entry in the console | Verify the current site, project, role, and plan. Compare with [Team Permissions](/en/dashboard/members). |
+| API rejects the request | Compare against [request headers](/en/api/reference) to verify the site and Key, Project ID. First check HTTP status, then business error codes. |
+| Session creation timeout | Check the [session list](/en/guides/session-lifecycle) to see if a session has already been created. Record the ID to avoid duplicate requests. |
+| Preview works, but code can't connect | Confirm the status is active and use the full connection URL returned by the SDK. Verify that the runtime can establish a WebSocket connection. |
+| Unable to open web page | Cross-check the URL, proxy exit, network permissions, and web page prompts. Refer to [network and event troubleshooting](/en/guides/network). |
+| Profile is occupied | Check the session holding it. Complete the task and close it, then wait for write operations to finish before reusing. |
+| Web Fetch has no body | Check the target status code, redirected URL, and login requirements. Refer to [troubleshooting for extraction issues](/en/webfetch/troubleshooting). |
+| Agent stalls at a specific step | Open the [run record](/en/agent/runs) to distinguish between paused, awaiting human assistance, failed, and timeout statuses. |
+
+## Connect to the cloud browser from the corporate network {#section-1682}
+
+Under the corporate network, the program calling the platform API, connecting to the cloud browser, and the cloud browser accessing the target website are three independent network requests.
+
+1. When the API call fails, first check the local DNS, HTTPS connectivity, and project authorization.
+2. When you have the session ID but CDP connection fails, verify that the company gateway allows the corresponding encrypted WebSocket connection. When reporting to the network administrator, provide only de-identified hostnames and timestamps.
+3. If connected but unable to open the target web page, check the [proxy settings](/en/guides/proxy) and website access permissions. When the proxy returns a 407, verify the proxy authentication information.

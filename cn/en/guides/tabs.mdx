@@ -1,0 +1,47 @@
+---
+title: "Work with multiple tabs"
+---
+
+After clicking “View Details”, the original page may remain unchanged, and the details open in a new tab. First confirm the new page's URL or title, then read its content.
+
+## Handle a page that opens after a click {#section-881}
+
+Follow [Connect to and use a browser session](/en/guides/connect) to get `page`. Replace the navigation step with either snippet below. Each creates a link on a blank page that opens a new tab.
+
+**Python · Playwright**
+
+```python Python
+page.set_content('<a target="_blank" href="https://example.com/">View details</a>')
+with page.expect_popup(timeout=10000) as popup:
+    page.get_by_text("View details").click()
+detail = popup.value
+try:
+    detail.wait_for_url("https://example.com/", timeout=10000)
+    print(detail.locator("h1").inner_text())
+finally:
+    detail.close()
+    page.bring_to_front()
+```
+
+**Node.js · Puppeteer**
+
+```javascript Node.js
+await page.setContent('<a target="_blank" href="https://example.com/">View details</a>');
+const [detail] = await Promise.all([
+  new Promise(resolve => page.once("popup", resolve)),
+  page.click("a")
+]);
+try {
+  await detail.waitForSelector("h1", { timeout: 10000 });
+  console.log(detail.url(), await detail.title());
+} finally {
+  await detail.close();
+  await page.bringToFront();
+}
+```
+
+Confirm the output includes `Example Domain`, and after closing the details page, the original "View Details" link remains. Listen for the event that opens a new page before clicking, to avoid missing the new page.
+
+## Find the already opened page {#section-888}
+
+Playwright can traverse `page.context.pages`, while Puppeteer can call `await browser.pages()`. Identify pages by URL and title. If a link navigates within the original tab, simply wait for the target content to appear on the original page.

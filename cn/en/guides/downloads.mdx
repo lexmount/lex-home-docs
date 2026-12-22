@@ -1,44 +1,141 @@
 ---
-title: "Retrieve downloaded files"
-description: "Save a file from a remote browser session and retrieve it in your application."
-sidebarTitle: "Retrieve downloaded files"
+title: "Download files"
 ---
 
-## 1\. Trigger a download {#1-trigger-a-download}
+After downloading files in a Chromium session, use the session ID to query the download list. You can retrieve a single file by file ID or download multiple files in a bundle.
 
-Use a project that supports stored downloads. Create a compatible browser session with stored downloads enabled. Configure the browser’s download destination using the SDK quickstart, then connect, open your test page, and trigger the file download. The file is saved in the cloud session.
+## Prepare the download environment {#section-938}
 
-## 2\. Retrieve a file or archive {#2-retrieve-a-file-or-archive}
+1. Select a project that supports storing downloaded files, configure project credentials according to the [Playwright quickstart](/en/guides/playwright), and install dependencies.
+2. Create a Chromium session. The Lexmount SDK 0.12.0 defaults to enabling download storage; the example below explicitly enables this setting.
+3. After connecting the browser, set the remote download directory to `/config/Downloads` so files are written to the session's storage directory.
 
-Use the session ID to list completed downloads. Select the file by download ID and retrieve it, or get an archive for the whole session. Write the returned bytes to your local app or approved storage and confirm the file opens before clearing downloads or closing the session.
+## Download and retrieve a single file {#section-940}
 
-Set [project credentials](/en/guides/credentials-and-profiles#credentials) and run `npm install lexmount@0.12.0`.
+Run the following code to trigger a download on a temporary test page, wait for the file to appear in the download list, then retrieve the file by its file ID. Ensure there is no existing `download.csv` file in the current directory before running.
 
-```js
-import { writeFile } from 'node:fs/promises';
-import { Lexmount } from 'lexmount';
+Save the code as `download.py` or `download.mjs`, then run `python download.py` or `node download.mjs`.
 
-const [sessionId, downloadId, destination] = process.argv.slice(2);
-if (!sessionId) throw new Error('Pass your active session ID first.');
-const client = new Lexmount({ baseURL: 'https://api.lexmount.cn' });
+**Python**
+
+```python Python
+import time
+from lexmount import Lexmount
+from playwright.sync_api import sync_playwright
+
+with Lexmount() as client, sync_playwright() as pw:
+    with client.sessions.create(
+        browser_mode="normal", downloads={"enabled": True}
+    ) as session:
+        browser = pw.chromium.connect_over_cdp(session.connect_url)
+        try:
+            page = browser.contexts[0].new_page()
+            cdp = browser.new_browser_cdp_session()
+            cdp.send("Browser.setDownloadBehavior", {
+                "behavior": "allow",
+                "downloadPath": "/config/Downloads",
+                "eventsEnabled": True,
+            })
+            page.set_content(
+                '<a download="download.csv" '
+                'href="data:text/csv,id,value%0A1,ok">Download file</a>'
+            )
+            page.get_by_text("Download file").click()
+
+            downloads = client.sessions.downloads
+            for _ in range(30):
+                items = downloads.list(session.id).downloads
+                report = next((f for f in items if f.filename == "download.csv"
+                               and f.status.lower() in ("available", "completed")), None)
+                if report:
+                    data = downloads.get(session.id, report.id)
+                    with open("download.csv", "xb") as output:
+                        output.write(data)
+                    break
+                time.sleep(1)
+            else:
+                raise TimeoutError("No ready download found for download.csv")
+        finally:
+            browser.close()
+```
+
+**Node.js**
+
+```javascript Node.js
+import { writeFile } from "node:fs/promises";
+import { setTimeout as wait } from "node:timers/promises";
+import { Lexmount } from "lexmount";
+import { chromium } from "playwright";
+
+const client = new Lexmount();
+let session, browser;
 try {
+  session = await client.sessions.create({
+    browserMode: "normal", downloads: { enabled: true },
+  });
+  browser = await chromium.connectOverCDP(session.connectUrl);
+  const page = await browser.contexts()[0].newPage();
+  const cdp = await browser.newBrowserCDPSession();
+  await cdp.send("Browser.setDownloadBehavior", {
+    behavior: "allow",
+    downloadPath: "/config/Downloads",
+    eventsEnabled: true,
+  });
+  await page.setContent(
+    '<a download="download.csv" ' +
+    'href="data:text/csv,id,value%0A1,ok">Download file</a>'
+  );
+  await page.getByText("Download file").click();
+
   const downloads = client.sessions.downloads;
-  if (!downloadId) {
-    console.log(await downloads.list(sessionId));
-  } else {
-    if (!destination) throw new Error('Pass a new destination filename.');
-    const bytes = downloadId === '--archive'
-      ? await downloads.archive(sessionId)
-      : await downloads.get(sessionId, downloadId);
-    await writeFile(destination, bytes, { flag: 'wx' });
+  let report;
+  for (let i = 0; i < 30; i++) {
+    const { downloads: items } = await downloads.list(session.id);
+    report = items.find(f => f.filename === "download.csv" &&
+      ["available", "completed"].includes(f.status.toLowerCase()));
+    if (report) break;
+    await wait(1000);
   }
+  if (!report) throw new Error("No ready download found for download.csv");
+  const data = await downloads.get(session.id, report.id);
+  await writeFile("download.csv", data, { flag: "wx" });
 } finally {
-  client.close();
+  try { await browser?.close(); }
+  finally {
+    try { await session?.close(); }
+    finally { client.close(); }
+  }
 }
 ```
 
-Save the example as retrieve.mjs. Run node retrieve.mjs SESSION_ID to list downloads. Run it again with SESSION_ID DOWNLOAD_ID output.bin to save one file, or SESSION_ID --archive downloads.zip to save all files. Replace the example destination name with the filename you want.
+Open the `download.csv` file in the current directory. Verify its contents match the data generated by the test page.
 
-## 3\. Clean up {#3-clean-up}
+When integrating with your own business, replace the example test page and click action with the actual web page and its export button, and rename the file to match the website's generated name. If the same session may produce files with the same name, record the existing file ID before clicking, and only retrieve the newly added files.
 
-After verifying the local copy, clear cloud downloads if needed, then close the browser connection and the cloud session. A reused Context does not carry the downloaded files into a new session.
+## Retrieve multiple files in a single operation {#section-949}
+
+To save all download content from a session, first check the download list to confirm all expected files are ready, then call `archive` before closing the session. The following code reuses the `client` and `session` from the previous example and saves to a new file named `downloads.zip`.
+
+Place the following code inside the `try` block from the previous example, immediately after the download polling and before the `finally` clause. The Python example is aligned with the `for` line.
+
+**Python**
+
+```python Python
+with open("downloads.zip", "xb") as output:
+    output.write(client.sessions.downloads.archive(session.id))
+```
+
+**Node.js**
+
+```javascript Node.js
+const zip = await client.sessions.downloads.archive(session.id);
+await writeFile("downloads.zip", zip, { flag: "wx" });
+```
+
+After decompression, verify file count and contents. If you need to clean up cloud copies, note that `client.sessions.downloads.delete(session.id)` will remove all download files for the session. Reusing a profile will not carry over any download files to the next session.
+
+## File not found in download list {#section-957}
+
+- **Empty list** Verify project, session ID, and remote download directory to ensure download storage is enabled.
+- **File still being generated** Wait for the website to complete export, then check the download list. Adjust wait time based on file size and generation duration.
+- **Website only opened in preview mode** Check whether the "Download" button is still present on the preview page. Opening a preview does not mean the download file has been generated.

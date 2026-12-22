@@ -1,35 +1,50 @@
 ---
-title: "SDK reference"
-description: "Choose Python or Node.js for installation, project setup, capabilities, and examples."
-sidebarTitle: "SDK reference"
+title: "SDK overview"
 ---
 
-## 1\. Choose an SDK {#1-choose-an-sdk}
+Use the Lexmount SDK in Python or Node.js to create cloud browsers, manage profiles, retrieve downloads, and track agent runs. These examples use version `0.12.0` of both SDKs.
 
-<div className="sdk-card">
+<CardGroup cols={2}>
+<Card title="Python SDK" icon="arrow-right" href="/en/python-sdk">
+  Use a with context to manage sessions, connect Chromium, and read the title of the first web page.
+</Card>
+<Card title="Node.js SDK" icon="arrow-right" href="/en/nodejs-sdk">
+  Create a session using JavaScript and clean up resources when the task ends or fails.
+</Card>
+<Card title="Browser sessions" icon="arrow-right" href="/en/sdk/sessions">
+  Find creation parameters, query status by ID, view tabs, or end a session.
+</Card>
+<Card title="Profiles and extensions" icon="arrow-right" href="/en/sdk/profiles">
+  Use existing login state in a new session or load uploaded extensions.
+</Card>
+<Card title="File downloads and session recordings" icon="arrow-right" href="/en/sdk/files">
+  Retrieve a downloaded file by file ID, or check if a video recording for a specific tab is ready.
+</Card>
+<Card title="Agent runs and project usage" icon="arrow-right" href="/en/sdk/agent-usage">
+  Track Browser Agent tasks, query the number of Web Fetches used and remaining quota.
+</Card>
+<Card title="Handle errors and release resources" icon="arrow-right" href="/en/sdk/errors">
+  Distinguish between activation timeout, credential error, and profile occupation, and verify if the session has been closed after task completion.
+</Card>
+</CardGroup>
 
-### [Python SDK](/en/api/python-sdk) {#python-sdk}
+## Select runtime environment {#section-1879}
 
-Create and manage Lexmount browser sessions in Python.
+| **Language** | **Use only the Lexmount SDK** | **Run the Playwright example in this document** |
+| --- | --- | --- |
+| Python | Python 3.8 or higher | Python 3.10 or higher |
+| JavaScript | Node.js 18 or higher | Node.js 20 or higher |
 
-[Setup and first run](/en/api/python-sdk/quickstart)
+The Lexmount SDK handles application and management of cloud browsers. Playwright uses the session connection address to operate web pages. Only when querying session or project usage, installing the Lexmount SDK is sufficient.
 
-[Capabilities](/en/api/python-sdk/capabilities)
+## Configure project credentials {#section-1882}
 
-[Examples](/en/api/python-sdk/examples)
+Obtain an active read-write API Key from [Project Keys](/en/guides/api-keys), then copy the Project ID from the same project under “Settings” ↓ “Project” ↓ “Project Details”. Set the following environment variables in the terminal where you run the example.
 
-</div>
+```bash Bash
+export LEXMOUNT_API_KEY='<your-api-key>'
+export LEXMOUNT_PROJECT_ID='<your-project-id>'
+export LEXMOUNT_BASE_URL='https://api.lexmount.cn'
+```
 
-<div className="sdk-card">
-
-### [Node.js SDK](/en/api/nodejs-sdk) {#nodejs-sdk}
-
-Integrate Lexmount from JavaScript or TypeScript.
-
-[Setup and first run](/en/api/nodejs-sdk/quickstart)
-
-[Capabilities](/en/api/nodejs-sdk/capabilities)
-
-[Examples](/en/api/nodejs-sdk/examples)
-
-</div>
+When using the com site, set the API address to `https://api.lexmount.com` and use the corresponding project credentials. Run the code locally or on the server to avoid exposing keys and browser connection addresses in web pages or public logs.

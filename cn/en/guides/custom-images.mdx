@@ -1,0 +1,47 @@
+---
+title: "Custom browser images"
+---
+
+The browser image determines the runtime environment used when a session starts. If a project has authorized images, you can specify the image ID when creating a session. To reuse website login states across sessions, use [profiles](/en/guides/contexts).
+
+## Verify image permissions {#section-748}
+
+First confirm that your project can use the target image and obtain the image ID. Do not substitute project ID or profile ID for image ID.
+
+## Specify the image to create a session {#section-750}
+
+After completing [project credential configuration](/en/api/sdks#section-1882), replace `<IMAGE_ID>` with the authorized image ID. The following code uses the SDK's default Chromium mode; first confirm that the target image is compatible with this mode. After execution, it creates a session, outputs the session ID, and closes the session.
+
+**Python**
+
+```python Python
+from lexmount import Lexmount
+
+with Lexmount() as client:
+    with client.sessions.create(custom_image_id="<IMAGE_ID>") as session:
+        print(session.id)
+```
+
+**Node.js**
+
+```javascript Node.js
+import { Lexmount } from "lexmount";
+
+const client = new Lexmount();
+try {
+  const session = await client.sessions.create({
+    customImageId: "<IMAGE_ID>",
+  });
+  try {
+    console.log(session.id);
+  } finally {
+    await session.close();
+  }
+} finally {
+  client.close();
+}
+```
+
+## Verify the session and image {#section-756}
+
+In the [Sessions](/en/guides/session-lifecycle), locate the record by session ID to confirm the session has ended. The session ID can only identify a session and does not prove that a specific image version was loaded.

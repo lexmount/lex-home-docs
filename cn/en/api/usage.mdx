@@ -1,10 +1,57 @@
 ---
-title: Usage API and SDKs
-description: Check your project’s current Web Fetch usage, remaining allowance, and usage history.
-sidebarTitle: "Usage"
-robots: "noindex, follow"
+title: "Query current and historical usage"
 ---
 
-import Article from '/snippets/shared/en/usage.mdx';
+The usage interface provides Web Fetch request counts and quotas. Ensure the target environment has enabled both interfaces. Both use GET with no query parameters or request body.
 
-<Article />
+## Query current usage {#section-1852}
+
+`GET /v1/usage/current` retrieves usage data for the current quota period.
+
+```bash cURL
+curl -sS -X GET "https://api.lexmount.cn/v1/usage/current" \
+  -H "API-Key: $LEXMOUNT_API_KEY" \
+  -H "Project-Id: $LEXMOUNT_PROJECT_ID"
+```
+
+A successful response returns HTTP `200`. The following values are for illustrative response structure only.
+
+```json JSON
+{
+  "request_id": "<request-id>",
+  "data": {
+    "project_id": "<project-id>",
+    "usage": {
+      "webfetch_count": 30
+    },
+    "limits": {
+      "webfetch_count": 100
+    },
+    "remaining": {
+      "webfetch_count": 70
+    }
+  }
+}
+```
+
+`data.usage.webfetch_count` is the number of requests used, `data.limits.webfetch_count` is the base quota, and `data.remaining.webfetch_count` is the current remaining quota. The remaining quota may include gifted or purchased requests; read the returned value directly.
+
+## Query historical usage {#section-1858}
+
+`GET /v1/usage/history` queries the quota period overlapping with the past 365 days, including the current period. `data.periods` are sorted by time from newest to oldest.
+
+```bash cURL
+curl -sS -X GET "https://api.lexmount.cn/v1/usage/history" \
+  -H "API-Key: $LEXMOUNT_API_KEY" \
+  -H "Project-Id: $LEXMOUNT_PROJECT_ID"
+```
+
+| **Field** | **Description** |
+| --- | --- |
+| `period_start`, `period_end` | A period includes the start time but excludes the end time. Each period may be affected by plan changes. |
+| `coverage` | `retained` indicates the period is within the retention range. `outside_retention` indicates the data for that period is incomplete. |
+| `usage` | Read `webfetch_count` when data is available. If it is `null`, mark as data incomplete and do not count as 0. |
+
+## Investigate query errors {#section-1862}
+
+On receiving a `400`, remove query parameters and check for duplicate request headers. On receiving a `429`, reduce query frequency. If the response includes a `Retry-After`, wait for that duration before retrying. Usage may be updated with a delay; billing should be based on records in the Dashboard.

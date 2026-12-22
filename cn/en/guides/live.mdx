@@ -1,27 +1,41 @@
 ---
-title: "Live view and replay"
-description: "Monitor active sessions and review available recordings after a run."
-sidebarTitle: "Live view and replay"
+title: "Live View"
 ---
 
-## 1\. Monitor active sessions {#1-monitor-active-sessions}
+If the task runtime exceeds expectations, verify the current page, login state, and script wait conditions.
 
-Open the [Live session board](https://browser.lexmount.cn/en/settings/sessions/live) in the Dashboard. Preview availability depends on the browser and session state. If a preview is unavailable, check the session status in Sessions. From Session overview, select View live sessions to open the board.
+## View a running session {#section-997}
 
-![Dashboard live-entry](/images/docs/cn/live-view-1-en.png)
+1. In the Dashboard, select the project containing the task and open [Sessions](https://browser.lexmount.cn/en/settings/sessions).
+2. Enter the full session ID to locate the session with status "running".
+3. Click "Real-time View" in the row to verify the page URL, current account, and on-page prompts.
 
-Session overview · Select View live sessions to open the board.
+![Open Live View from the Sessions page.](/images/docs/cn/live-view-1-en.png)
 
-![Official live session board image](/images/docs/live-view-2-en.png)
+*Open Live View from the Sessions page.*
 
-Live session board · Example from the Lexmount Cloud Browser product page.
+## View multiple sessions simultaneously {#section-1001}
 
-## 2\. Review a recording {#2-review-a-recording}
+In the "Session Overview", click "View Live Sessions" to access the [Live Session Dashboard](https://browser.lexmount.cn/en/settings/sessions/live). Each preview displays the active tabs of the corresponding session. The interface updates in real time as the browser switches between tabs.
 
-In [Sessions](https://browser.lexmount.cn/en/settings/sessions), open Details and look for recording or replay controls. These controls appear when a recording is available. Keep authenticated connection URLs private. To capture a replay, enable recording when creating a Chromium session. Once the session has ended and the recording is available, select Play or use the timeline to seek.
+![Monitor multiple sessions in the live view.](/images/docs/live-view-2-en.png)
 
-![Dashboard replay-player](/images/docs/cn/session-guide-3-en.png)
+*Monitor multiple sessions in the live view.*
 
-Session details · Playback, timeline, and speed controls.
+## What to do when a website requests re-login {#section-1005}
 
-For session states and cleanup, see [Sessions](/en/guides/session-lifecycle).
+If the current Chromium session supports real-time interaction, you can complete the login within the same browser, allowing the script to continue executing in the existing session.
+
+1. Pause script or Agent page operations while keeping the session active.
+2. Open the session's interactive page to complete the required login or verification.
+3. Confirm the page displays the expected account and content, then resume automated operations.
+
+The dashboard displays progress. To enter credentials or click a button, first verify the current session provides an interactive entry point. To reuse login state across tasks, bind a [profile](/en/guides/contexts) in advance.
+
+If the web page requires screen capture, refer to [using the built-in camera in real-time preview](/en/guides/camera) to learn how to authorize, view the feed, and stop sharing.
+
+## No real-time video feed is visible {#section-1010}
+
+- **Empty dashboard** Check the selected project and session status. For completed sessions, view details and check the [replay](/en/guides/replay).
+- **Session is running, preview unavailable** Return to the session list and check the session's browser engine, status, and available actions. When preview is unavailable, use script output to assess task progress.
+- **Video is visible, but the program can't connect** Preview and program connections are independent. Verify connection address and network settings according to [browser connection troubleshooting](/en/dashboard/troubleshooting#section-1680).

@@ -1,51 +1,91 @@
 ---
-title: "Sessions"
-description: "Manage cloud browser sessions throughout their lifecycle."
-sidebarTitle: "Sessions"
+title: "Session lifecycle and status"
 ---
 
-## 1\. Find a session {#console-sessions}
+You can view browser session status via Lexmount Dashboard or SDK, manage running sessions, and review session records and resource usage after a task completes.
 
-In the Dashboard, open [Sessions](https://browser.lexmount.cn/en/settings/sessions) and filter the list to find a session. Open Details to check its status and the options available for that session. If you know the session ID, enter the full ID in the search field.
+## How does a browser session end? {#section-774}
 
-![Dashboard sessions-find](/images/docs/cn/session-guide-2-en.png)
+A browser session can end in the following ways.
 
-Sessions list · Open Details for a completed Chromium session.
+- **Manually end** Stop the running session in the Dashboard or actively close the session via SDK.
+- **Auto-close** When using the Python SDK with a `with` statement, the session will automatically close after exiting the code block.
+- **Session timeouts**
 
-<span id="creation-is-asynchronous" />
+<Note>
+After closing Playwright or disconnecting from Puppeteer, cloud browser sessions may still run. Please actively close sessions after task completion to avoid continuous resource consumption.
+</Note>
 
-## 2\. Handle an activation timeout {#activation}
+## Session status {#section-778}
 
-The SDK normally waits for the session to become Active. If it reaches the default 600-second timeout, check the error and the Sessions list before trying again. A session may already have been created.
+Each browser session has a `status` field indicating its current runtime state.
 
-<span id="always-release-both-resources" />
+| **Status** | **Meaning** |
+| --- | --- |
+| `creating` | Session creation: the browser is starting up. |
+| `active` | Browser is ready and can be connected to and operated. |
+| `create_failed` | Session creation failed. |
+| `closed` | Session has been closed. |
 
-## 3\. Verify cleanup {#session-detail}
+### View via Dashboard {#section-781}
 
-After disconnecting the automation client and closing the cloud session, check its final state. Shutdown can take time. If the session is still active and you are finished, use Stop. For a session with a persistent Context, wait until the Context is available before reusing it.
+In the left navigation panel of Dashboard, select "Session Management" to view browser sessions under your project.
 
-![Dashboard sessions-status](/images/docs/cn/session-guide-3-en.png)
+You can filter sessions by browser engine, time range, or enter the full session ID to locate a specific session.
 
-Session details · This example shows the Completed status.
+Click "Details" to view session status, start time, duration, and other runtime information.
 
-For your first session, follow [Getting started](/en/guides/browser-modes).
+![Find your session and check its status.](/images/docs/cn/session-guide-2-en.png)
 
-[Sessions](https://browser.lexmount.cn/en/settings/sessions)
+### View via SDK {#section-786}
 
-### Live session board {#live-board}
+Use `client.sessions.get()` to query a specific session, or use `client.sessions.list()` to retrieve a session list and filter by status.
 
-Monitor active sessions on the [live session board](https://browser.lexmount.cn/en/settings/sessions/live). See [Live view and replay](/en/guides/live).
+**Python**
 
-### Automatic CAPTCHA processing {#automatic-captcha-processing}
+```python Python
+from lexmount import Lexmount
 
-Automatic CAPTCHA processing is a per-session option and is disabled by default. In Dashboard, select “Enable automatic CAPTCHA solving” when creating a Chromium session. With the SDK, use `enableCaptcha: true` in Node.js or `enable_captcha=True` in Python.
+with Lexmount() as client:
+    # Get a session by ID
+    session = client.sessions.get("<session-id>")
+    print(session.id, session.status)
 
-Both SDKs and Dashboard send the same `enable_captcha` field to the session creation API. The service then detects and processes CAPTCHAs for that session automatically; other sessions in the project keep their own preferences. Availability and usage remain subject to the project plan and remaining CAPTCHA allowance.
+    # List running sessions
+    for item in client.sessions.list(status="active"):
+        print(item.id, item.status)
+```
 
-See [Node.js Capabilities](/en/nodejs-sdk/capabilities#automatic-captcha-processing) and [Python Capabilities](/en/python-sdk/capabilities#automatic-captcha-processing) for examples.
+**Node.js**
 
-One use is deducted when a CAPTCHA task is successfully filled into the page. Detection, failed tasks, and tasks that are not filled do not deduct a use. Successful fill-in does not guarantee the target website's final acceptance; a page may present additional challenges.
+```javascript Node.js
+import { Lexmount } from "lexmount";
 
-An in-progress task temporarily reserves one use until its result is settled. A timeout or unknown result can therefore leave a use reserved while processing is still pending.
+const client = new Lexmount();
 
-Separate CAPTCHA packs are not currently available, and no automatic overage charge is applied. After the allowance is exhausted, upgrade the plan or wait for the next usage period. The project's current eligibility and available allowance are checked before processing.
+try {
+  // Get a session by ID
+  const session = await client.sessions.get("<session-id>");
+  console.log(session.id, session.status);
+
+  // List running sessions
+  const sessions = await client.sessions.list({ status: "active" });
+  for (const item of sessions) {
+    console.log(item.id, item.status);
+  }
+} finally {
+  client.close();
+}
+```
+
+Replace `<session-id>` with the browser session ID you want to query.
+
+## View browser usage {#section-793}
+
+You can view browser session runtime and resource consumption through the Dashboard.
+
+- [Sessions](https://browser.lexmount.cn/en/settings/sessions) to view total sessions, running sessions, and completed sessions.
+- **Session Details** to view session duration, resource consumption, and proxy traffic.
+- [Plan & Usage](https://browser.lexmount.cn/en/settings/billing) to view current plan's cloud browser usage duration, remaining quota, and reset time.
+
+![Review usage for your current plan.](/images/docs/cn/summary-en.png)

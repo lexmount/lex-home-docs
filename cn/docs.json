@@ -350,63 +350,103 @@
               {
                 "group": "Welcome",
                 "pages": [
+                  "en/home",
                   "en/overview",
+                  "en/features",
+                  "en/why-lexmount",
+                  "en/identity",
                   {
-                    "group": "Quick start",
+                    "group": "Quickstarts",
                     "pages": [
+                      "en/quickstarts",
                       "en/cli-mcp",
                       "en/agent/quickstart",
                       "en/guides/playwright",
                       "en/guides/puppeteer"
-                    ],
-                    "expanded": true
+                    ]
                   }
-                ],
-                "icon": "hand"
+                ]
               },
               {
                 "group": "Platform",
                 "pages": [
                   {
-                    "group": "Browsers",
+                    "group": "Browser",
                     "pages": [
-                      "en/guides/browser-modes",
-                      "en/guides/session-lifecycle",
-                      "en/guides/contexts",
-                      "en/guides/live",
                       {
-                        "group": "Reference",
+                        "group": "Getting started",
                         "pages": [
-                          {
-                            "group": "Python SDK",
-                            "pages": [
-                              "en/python-sdk",
-                              "en/python-sdk/quickstart",
-                              "en/python-sdk/capabilities",
-                              "en/python-sdk/examples"
-                            ]
-                          },
-                          {
-                            "group": "Node.js SDK",
-                            "pages": [
-                              "en/nodejs-sdk",
-                              "en/nodejs-sdk/quickstart",
-                              "en/nodejs-sdk/capabilities",
-                              "en/nodejs-sdk/examples"
-                            ]
-                          },
-                          "en/guides/browser-cli"
+                          "en/guides/getting-started",
+                          "en/guides/browser-modes",
+                          "en/guides/connect",
+                          "en/guides/headless",
+                          "en/guides/managed"
                         ]
                       },
-                      "en/guides/troubleshooting",
                       {
-                        "group": "Examples",
+                        "group": "Browser configuration",
                         "pages": [
-                          "en/guides/interact",
-                          "en/guides/extract-content",
-                          "en/guides/proxy",
+                          "en/guides/configuration",
+                          "en/guides/contexts",
                           "en/guides/credentials-and-profiles",
-                          "en/guides/downloads"
+                          "en/guides/window-size",
+                          "en/guides/extensions",
+                          "en/guides/proxy",
+                          "en/guides/captcha",
+                          "en/guides/regions",
+                          "en/guides/custom-images",
+                          "en/guides/camera"
+                        ]
+                      },
+                      {
+                        "group": "Session management",
+                        "pages": [
+                          "en/guides/session-management",
+                          "en/guides/session-lifecycle",
+                          "en/guides/timeouts",
+                          "en/guides/stop-session",
+                          "en/guides/long-sessions",
+                          "en/guides/resume",
+                          "en/guides/concurrency"
+                        ]
+                      },
+                      {
+                        "group": "Browser actions",
+                        "pages": [
+                          "en/guides/browser-actions",
+                          "en/guides/interact",
+                          "en/guides/tabs",
+                          "en/guides/dialogs",
+                          "en/guides/extract-content",
+                          "en/guides/timezone"
+                        ]
+                      },
+                      {
+                        "group": "Files and screenshots",
+                        "pages": [
+                          "en/guides/files",
+                          "en/guides/downloads",
+                          "en/guides/screenshots",
+                          "en/guides/pdf"
+                        ]
+                      },
+                      {
+                        "group": "Observability",
+                        "pages": [
+                          "en/guides/observability",
+                          "en/guides/live",
+                          "en/guides/replay",
+                          "en/guides/network",
+                          "en/guides/recording"
+                        ]
+                      },
+                      {
+                        "group": "Security and access control",
+                        "pages": [
+                          "en/guides/security",
+                          "en/guides/api-keys",
+                          "en/guides/local-proxy",
+                          "en/guides/privacy"
                         ]
                       }
                     ]
@@ -416,14 +456,9 @@
                     "pages": [
                       "en/webfetch",
                       "en/webfetch/quickstart",
-                      {
-                        "group": "API Reference",
-                        "pages": [
-                          "en/webfetch/reference/all-in-one-extract",
-                          "en/webfetch/reference/dump-dom"
-                        ]
-                      },
-                      "en/webfetch/reference/common-errors"
+                      "en/webfetch/results",
+                      "en/webfetch/snapshots",
+                      "en/webfetch/troubleshooting"
                     ]
                   },
                   {
@@ -431,20 +466,23 @@
                     "pages": [
                       "en/webextract",
                       "en/webextract/quickstart",
-                      "en/webextract/reference/extract",
-                      "en/webextract/reference/common-errors"
+                      "en/webextract/lists",
+                      "en/webextract/snapshots",
+                      "en/webextract/troubleshooting"
                     ]
                   },
                   {
                     "group": "Browser Agent",
                     "pages": [
                       "en/agent",
-                      "en/agent/integration",
+                      "en/agent/first-task",
                       "en/agent/instructions",
-                      "en/agent/examples",
                       "en/agent/runs",
-                      "en/guides/browser-agent-takeover",
-                      "en/agent/reference"
+                      "en/agent/assistance",
+                      "en/agent/profiles",
+                      "en/agent/images",
+                      "en/agent/integration",
+                      "en/agent/troubleshooting"
                     ]
                   },
                   {
@@ -452,60 +490,66 @@
                     "pages": [
                       "en/runtime",
                       "en/runtime/quickstart",
+                      "en/runtime/instances",
+                      "en/runtime/browser",
+                      "en/runtime/storage",
                       "en/runtime/cli",
-                      {
-                        "group": "API Reference",
-                        "pages": [
-                          "en/runtime/capabilities",
-                          "en/runtime/capabilities/fetch",
-                          "en/runtime/capabilities/env",
-                          {
-                            "group": "lexmount:storage",
-                            "pages": [
-                              "en/runtime/capabilities/storage",
-                              "en/runtime/capabilities/storage/indexeddb",
-                              "en/runtime/capabilities/storage/object-storage",
-                              "en/runtime/capabilities/storage/kv-storage"
-                            ]
-                          },
-                          {
-                            "group": "lexmount:remote",
-                            "pages": [
-                              "en/runtime/capabilities/remote",
-                              "en/runtime/capabilities/remote/fs",
-                              "en/runtime/capabilities/remote/fetch",
-                              "en/runtime/capabilities/remote/process",
-                              "en/runtime/capabilities/remote/tcp",
-                              "en/runtime/capabilities/remote/http"
-                            ]
-                          },
-                          "en/runtime/capabilities/browser"
-                        ]
-                      },
-                      "en/runtime/examples"
+                      "en/runtime/http",
+                      "en/runtime/modules"
                     ]
-                  },
-                  "en/identity"
-                ],
-                "icon": "layers"
+                  }
+                ]
               },
               {
-                "group": "More",
+                "group": "Developer tools",
                 "pages": [
-                  "en/organization",
-                  "en/account",
+                  "en/guides/browser-cli",
+                  "en/webfetch/cli"
+                ]
+              },
+              {
+                "group": "Administration and support",
+                "pages": [
                   {
-                    "group": "Plans and billing",
+                    "group": "Getting started",
                     "pages": [
-                      "en/plans",
-                      "en/billing",
-                      "en/usage"
-                    ],
-                    "expanded": true
+                      "en/console",
+                      "en/organization",
+                      "en/dashboard/resources"
+                    ]
                   },
-                  "en/contact"
-                ],
-                "icon": "folder-open"
+                  {
+                    "group": "Team and permissions",
+                    "pages": [
+                      "en/dashboard/members",
+                      "en/dashboard/keys"
+                    ]
+                  },
+                  {
+                    "group": "Plans and accounts",
+                    "pages": [
+                      "en/usage",
+                      "en/account",
+                      "en/plans"
+                    ]
+                  },
+                  {
+                    "group": "Help and support",
+                    "pages": [
+                      "en/capability-faq",
+                      "en/dashboard/troubleshooting",
+                      "en/contact"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "Examples",
+                "pages": [
+                  "en/examples",
+                  "en/examples/browser",
+                  "en/examples/search-agent"
+                ]
               }
             ]
           },
@@ -513,123 +557,100 @@
             "tab": "API & SDK",
             "groups": [
               {
-                "group": "Get started",
-                "pages": [
-                  "en/api",
-                  "en/api/reference",
-                  "en/api/sdks"
-                ],
-                "icon": "hand"
-              },
-              {
-                "group": "SDKs",
+                "group": "API reference",
                 "pages": [
                   {
-                    "group": "Python SDK",
+                    "group": "Getting started",
                     "pages": [
-                      "en/api/python-sdk",
-                      "en/api/python-sdk/quickstart",
-                      "en/api/python-sdk/capabilities",
-                      "en/api/python-sdk/examples"
+                      "en/api/reference"
                     ]
                   },
                   {
-                    "group": "Node.js SDK",
+                    "group": "Web Fetch and Web Extract",
                     "pages": [
-                      "en/api/nodejs-sdk",
-                      "en/api/nodejs-sdk/quickstart",
-                      "en/api/nodejs-sdk/capabilities",
-                      "en/api/nodejs-sdk/examples"
+                      "en/api/webfetch/read",
+                      "en/api/webfetch/snapshot",
+                      "en/api/webextract/extract"
                     ]
-                  }
-                ],
-                "icon": "box"
-              },
-              {
-                "group": "Browser reference",
-                "pages": [
-                  "en/api/sessions",
-                  "en/api/contexts",
-                  "en/api/downloads",
-                  "en/api/extensions"
-                ],
-                "icon": "app-window"
-              },
-              {
-                "group": "Platform APIs",
-                "pages": [
+                  },
                   {
                     "group": "Browser Agent",
                     "pages": [
-                      "en/api/agent/reference",
-                      "en/api/agent/integration"
+                      "en/api/agent/manage",
+                      "en/api/agent/run",
+                      "en/api/agent/assist",
+                      "en/api/agent/images",
+                      "en/api/agent/migration"
                     ]
                   },
                   {
-                    "group": "Web Fetch",
+                    "group": "Project usage",
                     "pages": [
-                      "en/api/webfetch/reference/all-in-one-extract",
-                      "en/api/webfetch/reference/dump-dom",
-                      "en/api/webfetch/reference/common-errors"
+                      "en/api/usage"
                     ]
                   },
                   {
-                    "group": "Web Extract",
+                    "group": "Errors and retries",
                     "pages": [
-                      "en/api/webextract/reference/extract",
-                      "en/api/webextract/reference/common-errors"
+                      "en/api/errors",
+                      "en/api/retries"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "SDK reference",
+                "pages": [
+                  {
+                    "group": "Installation and setup",
+                    "pages": [
+                      "en/api/sdks",
+                      "en/python-sdk",
+                      "en/nodejs-sdk"
                     ]
                   },
                   {
-                    "group": "Runtime",
+                    "group": "Resources and methods",
                     "pages": [
-                      "en/api/runtime/capabilities",
-                      "en/api/runtime/capabilities/fetch",
-                      "en/api/runtime/capabilities/env",
-                      {
-                        "group": "lexmount:storage",
-                        "pages": [
-                          "en/api/runtime/capabilities/storage",
-                          "en/api/runtime/capabilities/storage/indexeddb",
-                          "en/api/runtime/capabilities/storage/object-storage",
-                          "en/api/runtime/capabilities/storage/kv-storage"
-                        ]
-                      },
-                      {
-                        "group": "lexmount:remote",
-                        "pages": [
-                          "en/api/runtime/capabilities/remote",
-                          "en/api/runtime/capabilities/remote/fs",
-                          "en/api/runtime/capabilities/remote/fetch",
-                          "en/api/runtime/capabilities/remote/process",
-                          "en/api/runtime/capabilities/remote/tcp",
-                          "en/api/runtime/capabilities/remote/http"
-                        ]
-                      },
-                      "en/api/runtime/capabilities/browser"
+                      "en/sdk/sessions",
+                      "en/sdk/profiles",
+                      "en/sdk/files",
+                      "en/sdk/agent-usage",
+                      "en/sdk/agents"
                     ]
                   },
-                  "en/api/usage"
-                ],
-                "icon": "plug"
+                  {
+                    "group": "Error handling",
+                    "pages": [
+                      "en/sdk/errors"
+                    ]
+                  },
+                  {
+                    "group": "Versions and upgrades",
+                    "pages": [
+                      "en/sdk/versions",
+                      "en/sdk/upgrade"
+                    ]
+                  }
+                ]
               }
             ]
           },
           {
             "tab": "Templates",
-            "href": "https://browser.lexmount.cn/templates"
+            "href": "https://browser.lexmount.cn/en/templates"
           },
           {
             "tab": "Blog",
-            "href": "https://browser.lexmount.cn/blog"
+            "href": "https://browser.lexmount.cn/en/blog"
           },
           {
             "tab": "Help Center",
-            "href": "https://browser.lexmount.cn/faq"
+            "href": "https://browser.lexmount.cn/en/faq"
           },
           {
             "tab": "Changelog",
-            "href": "https://browser.lexmount.cn/changelog"
+            "href": "https://browser.lexmount.cn/en/changelog"
           },
           {
             "tab": "GitHub",
@@ -638,7 +659,7 @@
           },
           {
             "tab": "Dashboard",
-            "href": "https://browser.lexmount.cn/dashboard"
+            "href": "https://browser.lexmount.cn/en/dashboard"
           }
         ]
       }

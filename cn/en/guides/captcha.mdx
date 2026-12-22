@@ -1,0 +1,93 @@
+---
+title: "Automatic CAPTCHA handling"
+---
+
+## What is automatic CAPTCHA handling {#section-696}
+
+When browsing web pages in a Chromium session, Lexmount can automatically detect and handle supported CAPTCHAs. This feature is disabled by default and only activates for sessions that are explicitly enabled. Before enabling, please verify your project's plan and remaining quota.
+
+## Enable automatic CAPTCHA handling {#section-701}
+
+### Enable via the Dashboard {#section-702}
+
+1. In the Dashboard, select your project, go to [Sessions](https://browser.lexmount.cn/en/settings/sessions), and click “+ Create”.
+2. Choose **Chromium**, check “Automatically handle CAPTCHAs”, then click “Create”.
+3. Open the session's [real-time view](/en/guides/live) to confirm the website has loaded the expected page.
+
+### Enable via SDK {#section-706}
+
+Please first [configure project credentials](/en/api/sdks#section-1882). Use Lexmount SDK 0.6.1 or later, and when creating a session via [create session](/en/sdk/sessions#section-1917), pass `enable_captcha=True` in Python or `enableCaptcha: true` in Node.js.
+
+**Python**
+
+```python Python
+from lexmount import Lexmount
+
+with Lexmount() as client:
+    with client.sessions.create(
+        browser_mode="normal",
+        enable_captcha=True,
+    ) as session:
+        print("Session ID:", session.id)
+```
+
+**Node.js**
+
+```javascript JavaScript
+import { Lexmount } from "lexmount";
+
+const client = new Lexmount();
+let session;
+try {
+  session = await client.sessions.create({
+    browserMode: "normal",
+    enableCaptcha: true,
+  });
+  console.log("Session ID:", session.id);
+} finally {
+  try {
+    await session?.close();
+  } finally {
+    client.close();
+  }
+}
+```
+
+The example will output a session ID, then close the session. To access web pages within the session, place web page operations from [connect and use browser session](/en/guides/connect) before the session is closed.
+
+## CAPTCHA handling mechanism {#section-713}
+
+After enabling this feature, the server detects CAPTCHAs on web pages. When encountering supported types, the server attempts to solve them and returns the results back to the web page.
+
+Check the verification results in real time via [live view](/en/guides/live). If the page has reached the expected state, proceed with your task. If it remains on the CAPTCHA page, review the website instructions to avoid repeated submissions.
+
+The script should check if the target page has advanced to the next step based on the verification result.
+
+## Usage quotas and billing rules {#section-717}
+
+Before processing, Lexmount checks the project's[plan benefits](/en/plans#section-1663) and remaining quota. Free plans do not include CAPTCHA handling. Monthly usage limits are **Pro: 100 times, Pro+: 500 times, Enterprise: 1,500 times**.
+
+**Refill** means inserting the CAPTCHA solution back into the web page. Each successful refill deducts 1 usage unit. Whether the website accepts the result is determined by the page's prompt.
+
+| **Task progress** | **Quota changes** |
+| --- | --- |
+| Only detects CAPTCHA | No deduction. |
+| Currently processing | Temporarily reserves 1 unit. If the task times out or no result is confirmed, the reservation may still remain. |
+| Processing fails or final refill does not occur | No deduction. |
+| Successful refill | Deducts 1 unit. Even if the website later requests re-verification, this refill still counts toward usage. |
+
+Multiple verifications within the same session are separately tracked; the final deduction depends on the number of successful refills.
+
+## Frequently asked questions {#section-722}
+
+**Why was the refill completed, yet the website still requests verification?**
+
+The website might reject this result or trigger a new verification. Check the live feed for website prompts and confirm the page has advanced to the next step before continuing.
+
+**What to do when your quota is exhausted?**
+
+Upgrade your plan or wait for the [next usage cycle](/en/usage#section-1638). This quota does not support individual purchases, and no overage fees will be charged automatically after exhaustion.
+
+**Where can you view your usage?**
+
+Organization owners can check usage cycles under“Organization”↓“Plan & Usage”.

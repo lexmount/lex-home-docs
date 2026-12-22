@@ -1,0 +1,21 @@
+---
+title: "Find tasks and resources"
+---
+
+Search for records by the product that initiated the task. Browser session records capture web operations and runtime status, while agent run records include task results.
+
+## Locate this specific run {#section-1604}
+
+| **Initiation method** | **Console entry point** | **How to verify results** |
+| --- | --- | --- |
+| Cloud browser | [Sessions](https://browser.lexmount.cn/en/settings/sessions) | Enter the full session ID. During execution, you can [view in real time](/en/guides/live); after completion, if a recording exists, open the [session replay](/en/guides/replay). |
+| Browser Agent | [Run history](https://browser.lexmount.cn/en/runs) | Locate the current run by task content and initiation time, then view the output or error steps at [this run](/en/agent/runs). |
+| Runtime | [Instance management](https://browser.lexmount.cn/en/runtime/instances) | Open the instance hosting the run code and navigate to the corresponding [execution record](/en/runtime/instances) to verify logs and execution results. |
+
+If the session has ended but no files are found locally, first confirm whether the web page triggered a download, then refer to [file download](/en/guides/downloads) for instructions on retrieving files.
+
+## Locate the resources used by the task {#section-1607}
+
+- **Reuse login state** Open [Profiles](/en/guides/contexts) and confirm the task uses the profile where you saved your login.
+- **Use 1Password credentials** Check the status under [Credential connections](/en/guides/credentials-and-profiles). After connecting, complete the sign-in process on the target website.
+- **Load a browser extension** Check the uploaded extension in [Extensions](https://browser.lexmount.cn/en/settings/extensions), then follow [Browser extensions](/en/guides/extensions) to create a compatible Chromium session.

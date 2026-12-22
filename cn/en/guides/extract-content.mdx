@@ -1,31 +1,36 @@
 ---
-title: Extract HTML, text, and links
-description: "Extract HTML, text, and links from a page with Playwright or Web Fetch."
-sidebarTitle: "Extract HTML, text, and links"
+title: "Extract page content"
 ---
 
-## 1\. Already have a browser page? {#already-have-a-browser-page}
+When reading public articles, use [Web Fetch](/en/webfetch) directly. When only specific fields from a public web page are needed, use [Web Extract](/en/webextract). If content requires login, filtering, or pagination to appear, fetch it after interacting with the web page from the current tab.
 
-After navigating with [Playwright](/en/guides/playwright), extract only what the next step needs:
+## Extract title, body, and link {#section-907}
 
-```ts
-const html = await page.content();
-const text = await page.locator('body').innerText();
-const links = await page.locator('a[href]').evaluateAll((anchors) =>
-  anchors.map((a) => ({
-    text: a.textContent?.trim() ?? '',
-    url: new URL(a.getAttribute('href') ?? '', document.baseURI).href,
-  }))
-);
-console.log(JSON.stringify({ html, text, links }));
+Run the following code on an already connected Python Playwright page. The example pairs link text with the URL and retains the final URL for source verification.
+
+```python Python
+page.goto("https://example.com/")
+page.locator("h1").wait_for()
+result = {
+    "url": page.url,
+    "title": page.title(),
+    "text": page.locator("body").inner_text(),
+    "links": page.locator("a[href]").evaluate_all(
+        "items => items.map(a => ({text:a.innerText, url:a.href}))"
+    )
+}
+print(result)
 ```
 
-`page.content()` serializes the current DOM, not the original HTTP response bytes. `innerText()` depends on rendered layout. `new URL(..., document.baseURI)` resolves relative links against the document base. Limit output size and avoid capturing private account data unnecessarily. This example targets Chromium.
+## Read HTML or structured records {#section-910}
 
-### No interactive session needed? {#no-interactive-session-needed}
+`page.content()` returns the HTML of the current page. When reading tables, locate each row first, then extract by column to avoid merging fields from different records.
 
-Use [Web Fetch extract](/en/webfetch/reference/all-in-one-extract) for its documented extraction result, or [Dump DOM](/en/webfetch/reference/dump-dom) for HTML. These are separate requests with their own options and authentication; they do not automatically reuse a browser session's cookies or proxy.
+```python Python
+rows = page.locator("table tbody tr")
+rows.first.wait_for(timeout=10000)
+records = [row.locator("td").all_inner_texts() for row in rows.all()]
+print(records[:3])
+```
 
-Choose an engine and timeout using the endpoint reference. An HTTP-only fetch will not execute client JavaScript. DOM snapshots may contain scripts/styles unless you request filtering. Reuse a captured `dom_id` with the same regional service while the snapshot is available; see [snapshot reuse](/en/webfetch/reference/dump-dom#snapshot-reuse). It is not a persistent browser Context.
-
-For agents, the CLI exposes bounded snapshots and content extraction. Do not label arbitrary HTML as Markdown or claim a full browser accessibility tree from a DOM-based snapshot.
+The second section applies only to web pages with data rows. When paginating, after clicking "next page," first verify that the page number or first record ID has changed, then deduplicate by unique ID. If results are empty, check the account, filters, and tab.

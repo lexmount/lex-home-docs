@@ -1,9 +1,54 @@
 ---
-title: Overview
-description: Build remote-browser workflows with the current Lexmount Node.js SDK.
-sidebarTitle: "Overview"
+title: "Node.js SDK"
 ---
 
-import Article from '/snippets/shared/en/nodejs-sdk.mdx';
+In Node.js, initialize the client with `new Lexmount()`. For resource methods returning a Promise, use `await` before reading the fields of the returned object.
 
-<Article />
+## Install {#section-1901}
+
+Run the following command in your Node.js project directory.
+
+```bash Bash
+npm install lexmount@0.12.0 playwright@1.63.0
+```
+
+## Initialize the client {#section-1904}
+
+After configuring project environment variables, you can directly use `new Lexmount()`. Alternatively, pass a configuration object to the constructor.
+
+| **Option** | **Purpose** |
+| --- | --- |
+| `apiKey`, `projectId` | Specify the API Key and the corresponding project ID. |
+| `baseUrl` | Set the API endpoint for your site, also accepting `baseURL`. |
+| `region` | Select the browser runtime region by region ID. |
+| `timeout` | Timeout setting for a single request initiated by the browser client, in milliseconds, default `60000`. |
+
+## Create a session and read the page title {#section-1907}
+
+Save the following code as `title.mjs` and run `node title.mjs`.
+
+```javascript Node.js
+import { Lexmount } from "lexmount";
+import { chromium } from "playwright";
+
+const client = new Lexmount();
+let session, browser;
+try {
+  session = await client.sessions.create({ browserMode: "normal" });
+  console.log("Session ID:", session.id);
+  browser = await chromium.connectOverCDP(session.connectUrl);
+  const context = browser.contexts()[0];
+  const page = context.pages()[0] ?? await context.newPage();
+  await page.goto("https://example.com", { waitUntil: "domcontentloaded" });
+  console.log("Title:", await page.title());
+} finally {
+  try {
+    await browser?.close();
+  } finally {
+    try { await session?.close(); }
+    finally { client.close(); }
+  }
+}
+```
+
+Seeing the session ID and `Title: Example Domain` indicates the session has been created and the program can read the page. Even if opening the web page fails, the `finally` block will attempt to close the browser connection, cloud session, and SDK client in sequence.

@@ -1,68 +1,32 @@
 ---
-title: "Plans & pricing"
-description: "Compare Lexmount plans, included usage, and browser capabilities."
-sidebarTitle: "Plans & pricing"
+title: "Plan limits and features"
 ---
 
-## 1\. Pick a plan {#1-pick-a-plan}
+If you still have browser hours but cannot start another session, check your concurrency limit. File downloads and browser extensions also require an eligible plan.
 
-<div className="docs-plans">
-<div><strong>Free</strong><b>¥0</b>Try Lexmount with small browser tasks.</div>
-<div><strong>Pro</strong><b>¥64</b><small>CNY / month</small>Run browser automations in production.</div>
-<div><strong>Pro+</strong><b>¥321</b><small>CNY / month</small>Run larger batches of browser tasks in parallel.</div>
-<div><strong>Enterprise</strong><b>¥964</b><small>CNY / month</small>Run high-volume browser workloads with up to 250 concurrent browsers.</div>
-</div>
+## Compare plans {#section-1660}
 
-## 2\. What’s included {#2-whats-included}
+Compare browser hours, concurrency limits, Web Fetch requests, and Lexmount proxy traffic below. To check your organization’s usage, see [Remaining allowances and reset dates](/en/usage#section-1638).
 
-Compare the monthly allowances, browser capacity, and capabilities available on each plan.
+| **Plan** | **Monthly browser hours and concurrency limit** | **Monthly Web Fetch requests and Lexmount proxy traffic** |
+| --- | --- | --- |
+| Free | 10 hours, up to 3 concurrent sessions | 1,000 requests, 100 MB |
+| Pro | 100 hours, up to 25 concurrent sessions | 1,000 requests, 1 GB |
+| Pro+ | 500 hours, up to 100 concurrent sessions | 10,000 requests, 1 GB |
+| Enterprise | 1,500 hours, up to 250 concurrent sessions | 10,000 requests, 1 GB |
 
-### (1) Browser usage and limits {#1-browser-usage-and-limits}
+## Check feature availability {#section-1663}
 
-| Usage or limit | Free | Pro | Pro+ | Enterprise |
-| --- | --- | --- | --- | --- |
-| Cloud Browser hours / month | 10 | 100 | 500 | 1,500 |
-| Official proxy traffic / month | 100 MB | 1 GB | 1 GB | 1 GB |
-| Concurrent browsers | 3 | 25 | 100 | 250 |
-| Profiles | 0 | 10 | 50 | 1,000,000 |
+Free excludes profiles, automatic CAPTCHA handling, custom extensions, custom proxies, and file downloads. Pro, Pro+, and Enterprise include custom extensions, custom proxies, and downloads. The following limits apply to profiles and CAPTCHA handling.
 
-### (2) API allocations {#2-api-allocations}
+| **Plan** | **Maximum profiles** | **CAPTCHAs per month** |
+| --- | --- | --- |
+| Pro | 10 | 100 |
+| Pro+ | 50 | 500 |
+| Enterprise | 1,000,000 | 1,500 |
 
-| API allowance | Free | Pro | Pro+ | Enterprise |
-| --- | --- | --- | --- | --- |
-| Web Fetch requests / month | 1,000 | 1,000 | 10,000 | 10,000 |
+## Estimate batch usage {#section-1666}
 
-### (3) Browser capabilities {#3-browser-capabilities}
+Add the duration of all sessions to estimate browser usage. To estimate elapsed time, account for concurrency, queueing, startup, and retries. Check [Plan & Usage](/en/usage) for actual usage.
 
-| Capability | Free | Pro | Pro+ | Enterprise |
-| --- | --- | --- | --- | --- |
-| CAPTCHA uses / month | 0 | 100 | 500 | 1,500 |
-| Custom extensions | Not included | Included | Included | Included |
-| Custom proxy | Not included | Included | Included | Included |
-| File downloads | Not included | Included | Included | Included |
-
-You can enable automatic CAPTCHA processing for a Chromium session. One use is deducted when a CAPTCHA is successfully filled in on the page.
-
-- Custom extensions — Upload a .zip or .crx extension and load it by extension ID when creating a Chromium session.
-- Custom proxy — Provide your proxy endpoint and credentials when creating a session. Each session can use either a custom proxy or the Lexmount official proxy pool.
-- File downloads — Files downloaded by the cloud browser are saved to session storage. Use the SDK to retrieve files you want to keep before session cleanup.
-
-## 3\. Add-ons {#3-add-ons}
-
-Pro, Pro+ and Enterprise plans can buy one-time packs. The price depends on your current plan.
-
-### Web Fetch request packs {#web-fetch-request-packs}
-
-| Requests per pack | Pro | Pro+ | Enterprise |
-| --- | --- | --- | --- |
-| 10,000 | ¥30 | ¥27 | ¥25 |
-| 100,000 | ¥296 | ¥270 | ¥246 |
-| 1,000,000 | ¥2,960 | ¥2,700 | ¥2,457 |
-
-Web Fetch uses the monthly allowance first. Unused purchased requests carry over. If you switch to Free, you can still use existing packs.
-
-[View add-on packs and prices ↗](https://browser.lexmount.cn/en/pricing)
-
-## 4\. Custom plans {#4-custom-plans}
-
-[Contact sales](https://browser.lexmount.cn/en/contact?source=docs&topic=partnership) if you need dedicated capacity or custom integrations.
+Check which resource you need and which limit you reached before buying an add-on. Web Fetch request quotas and browser concurrency limits are separate.

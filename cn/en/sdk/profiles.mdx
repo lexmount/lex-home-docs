@@ -1,0 +1,39 @@
+---
+title: "Profiles and extensions"
+---
+
+To reuse login sessions, use `client.contexts`. To load additional features for Chromium, use `client.extensions`. To reuse these resources in a new session, pass the corresponding IDs when creating the session.
+
+## Manage profiles {#section-1941}
+
+The SDK calls a Dashboard [profile](/en/guides/contexts) a Context. In the table below, `cid` is the profile ID. Call each method on `client.contexts`.
+
+| **Python** | **Node.js** | **Result** |
+| --- | --- | --- |
+| `create(description="profile description")` | `create({ description: "profile description" })` | Returns `ContextInfo`, save its `id`. |
+| `get(cid)` | `get(cid)` | Returns `ContextInfo`, check the `status` to see if it's available. |
+| `list(limit=20)` | `list({ limit: 20 })` | Returns `ContextListResponse`, read the list from `data`. |
+| `fork(cid)` | `fork(cid)` | Copy a profile and return a `ContextInfo` with a new ID. |
+| `delete(cid)` | `delete(cid)` | Delete a specified profile with no return value. Ensure no sessions are using it before the operation. |
+
+When creating a Chromium session, you can select a language to load the profile in read-only mode.
+
+- **Python** Pass `context={"id": cid, "mode": "read_only"}`.
+- **Node.js** Pass `context: { id: cid, mode: "readOnly" }`.
+
+Read-only mode does not write changes back to the profile. Actual submissions on the website may still take effect.
+
+To save a new login state, use `read_write` or `readWrite`. Read-write sessions lock the profile and can only be used after the status recovers to `available` for copying or for the next read-write task.
+
+## Manage browser extensions {#section-1948}
+
+Called from `client.extensions`. `path` is the local path to a `.zip` or `.crx` file, `eid` is the extension ID.
+
+| **Python** | **Node.js** | **Result** |
+| --- | --- | --- |
+| `upload(path, name="demo")` | `upload(path, { name: "demo" })` | Returns `ExtensionInfo`, saving its `id`. |
+| `list(limit=20, offset=0)` | `list({ limit: 20, offset: 0 })` | Returns a list of `ExtensionInfo`. |
+| `get(eid)` | `get(eid)` | Returns the `ExtensionInfo` for a specified extension. |
+| `delete(eid)` | `delete(eid)` | Deletes the extension; no return value. |
+
+Place the ID in Python's `extension_ids=[eid]` or Node.js's `extensionIds: [eid]`, then create a Chromium session. Extensions currently in use cannot be deleted. Upload and verification steps are available in [Browser Extensions](/en/guides/extensions).

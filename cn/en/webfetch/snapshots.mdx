@@ -1,0 +1,67 @@
+---
+title: "Capture and reuse page snapshots (Dump DOM)"
+---
+
+The web page clearly contains content, yet it's missing from the extraction result. First use Dump DOM to view the actual HTML captured by Web Fetch, then extract from the same content to determine where the body was lost.
+
+## Take a web page snapshot {#section-1167}
+
+Continue using the environment variables from the [Getting Started guide](/en/webfetch/quickstart#section-1147), and submit a public URL to `POST /v1/dom/dump`. This time place the `url` directly at the outermost level of the request body.
+
+```bash cURL
+curl -sS -X POST "$LEXMOUNT_BASE_URL/v1/dom/dump" \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: $LEXMOUNT_API_KEY" \
+  -H "X-Project-Id: $LEXMOUNT_PROJECT_ID" \
+  -d '{"url": "https://example.com"}'
+```
+
+Check the following information at the outermost level of the response.
+
+| **Field** | **Check the content** |
+| --- | --- |
+| `status_code`, `final_url` | Verify the status code returned by the target website and confirm which page was ultimately loaded. |
+| `html` | Search for a distinctive piece of text from the original content to confirm that the page now contains it. |
+| `engine` | The actual crawling engine used in this request. |
+| `dom_id` | The snapshot identifier. Retain this string exactly when reusing. |
+
+## Extract the body content from the same snapshot {#section-1172}
+
+Confirm that the `html` contains the target content and that `dom_id` is a non-empty string. Replace `<dom-id>` below with the value returned earlier, keeping the quotation marks intact, and call Extract in the same section.
+
+```bash cURL
+curl -sS -X POST "$LEXMOUNT_BASE_URL/v1/extract" \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: $LEXMOUNT_API_KEY" \
+  -H "X-Project-Id: $LEXMOUNT_PROJECT_ID" \
+  -d '{"extract": {"dom_id": "<dom-id>"}}'
+```
+
+Check if the text found earlier appears in `result.main_text`. After passing `extract.dom_id`, the service uses the saved snapshot. To read the latest page content, resubmit the URL. When using Web Extract, you can also [extract specific fields from the same snapshot](/en/webextract/snapshots).
+
+## What if the body text isn't present in the snapshot? {#section-1176}
+
+Some articles load their body content after the page opens. First verify the final URL, then select the engine based on the page's loading behavior, and re-scrape the URL.
+
+| **Page status** | **Possible settings to try** |
+| --- | --- |
+| Uncertain about how the page loads | Keep the default value `auto` and check the `engine` in the response. |
+| The returned HTML already contains the body text | Use `http` and skip executing page scripts. |
+| The body is loaded by page scripts | Try `lightmount_domstable`, wait for the page structure to stabilize before taking a snapshot. Still verify that the body content is complete. |
+
+The request will wait for the page structure to stabilize. Replace the URL with the public web page address you want to inspect.
+
+```bash cURL
+curl -sS -X POST "$LEXMOUNT_BASE_URL/v1/dom/dump" \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: $LEXMOUNT_API_KEY" \
+  -H "X-Project-Id: $LEXMOUNT_PROJECT_ID" \
+  -d '{
+    "url": "https://example.com",
+    "options": {
+      "engine_preference": "lightmount_domstable"
+    }
+  }'
+```
+
+Dump DOM uses `options.engine_preference`, Extract uses `extract.options.engine_preference`. When switching engines, provide the URL; existing snapshots will not be re-rendered. Engine options are available in the [Dump DOM API Reference](/en/api/webfetch/snapshot).

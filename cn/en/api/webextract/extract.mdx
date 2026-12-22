@@ -1,0 +1,65 @@
+---
+title: "Extract structured data (Web Extract)"
+---
+
+`POST /v1/extract` is shared by both Web Extract and Web Fetch. When using Web Extract, set `extract.format` to `"json"` and define the output structure in `extract.options.schema`.
+
+## Request headers and parameters {#section-1787}
+
+Use the same project's read and write keys and project ID, entering them respectively in `X-API-Key` and `X-Project-Id`. Send the request from the server.
+
+| **Field** | **Description** |
+| --- | --- |
+| `extract.url` | The HTTP or HTTPS address of a public web page. Required if no snapshot ID is provided. |
+| `extract.dom_id` | An existing DOM snapshot ID. Prioritized when provided alongside the URL. |
+| `extract.format` | Specify as `"json"`. Omitted otherwise, returns standard web page content from Web Fetch. |
+| `extract.options.schema` | JSON schema is required. Pass a JSON Schema object defining the fields and types to return. |
+| `extract.options.instruction` | Optional. Use natural language to describe filtering scope, sorting requirements, or units to retain. |
+
+## Request example {#section-1790}
+
+Replace the two placeholders below with credentials for the same project.
+
+```bash Bash
+API_KEY='<your-api-key>'
+PROJECT_ID='<your-project-id>'
+
+curl -sS -X POST 'https://api.lexmount.cn/v1/extract' \
+  -H 'Content-Type: application/json' \
+  -H "X-API-Key: $API_KEY" \
+  -H "X-Project-Id: $PROJECT_ID" \
+  -d '{
+  "extract": {
+    "url": "https://example.com",
+    "format": "json",
+    "options": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "heading": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "heading"
+        ]
+      },
+      "instruction": "Extract the main heading of the page."
+    }
+  }
+}'
+```
+
+## Read the result {#section-1793}
+
+Below is a snippet of the response. Read `result.heading` to get the main page title. When troubleshooting, retain the full `request_id` from the response.
+
+```json JSON
+{
+  "result": {
+    "heading": "Example Domain"
+  }
+}
+```
+
+If the top-level type in the schema is an array, first confirm `result` is not empty, then access the corresponding record by index.

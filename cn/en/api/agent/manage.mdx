@@ -1,0 +1,51 @@
+---
+title: "Manage agents"
+---
+
+Agents save reusable task rules. Use v1 to manage agents, and v2 to initiate a run. After creating an agent, a separate run must be initiated to execute the task.
+
+## List of APIs {#section-1800}
+
+| **Methods and paths** | **Parameters and returns** |
+| --- | --- |
+| `POST /v1/browser-agent/agents` | Submit a name and instruction. After creation, save `data.id` and `data.revision`. |
+| `GET /v1/browser-agent/agents` | Use `page` and `limit` for pagination. Read `data.items` and `data.total`. |
+| `GET /v1/browser-agent/agents/{id}` | The `id` in the path is the agent ID. Return the current configuration and revision number. |
+| `PATCH /v1/browser-agent/agents/{id}` | Pass in the current `revision` and fields to modify. If a version conflict occurs, read again before modifying. |
+| `DELETE /v1/browser-agent/agents/{id}` | Confirm it will no longer be used before deletion. Check the `data.id` and `data.deleted` in the response. |
+
+## Create parameters {#section-1802}
+
+`name` and `instruction` are required, with lengths of 1 to 100 characters and 1 to  6,000 characters, respectively. The optional `start_url` is a complete HTTP or HTTPS address, up to 2,048 characters long, without account credentials or URL fragments. The optional `output_schema` is used to constrain structured output with root type `object`, up to 16 KiB.
+
+## Create example {#section-1804}
+
+The following example first generates an idempotency key using `uuidgen`. It is used to identify retries of the same request. Generate it once on the first submission and retain the value and request body on retries.
+
+```bash Bash
+export AGENT_IDEMPOTENCY_KEY="$(uuidgen)"
+```
+
+```bash cURL
+curl -sS -X POST "https://api.lexmount.cn/v1/browser-agent/agents" \
+  -H "API-Key: $LEXMOUNT_API_KEY" \
+  -H "Project-Id: $LEXMOUNT_PROJECT_ID" \
+  -H "Idempotency-Key: ${AGENT_IDEMPOTENCY_KEY:?Set AGENT_IDEMPOTENCY_KEY}" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "name": "Page title assistant",
+    "instruction": "Read only the start page and return its title. Do not follow links.",
+    "start_url": "https://example.com/"
+  }'
+```
+
+## Update example {#section-1808}
+
+First query the target agent, then submit the following JSON to the corresponding PATCH interface. Replace `1` in the example with the newly retrieved `revision`. After successful modification, use the new version in the response.
+
+```json JSON
+{
+  "revision": 1,
+  "name": "Page title reader"
+}
+```

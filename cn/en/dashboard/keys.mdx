@@ -1,0 +1,27 @@
+---
+title: "Request and rotate API keys"
+---
+
+Use personal debugging keys when testing on your own computer. Use project keys when deploying tasks to a server or handing them over to a team for long-term operation.
+
+## Apply for a personal debugging key {#section-1625}
+
+Open "Settings" ↓ "Personal" ↓ "[Personal Debugging Key](https://browser.lexmount.cn/en/settings/personal-api-key)," select validity period, click "Apply Personal Key." Use the key in conjunction with the target project's Project ID.
+
+Each account can have only one valid personal debugging key active at a time, valid for up to 30 days. Debugging permissions change with your project authorization. After leaving an organization, the key can no longer access resources in that organization.
+
+## Create a project key {#section-1628}
+
+1. As an owner or administrator, navigate to the target project and open [Project Keys](https://browser.lexmount.cn/en/settings/api-keys), click “Create Key”, and enter a name.
+2. Select “Read-only” when only querying resource information or usage. Select “Read-write” when creating browser sessions or executing Web Fetch.
+3. Wait until the key status changes from “Synchronizing” to “Active”, copy the value from the “Key” column, and use it with the Project ID of the same project.
+
+**Key ID** is used to locate a key in the list. When authenticating an application, enter the key value; for specific configuration instructions, see [API Key and Access Permissions](/en/guides/api-keys).
+
+## Replace the API key used by online services {#section-1631}
+
+After creating a project key, permissions cannot be modified. To adjust permissions or replace a key, first create a new key, wait for it to take effect, then update the server's `LEXMOUNT_API_KEY`.
+
+Perform an actual business operation using the new key. If the service depends on existing persistent configuration files, verify that the new key can open those files. If the interface still prompts for the original key, retain the original key and address compatibility issues first.
+
+After confirming all services have switched and the old key is no longer in use, destroy the old key. **The key cannot be recovered after deletion; browser connections created with this key will be immediately terminated.** Please check [Sessions](/en/guides/session-lifecycle) to verify active sessions.

@@ -1,0 +1,88 @@
+---
+title: "Browser sessions"
+---
+
+Manage sessions through `client.sessions`. The Node.js return types below describe values after `await`. Methods with no return value yield `None` in Python and `undefined` in Node.js.
+
+## Create a session {#section-1914}
+
+- **Python** `client.sessions.create(browser_mode="normal")` returns `SessionInfo`. Other options are passed as keyword arguments.
+- **Node.js** `await client.sessions.create({ browserMode: "normal" })` returns a `SessionInfo`. Other options are included in the same configuration object.
+
+After creation, read `session.id` as the session ID. When connecting to Chromium, Python uses `session.connect_url`, Node.js uses `session.connectUrl`. Connection methods are detailed in [Connect and use a browser session](/en/guides/connect).
+
+## Common creation options {#section-1917}
+
+| **Python** | **Node.js** | **Type and purpose** |
+| --- | --- | --- |
+| `browser_mode` | `browserMode` | String. Default is `normal` for Chromium, `light` for Moli. |
+| `window_size` | `windowSize` | String. Comma-separated width and height in English. |
+| `context` | `context` | Object. Load an existing profile using `id` and `mode`. |
+| `extension_ids` | `extensionIds` | String array. Specify extension IDs to load. |
+| `official_proxy` | `officialProxy` | Boolean. Whether to use the official proxy; default is off. |
+| `proxy` | `proxy` | Object. Configure an external or local proxy; mutually exclusive with official proxy. |
+| `downloads` | `downloads` | Object. `enabled` controls whether downloaded files are stored; default is enabled. |
+| `recording` | `recording` | Object. `persistent` controls persistent recording; Moli always disables this. |
+| `enable_captcha` | `enableCaptcha` | Boolean. Enable [automatic CAPTCHA handling](/en/guides/captcha) for the current Chromium session. Disabled by default. |
+| `custom_image_id` | `customImageId` | String. Specifies the browser mirror authorized for the project. |
+
+Profiles, extensions, proxies, and custom mirrors are subject to project permissions and plan limits. Proxy types and configuration examples are available in [Browser Proxy](/en/guides/proxy).
+
+## Wait for session readiness {#section-1920}
+
+By default, the SDK polls session status after obtaining a session ID and returns only when the session reaches `active`. The following parameters control waiting during session creation.
+
+| **Python** | **Node.js** | **Default behavior** |
+| --- | --- | --- |
+| `async_create` | `asyncCreate` | Default behavior is asynchronous session creation and status polling. |
+| `poll_interval_sec` | `pollIntervalMs` | Polling interval is 1 second, or 1000 milliseconds in Node.js. |
+| `poll_timeout_sec` | `pollTimeoutMs` | Default maximum wait time for activation is 600 seconds, or 600000 milliseconds in Node.js. |
+
+Adjusting the activation wait time does not extend session runtime. Web page loading timeout is set by the automation framework controlling the web page.
+
+## Query and end session {#section-1924}
+
+All the following methods are called from `client.sessions`. `sid` represents the ID of an existing session.
+
+| **Python** | **Node.js** | **Return value** |
+| --- | --- | --- |
+| `get(sid)` | `get(sid)` | `SessionInfo`. Read the `status` to determine the current state. |
+| `list(status="active")` | `list({ status: "active" })` | `SessionListResponse`. Retrieve the sessions returned in this call from `sessions`, and view pagination information from `pagination`. |
+| `list_targets(sid)` | `listTargets(sid)` | List of `SessionTargetInfo`. Read the `type`, `title`, and `url` for each target. |
+| `delete(session_id=sid)` | `delete({ sessionId: sid })` | No return value. Requests to end a specified cloud session. |
+
+When obtaining a session object, you can also call Python's `session.close()` or Node.js's `await session.close()`. Usually, only one closing method is needed.
+
+## Select service region {#section-1928}
+
+`region` is set when initializing the SDK client. The browser proxy determines which network egress to use when accessing the target website.
+
+**Python**
+
+```python Python
+from lexmount import Lexmount
+
+with Lexmount() as client:
+    info = client.region_info()
+    print(info["using_region"], info["selected_region"])
+```
+
+**Node.js**
+
+```javascript Node.js
+import { Lexmount } from "lexmount";
+
+const client = new Lexmount();
+const info = await client.regionInfo();
+console.log(info.usingRegion, info.selectedRegion);
+```
+
+If no region is selected, first verify the available service entry points for your current site and project. Specify the actual region ID in Python via `Lexmount(region=region_id)` or in Node.js via `new Lexmount({ region: regionId })`.
+
+## Custom browser images {#section-1935}
+
+When a custom authorized image is already available, a session can be created using Python's `custom_image_id` or Node.js's `customImageId`.
+
+## Find sessions by business task {#section-1937}
+
+It's recommended to record business number, session ID, and creation time in your task logs, then query by session ID.

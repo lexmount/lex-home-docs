@@ -1,0 +1,39 @@
+---
+title: "Stop a session"
+---
+
+### End via Dashboard {#section-813}
+
+In the "Sessions" section, locate the running session you want to end and click "Stop".
+
+### End via SDK {#section-816}
+
+If you already have a session object, you can directly call `session.close()`.
+
+If you only know the session ID, you can also close the specific session using the following method.
+
+**Python**
+
+```python Python
+from lexmount import Lexmount
+
+with Lexmount() as client:
+    client.sessions.delete(session_id="<session-id>")
+```
+
+**Node.js**
+
+```javascript Node.js
+import { Lexmount } from "lexmount";
+
+const client = new Lexmount();
+try {
+  await client.sessions.delete({ sessionId: "<session-id>" });
+} finally {
+  client.close();
+}
+```
+
+Session closure may take some time. Confirm the session is closed by checking the Dashboard or by requerying the session status.
+
+If you used [persistent contexts](/en/guides/contexts), wait until the context recovers to the `available` state before reusing it.

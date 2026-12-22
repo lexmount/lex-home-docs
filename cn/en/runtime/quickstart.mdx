@@ -1,69 +1,39 @@
 ---
-title: "Quick start"
-description: "Run JavaScript projects, associate persistent storage, debug executions, and connect your computer or server from the Dashboard."
-sidebarTitle: "Getting started"
+title: "Run your first script"
 ---
 
-## 1\. Run in the Dashboard {#instances}
+The script below requests a public web page and outputs the HTTP status code and the character count of the page's HTML. This example does not require creating a browser or installing a local client.
 
-1. Open [Instances](https://browser.lexmount.cn/en/runtime/instances), select **Create instance**, and optionally enter a name.
-2. Paste the JavaScript below into the new instance's code tab, set the maximum runtime to 10 seconds, and select **Run**.
-3. Read the output in Overview and confirm that the execution succeeded in its history.
+## Create an instance {#section-1382}
 
-![Dashboard instance code editor with a 10-second runtime limit](/images/docs/runtime-code-en.png)
+In the "Runtime Resources" ↓ "Instance Management", click "Create Instance" and name it `page-check`. The instance stores project code and execution records and starts computing resources the first time you click "Run".
 
-```js
-const response = await fetch('https://example.com');
-if (!response.ok) throw new Error(`HTTP ${response.status}`);
+## Run the code {#section-1384}
+
+Open the "Code" page of the instance and paste the following JavaScript into the entry file. Set the "Maximum Runtime" to 10 seconds, then click "Run".
+
+```javascript JavaScript
+const response = await fetch("https://example.com");
+if (!response.ok) throw new Error("HTTP " + response.status);
+
 const html = await response.text();
-console.log(JSON.stringify({ status: response.status, characters: html.length }));
+console.log(JSON.stringify({
+  status: response.status,
+  characters: html.length
+}));
 ```
 
-The instance stops automatically after the script finishes. Its code and history remain available for another run. Runtime limits start when code actually begins executing; 0 means unlimited.
+![Edit the entry file and configure the execution timeout.](/images/docs/runtime-code-en.png)
 
-## 2\. Inspect results and run again {#results}
+*Edit the entry file and configure the execution timeout.*
 
-[Return to Instances and select an instance](https://browser.lexmount.cn/en/runtime/instances)
+## Check the output {#section-1389}
 
-After running, switch to Overview and read the status code and character count in Output logs. Logs update automatically; script errors also appear here.
+1. Open "Overview" ↓ "Output Logs". A `status` of `200` indicates the website is responding normally. `characters` is the number of HTML characters returned, which varies with web page content.
+2. Open "Execution History" and locate the record you just submitted. When the status shows "Success", the task is complete.
 
-Check the execution's status and finish time in Execution history. A success state confirms completion. For failures or timeouts, inspect the logs for the cause. Creating an instance or selecting Run still requires waiting for the execution result.
+![Check the output logs in the instance overview.](/images/docs/runtime-overview-en.png)
 
-The Dashboard example below uses output from a local run. The character count may change as the page changes.
+*Check the output logs in the instance overview.*
 
-![Output logs in the Dashboard instance overview](/images/docs/runtime-overview-en.png)
-
-To change the task, open Code, edit it, and select Run again. You can also select Load code in execution history to bring historical code into the editor before editing and running it. Each execution uses a fresh JavaScript environment without global variables from earlier runs.
-
-## 3\. Stop, delete, and find instances {#manage}
-
-- **Stop:** select Stop in the instance list or on the detail page's Code tab. After cleanup, the instance shows as ended; its code, history, and logs remain available.
-- **Batch stop:** select instances in the list and use Stop selected, or stop all your active instances with Stop all.
-- **Delete:** select Delete in the instance list and confirm. This stops and cleans up the instance before deleting code, execution history, and logs. Associated storage resources and their data are preserved. Deletion cannot be undone. If cleanup is still pending, retry later.
-- **Find:** filter by state or enter a full instance ID for an exact lookup. Open an instance's Overview to edit its name.
-
-## 4\. Where to go next {#4-where-to-go-next}
-
-See [Runtime examples](/en/runtime/examples) for runnable projects and debugging, or use the [CLI tools](/en/runtime/cli) to deploy a local project.
-
-- <span id="projects" />[Multiple files and images](/en/runtime/examples#projects)
-- <span id="storage" />[Keep data across runs](/en/runtime/examples#storage)
-- <span id="environment" />[Execution environment](/en/runtime/capabilities#environment)
-- <span id="inspect" />[Debug an instance](/en/runtime/examples#inspect)
-- <span id="debug" />[Debug a client in Dashboard](/en/runtime/examples#debug)
-
-### Use your computer or server {#use-your-computer-or-server}
-
-Follow the [CLI guide](/en/runtime/cli#use-client) to connect a device. Use `https://api.lexmount.cn` as the API origin for this site.
-
-```bash
-export LEXMOUNT_BASE_URL='https://api.lexmount.cn'
-```
-
-### Databases {#databases}
-
-Open [Databases](https://browser.lexmount.cn/en/runtime/databases) in Dashboard and check the current project before selecting a database for your instance.
-
-### Storage {#storage-resources}
-
-Open [Storage](https://browser.lexmount.cn/en/runtime/storage) to inspect the project’s storage resources. Bind the resource to your instance before [reading or writing data](/en/runtime/capabilities/storage).
+The Runtime's `fetch()` directly requests a web page and retrieves the content returned by the site. When you only need the web page title and body, use [Web Fetch](/en/webfetch). When you need to extract specific fields from public web pages, use [Web Extract](/en/webextract). If content is only visible after web page scripts execute, open a cloud browser in Runtime.

@@ -1,0 +1,188 @@
+---
+title: "Save session recordings"
+---
+
+To preserve a single automated operation, use the session ID to query the available MP4 URL and save the video locally. If you're looking for a CSV or Excel file exported from a web page, refer to [how to obtain download files](/en/guides/downloads).
+
+## Prepare the session ID {#section-1061}
+
+Select a completed Chromium session that was recorded. Use the same project credentials, API endpoint, and region that you used to create it. Set up the [Python SDK](/en/python-sdk) or [Node.js SDK](/en/nodejs-sdk).
+
+The following example uses Lexmount SDK 0.12.0. Choose a language to install dependencies and set the session ID in the same terminal. These terminal commands are for macOS and Linux.
+
+**Python**
+
+```bash Bash
+python -m pip install lexmount==0.12.0 httpx
+export LEXMOUNT_SESSION_ID='<Full sessionID>'
+```
+
+**Node.js**
+
+```bash Bash
+npm install lexmount@0.12.0
+export LEXMOUNT_SESSION_ID='<Full sessionID>'
+```
+
+## Query replay status and tabs {#section-1068}
+
+Save the code as `check.py` or `check.mjs`, then run `python check.py` or `node check.mjs`. The script queries once and does not create or close a session.
+
+**Python**
+
+```python Python
+import os
+from lexmount import Lexmount, set_log_level
+
+set_log_level("CRITICAL")
+sid = os.getenv("LEXMOUNT_SESSION_ID", "").strip()
+if not sid:
+    raise SystemExit("Set LEXMOUNT_SESSION_ID")
+
+try:
+    with Lexmount(region=os.getenv("LEXMOUNT_REGION") or None) as client:
+        replay = client.sessions.get_replay(sid)
+except Exception:
+    raise SystemExit("Query failed. Check the session ID, project credentials, and region.") from None
+
+print("Recording enabled", replay.recording_persistent_enabled)
+print("Replay status", replay.replay_status)
+print("Video URL available", bool(replay.replay_url))
+for tab in replay.tabs:
+    print("Tab", tab.tab_id, "Video URL available", bool(tab.replay_url))
+```
+
+**Node.js**
+
+```javascript Node.js
+import { Lexmount, disableLogging } from "lexmount";
+
+disableLogging();
+const sid = process.env.LEXMOUNT_SESSION_ID?.trim();
+if (!sid) {
+  console.error("Set LEXMOUNT_SESSION_ID");
+  process.exit(1);
+}
+
+let client;
+try {
+  client = new Lexmount({ region: process.env.LEXMOUNT_REGION });
+  const replay = await client.sessions.getReplay(sid);
+  console.log("Recording enabled", replay.recordingPersistentEnabled);
+  console.log("Replay status", replay.replayStatus);
+  console.log("Video URL available", Boolean(replay.replayUrl));
+  for (const tab of replay.tabs) {
+    console.log("Tab", tab.tabId, "Video URL available", Boolean(tab.replayUrl));
+  }
+} catch {
+  console.error("Query failed. Check the session ID, project credentials, and region.");
+  process.exitCode = 1;
+} finally {
+  client?.close();
+}
+```
+
+- **Recording enabled** Confirm whether persistent recording was enabled when the session was created.
+- **Replay status** When the status is `completed` and a URL is available, you can download the video. If it's still being generated, query again later.
+- **Tabs** Record the ID of the target tab. If multiple videos are available, select the corresponding tab based on the error page.
+
+## Save MP4 file {#section-1075}
+
+By default, the script saves the first available video. To save a specific tab, run `export LEXMOUNT_TAB_ID='<tab-id>'` with the actual tab ID. Run `unset LEXMOUNT_TAB_ID` to restore the default.
+
+Save the following code as `save.py` or `save.mjs`, then run `python save.py` or `node save.mjs`. The SDK retrieves the video URL, and the example uses an HTTP client to write the video to the current directory.
+
+**Python**
+
+```python Python
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import httpx
+from lexmount import Lexmount, set_log_level
+
+set_log_level("CRITICAL")
+sid = os.getenv("LEXMOUNT_SESSION_ID", "").strip()
+tab = os.getenv("LEXMOUNT_TAB_ID", "").strip() or None
+if not sid:
+    raise SystemExit("Set LEXMOUNT_SESSION_ID")
+
+try:
+    with Lexmount(region=os.getenv("LEXMOUNT_REGION") or None) as client:
+        url = client.sessions.get_replay_url(sid, tab_id=tab)
+    if not url:
+        raise SystemExit("No video URL yet. Check replay status and tab ID.")
+    if not url.startswith("https://"):
+        raise SystemExit("Download only HTTPS video.")
+
+    # Create the destination file only after a successful download to avoid overwriting existing recordings.
+    with TemporaryDirectory(dir=".") as folder:
+        tmp = Path(folder) / "video"
+        with httpx.stream("GET", url, timeout=60, follow_redirects=False) as res:
+            if res.status_code != 200:
+                raise SystemExit("Download failed. Request a fresh video URL.")
+            if res.headers.get("content-type", "").startswith("text/"):
+                raise SystemExit("Received text. Check the video URL.")
+            with tmp.open("xb") as out:
+                for chunk in res.iter_bytes():
+                    out.write(chunk)
+        if not tmp.stat().st_size:
+            raise SystemExit("Empty download.")
+        tmp.chmod(0o600)
+        os.link(tmp, "replay.mp4")
+    print("Saved replay.mp4")
+except FileExistsError:
+    raise SystemExit("replay.mp4 already exists. File unchanged.") from None
+except Exception:
+    raise SystemExit("Recording not saved. Check credentials, network, and directory permissions.") from None
+```
+
+**Node.js**
+
+```javascript Node.js
+import { Lexmount, disableLogging } from "lexmount";
+import { createWriteStream } from "node:fs";
+import { link, mkdtemp, rm, stat } from "node:fs/promises";
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
+
+disableLogging();
+const sid = process.env.LEXMOUNT_SESSION_ID?.trim();
+const tabId = process.env.LEXMOUNT_TAB_ID?.trim() || undefined;
+let client, dir;
+try {
+  if (!sid) throw new Error("missing-id");
+  client = new Lexmount({ region: process.env.LEXMOUNT_REGION });
+  const url = await client.sessions.getReplayUrl(sid, { tabId });
+  if (!url) throw new Error("no-video");
+  if (new URL(url).protocol !== "https:") throw new Error("insecure");
+  const res = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(60_000) });
+  if (res.status !== 200 || !res.body) throw new Error("download");
+  if (res.headers.get("content-type")?.startsWith("text/")) throw new Error("text");
+
+  // Create the destination file only after a successful download to avoid overwriting existing recordings.
+  dir = await mkdtemp("./.replay-");
+  const tmp = dir + "/video";
+  await pipeline(Readable.fromWeb(res.body), createWriteStream(tmp, { mode: 0o600 }));
+  if (!(await stat(tmp)).size) throw new Error("empty");
+  await link(tmp, "replay.mp4");
+  console.log("Saved replay.mp4");
+} catch (err) {
+  if (err.code === "EEXIST") console.error("replay.mp4 already exists. File unchanged.");
+  else if (err.message === "missing-id") console.error("Set LEXMOUNT_SESSION_ID");
+  else if (err.message === "no-video") console.error("No video URL yet. Check replay status and tab ID.");
+  else console.error("Recording not saved. Check the video URL, credentials, network, and directory permissions.");
+  process.exitCode = 1;
+} finally {
+  client?.close();
+  if (dir) await rm(dir, { recursive: true, force: true });
+}
+```
+
+After seeing “Saved replay.mp4”, open the file and verify that the video shows the target tab, then play it to the error moment. Before saving another video, move or rename the existing file; the example does not overwrite it.
+
+## No URL or save failure {#section-1083}
+
+- **No video URL** Check the recording toggle, generation status, and tab ID. When generation fails, inspect the Python `replay_error` or Node.js `replayError`; before sharing errors, sanitize them.
+- **Video URL expired** Run and save the script again within the [replay retention period](/en/guides/replay#section-1033) to obtain a new URL. Never paste signed video URLs into public logs or group chats.
+- **Program reports save failure** Verify directory permissions and filename. The example only accepts HTTPS direct links, does not follow redirects, and requires the current filesystem to support hard links. If the error occurs during query phase, first confirm project, region, and credentials. The 60-second timeout in the example limits download wait time and is unrelated to the cloud recording generation duration.

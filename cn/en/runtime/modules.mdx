@@ -1,0 +1,215 @@
+---
+title: "Runtime capabilities"
+---
+
+## Select the runtime module {#section-1462}
+
+When running web tasks in Runtime, first confirm where the request originates, how long results should be retained, and whether access to your own computer is needed. The following examples use JavaScript ES modules.
+
+| **Task** | **Usage** |
+| --- | --- |
+| Read public web pages or APIs | Use the global `fetch` directly. |
+| Read instance configuration | Import `env` from `lexmount:env`. |
+| Click a web page or generate a PDF | Create a browser session from `lexmount:browser`. |
+| Resume reading data on the next execution | Link storage resources using `lexmount:storage`. |
+| Access authorized computers or servers | Connect to a native client via `lexmount:remote` to select a host. |
+
+## Send network requests {#section-1465}
+
+Use `fetch` to retrieve public URLs from the cloud. HTTP requests can obtain server content. For content that only appears after clicking, use a cloud browser.
+
+### Read text and verify status {#section-1467}
+
+```javascript JavaScript
+const response = await fetch("https://example.com/");
+if (!response.ok) throw new Error("HTTP " + response.status);
+const html = await response.text();
+console.log(response.status, html.includes("Example Domain"));
+```
+
+Seeing `200 true` indicates the request succeeded and the returned content includes the expected text. When an interface returns JSON, first check the status and content type, then call `response.json()`. The body of a single response can only be consumed once.
+
+### When a request fails {#section-1470}
+
+First verify the URL is accessible from the public internet. If the service is only available within an authorized office network, use the remote client's `host.fetch`. When encountering non-successful status codes, record the status and request time to avoid directly outputting content containing personal information.
+
+## Read environment variables {#section-1472}
+
+When the same code needs to access different services in different environments, store the addresses in instance configurations. The following code reads the service address from `API_URL`.
+
+1. Add `API_URL` to the environment variables of the test instance, setting its value to `https://example.com/`, then save and restart the execution.
+2. Run the code below to verify it outputs `200`.
+
+```javascript JavaScript
+import env from "lexmount:env";
+if (!env.API_URL) throw new Error("Configure API_URL");
+const response = await fetch(env.API_URL);
+console.log(response.status);
+```
+
+Variable names are case-sensitive. When unset, it returns `undefined`; when set, it reads the value as a string. For toggle state checks, perform string comparison. The value obtained during a single execution is a read-only snapshot. Never print keys to logs.
+
+## Use cloud browser {#section-1477}
+
+Create a session with `lexmount:browser` for JavaScript rendering, page interactions, or file generation. See the full operation example in [Operating the Cloud Browser](/en/runtime/browser).
+
+| **Method** | **How to use the results** |
+| --- | --- |
+| `browser.create({ browserMode: "normal" })` | Create a Chromium session and save `session.sessionId` for troubleshooting. |
+| `session.openUrl(url)` | Open the web page, then wait for required elements or text to appear. |
+| `session.waitText(text, options)` | Check `timed_out`. After timeout, verify the page state before deciding whether to continue. |
+| `session.screenshot()`, `session.pdf()` | Return image or PDF byte data. To retain files across executions, write them to object storage. |
+| `session.destroy()` | Release the session in the `finally` block, even if an error occurs. |
+
+## Choose persistent storage {#section-1480}
+
+First create a storage of the corresponding type in your project, then link it to the runtime instance. The name in the example must match the associated resource. To verify file retention across executions, end the first execution and then start the next one to read.
+
+### Save small amounts of state (KV Storage) {#section-1482}
+
+Associate a KV storage named `checks` with the test instance. The following code records the timestamp of the last check.
+
+```javascript JavaScript
+import { KVStorage } from "lexmount:storage";
+const kv = await KVStorage.open("checks");
+const previous = await kv.get("last-check");
+console.log(previous === null ? "First check" : previous);
+await kv.put("last-check", new Date().toISOString());
+```
+
+On the first read of a new key, returns `null`; on the second read, outputs the timestamp of the last write. When storing data, use `JSON.stringify` first, and parse it when reading.
+
+### Save file (Object Storage) {#section-1486}
+
+Associate an object storage named `reports`. Generate a new file name each time to avoid overwriting previous reports.
+
+```javascript JavaScript
+import { ObjectStorage } from "lexmount:storage";
+const store = await ObjectStorage.open("reports");
+const key = "checks/" + Date.now() + ".txt";
+await store.put(key, "check completed");
+const info = await store.head(key);
+if (!info) throw new Error("Report not found");
+console.log(key, info.size);
+```
+
+The `head` operation only checks metadata. To access the file body, use `get`; if it returns `null`, verify the storage name and full path.
+
+### Query by record (IndexedDB) {#section-1490}
+
+Associate a new IndexedDB resource `checks-db` with the test instance. The following creates an object store with task ID as the primary key, writing and reading a test record.
+
+```javascript JavaScript
+import { IndexedDB } from "lexmount:storage";
+const db = await new Promise((resolve, reject) => {
+  const req = IndexedDB.open("checks-db", 1);
+  req.onupgradeneeded = () => {
+    req.result.createObjectStore("runs", { keyPath: "id" });
+  };
+  req.onsuccess = () => resolve(req.result);
+  req.onerror = () => reject(req.error);
+});
+try {
+  await new Promise((resolve, reject) => {
+    const tx = db.transaction("runs", "readwrite");
+    const runs = tx.objectStore("runs");
+    runs.put({ id: "demo-1", status: "ok" });
+    const read = runs.get("demo-1");
+    tx.oncomplete = () => resolve(read.result);
+    tx.onabort = () => reject(tx.error);
+  }).then(row => console.log(row.id, row.status));
+} finally {
+  db.close();
+}
+```
+
+Output `demo-1 ok` indicates the transaction is complete and a record was read. Repeated runs will update the same primary key. Before modifying the database schema, check the current version and store name.
+
+## Connect to a remote client {#section-1494}
+
+When cloud tasks need to read local files or access internal services, start the native client on a computer or server with authorized access. Only enable the functionalities required by the task.
+
+### Select the online client {#section-1496}
+
+Prepare the client via [Runtime CLI](/en/runtime/cli), verify the project, and obtain the client ID. Replace the placeholder below with this ID. The `host` value in subsequent sections comes from this code; append all required operations to the end of this file.
+
+```javascript JavaScript
+import { getRemoteHosts, remoteHosts } from "lexmount:remote";
+const hosts = await getRemoteHosts();
+const info = hosts.find(item => item.id === "replace-with-client-id");
+if (!info) throw new Error("Client offline or unavailable");
+const host = remoteHosts[info.id];
+console.log(info.id);
+```
+
+### Troubleshoot connection issues {#section-1499}
+
+If the client is not found, verify online status, project, and ID. If connected but unable to operate, check client permissions and local system permissions. After a disconnection, requery the status; before retrying operations with side effects, verify results first.
+
+## Initiate a request from the client (Remote Fetch) {#section-1501}
+
+Before running, ensure the machine hosting the client has the read-only health check service running. Accessing `http://127.0.0.1:8080/health` should return 200. Append the following code after the client selection example.
+
+```javascript JavaScript
+const response = await host.fetch("http://127.0.0.1:8080/health");
+console.log(response.status);
+```
+
+The loopback address here points to the client's local machine. If the request fails, first verify the service and port on that machine, then check the client connection.
+
+## Access client files {#section-1505}
+
+Create a test file named `notes.txt` in the client's startup directory containing only the content `ready`. Enable `fs.enabled` and retain read-only permissions.
+
+```javascript JavaScript
+const text = await host.fs.readTextFile("notes.txt");
+console.log(text.trim() === "ready");
+```
+
+Outputting `true` indicates the expected file was found. Relative paths are resolved from the client startup directory. Binary files are read using `readFile`; writing requires `fs.allow_write`. When handling actual files, do not output the file contents to logs.
+
+## Query client processes {#section-1509}
+
+To determine if the local task is still running, enable process query permissions and query by the known process ID. Replace the example number with the PID of your assigned test process.
+
+```javascript JavaScript
+const processInfo = await host.process.get(12345);
+console.log(processInfo === null ? "Process missing or inaccessible" : "Process found");
+```
+
+If no process is found, first verify the host and PID. Process queries do not require command execution. After enabling execution permissions, commands will run under the client system user's privileges—only authorize trusted tasks.
+
+## Check TCP connection {#section-1513}
+
+Enable `tcp.enabled` to confirm the client's local test service is listening on the specified port. The following example only establishes a connection and then immediately closes it.
+
+```javascript JavaScript
+const connection = await host.tcp.connect({ hostname: "127.0.0.1", port: 8080 });
+try {
+  console.log("Established TCP connection");
+} finally {
+  await connection.close();
+}
+```
+
+A successful connection indicates the port is reachable. To verify HTTP response content, use `host.fetch` to access a specific path.
+
+## The client receives an HTTP request {#section-1517}
+
+To invoke cloud-side processing logic from a local program, use `host.http.serve`. First enable `http_server.enabled` and ensure port 8081 on the local machine is free. The example only listens to the client's loopback address.
+
+```javascript JavaScript
+const server = await host.http.serve({
+  hostname: "127.0.0.1",
+  port: 8081,
+  fetch: () => new Response("ready")
+});
+try {
+  const check = await host.fetch("http://127.0.0.1:8081/");
+  console.log(await check.text());
+} finally {
+  await server.shutdown();
+}
+```
+
+Seeing `ready` indicates the client received the request and the cloud-side function returned a response. The example then closes the listener. For providing cloud services externally, see [Publishing HTTP Services](/en/runtime/http).

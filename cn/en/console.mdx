@@ -1,139 +1,40 @@
 ---
-title: Dashboard guide
-description: Find help for Dashboard resources and account settings, then return to the matching page.
+title: "Dashboard overview"
 ---
 
-Use Docs in each page header to open its matching section. Links below return to Dashboard on the same site and in the same language. Sign in when requested; site, plan, and account permissions still apply.
-
-## Organizations and project keys {#organizations}
-
-Use the organization selector to choose a team before opening its resources. Owners and admins can manage the project, members, and API keys. Ordinary members can enter their assigned project but do not have a resource Dashboard or access to its keys. Only the Owner can manage billing or transfer ownership.
-
-Create each project key as read-only or read-write. This choice cannot be changed later. Read-only keys can inspect resource metadata; browser control and Web Fetch require a read-write key. A new key becomes usable after regional synchronization completes. Reveal or copy it only when needed, and revoke it when no longer used. Revoking a key disconnects its browser connections while preserving the sessions and other keys.
-
-Leaving the organization or transferring ownership does not revoke its project keys. Do not share a key when access should end with membership. During the initial rollout, an existing persistent Context must still be opened using its original key; other keys receive an explicit compatibility error.
-
-[Open in Dashboard: Organizations](https://browser.lexmount.cn/en/organizations)
-
-
-## Overview {#overview}
-
-Review running sessions and the current project’s usage, then open the resource or Plan & Usage page for details. Usage may arrive after the operation; a loading or unavailable value is not zero.
-
-[Open in Dashboard: Overview](https://browser.lexmount.cn/en/dashboard)
-
-## Browser extensions {#extensions}
-
-Upload and manage browser extension packages here. Select an extension when creating a compatible Chromium session. Availability and the number of extensions depend on the current plan; if Dashboard asks for an API key or an upgrade, complete that step before uploading.
-
-[Open in Dashboard: Browser extensions](https://browser.lexmount.cn/en/settings/extensions)
-
-## Credential connections {#credential-connections}
-
-Open Resources → Credential connections. Enter a name and a 1Password service account token (`ops_…`); the form includes steps for creating the token and selecting readable vaults. The list shows connection names and status, with a confirmation before deletion. There is no separate connection key to copy.
-
-The page uses the site's configured operation-manager service to list, create, and delete connections. If the service is unavailable, the page reports the failure; this does not by itself mean your token is invalid. The development preview accepts only its displayed sample token and never connects to 1Password.
-
-[Open in Dashboard: Credential connections](https://browser.lexmount.cn/en/settings/credential-connections)
-
-## OAuth applications {#oauth-apps}
-
-Create an application with a name and its allowed redirect URIs, one URI per line. Copy the client ID into the integrating application. You can edit the name and redirect URIs or disable an application. Disabling requires confirmation and affects that application’s authorization flow.
-
-[Open in Dashboard: OAuth applications](https://browser.lexmount.cn/en/settings/oauth-apps)
-
-## Plan & Usage {#billing}
-
-Review the current plan, usage period, remaining allowances, and purchased balances. In Purchase & expand, choose an available product and quantity, then review the final amount and payment method before submitting. Products, currencies, payment methods, and eligibility depend on your project; use the values shown in your console. See [pricing](https://browser.lexmount.cn/en/pricing) for plans and pricing.
-
-[Open in Dashboard: Plan & Usage](https://browser.lexmount.cn/en/settings/billing)
-
-## Payment status {#payment}
-
-After checkout, this page checks the payment result. Wait for confirmation, then return to [Plan & Usage](https://browser.lexmount.cn/en/settings/billing) to verify the delivered plan or balance. A redirect or closed checkout window alone does not confirm payment or delivery.
-
-[Open in Dashboard: Payment status](https://browser.lexmount.cn/en/payment)
-
-## Credits {#credits}
-
-When Credits is enabled on your site, review the balance and transaction history here. This balance is separate from the Browser, Web Fetch, and proxy allowances in Plan & Usage. Sites without Credits redirect to Plan & Usage.
-
-[Open in Dashboard: Credits](https://browser.lexmount.cn/en/settings/credits)
-
-## Profile {#profile}
-
-Update your display name, avatar, or phone number using the controls available for your account. Complete any verification requested by the form and wait for the save result before leaving.
-
-[Open in Dashboard: Profile](https://browser.lexmount.cn/en/settings/profile)
-
-## Account security {#security}
-
-Manage the password options available to your sign-in method. Account deletion is a separate destructive action: read the confirmation carefully and export any needed data before continuing.
-
-[Open in Dashboard: Account security](https://browser.lexmount.cn/en/settings/security)
-
-## Notifications {#notifications}
-
-Read the payment and reward history available to your account. Newsletter preferences appear when enabled on your site. If a payment notification is delayed, check the order result and Plan & Usage rather than submitting another payment immediately.
-
-[Open in Dashboard: Notifications](https://browser.lexmount.cn/en/settings/notifications)
-
-## Invite friends {#referrals}
-
-On supported sites, copy your referral link and review the offer, eligibility, and progress shown on the page. Reward conditions and availability are defined by the displayed offer; sharing a link alone does not confirm a reward.
-
-[Open in Dashboard: Invite friends](https://browser.lexmount.cn/en/settings/referrals)
-
-## GitHub Star reward {#star-reward}
-
-Follow the page’s account connection and verification steps, then check the claim result. Availability depends on the site and your account. The page explains whether a reward can be claimed or has already been claimed.
-
-[Open in Dashboard: GitHub Star reward](https://browser.lexmount.cn/en/settings/star-reward)
-
-## Yours reward {#yours}
-
-When this campaign is enabled, follow its submission steps and check the resulting reward status. Use the current page for eligibility and offer details.
-
-[Open in Dashboard: Yours reward](https://browser.lexmount.cn/en/settings/yours)
-
-## Browser Agents {#agents}
-
-Define reusable browser tasks and open an agent to inspect its configuration or start a run. This area is available only to accounts with access; a documentation link does not enable the feature.
-
-[Open in Dashboard: Browser Agents](https://browser.lexmount.cn/en/agents)
-
-## Create or edit an agent {#agent-editor}
-
-Enter a name and instructions, optionally a starting URL and structured output schema. Save the configuration before running. Editing a saved agent affects future runs; leaving with unsaved changes requires confirmation.
-
-[Open in Dashboard: Create or edit an agent](https://browser.lexmount.cn/en/agents/new)
-
-## Agent details {#agent-detail}
-
-Open an agent from the list to review its saved definition, edit it, or start a run with task inputs. Select the intended agent in Dashboard; this guide does not assume a particular agent ID.
-
-[Open in Dashboard: Agent details](https://browser.lexmount.cn/en/agents)
-
-## Runs {#runs}
-
-Review browser-agent executions and filter the list using the available controls. Open a run to inspect its status and output; creation or submission alone does not mean execution succeeded.
-
-[Open in Dashboard: Runs](https://browser.lexmount.cn/en/runs)
-
-## Run details {#run-detail}
-
-Select a run from the list to inspect its progress, result, and error information. Stop a running task when appropriate and wait for the updated state. Use the reported failure to decide whether to retry.
-
-[Open in Dashboard: Run details](https://browser.lexmount.cn/en/runs)
-
-## User administration {#admin-users}
-
-Administrators can search and manage users using the available row actions. Review the selected account and confirmation before an operation that changes access. This page requires administrator permission.
-
-[Open in Dashboard: User administration](https://browser.lexmount.cn/en/admin/users)
-
-## Invitation codes {#invitation-codes}
-
-Administrators can create and manage invitation codes and inspect their usage. Check validity and usage restrictions before sharing a code. This page requires administrator permission.
-
-[Open in Dashboard: Invitation codes](https://browser.lexmount.cn/en/admin/invitation-codes)
+Log in to [Dashboard](https://browser.lexmount.cn/en/dashboard), select your team and project, to view task results, manage member permissions, or check usage.
+
+<CardGroup cols={2}>
+<Card title="Select an organization and project" icon="arrow-right" href="/en/organization">
+  After joining multiple teams, use the Project ID to confirm which project is currently active.
+</Card>
+<Card title="Find tasks and resources" icon="arrow-right" href="/en/dashboard/resources">
+  Locate a single browser session, agent run, or script execution to verify the results.
+</Card>
+<Card title="Invite members and assign roles" icon="arrow-right" href="/en/dashboard/members">
+  Have a colleague enter the specified project to investigate the missing sidebar resource entry.
+</Card>
+<Card title="Request and rotate API keys" icon="arrow-right" href="/en/dashboard/keys">
+  Apply for a personal key for local debugging, and update the project key for online services.
+</Card>
+<Card title="Review usage and payments" icon="arrow-right" href="/en/usage">
+  Check remaining quota and reset time to verify if your purchased usage package has been credited.
+</Card>
+<Card title="Manage your account and notifications" icon="arrow-right" href="/en/account">
+  Copy the User ID to add yourself to a team, change your login password, and check for key expiration notifications.
+</Card>
+</CardGroup>
+
+## Where are the three IDs used? {#section-1587}
+
+When a colleague requests to join a project, send them the **User ID**. When integrating an application, use the **Project ID** to specify the target project. For team and billing checks, refer to the **Organization ID**.
+
+| **Identifier** | **Where can you view it?** |
+| --- | --- |
+| User ID | Settings ↓ Personal ↓ Account & Security |
+| Project ID | Settings ↓ Project ↓ Project Details |
+| Organization ID | Settings ↓ Organization ↓ General |
+
+## How to find the session created by code? {#section-1590}
+
+Open the site corresponding to the API endpoint used by the code, select the project matching the code's `LEXMOUNT_PROJECT_ID`. After switching projects in the console, your local application continues using its own configuration.

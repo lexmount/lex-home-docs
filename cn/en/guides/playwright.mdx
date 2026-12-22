@@ -1,93 +1,126 @@
 ---
-title: "Start your first session with Playwright"
-description: "Connect Playwright to a Lexmount cloud browser, open a test page, and read its title. Your script runs in your own environment, and Lexmount runs Chromium in the cloud."
-sidebarTitle: "Playwright"
+title: "Playwright"
 ---
 
-<div id="download" className="template-cards">Starter templates</div>
+Run your first cloud browser session using Playwright. Your script runs locally and creates a Chromium session in the cloud via the Lexmount SDK, then connects to the browser using Playwright to open a web page and retrieve the title.
 
-- <a href="https://raw.githubusercontent.com/lexmount/lex-home-docs/c8b2480c9be28feb081ad3dffc557cb41a0c5255/cn/downloads/playwright-node.zip" download="playwright-node.zip">Node.js template</a> Script, dependencies, credentials, and run instructions.
-- <a href="https://raw.githubusercontent.com/lexmount/lex-home-docs/c8b2480c9be28feb081ad3dffc557cb41a0c5255/cn/downloads/playwright-python.zip" download="playwright-python.zip">Python template</a> Script, dependencies, credentials, and run instructions.
+Do you already have a Playwright script? You can retain most web operations and only adjust the browser startup, connection, and shutdown methods. Want to start from an existing project? Choose one of the Python or Node.js example projects below.
 
-## 1\. Get your credentials {#credentials}
+[Playwright · Python Example Project ↗](https://github.com/Lexmount/lexmount-python-sdk-quickstart) Run `demo.py` to open the Lexmount official website, read the page title, and save a screenshot.
 
-Get an API key from [Project keys](https://browser.lexmount.cn/en/settings/api-keys) in the Dashboard sidebar. Copy the same project's Project ID from Settings → Project → Project details.
+[Playwright · Node.js Example Project ↗](https://github.com/Lexmount/lexmount-js-sdk-quickstart) Run `npm run demo` to perform the same operation using TypeScript.
 
-In the terminal where you’ll run the example, set these environment variables. Replace both placeholders with values from the same project.
+The tutorial below can run independently without downloading an example project. You'll open `https://example.com` and see the page title `Example Domain` in the terminal.
 
-```bash Shell
+## Get your API key and project ID {#section-271}
+
+Copy the API key from [Project keys](https://browser.lexmount.cn/en/settings/api-keys). Then go to Settings → Project → Project details and copy the Project ID from the same project. [Find your credentials](/en/overview#section-69).
+
+![Use a project key from the same project as your session.](/images/docs/cn/session-guide-1-en.png)
+
+*Use a project key from the same project as your session.*
+
+In Bash or zsh, replace both placeholders with your credentials. Run the remaining commands in the same terminal. Keep your API key and session connection URL private.
+
+```bash Bash
 export LEXMOUNT_API_KEY='<your-api-key>'
 export LEXMOUNT_PROJECT_ID='<your-project-id>'
 export LEXMOUNT_BASE_URL='https://api.lexmount.cn'
 ```
 
-Keep your API key and authenticated connection URLs private. If you use a different API origin, use credentials issued for that environment.
+## Install Playwright and the Lexmount SDK {#section-279}
 
-![The screenshot shows Project keys. Use the key value from the selected project’s list.](/images/docs/cn/session-guide-1-en.png)
+The Lexmount SDK is used to create and close cloud browser sessions, while Playwright is used to connect to and operate web pages. Choose Python or Node.js and run the corresponding installation command; no local Chromium download is required.
 
-The screenshot shows Project keys. Use the key value from the selected project’s list.
+If you've already downloaded the official example project, install the version specified in the repository README, then proceed to [Step 3](/en/guides/playwright#section-286).
 
-## 2\. Install dependencies {#install}
+**Python** Use Python 3.10 or later, and we recommend installing it in a virtual environment.
 
-Select a language and install the SDK and Playwright in your project. The examples connect to remote Chromium over CDP, so no local browser download is needed.
-
-<Tabs>
-
-<Tab title="Node.js" id="install-nodejs">
-
-**Node.js installation**
-
-Playwright requires Node.js 20 or later. The downloadable template uses `--env-file`, which requires Node.js 20.6 or later.
-
-```bash Shell
-npm install lexmount@0.12.0 playwright@1.63.0
-```
-
-</Tab>
-
-<Tab title="Python" id="install-python">
-
-**Python installation**
-
-Use Python 3.10 or later.
-
-```bash Shell
+```bash Bash
 python -m pip install lexmount==0.12.0 playwright==1.63.0
 ```
 
-</Tab>
+**Node.js** Use Node.js 20 or later and run the following command in your project directory.
 
-</Tabs>
+```bash Bash
+npm install lexmount@0.12.0 playwright@1.63.0
+```
 
-## 3\. Run a template {#run}
+## Modify existing code or run the example project {#section-286}
 
-Set your project credentials and install the dependencies from steps 1 and 2. Each template opens `example.com` in remote Chromium, prints the page title, and closes the session.
+**Run the official example project** Complete the configuration in [Step 1](/en/guides/playwright#section-271), then run `python demo.py` (Python) or `npm run demo` (Node.js) in the project directory you cloned or downloaded. After successful execution, proceed to [Step 4](/en/guides/playwright#section-301).
 
-<Tabs>
+**Modify your existing script** If you're launching a local browser using `chromium.launch()`, replace this step with the following two steps.
 
-<Tab title="Node.js" id="nodejs">
+**Create a session.** Call the Lexmount SDK's `client.sessions.create()` to launch Chromium in the cloud, obtaining the session ID and connection address.
 
-Save the script as example.mjs and run `node example.mjs` from the same shell.
+**Connect the browser.** Pass the connection address to Playwright and connect to the newly created session via Chrome DevTools Protocol (CDP). In Python, use `connect_over_cdp()`, in Node.js use `connectOverCDP()`.
 
-<a href="https://raw.githubusercontent.com/lexmount/lex-home-docs/c8b2480c9be28feb081ad3dffc557cb41a0c5255/cn/downloads/playwright-node.zip" download="playwright-node.zip">Download Node.js template (ZIP)</a>
+After connection, retrieve the page in the browser to continue with existing operations like opening a web page, clicking, and inputting. When migrating existing scripts, retain the logic for releasing the cloud session as shown in the example.
 
-```js JavaScript
-import { chromium } from 'playwright';
-import { Lexmount } from 'lexmount';
+If you're starting from scratch, run the complete example below in the language selected in the previous step.
+
+### Python {#section-293}
+
+Save the following code as `example.py`. Here, `session.connect_url` is passed to `connect_over_cdp()`.
+
+```python Python
+from lexmount import Lexmount
+from playwright.sync_api import sync_playwright
+
+with Lexmount() as client:
+    # 1. Use the Lexmount SDK to create Chromium session
+    with client.sessions.create(browser_mode="normal") as session:
+        print("Session ID:", session.id)
+
+        # 2. Use Playwright to connect to the cloud browser
+        with sync_playwright() as pw:
+            browser = pw.chromium.connect_over_cdp(session.connect_url)
+
+            try:
+                context = browser.contexts[0]
+                page = context.pages[0] if context.pages else context.new_page()
+
+                # 3. Open the page and read its title
+                page.goto("https://example.com")
+                print("Page title:", page.title())
+            finally:
+                browser.close()
+```
+
+```bash Bash
+python example.py
+```
+
+### Node.js {#section-297}
+
+Save the following code as `example.mjs`. Here, `session.connectUrl` is passed to `connectOverCDP()`.
+
+```javascript Node.js
+import { Lexmount } from "lexmount";
+import { chromium } from "playwright";
 
 const client = new Lexmount();
 let session;
 let browser;
+
 try {
-  session = await client.sessions.create({ browserMode: 'normal' });
-  if (!session.connectUrl) throw new Error('Session has no CDP URL');
+  // 1. Use the Lexmount SDK to create Chromium session
+  session = await client.sessions.create({
+    browserMode: "normal"
+  });
+
+  console.log("Session ID:", session.id);
+
+  // 2. Use Playwright to connect to the cloud browser
   browser = await chromium.connectOverCDP(session.connectUrl);
+
   const context = browser.contexts()[0];
-  if (!context) throw new Error('Default browser context is unavailable');
   const page = context.pages()[0] ?? await context.newPage();
-  await page.goto('https://example.com', { waitUntil: 'domcontentloaded' });
-  console.log('Session ID:', session.id);
-  console.log('Page title:', await page.title());
+
+  // 3. Open the page and read its title
+  await page.goto("https://example.com");
+  console.log("Page title:", await page.title());
 } finally {
   try {
     await browser?.close();
@@ -101,70 +134,43 @@ try {
 }
 ```
 
-</Tab>
-
-<Tab title="Python" id="python">
-
-Save the script as `example.py` and run `python example.py` from the same shell.
-
-<a href="https://raw.githubusercontent.com/lexmount/lex-home-docs/c8b2480c9be28feb081ad3dffc557cb41a0c5255/cn/downloads/playwright-python.zip" download="playwright-python.zip">Download Python template (ZIP)</a>
-
-```python Python
-from lexmount import Lexmount
-from playwright.sync_api import sync_playwright
-
-def main() -> None:
-    with Lexmount() as client:
-        with client.sessions.create(browser_mode="normal") as session:
-            print(f"Session ID: {session.id}")
-            if not session.connect_url:
-                raise RuntimeError("Lexmount did not return a browser connection URL.")
-            with sync_playwright() as playwright:
-                browser = playwright.chromium.connect_over_cdp(session.connect_url)
-                try:
-                    if not browser.contexts:
-                        raise RuntimeError("The default browser context is unavailable.")
-                    context = browser.contexts[0]
-                    page = context.pages[0] if context.pages else context.new_page()
-                    page.goto("https://example.com", wait_until="domcontentloaded")
-                    print(f"Page title: {page.title()}")
-                finally:
-                    browser.close()
-
-if __name__ == "__main__":
-    main()
+```bash Bash
+node example.mjs
 ```
 
-</Tab>
+## Inspect session details {#section-301}
 
-</Tabs>
+Open the Dashboard's [Sessions Management](https://browser.lexmount.cn/en/settings/sessions). When running the examples in this document, locate the session by the `Session ID` displayed in the terminal output. If you're running the GitHub example project and no session ID appears in the terminal, locate it by the start time. Click the "Details" button on the right, then view session details in [Session Details](/en/overview#section-58) to see session status, start time, and duration.
 
-## 4\. Inspect the completed session {#result}
+![Find the session in the list and open its details.](/images/docs/cn/session-guide-2-en.png)
 
-Open [Sessions](https://browser.lexmount.cn/en/settings/sessions) in the Dashboard and select the latest Chromium session for your project. For Python, you can also search using the session ID printed in your terminal. Open Details to check its final status and available debugging or recording actions. Select Replay if it’s available for that session.
+*Find the session in the list and open its details.*
 
-![Dashboard example. In Sessions, select Details next to a completed Chromium session.](/images/docs/cn/session-guide-2-en.png)
+![Check the final session status and recording.](/images/docs/cn/session-guide-3-en.png)
 
-Dashboard example. In Sessions, select Details next to a completed Chromium session.
+*Check the final session status and recording.*
 
-![The Dashboard’s Chromium example shows a Completed status and recording controls in Session details.](/images/docs/cn/session-guide-3-en.png)
+## Expected output {#section-307}
 
-The Dashboard’s Chromium example shows a Completed status and recording controls in Session details.
+After running `example.py` or `example.mjs`, the terminal will display the session ID and the web page title for the current session.
 
-### Expected output {#expected-output}
-
-Both templates print a unique session ID followed by the page title.
-
-```text Node.js · example output
-Session ID: <session-id>
+```plaintext Output
+Session ID: <your-session-id>
 Page title: Example Domain
 ```
 
-```text Python · example output
-Session ID: <session-id>
-Page title: Example Domain
-```
+Seeing `Example Domain` indicates that Playwright has successfully connected to the cloud browser and retrieved the page title.
 
-## 5\. Cleanup {#cleanup}
+If no session ID appears in the output when running the examples, check your project credentials and any error messages during session creation. If only a session ID is displayed, review the terminal error messages to determine whether the program stalled at browser connection or page opening.
 
-The scripts close both the Playwright connection and the Lexmount session, including on failure. In the Dashboard, check the final state under Sessions. If your session is still active, select Stop.
+**GitHub example project** After successful execution, open the `screenshot.png` file in the project directory and verify the screenshot displays the Lexmount official website. The Python example checks the page title and does not print it by default. The Node.js example prints the title in the terminal.
+
+## Close the session {#section-313}
+
+Both examples in this article automatically close the session at the end of execution, no manual intervention required.
+
+**Python** Call `browser.close()` to disconnect the Playwright connection. When exiting the `with` block, the Lexmount SDK closes the cloud session.
+
+**Node.js** In `finally`, call `browser.close()` to disconnect, then call `session.close()` to end the cloud session.
+
+If the script unexpectedly stops, check the session status in [Sessions](https://browser.lexmount.cn/en/settings/sessions). If the session is still running, follow the steps in [Manually End Session](/en/guides/stop-session) to stop it.

@@ -1,26 +1,61 @@
 ---
-title: "API reference"
-description: "Find Lexmount platform APIs, Browser SDK references, and authentication guidance by product."
-sidebarTitle: "API reference"
+title: "API overview and authentication"
 ---
 
-## 1\. API base URL and authentication {#auth}
+Use the API from your server to fetch page content, [extract structured data](/en/api/webextract/extract), run an agent, or check Web Fetch usage. Choose the endpoint and authentication headers for your product and site.
 
-The API base URL is `https://api.lexmount.cn`.
+<CardGroup cols={2}>
+<Card title="Fetch page content" icon="arrow-right" href="/en/api/webfetch/read">
+  Send a URL or snapshot ID to get the page title, body, and source.
+</Card>
+<Card title="Capture a page snapshot" icon="arrow-right" href="/en/api/webfetch/snapshot">
+  Inspect the HTML returned by the website.
+</Card>
+<Card title="Extract structured data" icon="arrow-right" href="/en/api/webextract/extract">
+  Return a record or list that matches your JSON schema.
+</Card>
+<Card title="Manage agents" icon="arrow-right" href="/en/api/agent/manage">
+  Save task instructions and update the agent configuration using its revision number.
+</Card>
+<Card title="Create and query runs" icon="arrow-right" href="/en/api/agent/run">
+  Submit a task and check its progress and results by run ID.
+</Card>
+<Card title="Pause, resume, and request assistance" icon="arrow-right" href="/en/api/agent/assist">
+  Check the run status and use the current pause ID to resume the task.
+</Card>
+<Card title="Query current and historical usage" icon="arrow-right" href="/en/api/usage">
+  View remaining Web Fetch attempts and retrieve historical records by quota period.
+</Card>
+</CardGroup>
 
-Get an API key from Project keys in the Dashboard sidebar. Copy the same project's Project ID from Settings → Project → Project details. The Key value is the API key used for requests. Use Key ID to locate a key in the list.
+## Select API endpoint {#section-1738}
 
-Web Fetch and Web Extract use X-API-Key and X-Project-Id. Usage queries use API-Key and Project-Id. Follow the Browser Agent reference for its authentication requirements.
-
-Browser sessions use the SDK’s project credentials. Runtime built-in modules are JavaScript APIs in the runtime. See Runtime reference for its management interfaces.
-
-## 2\. Reference index {#references}
-
-| Reference | What it covers |
+| **Site where the project is located** | **Base API address** |
 | --- | --- |
-| [Browser](/en/api/sessions) | Session lifecycle, contexts, and downloads in the SDKs. |
-| [Browser Agent](/en/api/agent/reference) | Agents, runs, fields, and error handling. |
-| [Web Fetch](/en/api/webfetch/reference/all-in-one-extract) | Extract structured page content and capture reusable DOM snapshots. |
-| [Web Extract](/en/api/webextract/reference/extract) | Extract data with a JSON Schema and optional instructions. Use `X-API-Key` and `X-Project-Id`. |
-| [Runtime](/en/api/runtime/capabilities) | The cloud JavaScript environment and built-in lexmount modules. |
-| [Usage](/en/api/usage) | Query current and historical project usage. |
+| cn site | `https://api.lexmount.cn` |
+| com site | `https://api.lexmount.com` |
+
+This page defaults to the cn site. Use the API address matching your target environment and the same API Key and Project ID from the same project.
+
+## Configure request headers {#section-1741}
+
+Copy the value in the Key column and get the Project ID from the same project. The Key ID identifies the key in the list and cannot authenticate requests. Open [Project keys on the cn site](https://browser.lexmount.cn/en/settings/api-keys) or [Project keys on the com site](https://browser.lexmount.com/settings/api-keys).
+
+```bash Bash
+export LEXMOUNT_API_KEY='<your-api-key>'
+export LEXMOUNT_PROJECT_ID='<your-project-id>'
+```
+
+| **Product** | **API key header** | **Project ID header** |
+| --- | --- | --- |
+| Web Fetch | `X-API-Key` | `X-Project-Id` |
+| [Web Extract](/en/api/webextract/extract) | X-API-Key | X-Project-Id |
+| Browser Agent, plan and usage inquiry | `API-Key` | `Project-Id` |
+
+Authentication headers are sent only once. The example JSON request uses `Content-Type: application/json`. Store credentials securely on a trusted backend to avoid including keys in URLs, frontend code, or public logs.
+
+## Browser sessions and Runtime {#section-1746}
+
+To create, connect to, and close a browser session, see [Create a browser session](/en/guides/getting-started).
+
+To run JavaScript in the cloud, start from [Runtime](/en/runtime). Built-in modules in scripts are provided by the runtime environment.
