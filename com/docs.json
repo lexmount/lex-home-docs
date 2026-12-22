@@ -38,7 +38,8 @@
                   "guides/puppeteer"
                 ]
               }
-            ]
+            ],
+            "icon": "hand"
           },
           {
             "group": "Platform",
@@ -183,7 +184,8 @@
                   "runtime/examples"
                 ]
               }
-            ]
+            ],
+            "icon": "layers"
           },
           {
             "group": "Administration and support",
@@ -219,7 +221,8 @@
                   "contact"
                 ]
               }
-            ]
+            ],
+            "icon": "folder-open"
           },
           {
             "group": "Examples",
@@ -227,7 +230,8 @@
               "examples",
               "examples/browser",
               "examples/search-agent"
-            ]
+            ],
+            "icon": "book-open"
           }
         ]
       },
@@ -322,7 +326,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "icon": "plug"
           },
           {
             "group": "SDK reference",
@@ -372,7 +377,8 @@
                   "sdk/upgrade"
                 ]
               }
-            ]
+            ],
+            "icon": "box"
           }
         ]
       },
