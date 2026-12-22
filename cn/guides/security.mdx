@@ -1,0 +1,27 @@
+---
+title: "安全与访问控制"
+---
+
+使用云浏览器前，请确认会话的访问权限、目标网站的网络限制和任务数据的保留范围。
+
+<CardGroup cols={2}>
+<Card title="API 密钥管理" icon="arrow-right" href="/dashboard/keys">
+  给本地调试和线上服务选择合适的密钥，按任务授予权限。
+</Card>
+<Card title="访问受限网站与企业内网" icon="arrow-right" href="/guides/local-proxy">
+  确认网站看到的出口 IP，排查连接内网时的登录和证书问题。
+</Card>
+<Card title="浏览器数据与隐私保护" icon="arrow-right" href="/guides/privacy">
+  分开保存不同账号的登录状态，分享录像前检查敏感信息。
+</Card>
+</CardGroup>
+
+**如何区分项目权限、网络限制和网站账号权限**
+
+项目密钥决定程序能否调用 Lexmount API。浏览器能否访问目标网站，还取决于网络访问限制和网站账号权限。
+
+| **遇到的问题** | **先查哪里** |
+| --- | --- |
+| 创建会话时，Lexmount API 返回 401 或 403 | 检查[密钥和项目权限](/dashboard/keys)，确认请求使用了正确的项目 ID 和 API 地址。 |
+| 目标网站拒绝当前来源 IP | 请网络管理员核对[浏览器的实际出口](/guides/local-proxy)和网站允许的 IP。 |
+| 实际登录账号与预期不符 | 暂停任务，核对[配置文件与网站账号](/guides/privacy)，确认无误后再继续。 |

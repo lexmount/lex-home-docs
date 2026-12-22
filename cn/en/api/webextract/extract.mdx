@@ -1,0 +1,124 @@
+---
+title: "Extract structured data (Web Extract)"
+---
+
+`POST /v1/extract` is shared by both Web Extract and Web Fetch. When using Web Extract, set `extract.format` to `"json"` and define the output structure in `extract.options.schema`.
+
+## Request headers and parameters {#section-1787}
+
+Use the same project's read and write keys and project ID, entering them respectively in `X-API-Key` and `X-Project-Id`. Send the request from the server.
+
+| **Field** | **Description** |
+| --- | --- |
+| `extract.url` | The HTTP or HTTPS address of a public web page. Required if no snapshot ID is provided. |
+| `extract.dom_id` | An existing DOM snapshot ID. Prioritized when provided alongside the URL. |
+| `extract.format` | Specify as `"json"`. Omitted otherwise, returns standard web page content from Web Fetch. |
+| `extract.options.schema` | JSON schema is required. Pass a JSON Schema object defining the fields and types to return. |
+| `extract.options.instruction` | Optional. Use natural language to describe filtering scope, sorting requirements, or units to retain. |
+
+## Request example {#section-1790}
+
+Replace the two placeholders below with credentials for the same project.
+
+```bash Bash
+API_KEY='<your-api-key>'
+PROJECT_ID='<your-project-id>'
+
+curl -sS -X POST 'https://api.lexmount.cn/v1/extract' \
+  -H 'Content-Type: application/json' \
+  -H "X-API-Key: $API_KEY" \
+  -H "X-Project-Id: $PROJECT_ID" \
+  -d '{
+  "extract": {
+    "url": "https://example.com",
+    "format": "json",
+    "options": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "heading": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "heading"
+        ]
+      },
+      "instruction": "Extract the main heading of the page."
+    }
+  }
+}'
+```
+
+## Read the result {#section-1793}
+
+Below is a snippet of the response. Read `result.heading` to get the main page title. When troubleshooting, retain the full `request_id` from the response.
+
+```json JSON
+{
+  "result": {
+    "heading": "Example Domain"
+  }
+}
+```
+
+If the top-level type in the schema is an array, first confirm `result` is not empty, then access the corresponding record by index.
+
+## Extract a list of articles {#article-list}
+
+Use `type: "array"` in the schema and define one article in `items`. The instruction limits the selection to the first five stories.
+
+```json
+{
+  "extract": {
+    "url": "https://news.ycombinator.com/",
+    "format": "json",
+    "options": {
+      "schema": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "title": { "type": "string" },
+            "url": { "type": "string" }
+          },
+          "required": ["title", "url"]
+        }
+      },
+      "instruction": "Extract the titles and absolute URLs of the top five stories."
+    }
+  }
+}
+```
+
+## Read the response {#response}
+
+The API returns the extracted JSON value in `result`. In the list example, read `result[0].title` if the list contains at least one item. Here is an illustrative response with one item shown.
+
+```json
+{
+  "result": [
+    { "title": "Example story", "url": "https://example.com/story" }
+  ]
+}
+```
+
+A schema can also describe an object or a single value. Check for the presence of `result` so that `false`, `0` and `null` remain valid values. Check the HTTP status and any `error` first. Save `request_id` or the `X-Request-ID` response header for [troubleshooting](/en/api/webextract/reference/common-errors).
+
+## Reuse a DOM snapshot {#snapshot-reuse}
+
+Replace `123` with a `dom_id` returned by [Dump DOM](/en/api/webfetch/snapshot#snapshot-reuse-and-response-checks). The request reads the captured page and asks for a single string. It omits the optional instruction.
+
+```json
+{
+  "extract": {
+    "dom_id": "123",
+    "format": "json",
+    "options": {
+      "schema": { "type": "string", "description": "Main heading of the page" }
+    }
+  }
+}
+```
+
+To read the latest page, send `url` without `dom_id`.

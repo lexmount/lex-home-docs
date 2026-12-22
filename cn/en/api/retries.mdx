@@ -1,0 +1,11 @@
+---
+title: "Limit retries"
+---
+
+If a read request fails temporarily, increase the delay between attempts and set a retry limit. When you reach the limit, stop and record the last error.
+
+For HTTP 429, check the error code. If you hit a rate limit, wait for the interval specified in the `Retry-After` header when present. If you have exhausted your quota, wait for it to reset or change your plan.
+
+If you received a Browser Agent run ID, check the status of that run. If you didn't receive an ID and the outcome is unknown, retry with the original idempotency key and exactly the same request body.
+
+If a browser session creation request times out, check the session list first. If a form submission times out, check the site's records before trying again to avoid duplicate submissions or charges.

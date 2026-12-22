@@ -1,26 +1,83 @@
 ---
-title: "浏览器 CLI"
-description: "在终端或智能体中操作云浏览器。"
-sidebarTitle: "Browser CLI"
+title: "Browser CLI"
 ---
 
-## 一、安装并授权 {#install-and-authorize}
+使用 `browser-cli`，你可以在终端中创建云浏览器会话、操作网页并查看结果。
 
-按操作系统完成[官方 CLI 和 Skill 安装](/cli-mcp)。从已安装 Skill 的 bin 目录运行，或将该目录加入 PATH。创建会话前先确认当前项目。
+## 安装与授权 {#section-1524}
 
-```bash
+按照[安装 CLI 和 Skill](/cli-mcp#section-175)中的步骤安装 Cloud Browser 工具，将对应 Skill 的 `bin` 目录加入 `PATH`。如果已经完成授权，直接运行 `browser-cli doctor` 检查当前项目。
+
+首次授权时，在终端运行以下命令，按浏览器提示选择项目并确认授权。使用 com 站时，请将授权地址替换为 `https://browser.lexmount.com`。
+
+```bash Bash
 browser-cli version
 browser-cli auth login --connect-base-url https://browser.lexmount.cn
 browser-cli doctor
 ```
 
-## 二、创建、检查与关闭 {#create-inspect-and-close}
+当 `data.ready_for_browser_actions` 为 `true` 时，就可以创建会话了。
 
-```bash
+## 创建和检查会话 {#section-1529}
+
+运行以下命令创建一个 Chromium 会话。
+
+```bash Bash
 browser-cli session create --browser-mode normal
 ```
 
-把返回的会话 ID 填入 `SESSION_ID`，不要填带认证信息的连接 URL：
+将返回的会话 ID 填到下方第一行的单引号内，在同一个 Bash 终端中依次运行后续示例。请使用会话 ID，勿填入带有认证信息的连接地址。
+
+```bash Bash
+SESSION_ID='replace-with-returned-session-id'
+browser-cli session get --session-id "$SESSION_ID"
+```
+
+确认返回的是刚创建的会话。会话进入 `active` 状态后，开始操作网页。
+
+## 操作网页 {#section-1535}
+
+### 打开网页并检查结果 {#section-1536}
+
+```bash Bash
+browser-cli action open-url --session-id "$SESSION_ID" --url https://example.com/
+browser-cli action wait-text --session-id "$SESSION_ID" --text "Example Domain" --timeout-ms 5000
+browser-cli action eval --session-id "$SESSION_ID" --expression "document.title"
+browser-cli action snapshot --session-id "$SESSION_ID"
+```
+
+第一条命令打开网页，第二条最多等待 5 秒让页面显示指定文字。第三条读取网页标题，输出中应包含 `Example Domain`。最后一条返回页面快照，方便检查当前内容。
+
+### 选择要操作的标签页 {#section-1539}
+
+如果点击链接后打开了新标签页，先列出当前会话中的页面，按网址找到目标页。
+
+```bash Bash
+browser-cli session targets --session-id "$SESSION_ID"
+```
+
+将目标页的 ID 填入 `TARGET_ID`，再查看该页面的快照。
+
+```bash Bash
+TARGET_ID='replace-with-target-id'
+browser-cli action snapshot --session-id "$SESSION_ID" --target-id "$TARGET_ID"
+```
+
+## 关闭会话 {#section-1544}
+
+操作完成后，关闭本次会话，再查询状态。
+
+```bash Bash
+browser-cli session close --session-id "$SESSION_ID"
+browser-cli session get --session-id "$SESSION_ID"
+```
+
+状态变为 `closed` 表示会话已结束。如果终端意外退出，请到[会话管理](/guides/session-lifecycle)中按会话 ID 检查并停止仍在运行的会话。
+
+
+## 脚本退出时自动关闭会话 {#script-cleanup}
+
+将下方脚本保存为 `inspect.sh`，填入新创建的会话 ID，再执行 `bash inspect.sh`。脚本在命令失败时通过 EXIT 钩子关闭会话。若进程被强制终止，请在控制台核实会话状态。
 
 ```bash
 set -euo pipefail
@@ -34,28 +91,39 @@ browser-cli session close --session-id "$SESSION_ID"
 trap - EXIT
 ```
 
-替换会话 ID 后，把代码块保存为 `inspect.sh` 并运行 `bash inspect.sh`。页面标题应为 `Example Domain`。操作失败时 EXIT trap 关闭会话，成功时由最后的 close 关闭。进程或机器被强制终止后，应在 Dashboard 检查遗留会话。
+## 常用命令与参数 {#section-1548}
 
-## 三、按安装版本发现能力 {#discover-without-guessing}
+以下命令均以 `browser-cli` 开头。操作网页时，用 `--session-id` 指定会话，需要选择标签页时再加 `--target-id`。
 
-用 `browser-cli --help` 查看命令分组，用 `browser-cli action --help` 查看可用操作，再用 `browser-cli action <command> --help` 查看具体参数。Agent 应先观察、操作、再观察，不要假定点击已经成功。快照是页面观察结果，不是交易完成的证明。
+| **命令** | **用途** |
+| --- | --- |
+| `session list` | 列出会话，查找需要检查的会话 ID。 |
+| `action open-url` | 用 `--url` 指定要打开的网址。 |
+| `action wait-text` | 用 `--text` 指定等待的文字，用 `--timeout-ms` 设置最长等待时间，单位为毫秒。 |
+| `action snapshot` | 查看当前页面内容，确认操作前后的变化。 |
+| `action fill` | 用 `--selector` 指定输入框，用 `--value` 指定要填写的内容。 |
+| `action click` | 用 `--selector` 指定要点击的页面元素。 |
 
-报告问题时附 CLI/runtime 版本。分享日志前，请移除带有认证信息的连接地址。CLI 提供某操作不代表目标网站允许访问，也不表示每种浏览器模式都支持它。
+按本机安装版本查看命令分组、网页操作和单条命令的参数。
 
-## 四、谨慎重试 {#4-retry-carefully}
+```bash Bash
+browser-cli --help
+browser-cli action --help
+browser-cli action click --help
+```
 
-打开网页和提交表单的重试后果不同。提交超时时，先检查操作是否生效，再决定是否重新提交。
+## 常见问题 {#section-1553}
 
-即使等待操作失败，也要按[会话生命周期](/guides/session-lifecycle)的顺序清理。用 `browser-cli session --help` 查看当前版本的可用命令。
+**终端提示找不到 `browser-cli`，怎么办？**
 
-## 五、不需要交互式会话时 {#5-no-interactive-session-needed}
+进入已安装的 Cloud Browser Skill 的 `bin` 目录，运行 `./browser-cli version`。如果能看到版本号，请检查当前终端的 `PATH` 是否包含该目录。
 
-用 [Web Fetch](/webfetch) 提取内容，或通过 [Dump DOM](/webfetch/reference/dump-dom) 获取 HTML。两者都不需要单独创建交互式会话。
+**为什么点击后看不到变化？**
 
-按接口说明选择引擎和超时时间。仅通过 HTTP 请求页面时，不会执行客户端 JavaScript。
+先检查页面快照，再用 `session targets` 确认是否打开了新标签页。提交操作后如果等待超时，先到目标网站核对提交记录，避免重复提交。
 
-CLI 可为智能体提供页面快照和内容提取。普通 HTML 与浏览器观察结果的结构不同。
+**只想获取网页正文，也需要创建会话吗？**
 
-## 六、故障排查 {#6-troubleshooting}
+如果已有公开网址且无需交互，可以直接使用 [Web Fetch CLI](/webfetch/cli) 提取正文。要在云端部署 JavaScript 项目，请使用 [Runtime CLI](/runtime/cli)。
 
-在 Dashboard 的[会话列表](https://browser.lexmount.cn/settings/sessions)筛选记录，检查浏览器类型、资源选项和状态，确认会话已激活后再连接。用完后停止会话。
+运行 `browser-cli session --help` 查看会话命令。使用 `browser-cli action <command> --help` 查看当前版本的操作参数，将 `<command>` 换成具体命令。

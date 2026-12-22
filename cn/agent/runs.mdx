@@ -1,30 +1,47 @@
 ---
 title: "查看和管理运行"
-description: "查看运行进度、操作记录和输出，在智能体需要帮助时提供协助。"
-sidebarTitle: "查看和管理运行"
 ---
 
-## 一、查看进度 {#1-inspect-progress}
+发起任务后，你可以在[运行历史](https://browser.lexmount.cn/runs)中查看进度。一个智能体可能执行过多次，请先根据任务内容和发起时间找到本次运行。
 
-在 [Runs](https://browser.lexmount.cn/runs) 中打开任务，也可通过 SDK 的 get 方法查询。以下字段可以帮助你了解运行状态。
+![按目标或 Run ID 搜索，使用 Agent 和状态筛选本次运行。](/images/docs/cn/runs-zh.jpg)
 
-| 字段 | 用途 |
+*按目标或 Run ID 搜索，使用 Agent 和状态筛选本次运行。*
+
+## 确认智能体执行到了哪一步 {#section-1322}
+
+1. 打开运行详情，核对本次输入和起始网址。
+2. 按顺序查看操作记录，确认智能体打开了预期页面。页面跳到登录页时，先检查使用的账号和登录状态。
+3. 如果有实时预览，可以查看当前画面。任务结束后，如有录像，可以回看关键步骤。没有录像时，仍可查看操作记录和输出。
+
+## 根据运行状态决定下一步 {#section-1324}
+
+下面列出 v2 运行的状态值，方便在应用中对照处理。
+
+| **状态** | **接下来怎么做** |
 | --- | --- |
-| status | 判断任务正在执行、等待协助，还是已结束。 |
-| actions | 按 seq 顺序查看记录的操作及结果。 |
-| output | 确认运行已达到终态后，读取并校验结果。 |
-| error | 运行失败时查看 code 与 message。 |
-| usage | 查看 credits 和 duration_ms。 |
+| `queued`、`running` | 任务正在排队或执行。继续查看原运行的进度。 |
+| `pausing`、`cancelling` | 暂停或取消请求正在处理。等待状态更新后再操作。 |
+| `paused` | 任务已暂停。完成人工操作后，使用本轮暂停编号恢复。 |
+| `waiting_for_human` | 智能体正在等待协助。打开协助请求，按提示完成操作并提交结果。 |
+| `succeeded` | 任务执行成功。读取输出，核对所需信息是否完整。 |
+| `failed`、`timed_out` | 任务失败或超时。查看错误和最后一次操作，并检查网站上是否已产生实际结果。 |
+| `cancelled` | 任务已取消。若此前已提交表单，请到目标网站核实提交结果。 |
 
-轮询 GET Run 来跟踪进度。执行中和结束后都能查询当前状态与操作记录。用 seq 去重，避免重复展示操作。
+## 在应用中跟踪运行 {#section-1327}
 
-![运行历史中的任务搜索、Agent 和状态筛选（英文界面）](/images/docs/cn/run-history.svg)
+接入 v2 运行接口前，请确认项目已开通对应权限，并准备来自同一站点、同一项目的[读写密钥](/dashboard/keys)和 Project ID。
 
-## 二、预览与回放 {#2-preview-and-replay}
+- **重复任务**　保存 Agent ID，每次传入本次任务和起始网址。一次性任务也可以省略 `agent_id`，直接提交完整的 `query`。
+- **查询进度**　创建成功后立即保存 Run ID。用这个编号查询同一次运行，按 `actions` 中的 `seq` 排序和去重。只有状态为 `succeeded` 时，才把 `output` 作为成功结果处理。
+- **请求超时**　已有 Run ID 时先查原运行。创建结果不明时，如果首次请求已设置幂等键，请用相同的键和相同的请求内容重试，避免重复创建任务。
+- **停止任务**　结束本地脚本不会取消远端任务。需要停止时，提交取消请求，再查询原运行，直到状态显示已取消或任务已经结束。
 
-有 preview_url 时，可打开它查看实时浏览器。需要手动操作时，可使用暂停或人工协助流程。任务结束后，如有 replay_url，可以直接打开返回的 URL 查看回放。
+## 运行失败时需要记录什么？ {#section-1330}
 
-## 三、暂停、继续和取消 {#3-pause-resume-and-cancel}
+请保留 Run ID、请求编号和发生时间，核对 `error.code`、`error.message` 以及最后一次操作。分享排查信息前，请移除密钥、预览地址和协助链接。
+
+## 暂停、继续和取消 {#3-pause-resume-and-cancel}
 
 要暂停活动任务，请调用 pause 并等待 paused。操作完成后，传入当前的 pause.id 调用 resume，再继续查询同一条 Run。
 
@@ -57,13 +74,3 @@ with Lexmount() as client:
 ```
 
 任务无需继续时，调用 `client.browser_agent.v2.runs.cancel(run_id)`，并用 GET 查询直至终态。cancelling 表示正在取消，cancelled 表示已取消。
-
-## 四、运行状态 {#4-understand-run-states}
-
-![运行状态与转换](/images/docs/run-states-zh.png)
-
-succeeded、failed、timed_out 和 cancelled 是终态。paused 和 waiting_for_human 需要进一步处理。前者用 pause.id 恢复，后者用 intervention.id 完成人工协助。
-
-<span id="assist" />
-
-在[运行历史](https://browser.lexmount.cn/runs)看到 `waiting_for_human` 时，打开协助入口，按提示操作。此时使用 `intervention.id`，不要传暂停 ID。完成后提交 `resolved`，按要求附上答复；无法继续时提交 `unresolved`。参阅 [Node.js 和 Python 完整示例](/guides/browser-agent-takeover)。

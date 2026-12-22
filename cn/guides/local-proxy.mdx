@@ -1,13 +1,39 @@
 ---
-title: 通过 SDK 访问本地网络
-description: 使用 Node.js 或 Python 本地代理隧道，让云浏览器访问公司内网、VPN 和开发站点。
+title: "访问受限网站与企业内网"
 ---
 
-在能够访问目标站点的电脑上运行 SDK，普通云浏览器即可通过这个 SDK 进程发送网页流量。目标域名由 SDK 所在电脑的系统 DNS 解析，支持公司/VPN DNS；TCP 连接也从这台电脑发起。
+在本机能打开的网页，云浏览器可能无法直接访问。先弄清目标网站限制的是访问来源，还是只能从公司网络解析和连接。
 
-这是 Cloud Browser 的会话功能，不会让独立的 Web Fetch API 获得本地网络访问能力。
+## 网站只允许指定 IP 访问 {#section-1108}
 
-## 使用条件 {#requirements}
+目标网站限制来源 IP 时，请使用经授权且出口 IP 固定的代理，并请网站管理员将该 IP 加入允许列表。
+
+1. 向网络管理员确认代理地址、认证方式和允许使用的出口 IP。
+2. 按[使用官方代理或外部代理](/guides/proxy#section-666)中的外部代理示例创建会话。需要稳定出口时，先确认代理服务商能提供固定 IP。Lexmount 官方代理池不保证独享或永久固定的 IP。
+3. 在同一个云会话中打开公司认可的 IP 检查页。将浏览器显示的出口与管理员登记的地址对照，再访问目标网站。
+4. 若检查页正常、后台仍拒绝访问，请管理员按访问时间核对目标网站实际收到的来源 IP 和拒绝原因。
+
+这里的 IP 放行规则由目标网站或企业网关管理。设置浏览器代理只会改变相应的浏览器流量路径。
+
+## 网站只能通过内网或 VPN 打开 {#section-1112}
+
+1. 在运行 SDK 的电脑上连接公司 VPN，确认它能打开已授权的内部测试页。
+2. 检查项目是否具备 `custom_proxy` 权限，以及目标区域是否已启用本地代理。
+3. 按[通过本地代理访问内网站点](/guides/proxy#section-682)建立隧道，并在同一项目、密钥和区域下创建 Chromium 会话。任务期间保持 SDK 进程和 VPN 在线。
+4. 在云浏览器里打开同一测试页。能看到预期页面或网站登录页后，再继续业务操作。
+
+本地代理通过运行 SDK 的电脑解析域名、发起网络连接。本机的登录状态和证书信任不会自动复制到云浏览器。
+
+## 根据错误定位问题 {#section-1115}
+
+| **现象** | **处理方式** |
+| --- | --- |
+| 内网域名无法解析 | 检查运行 SDK 的电脑是否连上 VPN，确认该电脑可以解析目标域名，再检查隧道状态。 |
+| 代理返回 `407` | 检查上游代理的账号、密码与来源限制。请勿将代理密码粘贴到排查记录。 |
+| 页面提示证书不受信任 | 核对网址、证书有效期与证书链。企业使用私有证书时，向管理员确认适用于云浏览器的受信任访问方式。 |
+| 网站要求重新登录 | 网络已经可达。核对网站账号和登录状态，必要时在支持交互的会话中[完成人工登录](/guides/live#section-1005)。 |
+
+## 使用条件 {#5-requirements}
 
 - 以下示例使用 Node.js 或 Python SDK **0.12.0** 和 Playwright **1.63.0**。按 [Node.js](/nodejs-sdk/quickstart) 或 [Python 快速开始](/python-sdk/quickstart) 设置 `LEXMOUNT_API_KEY`、`LEXMOUNT_PROJECT_ID`。
 - 项目需要 `custom_proxy` 权限，所选区域也必须已启用本地代理。
@@ -15,7 +41,7 @@ description: 使用 Node.js 或 Python 本地代理隧道，让云浏览器访�
 - 隧道和浏览器必须使用同一项目、API Key 与区域。复用同一个客户端；可将 `LEXMOUNT_REGION` 设置为 `catalogInfo()` / `catalog_info()` 返回的区域 ID。
 - SDK 电脑需要能向服务的 HTTPS/WSS 入口和目标站点发起连接。无需开放入站端口、配置公网 IP 或修改云端 hosts。整个会话期间保持 SDK 进程和 VPN 运行。
 
-## Node.js 示例 {#nodejs-example}
+## Node.js 示例 {#6-nodejs-example}
 
 安装依赖，将下面的 TypeScript 保存为 `local-proxy.ts`：
 
@@ -65,7 +91,7 @@ try {
 }
 ```
 
-## Python 示例 {#python-example}
+## Python 示例 {#7-python-example}
 
 ```bash
 python3 -m pip install lexmount==0.12.0 playwright==1.63.0
@@ -103,7 +129,7 @@ with Lexmount(region=os.getenv("LEXMOUNT_REGION") or None) as client:
 
 浏览器运行在云端，这两个示例通过 CDP 连接，不需要在本机安装 Chromium。
 
-## 隧道选项与生命周期 {#tunnel-options-and-lifecycle}
+## 隧道选项与生命周期 {#8-tunnel-options-and-lifecycle}
 
 | Node.js | Python | 说明 |
 | --- | --- | --- |
@@ -121,14 +147,14 @@ with Lexmount(region=os.getenv("LEXMOUNT_REGION") or None) as client:
 
 默认自动重连。隧道断开时现有 TCP 流会失败，重连后只有新连接使用恢复的隧道。连接器不会重放请求或表单提交，也不会回退到云端 DNS 或其他代理；写入操作重试前先确认结果。隧道七天后到期，最多承载 128 个并发 TCP 流；这是隧道连接数限制，不是浏览器会话配额。
 
-## 功能范围与计费 {#scope-and-billing}
+## 功能范围与计费 {#9-scope-and-billing}
 
 - 支持基于 TCP 的 HTTP、HTTPS、WS 和 WSS 网页流量，不是通用 UDP/VPN 接口，浏览器自身限制仍适用。
 - local proxy、外部代理、`officialProxy` / `official_proxy` 三选一，不能同时开启。
 - 隧道提供网络可达性，不会复制本机 Cookie、浏览器登录态或证书信任。登录和私有 CA 仍需在云浏览器工作流中处理。
 - 本地出口流量与官方代理流量分别统计；浏览器时长、并发和项目权限限制仍然适用。
 
-## 故障排查 {#troubleshooting}
+## 故障排查 {#10-troubleshooting}
 
 | 现象 | 检查项 |
 | --- | --- |
@@ -142,7 +168,7 @@ with Lexmount(region=os.getenv("LEXMOUNT_REGION") or None) as client:
 
 隧道 ready、会话创建成功都只证明相应阶段完成，仍需验证真实目标地址。隧道到期后，新建隧道并用新 ID 创建会话。
 
-## 现成示例脚本 {#maintained-demos}
+## 现成示例脚本 {#11-maintained-demos}
 
 完成 [Node.js 示例环境安装](/nodejs-sdk/examples) 后运行：
 

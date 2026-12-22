@@ -1,269 +1,74 @@
 ---
-title: CLI 工具
-description: 在终端部署 JavaScript 项目、查看日志、管理实例与存储，并连接自己的电脑或服务器。
-sidebarTitle: "CLI 工具"
+title: "用 CLI 部署项目"
 ---
 
-`runtime-cli` 是运行时的命令行工具。用它从本地目录部署项目、启停云端实例、查看日志和管理存储；需要让云端任务访问自己的电脑或服务器时，再启动 `daemon`。
+在本地维护代码时，可以用 `runtime-cli` 将项目上传到云端。普通部署无需启动本机代理。
 
-项目代码在云端执行。日常部署和资源管理无需运行本机代理。
+## 安装并配置连接 {#section-1430}
 
-## 一、下载和安装 {#install}
+打开[客户端管理](https://browser.lexmount.cn/runtime/clients)，下载对应系统的 Runtime CLI 并解压。在 macOS 或 Linux 上，打开终端并进入可执行文件所在的目录，使用同一项目的[项目密钥](/dashboard/keys)和 Project ID 替换占位符。
 
-在[客户端下载区](https://browser.lexmount.cn/runtime/clients)选择对应系统，下载并解压。安装包内包含可执行文件和 README。
-
-| 系统 | 安装包 | 可执行文件 |
-| --- | --- | --- |
-| Windows x64 | Windows x64 | `runtime-cli.exe` |
-| macOS Intel / Apple Silicon | macOS Universal | `runtime-cli` |
-| Linux x64 | Linux x64 | `runtime-cli` |
-
-在终端进入解压后的可执行文件目录。macOS / Linux：
-
-```bash
+```bash Bash
 chmod +x ./runtime-cli
 ./runtime-cli version
 export PATH="$PWD:$PATH"
-```
 
-Windows PowerShell：
-
-```powershell
-.\runtime-cli.exe version
-$env:Path = "$PWD;$env:Path"
-```
-
-上面的 PATH 设置只对当前终端生效。设置后即可在其他目录使用下文的 `runtime-cli` 命令；长期使用可将该目录加入系统的 PATH。
-
-## 二、配置连接 {#configure}
-
-在「[项目密钥](https://browser.lexmount.cn/settings/api-keys)」获取 API Key，在「设置 → 项目 → [项目详情](/organization#project-id)」查看同一项目的 Project ID。当前站点的 API 地址为 `https://api.lexmount.cn`。
-
-macOS / Linux：
-
-```bash
 export LEXMOUNT_API_KEY='<your-api-key>'
 export LEXMOUNT_PROJECT_ID='<your-project-id>'
 export LEXMOUNT_BASE_URL='https://api.lexmount.cn'
 ```
 
-Windows PowerShell：
+确认终端打印出版本号。上面的环境变量在当前终端中生效。请将凭据保存在项目目录之外。
 
-```powershell
-$env:LEXMOUNT_API_KEY = '<your-api-key>'
-$env:LEXMOUNT_PROJECT_ID = '<your-project-id>'
-$env:LEXMOUNT_BASE_URL = 'https://api.lexmount.cn'
+## 部署一个本地任务 {#section-1434}
+
+切换到自己的工作目录，在新目录或空目录中初始化项目。
+
+```bash Bash
+runtime-cli init ./page-check --name page-check
+cd page-check
 ```
 
-若希望新终端也能使用，可在用户主目录创建 `lexmount.env`，填入以下内容：
+`init` 会创建一个尚未运行的云端实例，在本地生成 `main.js` 和 `.runtime.config`。默认的 `main.js` 是公开 HTTP 服务。若只想运行一次网页检查，请先将它替换为下面的代码并保存。
 
-```dotenv
-LEXMOUNT_API_KEY='<your-api-key>'
-LEXMOUNT_PROJECT_ID='<your-project-id>'
-LEXMOUNT_BASE_URL='https://api.lexmount.cn'
+```javascript JavaScript
+const response = await fetch("https://example.com");
+if (!response.ok) throw new Error("HTTP " + response.status);
+
+const html = await response.text();
+console.log(JSON.stringify({
+  status: response.status,
+  characters: html.length
+}));
 ```
 
-三个变量分别取第一个非空配置，优先级为：当前进程环境变量 → 可执行文件目录的 `env` → 同目录的 `.env` → 用户主目录的 `lexmount.env` → `.lexmount.env`。不会从当前项目或父目录查找连接配置。API key 和 project ID 必须提供，API 地址请按上方示例显式设置。
+在包含 `.runtime.config` 的目录执行以下命令。
 
-连接凭据用于 CLI 鉴权，与项目的 `.runtime.config` 分开保存。不要将含 API key 的文件提交到代码仓库。
-
-## 三、部署你的第一个项目 {#deploy}
-
-```bash
-runtime-cli init ./my-project --name my-app
-cd my-project
+```bash Bash
 runtime-cli deploy
 runtime-cli log
 ```
 
-`init` 要求目标为新目录或空目录。它会创建一个停止状态的云端实例，并在本地生成最小 HTTP 服务 `main.js` 和 `.runtime.config`，随后由 `deploy` 上传文件并运行。可编辑 `main.js`，再次执行 `deploy` 发布修改。
+看到 `Submitted` 表示云端已收到请求。等日志输出状态码和字符数，再到 Dashboard 核对执行结果。按 `Ctrl+C` 仅退出日志查看。
 
-命令输出 `Submitted` 表示云端已接收执行请求。通过日志或[实例管理](https://browser.lexmount.cn/runtime/instances)确认运行结果；生成的 HTTP 服务持续运行时，可从实例列表查看公开访问地址。
+## 选择部署、启动或停止 {#section-1442}
 
-| 命令 | 行为 |
+| **命令** | **什么时候使用** |
 | --- | --- |
-| `runtime-cli deploy` | 上传当前文件、同步配置并提交新执行；已有执行会被替换 |
-| `runtime-cli start` | 同步配置，使用云端上次部署的文件启动；运行中或正在启动时保持当前执行 |
-| `runtime-cli stop` | 停止实例并等待清理，保留代码和历史 |
-| `runtime-cli log` | 输出保留日志并持续跟随；Ctrl+C 仅退出查看 |
-| `runtime-cli log --no-follow` | 输出已有日志后退出 |
-| `runtime-cli inspect` | 输出当前运行实例的 CDP WebSocket 调试地址 |
+| `runtime-cli deploy` | 本地文件已修改。上传当前项目并提交新执行，会替换已有执行。 |
+| `runtime-cli start` | 重新启动云端已部署的代码。不会上传本地文件。 |
+| `runtime-cli stop` | 结束当前任务并等待清理，保留代码和历史。 |
 
-这些项目命令都从**当前目录**读取 `.runtime.config`，不向父目录查找。修改本地代码后使用 `deploy`；`start` 不上传本地文件，首次运行前也必须先部署。
+`deploy` 和 `start` 都会同步项目配置。若在 Dashboard 修改过环境变量或存储关联，请先核对本地 `.runtime.config`，避免清空已有设置。
 
-将 `inspect` 输出的地址交给 DevTools 或其他 CDP 工具使用，步骤见[调试实例](/runtime/examples#inspect)。任何持有该地址的人均可连接调试器，请妥善保管。
+## 本地能运行，部署后为什么找不到模块？ {#section-1445}
 
-## 四、项目配置和文件 {#project-config}
+Runtime 以 ES 模块方式执行 JavaScript。使用 `.js` 或 `.mjs` 作为入口，项目内模块通过相对路径导入。依赖 Node.js 内置模块的代码需要调整。使用 TypeScript、JSX 或 npm 依赖时，请先在本地构建为兼容的 JavaScript。单个文件和整个项目的原始大小都不能超过 8 MiB。
 
-`init` 生成的 `.runtime.config` 使用 JSON。保留其中实际生成的 `instance_id`，按需调整其他字段：
+## 什么时候需要远程客户端？ {#section-1447}
 
-```json
-{
-  "instance_id": "11111111-1111-4111-8111-111111111111",
-  "name": "my-app",
-  "entry": "main.js",
-  "max_runtime_ms": 0,
-  "env": { "GREETING": "Hello" },
-  "storage": {
-    "db": [],
-    "kv": [],
-    "oss": []
-  },
-  "ignore": [".git/", "node_modules/"]
-}
-```
+只有任务需要访问自己电脑或服务器上的资源时，才需要连接远程客户端。云端的 `fetch()` 只访问公网，访问获授权的内网服务时可通过客户端调用 `host.fetch()`。
 
-- `entry` 是项目内的 JS/MJS 入口；`max_runtime_ms` 的单位为毫秒，`0` 表示不限时。
-- `env` 是云端脚本的环境变量，通过 [`lexmount:env`](/runtime/capabilities/env) 读取。空对象会清空实例保存的环境变量。
-- `storage` 按类型填写当前项目内资源的**完整名称**，不会自动创建资源；空数组或省略某类会解除该类全部关联。改变关联前先停止实例并等待清理。
-- `deploy` 和 `start` 将这些配置同步到云端。配置保存分多次请求完成；中途失败时，先前保存的部分可能已生效，修正后重试。
+在获授权的设备上执行 `runtime-cli daemon start`，到「客户端管理」确认设备在线且可达。代理以启动它的系统用户身份运行，首次连接时默认允许读取文件和执行命令。请在「配置」中按需收紧权限，确认生效后再运行任务。选择设备时使用完整客户端 ID，结束后用 `runtime-cli daemon stop` 停止本机代理。
 
-上传遵循项目内各级 `.gitignore`，再叠加 `ignore` 中的规则，后者优先。生成配置默认忽略 `.git/` 和 `node_modules/`；`.runtime.config` 始终排除。其他隐藏文件依照忽略规则处理，含密钥的文件也应加入忽略列表。
-
-单文件和整个项目均不得超过 **8 MiB 原始字节**。JS/MJS 必须使用 UTF-8，其他文件作为二进制资源上传。运行时使用 Web API，不提供 Node.js 内置模块、npm 依赖解析或 TypeScript / JSX 编译；相关说明见[运行环境](/runtime/capabilities#environment)和[多文件与图片](/runtime/examples#projects)。
-
-## 五、通过 ID 管理实例 {#instances}
-
-以下命令可在任意目录使用，直接操作云端实例，不读取或修改本地项目配置。将占位符替换为完整实例 UUID：
-
-```bash
-runtime-cli instance list
-runtime-cli instance start '<instance-id>'
-runtime-cli instance stop '<instance-id>'
-runtime-cli instance log '<instance-id>' --no-follow
-```
-
-`list` 列出当前账号可访问的全部实例，包含状态和 HTTP 服务地址。按 ID 的 `start` 使用云端保存的代码和配置。移除 `--no-follow` 可持续查看日志。
-
-删除实例会先停止并清理执行，再永久删除实例、代码和执行历史；已关联的存储及其数据保留。本地配置中的该实例 ID 随后失效：
-
-```bash
-runtime-cli instance delete '<instance-id>'
-```
-
-## 六、管理存储和关联 {#storage}
-
-存储资源属于当前 API key 对应的项目。`db` 表示数据库，`kv` 表示键值存储，`oss` 表示对象存储；以下命令不要求项目目录：
-
-```bash
-runtime-cli storage db list
-runtime-cli storage kv list
-runtime-cli storage oss list
-runtime-cli storage db create my-database
-runtime-cli storage kv create my-cache
-runtime-cli storage oss create my-files
-```
-
-创建后，在 `.runtime.config` 中按名称关联资源，再于实例停止后运行 `deploy` 或 `start`：
-
-```json
-{
-  "storage": {
-    "db": ["my-database"],
-    "kv": ["my-cache"],
-    "oss": ["my-files"]
-  }
-}
-```
-
-也可以按 UUID 单独添加或移除关联，先停止实例：
-
-```bash
-runtime-cli instance stop '<instance-id>'
-runtime-cli instance link '<instance-id>' db '<storage-id>'
-runtime-cli instance unlink '<instance-id>' db '<storage-id>'
-```
-
-类型参数也可使用 `kv` 或 `oss`。手动关联不修改本地配置；下次在项目内执行 `deploy` / `start` 时，配置文件的名称列表会重新应用。
-
-永久删除资源使用 `runtime-cli storage db delete '<storage-id>'`，将 `db` 换成 `kv` 或 `oss` 可删除其他类型。先解除所有实例关联，才能删除资源及数据。CLI 管理资源本身，数据读写使用[存储接口](/runtime/capabilities/storage)。
-
-## 七、连接您的计算机或服务器 {#daemon}
-
-需要云端脚本访问本机文件、执行命令或连接本机网络时，启动后台代理：
-
-```bash
-runtime-cli daemon start
-runtime-cli daemon list
-```
-
-`start` 不要求项目目录，启动后关闭终端仍会运行，每位系统用户只运行一个代理。用[客户端管理](https://browser.lexmount.cn/runtime/clients)确认在线、可达，再将完整客户端 ID 填入[远程调用示例](/runtime/examples#hosts)。使用 `runtime-cli daemon stop` 停止本机代理并等待清理。
-
-代理以启动它的操作系统用户身份执行操作。默认允许读文件、执行命令、TCP 和 HTTP 服务，文件接口写入默认关闭；关闭文件写入不限制 shell 命令修改文件。按需通过下方命令或 Dashboard 调整[客户端权限](/runtime/capabilities/remote#permissions)：
-
-```bash
-runtime-cli daemon list --all
-runtime-cli daemon config '<client-id>'
-```
-
-`list --all` 同时显示离线和不可达客户端；`config` 逐项询问权限，回车保留原值，最后确认才保存，离线修改在重连后应用。客户端属于账号，同一用户不同项目共享客户端，project ID 不提供客户端隔离。
-
-`runtime-cli daemon delete '<client-id>'` 会断开并永久撤销客户端 ID，不停止或卸载本机服务。需要停止本机代理时使用 `daemon stop`。
-
-### （1）配置自动启动 {#autostart}
-
-临时后台代理在系统重启后不会自动运行。需要自动启动时，在普通用户终端执行：
-
-```bash
-runtime-cli daemon stop
-runtime-cli daemon install
-runtime-cli daemon start
-```
-
-`install` 只注册服务，不立即启动。各系统的启动时机如下：
-
-| 系统 | 自动启动方式 |
-| --- | --- |
-| macOS | 当前用户 LaunchAgent，GUI 登录后启动，无需 sudo |
-| Windows | 当前用户登录计划任务，登录后启动，注销后结束 |
-| Linux | 用户登录后启动，优先 systemd 用户服务，再选 OpenRC 用户服务；回退 OpenRC 系统服务时按提示使用 sudo，系统服务在开机时启动 |
-
-安装会保存当前连接配置、可执行文件路径和工作目录。更换凭据或移动程序后，先 `daemon stop`，再重新 `daemon install`；单独修改环境变量不会更新已安装服务。
-
-`runtime-cli daemon uninstall` 停止并移除自动启动配置，保留客户端身份。代理日志位置由启动命令输出；`runtime-cli log` 查看的是云端项目日志。
-
-### （2）使用自己的计算机或服务器 {#use-client}
-
-在[客户端管理](https://browser.lexmount.cn/runtime/clients)下载对应平台的原生客户端并解压。连接配置、后台运行及自动启动方式见 [CLI工具使用文档](#configure)。
-
-连接客户端时，在「[项目密钥](https://browser.lexmount.cn/settings/api-keys)」获取 API Key，在「设置 → 项目 → [项目详情](/organization#project-id)」查看同一项目的 Project ID。macOS / Linux 的环境变量示例：
-
-```bash
-export LEXMOUNT_API_KEY='<your-api-key>'
-export LEXMOUNT_PROJECT_ID='<your-project-id>'
-export LEXMOUNT_BASE_URL='https://api.lexmount.cn'
-./runtime-cli daemon start
-```
-
-Windows PowerShell 使用 `$env:LEXMOUNT_API_KEY='...'`、`$env:LEXMOUNT_PROJECT_ID='...'`、`$env:LEXMOUNT_BASE_URL='https://api.lexmount.cn'`，然后运行 `.\runtime-cli.exe daemon start`。
-
-客户端启动后保持运行，在管理页复制其完整 ID，并将[远程接口示例](/runtime/examples#hosts)中的 `<client-id>` 替换为该值。脚本始终提交给云端运行时，`runtime-cli` 负责执行该电脑上的远程操作。
-
-文件写入默认关闭，命令执行默认开启；权限和使用范围见[客户端能力与配置](/runtime/capabilities/remote#permissions)。
-
-## 八、版本和更新 {#update}
-
-```bash
-runtime-cli version
-runtime-cli update --check
-```
-
-检查更新不需要 API key 或 project ID，也不会下载或替换程序。实际更新前先停止本机代理：
-
-```bash
-runtime-cli daemon stop
-runtime-cli update
-```
-
-更新按 `LEXMOUNT_BASE_URL` 选择对应站点的发布清单，校验安装包哈希、架构和版本后替换可执行文件，保留连接配置、项目文件和客户端身份。相同或更新的本机版本不会降级。需要代理时，在更新后手动执行 `runtime-cli daemon start`。
-
-## 九、帮助和解决问题 {#help}
-
-- **查看命令参数**：运行 `runtime-cli help`、`runtime-cli help deploy` 或 `runtime-cli help daemon install`，均无需连接凭据。
-- **找不到命令**：确认安装目录已加入当前终端的 PATH；在解压目录也可使用 `./runtime-cli` 或 `.\runtime-cli.exe`。
-- **鉴权失败**：核对 API key、project ID、API 地址是否来自同一站点，并检查高优先级环境变量是否覆盖了配置文件。
-- **找不到项目配置**：进入包含 `.runtime.config` 的目录后执行项目命令；按 ID 管理资源则无需项目目录。
-- **启动后没有新代码**：`start` 使用云端已部署文件，本地修改需要执行 `deploy`。
-- **关联存储失败**：核对资源类型和完整名称，并先停止实例、等待清理；按 ID 关联时使用 UUID。
-
-网页操作见[快速开始](/runtime/quickstart)，脚本写法见[接口参考](/runtime/capabilities)与[完整示例](/runtime/examples)。
+[查看项目配置、存储关联、远程连接和命令参数](/runtime/commands)

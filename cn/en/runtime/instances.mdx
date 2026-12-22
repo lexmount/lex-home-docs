@@ -1,0 +1,28 @@
+---
+title: "Manage instances and execution history"
+---
+
+The same instance can run multiple times. Each run creates a separate execution record and JavaScript environment.
+
+## Why does the instance show "Completed" even if the task succeeded? {#section-1396}
+
+"Completed" indicates the instance has stopped running. For one-off scripts, the instance automatically stops when all operations are finished and no further tasks remain. To determine if a task succeeded, check the corresponding record in the "Execution History."
+
+| **The phenomenon you observed** | **How to verify** |
+| --- | --- |
+| Execution failed | Go to the "Overview" to view the output logs at the corresponding time. Check the error details to verify the request URL and response status. |
+| Execution timeout | Check network requests and wait conditions. The maximum runtime starts from when the code begins execution and is set to `0` to disable time limits. |
+| The script has output results, but the instance is still running | Check if an HTTP service, timer, or network operation has been started or is still in progress. |
+
+## Re-run the previous code {#section-1399}
+
+1. Search for the full instance ID in the instance list, then open the corresponding instance.
+2. Go to “Execution History”, find the record to review, and click “Load Code”.
+3. On the “Code” page, verify the entry file and content. After making changes, click “Run”. Check the results in the new record.
+
+## What's the difference between stopping and deleting? {#section-1401}
+
+- **Stop** ends the current task while preserving the instance, code, and execution records. You can rerun the task in the same instance if needed.
+- **Delete** removes the instance, code, execution history, and logs. This action cannot be undone. Storage resources and data linked to the instance remain intact.
+
+Old execution records and logs are retained by default for 30 days. For long-term retention of business results, please store them in persistent storage.

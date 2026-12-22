@@ -1,35 +1,25 @@
 ---
-title: Web Extract
-description: 从公开网页提取指定字段，按你定义的 JSON 结构返回结果。
-sidebarTitle: "概览"
+title: "Web Extract 概览"
 ---
 
-从商品页提取名称、价格和库存状态，或从新闻列表提取文章标题和链接，都可以用 JSON Schema 定义需要的数据结构。
+Web Extract 从公开网页中提取指定字段，并按你定义的 JSON 结构返回单条记录或列表。
 
-## 一、运行示例 {#try-an-example}
+需要网页正文、链接或 HTML 时，使用 [Web Fetch](/webfetch)。只想保留指定字段时，使用 **Web Extract**。如果已有网页快照，也可以直接从快照中提取。
 
-打开 [Web Extract 试验场](https://browser.lexmount.cn/playground/webextract)，运行「网页标题」示例。这个请求会读取 `https://example.com` 的主标题。「提取结果」视图直接展示 `result` 的值。
-
-```json
-{ "heading": "Example Domain" }
-```
-
-选择「模型定价」或「文章列表」，试验场会同时填入对应的网址、Schema 和提取指令。
-
-## 二、定义输出 {#define-the-output}
+## 定义输出 {#define-the-output}
 
 - 用 `schema` 指定字段名和类型。提取列表时，在 `items` 中描述每一项的结构。
-- 用可选的 `instruction` 限定范围。例如，只提取排名前五的文章，并返回完整链接。
+- 用可选的 `instruction` 限定范围。可以指定记录数量、排序方式和链接格式。
 - 直接读取 `result`。它的结构由 Schema 决定，提取列表时会得到 JSON 数组。
 
-## 三、接入 Web Extract {#integrate}
+## 接入 Web Extract {#integrate}
 
 - [入门指南](/webextract/quickstart)介绍如何准备凭据、发送 cURL 请求和读取响应。
-- [API 参考](/webextract/reference/extract)说明如何填写请求字段、提取数组和复用 DOM 快照。
-- [常见错误](/webextract/reference/common-errors)介绍如何排查 Schema 格式错误、页面为空和请求超时。
+- [API 参考](/api/webextract/extract)说明如何填写请求字段、提取数组和复用 DOM 快照。
+- [常见错误](/api/webextract/reference/common-errors)介绍如何排查 Schema 格式错误、页面为空和请求超时。
 
-## 四、选择页面来源 {#page-source}
+## 选择页面来源 {#page-source}
 
-传入公开网页的网址即可抓取最新页面。如果已经有 [DOM 快照](/webfetch/reference/dump-dom#snapshot-reuse-and-response-checks)，也可以传入 `dom_id`，从同一份页面内容中提取另一组字段。
+传入公开网页的网址即可抓取最新页面。如果已经有 [DOM 快照](/api/webfetch/snapshot#snapshot-reuse-and-response-checks)，也可以传入 `dom_id`，从同一份页面内容中提取另一组字段。
 
 需要获取标题、正文等标准网页内容时，可以使用 [Web Fetch](/webfetch)。需要登录或点击页面时，可以使用 [Cloud Browser](/guides/browser-modes)。

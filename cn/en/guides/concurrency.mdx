@@ -1,0 +1,46 @@
+---
+title: "Batch processing and concurrency"
+---
+
+Before batch execution, confirm the plan's concurrency limit and remaining duration. The concurrency limit determines how many sessions can run simultaneously, while the monthly duration caps the total session usage time.
+
+## Estimate the number of tasks that can run concurrently {#section-859}
+
+When each task occupies a separate session, the number of tasks that can be launched simultaneously equals the concurrency limit minus the number of currently occupied sessions. Available slots change as sessions are created or terminated; verify again before submitting new tasks.
+
+## Limit concurrency within the program {#section-861}
+
+The following example schedules tasks on the caller's side. First configure the [Python SDK](/en/python-sdk/quickstart) and install Playwright. The code can simultaneously create up to two Chromium sessions, with each task accessing a single web page and returning its title.
+
+```python Python
+from concurrent.futures import ThreadPoolExecutor
+from lexmount import Lexmount
+from playwright.sync_api import sync_playwright
+
+def inspect(url):
+    try:
+        with Lexmount() as client:
+            with client.sessions.create(browser_mode="normal") as session:
+                with sync_playwright() as pw:
+                    browser = pw.chromium.connect_over_cdp(session.connect_url)
+                    page = browser.contexts[0].new_page()
+                    page.goto(url, timeout=15000)
+                    return url, page.title()
+    except Exception as exc:
+        return url, type(exc).__name__
+
+urls = ["https://example.com/", "https://example.org/", "https://example.net/"]
+with ThreadPoolExecutor(max_workers=2) as pool:
+    for result in pool.map(inspect, urls):
+        print(result)
+```
+
+The output should include each URL and its corresponding title or exception type. When multiple processes run concurrently, each process's thread pool is limited to its own instance; you must manage allocation uniformly within your application.
+
+## What if you reach the concurrency limit? {#section-865}
+
+Check [active sessions](/en/guides/session-lifecycle) and close only those you no longer need. Wait for a slot to open before starting another task. If the next task needs write access to the same browser profile, wait for the previous session to release its lock. Check the status of submitted tasks before retrying them.
+
+## Monitor session status in Runtime {#section-867}
+
+In Runtime, use `session.keepalive()` to check the session status at regular intervals and retain a snapshot of each check.

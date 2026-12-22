@@ -1,21 +1,35 @@
 ---
 title: "Browser Agent 概览"
-description: "给 Browser Agent 一个任务目标，它会浏览网站、执行必要操作并返回结果。你可以通过 Dashboard、API 或 SDK 发起任务，省去逐步编写点击脚本和维护智能体执行循环。"
-sidebarTitle: "概览"
 ---
 
-底层 CAE 协议为智能体提供页面内容、可用操作和观察到的变化，帮助它判断下一步。
+用自然语言告诉 Browser Agent 要完成什么任务。它会在云浏览器中打开网页、执行操作，并返回结果。你可以在控制台查看每一步。
 
-| 概念 | 用途 |
-| --- | --- |
-| Agent | 保存可复用的指令、默认起始 URL 和可选的输出结构。 |
-| 运行 | 一次独立的任务执行，有自己的输入、状态、操作和结果。 |
-| 操作 | 记录任务中的一步操作，便于查看运行进度。 |
+<CardGroup cols={2}>
+<Card title="运行第一个任务" icon="arrow-right" href="/agent/first-task">
+  在控制台创建网页阅读助手，让它返回网页标题和一句话摘要。
+</Card>
+<Card title="编写指令和设置输出" icon="arrow-right" href="/agent/instructions">
+  把每次都要遵守的规则保存下来，换一个网址或要求就能再次运行。
+</Card>
+<Card title="查看和管理运行" icon="arrow-right" href="/agent/runs">
+  在运行历史中查看智能体做了什么，核对输出，定位失败的步骤。
+</Card>
+<Card title="人工协助与接管" icon="arrow-right" href="/agent/assistance">
+  当智能体需要你做出选择或完成登录时，处理请求并让原任务继续。
+</Card>
+</CardGroup>
 
-![从智能体和任务输入到浏览器操作、人工协助及输出](/images/docs/agent-flow-zh.png)
+## 什么时候使用 Browser Agent？ {#section-1283}
 
-## 一、何时保存智能体 {#1-when-to-save-an-agent}
+根据任务是否需要网页交互、返回结果的格式和对操作步骤的控制要求，选择合适的工具。
 
-需要重复执行的工作可以保存为智能体。将通用规则写进指令，将每次变化的要求放进 Run 的查询。一次性任务可创建不含 agent_id 的 Run，标准 Agent 会按查询执行。
+- **读取网页内容**　已经有公开网址时，用 [Web Fetch](/webfetch) 提取标题、正文和链接。
+- **提取指定字段**　用 [Web Extract](/webextract)从公开网页中提取指定字段，按自定义 JSON 结构返回结果。
+- **按目标执行任务**　用自然语言描述任务目标、操作范围和输出要求，由 Browser Agent 操作网页并返回结果。
+- **控制每一步操作**　使用[云浏览器](/guides/getting-started)和 Playwright 编写脚本，指定点击哪个按钮、等待什么内容出现。
 
-Browser Agent 会在 Lexmount 上为你执行任务。[Browser CLI](/guides/browser-cli) 和 Skills 用于将浏览器能力接入你自己运行的 Agent。
+## 智能体和运行有什么区别？ {#section-1286}
+
+**智能体** 保存一套可以反复使用的任务规则。
+
+**运行** 是按这些规则执行的一次具体任务。每次运行都有独立的编号、操作记录和结果。

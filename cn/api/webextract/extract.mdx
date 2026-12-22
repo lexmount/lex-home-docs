@@ -1,0 +1,124 @@
+---
+title: "按指定字段提取数据（Web Extract）"
+---
+
+`POST /v1/extract`　Web Extract 与 Web Fetch 共用此接口。使用 Web Extract 时，将 `extract.format` 设为 `"json"`，并在 `extract.options.schema` 中定义输出结构。
+
+## 请求头与参数 {#section-1787}
+
+请使用同一项目的读写密钥和项目 ID，分别填入 `X-API-Key` 和 `X-Project-Id`。请在服务端发送请求。
+
+| **字段** | **说明** |
+| --- | --- |
+| `extract.url` | 公开网页的 HTTP 或 HTTPS 地址。未提供快照 ID 时必填。 |
+| `extract.dom_id` | 已有的 DOM 快照 ID。与网址同时传入时，优先使用快照。 |
+| `extract.format` | 指定为 `"json"`。省略时返回 Web Fetch 的标准网页内容。 |
+| `extract.options.schema` | JSON 模式必填。传入 JSON Schema 对象，定义要返回的字段和类型。 |
+| `extract.options.instruction` | 可选。用自然语言说明筛选范围、排序要求或要保留的单位。 |
+
+## 请求示例 {#section-1790}
+
+将下方两个占位符替换为同一项目的凭据。
+
+```bash Bash
+API_KEY='<your-api-key>'
+PROJECT_ID='<your-project-id>'
+
+curl -sS -X POST 'https://api.lexmount.cn/v1/extract' \
+  -H 'Content-Type: application/json' \
+  -H "X-API-Key: $API_KEY" \
+  -H "X-Project-Id: $PROJECT_ID" \
+  -d '{
+  "extract": {
+    "url": "https://example.com",
+    "format": "json",
+    "options": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "heading": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "heading"
+        ]
+      },
+      "instruction": "提取页面的主标题。"
+    }
+  }
+}'
+```
+
+## 读取结果 {#section-1793}
+
+以下是响应节选。读取 `result.heading` 获取网页主标题。排查问题时，请保留完整响应中的 `request_id`。
+
+```json JSON
+{
+  "result": {
+    "heading": "Example Domain"
+  }
+}
+```
+
+如果 Schema 的顶层类型是数组，先确认 `result` 非空，再按索引读取对应记录。
+
+## 提取文章列表 {#article-list}
+
+将 Schema 的 `type` 设为 `"array"`，在 `items` 中定义单篇文章的结构。下面的提取指令把范围限定在排名前五的文章。
+
+```json
+{
+  "extract": {
+    "url": "https://news.ycombinator.com/",
+    "format": "json",
+    "options": {
+      "schema": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "title": { "type": "string" },
+            "url": { "type": "string" }
+          },
+          "required": ["title", "url"]
+        }
+      },
+      "instruction": "提取排名前五的文章标题和对应的完整链接。"
+    }
+  }
+}
+```
+
+## 读取响应 {#response}
+
+接口把提取到的 JSON 值直接放在 `result` 中。对于文章列表，确认数组非空后，可以通过 `result[0].title` 读取第一篇文章的标题。以下示例仅展示一条记录。
+
+```json
+{
+  "result": [
+    { "title": "示例文章", "url": "https://example.com/story" }
+  ]
+}
+```
+
+Schema 也可以描述对象或单个值。先检查 HTTP 状态和 `error`，再判断 `result` 字段是否存在，避免把 `false`、`0` 或 `null` 误判为缺失。建议保留 `request_id` 或响应头 `X-Request-ID`，方便[排查问题](/api/webextract/reference/common-errors)。
+
+## 复用 DOM 快照 {#snapshot-reuse}
+
+将 `123` 换成 [Dump DOM](/api/webfetch/snapshot#snapshot-reuse-and-response-checks) 返回的 `dom_id`。这个请求从快照中提取主标题，返回单个字符串，省略了可选的提取指令。
+
+```json
+{
+  "extract": {
+    "dom_id": "123",
+    "format": "json",
+    "options": {
+      "schema": { "type": "string", "description": "页面主标题" }
+    }
+  }
+}
+```
+
+需要读取最新页面时，只传入 `url`，省略 `dom_id`。

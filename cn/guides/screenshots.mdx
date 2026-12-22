@@ -1,0 +1,68 @@
+---
+title: "网页截图"
+---
+
+想记录一次操作的结果，可以用 Playwright 截取当前可见区域。需要保留滚动后才能看到的内容时，可以截取完整网页。
+
+## 截取当前画面和完整网页 {#section-961}
+
+按 [Playwright 快速入门](/guides/playwright) 配置凭据并安装依赖。以下示例连接 Chromium，在测试页的顶部和底部各放一行文字，分别截取两张图片。
+
+将代码保存为 `screenshot.py` 或 `screenshot.mjs`，运行 `python screenshot.py` 或 `node screenshot.mjs`。请使用空目录，以免覆盖同名图片。
+
+**Python**
+
+```python Python
+from lexmount import Lexmount
+from playwright.sync_api import sync_playwright
+
+with Lexmount() as client, sync_playwright() as pw:
+    with client.sessions.create(browser_mode="normal") as session:
+        browser = pw.chromium.connect_over_cdp(session.connect_url)
+        try:
+            page = browser.contexts[0].new_page()
+            page.set_content(
+                '<h1>页面顶部</h1><div style="height:120vh"></div>'
+                '<p>页面底部</p>'
+            )
+            page.screenshot(path="visible.png")
+            page.screenshot(path="full.png", full_page=True)
+        finally:
+            browser.close()
+```
+
+**Node.js**
+
+```javascript Node.js
+import { Lexmount } from "lexmount";
+import { chromium } from "playwright";
+
+const client = new Lexmount();
+let session, browser;
+try {
+  session = await client.sessions.create({ browserMode: "normal" });
+  browser = await chromium.connectOverCDP(session.connectUrl);
+  const page = await browser.contexts()[0].newPage();
+  await page.setContent(
+    '<h1>页面顶部</h1><div style="height:120vh"></div>' +
+    '<p>页面底部</p>'
+  );
+  await page.screenshot({ path: "visible.png" });
+  await page.screenshot({ path: "full.png", fullPage: true });
+} finally {
+  try { await browser?.close(); }
+  finally {
+    try { await session?.close(); }
+    finally { client.close(); }
+  }
+}
+```
+
+在运行脚本的目录下打开两张图片，对比截图范围。
+
+- **`visible.png`**　只包含当前可见的网页区域。
+- **`full.png`**　包含整个可滚动页面，可核对页面底部的内容。
+
+## 什么时候截图 {#section-970}
+
+提交表单后，先等「提交成功」等结果提示出现，再调用截图方法。如果网页滚动到底部才加载下一批内容，请先滚动并等待内容显示。整页截图只能记录网页已经加载的内容。

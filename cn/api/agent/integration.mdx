@@ -1,10 +1,139 @@
 ---
-title: "集成 API & SDK"
-description: "用代码创建并运行 Page reader。选择 Python 或 Node.js，运行对应的完整示例。任务异步执行，创建后先取得运行 ID，再查询进度并读取结果。"
-sidebarTitle: "集成 API & SDK"
-robots: "noindex, follow"
+title: "通过 SDK 和 HTTP 运行任务"
 ---
 
-import Article from '/snippets/shared/agent/integration.mdx';
+## 配置项目凭据 {#1-configure-credentials}
 
-<Article />
+在 Dashboard 的[项目密钥](https://browser.lexmount.cn/settings/api-keys)中获取读写密钥，从「设置 → 项目 → 项目详情」复制同一项目的 [Project ID](/dashboard/keys#project-id)。在运行脚本的终端中设置环境变量。
+
+```bash
+export LEXMOUNT_API_KEY='<your-api-key>'
+export LEXMOUNT_PROJECT_ID='<your-project-id>'
+export LEXMOUNT_BASE_URL='https://api.lexmount.cn'
+```
+
+服务地址、密钥和项目 ID 必须来自同一站点。请将密钥保存在服务端或本地环境变量中。
+
+## 创建 Agent 并运行任务 {#2-create-and-run-page-reader}
+
+### Python {#python}
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install lexmount==0.12.0
+```
+
+保存为 `page_reader.py`，运行 `python page_reader.py`。脚本会创建 Agent，启动 v2 任务，每两秒查询一次进度，成功后打印结果。
+
+```python
+import os, time, uuid
+from lexmount import Lexmount
+
+with Lexmount(base_url=os.environ["LEXMOUNT_BASE_URL"]) as client:
+    agent = client.browser_agent.agents.create(
+        name="Page reader", start_url="https://example.com/",
+        instruction="Read the public page at the starting URL. Return its page title as title and summarize its content in one sentence as summary. Use only information visible on that page. Do not sign in, follow unrelated links, or submit forms.",
+        output_schema={'type': 'object', 'properties': {'title': {'type': 'string'}, 'summary': {'type': 'string'}}, 'required': ['title', 'summary'], 'additionalProperties': False},
+        idempotency_key=str(uuid.uuid4()),
+    )
+    runs = client.browser_agent.v2.runs
+    receipt = runs.create(agent_id=agent.id, query="Read the starting page.",
+                          idempotency_key=str(uuid.uuid4()))
+    print(agent.id, receipt.id)
+    for _ in range(150):
+        run = runs.get(receipt.id)
+        if run.status == "succeeded":
+            print(run.output)
+            break
+        if run.status in {"failed", "cancelled", "timed_out", "paused", "waiting_for_human"}:
+            raise RuntimeError(run.status)
+        time.sleep(2)
+    else:
+        raise TimeoutError("Polling stopped. Check the run ID in Dashboard.")
+```
+
+### Node.js {#nodejs}
+
+```bash
+npm install lexmount@0.12.0
+```
+
+保存为 `page_reader.mjs`，运行 `node page_reader.mjs`。示例使用 SDK 的 v2 运行接口。
+
+```js
+import { Lexmount } from 'lexmount';
+import { randomUUID } from 'node:crypto';
+import { setTimeout as sleep } from 'node:timers/promises';
+const client = new Lexmount({baseURL: process.env.LEXMOUNT_BASE_URL});
+try {
+  const agent = await client.browserAgent.agents.create({
+    name: 'Page reader', start_url: 'https://example.com/',
+    instruction: 'Read the public page at the starting URL. Return its page title as title and summarize its content in one sentence as summary. Use only information visible on that page. Do not sign in, follow unrelated links, or submit forms.',
+    output_schema: {"type":"object","properties":{"title":{"type":"string"},"summary":{"type":"string"}},"required":["title","summary"],"additionalProperties":false}
+  }, {idempotencyKey: randomUUID()});
+  const runs = client.browserAgent.v2.runs;
+  const receipt = await runs.create({
+    agent_id: agent.id, query: 'Read the starting page.'
+  }, {idempotencyKey: randomUUID()});
+  console.log(agent.id, receipt.id);
+  for (let i = 0; i < 150; i++) {
+    const run = await runs.get(receipt.id);
+    if (run.status === 'succeeded') {
+      console.log(run.output);
+      break;
+    }
+    if (['failed','cancelled','timed_out','paused','waiting_for_human'].includes(run.status)) {
+      throw new Error(run.error?.code || run.status);
+    }
+    if (i === 149) throw new Error('Polling stopped. Check the run ID in Dashboard.');
+    await sleep(2000);
+  }
+} finally {
+  client.close();
+}
+```
+
+## 读取结果并复用 Agent {#3-reuse-the-agent}
+
+两个示例先打印 Agent ID 和运行 ID。成功后，输出的 `title`、`summary` 分别是页面标题和摘要。
+
+保存 Agent ID，下次用这个 ID 和新的 query 调用 `runs.create`。立即保存回执 ID。本地超时只会停止轮询，可用原 ID 调用 `runs.get` 继续查询。重试 POST 时复用首次幂等键，保持请求内容一致。
+
+## 通过 HTTP 创建临时任务 {#one-off-http-request}
+
+省略 `agent_id` 可直接提交任务。每次新建任务前设置唯一的 `RUN_IDEMPOTENCY_KEY`，重试时复用。
+
+```bash
+curl -X POST "$LEXMOUNT_BASE_URL/v2/browser-agent/runs" \
+  -H "API-Key: $LEXMOUNT_API_KEY" -H "Project-Id: $LEXMOUNT_PROJECT_ID" \
+  -H "Idempotency-Key: ${RUN_IDEMPOTENCY_KEY:?Set a unique key}" \
+  -H 'Content-Type: application/json' \
+  --data '{"query":"Read the starting page title.","start_url":"https://example.com/"}'
+```
+
+将创建响应中的 `data.id` 设为 `RUN_ID`，重复查询直到任务完成。
+
+```bash
+curl "$LEXMOUNT_BASE_URL/v2/browser-agent/runs/${RUN_ID:?Set data.id}" \
+  -H "API-Key: $LEXMOUNT_API_KEY" -H "Project-Id: $LEXMOUNT_PROJECT_ID"
+```
+
+### 使用 Node.js 读取 v2 运行 {#read-v2}
+
+若已保存运行编号，可直接读取状态，无需重新创建。沿用上面的项目配置，将 `LEXMOUNT_RUN_ID` 设为之前保存的编号。
+
+```js
+import { Lexmount } from 'lexmount';
+
+const client = new Lexmount({ baseURL: process.env.LEXMOUNT_BASE_URL });
+try {
+  const run = await client.browserAgent.v2.runs.get(process.env.LEXMOUNT_RUN_ID);
+  console.log(run.status);
+  if (run.status === 'succeeded') console.log(run.output);
+} finally {
+  client.close();
+}
+```
+
+下一步可查看[编写任务指令](/agent/instructions)或[查看和管理运行](/agent/runs)。

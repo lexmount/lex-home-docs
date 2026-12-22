@@ -1,0 +1,50 @@
+---
+title: "Extract a list of articles"
+---
+
+In the Playground, select "Article List". To return multiple records at once, set the top-level `type` to `"array"`, then define each record's fields using `items`. The following request extracts the titles and full links of the top five articles.
+
+```json JSON
+{
+  "extract": {
+    "url": "https://news.ycombinator.com/",
+    "format": "json",
+    "options": {
+      "schema": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "title",
+            "url"
+          ]
+        }
+      },
+      "instruction": "Extract the titles and absolute URLs of the top five articles."
+    }
+  }
+}
+```
+
+In the Playground, paste only the value of `options.schema` into JSON Schema. Enter the URL and extraction instructions in their separate fields. For API calls, send the entire request body above.
+
+Verify that each record in the returned array contains `title` and `url`. The following is a format example, showing only one record.
+
+```json JSON
+{
+  "result": [
+    {
+      "title": "Sample article",
+      "url": "https://example.com/story"
+    }
+  ]
+}
+```

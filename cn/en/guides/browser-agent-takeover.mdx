@@ -1,10 +1,8 @@
 ---
-title: Human in the loop
-description: Pause a run, operate its browser, and return control to the agent.
-sidebarTitle: "Human in the loop"
+title: "Take over a run with the SDK"
 ---
 
-## 1\. Enable help requests {#enable-human-assistance}
+## Enable help requests {#enable-human-assistance}
 
 In Dashboard, enable **Human assistance** in the run settings before starting the run.
 
@@ -27,17 +25,13 @@ run_id = receipt.id
 
 Set `RUN_ID` to the returned ID. Set `LEXMOUNT_API_KEY` and `LEXMOUNT_PROJECT_ID` in a private terminal, then run either example below. Show interactive URLs only to the operator and keep them out of shared logs.
 
-<a id="handle-pauses-and-requests" />
-
-## 2\. Read the request and do the work {#assist}
+## Read the request and do the work {#assist}
 
 When a run needs assistance, open it in [Runs](https://browser.lexmount.cn/en/runs) and select **Open assistance**. Read the request in the workspace and complete the requested action.
 
-![Open assistance in the run details](/images/docs/cn/assist-en.png)
-
 For a run in `waiting_for_human`, read `intervention.summary` and `intervention.instructions`. If the task requires browser input, open the current `intervention.url` and confirm the handoff. Enter passwords and verification codes directly on the destination website.
 
-## 3\. Confirm the outcome and continue the same Run {#confirm-outcome}
+## Confirm the outcome and continue the same Run {#confirm-outcome}
 
 If `response_required` is true, include a brief reply describing the result. In Dashboard, confirm completion to let the agent continue the same run. With the SDK, submit the outcome using the current `intervention.id`.
 
@@ -48,8 +42,6 @@ If `response_required` is true, include a brief reply describing the result. In 
 | Stop the task | `cancel` | Wait for a terminal state. |
 
 **Changing state.** If the interactive URL is unavailable, read the run again later. On 403, check project access. On 409, re-read the current state and IDs. A 202 acknowledges the request. Read the run again to check its status. For application-level retries of create, pause, resume, or complete, supply the same payload and key (`idempotencyKey` in Node.js, `idempotency_key` in Python) from the first attempt.
-
-<span id="python" />
 
 ```python
 import os
@@ -92,17 +84,15 @@ with Lexmount(base_url="https://api.lexmount.cn",
 
 With `AsyncLexmount`, use the same method names and parameters inside `async with`. Await each SDK call and use `await asyncio.sleep(1)` between polls.
 
-## 4\. Reuse authenticated browser state {#reuse-a-signed-in-context}
+## Reuse authenticated browser state {#reuse-a-signed-in-context}
 
 Sign in and save a [persistent Context](/en/guides/contexts) first. Pass its `context_id` when creating a v2 Run. A run may use a derived copy. After signing in during assistance, check a new run to confirm whether the original context retained the login.
 
-## 5\. Pause a Run and take control {#pause-run}
+## Pause a Run and take control {#pause-run}
 
 **Operator-initiated pause.** Pause a running task and poll until it reaches `paused`. Open its current `preview_url`, finish the work, then resume with that pause’s ID.
 
-<a id="run-the-examples" />
-
-## 6\. Node.js v2 takeover example {#nodejs}
+## Node.js v2 takeover example {#nodejs}
 
 ```js
 import { Lexmount } from 'lexmount';

@@ -1,34 +1,152 @@
 ---
 title: "Overview"
-description: "Lexmount Browser is a platform for cloud browsers and web automation. Use Lexmount APIs to extract content and control cloud browsers from your own application or agent. You can also delegate web tasks to Browser Agent or run your own JavaScript in the cloud with Runtime."
-sidebarTitle: "Overview"
 ---
 
-## 1\. What is Lexmount Browser {#introduction}
+Run your first cloud browser session in the Lexmount Dashboard, check the results, and learn how to manage sessions.
 
-Lexmount Browser is a platform for cloud browsers and web automation. Use Lexmount APIs to **extract content and control cloud browsers** from your own application or agent. You can also delegate web tasks to **Browser Agent** or run your own JavaScript in the cloud with **Runtime**.
+The Playground runs examples directly in your browser. You can get started without installing an SDK or setting up a local development environment.
 
-## 2\. Platform {#platform}
+## Sign up or sign in {#section-26}
 
-- [Cloud Browser](/en/guides/browser-modes) Create and control cloud browser sessions for tasks that require navigating websites, clicking, or typing.
-- [Web Fetch](/en/webfetch) Extract structured content from public webpages or retrieve their HTML for further processing.
-- [Web Extract](/en/webextract) Define a JSON Schema to extract prices, availability or a list of articles.
-- [Browser Agent](/en/agent) Give Browser Agent a task in natural language and let it carry out the browser steps and return the result.
-- [Runtime](/en/runtime) Run JavaScript projects on demand in the cloud and review their results and logs in the Dashboard.
+Open the [Lexmount Dashboard](https://browser.lexmount.cn/en/dashboard) and create an account or sign in.
 
-## 3\. Why Lexmount Browser {#why}
+New organizations start on the Free plan, which includes the following allowances.
 
-- **Run browser tasks with less memory.** Moli, our browser engine built for AI agents, used about one-seventh of Chrome’s resident memory and cold-started in one-fifth of the time in our agent benchmarks.
-- **Verify that browser actions worked.** CAE Protocol reports what changed after each action, so your agent can tell whether a click updated a field or started a download.
-- **Use project credentials across products.** Within the same Lexmount site, one project’s API key and Project ID let you use the Browser, Web Fetch, Web Extract, Browser Agent, and Runtime features enabled for that project. Operations depend on key permissions and project allowances.
+- Up to **3 concurrent browser sessions**.
+- **10 hours** of cloud browser time per month.
+- **100 MB** of Lexmount proxy traffic per month.
+- **1,000** Web Fetch requests per month.
 
-## 4\. Choose the right API {#choose-an-api}
+Compare [plan limits and features](/en/plans) for browser hours, concurrency, and available features.
 
-| Goal | Interface | Start here |
-| --- | --- | --- |
-| Control a cloud browser with Playwright or CDP | Browser SDK | [Python](/en/python-sdk/quickstart) or [Node.js](/en/nodejs-sdk/quickstart) |
-| Give an agent a web task in natural language | Browser Agent | [Browser Agent Quick Start](/en/agent/quickstart) |
-| Extract structured content or a DOM snapshot from a public page | Web Fetch HTTP API | [Web Fetch Getting started](/en/webfetch/quickstart) |
-| Extract specific fields from a page as JSON | Web Extract HTTP API | [Web Extract Getting started](/en/webextract/quickstart) |
-| Run JavaScript in the cloud | Runtime | [Runtime Getting started](/en/runtime/quickstart) |
-| Check running browser sessions and project usage | Dashboard | [Dashboard Quick Start](/en/console#overview) |
+## Explore the Dashboard {#section-31}
+
+Use the sidebar to open the Playground, manage sessions, and check usage.
+
+| **Location** | **What you can do** |
+| --- | --- |
+| [Project keys](https://browser.lexmount.cn/en/settings/api-keys) | Get your project’s API key to access Lexmount services. |
+| Build → [Browser Playground](https://browser.lexmount.cn/en/playground) | Write and run scripts online and watch the browser in real time. |
+| Build → [Web Fetch](https://browser.lexmount.cn/en/playground/webfetch) | Retrieve page text, links, images, and HTML. |
+| Build → [Web Extract](https://browser.lexmount.cn/en/playground/webextract) | Choose the fields to extract and get structured data from a web page. |
+| [Browser Agent](https://browser.lexmount.cn/en/agents) · [Run history](https://browser.lexmount.cn/en/runs) | Run browser tasks using natural language and review past runs and results. |
+| [Instance management](https://browser.lexmount.cn/en/runtime/instances) | Manage Runtime instances and view execution history and logs. |
+| Monitor → [Sessions](https://browser.lexmount.cn/en/settings/sessions) | View, manage, and replay browser sessions. |
+| [Plan & Usage](https://browser.lexmount.cn/en/settings/billing) | Check your current plan, resource usage, and remaining quotas. |
+| [Settings](https://browser.lexmount.cn/en/settings/profile) | Manage your account, organizations, and projects. |
+
+<Tabs>
+<Tab title="Web Extract">
+
+![Web Extract](/images/docs/cn/dashboard-extract-en.jpg)
+
+*Open Web Extract under Build. Enter the URL and JSON Schema on the left, then select Run to see the results on the right.*
+
+</Tab>
+<Tab title="Browser Agent">
+
+![Browser Agent](/images/docs/cn/agent-1-en.png)
+
+*Open Browser Agent under Build and enter a task or select an official template.*
+
+</Tab>
+<Tab title="Sessions">
+
+![Sessions](/images/docs/cn/session-guide-2-en.png)
+
+*Open Sessions under Monitor to check session status. Select Details to inspect a session.*
+
+</Tab>
+</Tabs>
+
+## Organizations and projects {#section-36}
+
+Lexmount uses organizations and projects to manage team access and resources.
+
+- **Organizations** manage members, subscriptions, and billing.
+- **Projects** keep browser sessions, profiles, and other resources separate across workloads.
+
+When you first open the Dashboard, Lexmount creates an organization and a project for you. Use that project to try the platform.
+
+To work with team resources, select your team’s organization in the upper left. Open the project selector below it and choose your assigned project.
+
+![Check the organization name in the organization settings.](/images/docs/cn/organization-1-en.png)
+
+*Check the organization name in the organization settings.*
+
+If you cannot find the project, see [Select an organization and project](/en/organization) and ask an organization owner or administrator to check your access.
+
+## Run your first session in the Playground {#section-44}
+
+The Browser Playground is an online development and debugging environment. Watch the cloud browser execute your script and inspect the results alongside your code.
+
+### Open the Browser Playground {#section-46}
+
+In the Dashboard sidebar, choose Build → [Browser Playground](https://browser.lexmount.cn/en/playground). Members need read and write access to project resources.
+
+### Run the sample {#section-48}
+
+Select the Open Bilibili sample and leave the code unchanged. With Moli selected, click Run Moli.
+
+For replay after the session ends, choose Chromium and enable recording when you create the session.
+
+Compare [Moli and Chromium](/en/guides/browser-modes) to choose an engine.
+
+If the Playground reports a missing API key, check your project permissions or [request a personal development key](/en/dashboard/keys#section-1625).
+
+
+![Select a sample in Browser Playground and click Run Moli.](/images/docs/cn/review-play-en.jpg)
+
+*Select a sample in Browser Playground and click Run Moli.*
+
+### Check the results {#section-53}
+
+| **Panel** | **What to check** |
+| --- | --- |
+| JavaScript | Review the target URL and the actions the script will perform. |
+| Live browser | Watch tabs open and pages load. |
+| Execution results | Check the script output, exit code, and any errors. |
+
+Look for `Connected!` and `Browser session is ready.` in the output. Exit code `0` means the script finished successfully. The browser session may still be running.
+
+## Inspect session details {#section-58}
+
+Each session has a unique ID. In the same project, open Monitor → [Sessions](https://browser.lexmount.cn/en/settings/sessions) and find the session you just created.
+
+- [Live View](/en/guides/live) shows the current page while the session is running and a preview is available.
+- **Session details** show status, start time, and duration. Click Details on the right of a completed session.
+- [Session replay](/en/guides/replay) is available after a recorded Chromium session finishes processing. Drag the timeline to inspect a specific action.
+
+The Moli session in this walkthrough does not support replay.
+
+![Find the session in the Sessions list.](/images/docs/cn/session-guide-2-en.png)
+
+![Open a recorded Chromium session to inspect its replay.](/images/docs/cn/session-guide-3-en.png)
+
+*Open a recorded Chromium session to inspect its replay.*
+
+## Manage browser sessions {#section-65}
+
+Return to the Playground and click Stop Moli. In Sessions, confirm that the status changes from Running to Completed.
+
+Use the session list to review history, stop active sessions, or search by the full session ID.
+
+See [Session lifecycle and status](/en/guides/session-lifecycle) for details on when resources are released.
+
+## Start building {#section-69}
+
+Integrate Lexmount into your application or connect an AI tool to automate browser tasks.
+
+Before creating a session in code, copy your **API key** from [Project keys](https://browser.lexmount.cn/en/settings/api-keys). In Settings → Project → Project details, copy the **Project ID** for the same project. Keep your key out of public code. See [API key management](/en/dashboard/keys).
+
+![Use a project key from the same project as your session.](/images/docs/cn/session-guide-1-en.png)
+
+*Use a project key from the same project as your session.*
+
+![Open Settings → Project details and copy the Project ID for the same project.](/images/docs/cn/review-project-en.jpg)
+
+*Open Settings → Project details and copy the Project ID for the same project.*
+
+- [Connect in code](/en/guides/playwright) to create a session with the Lexmount SDK and control it with Playwright or Puppeteer.
+- [CLI, Skills, and MCP](/en/cli-mcp) connect Lexmount to AI tools such as Codex and ChatGPT.
+- [API and SDK reference](/en/api/reference) documents endpoints, SDK methods, parameters, and return values.

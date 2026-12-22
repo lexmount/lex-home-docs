@@ -1,0 +1,99 @@
+---
+title: "Session replay"
+---
+
+After a session ends, you can review the actions, page transitions, and UI changes via recording.
+
+## Enable recording when creating a session {#section-1014}
+
+For post-session review, select **Chromium** and enable persistent recording.
+
+**Moli does not support persistent replay.** Sessions that have ended and were not recorded cannot be retroactively captured.
+
+### Turn on in the Dashboard {#section-1017}
+
+Open[Sessions](https://browser.lexmount.cn/en/settings/sessions), click “Create”, select Chromium, check the persistent recording option (Enable persistent recording), then create the session. If you also need to save files downloaded from the session, verify the download file storage settings. Recordings may include personal information from web pages—only record content authorized for retention.
+
+### Enable via SDK {#section-1019}
+
+First configure project credentials according to the [Playwright quickstart](/en/guides/playwright), install the Lexmount SDK and Playwright. The following example creates a cloud session, opens a test page, prints the session ID and page title, and then closes the session. Run `python record.py` or `node record.mjs` in the terminal. Note the session ID to later query the replay.
+
+**Python**
+
+```python Python
+from lexmount import Lexmount
+from playwright.sync_api import sync_playwright
+
+with Lexmount() as client, sync_playwright() as pw:
+    with client.sessions.create(
+        browser_mode="normal",
+        recording={"persistent": True},
+    ) as session:
+        print("session ID", session.id)
+        browser = pw.chromium.connect_over_cdp(session.connect_url)
+        try:
+            context = browser.contexts[0]
+            page = context.pages[0] if context.pages else context.new_page()
+            page.goto("https://example.com/", wait_until="load")
+            print("Page title", page.title())
+        finally:
+            browser.close()
+```
+
+**Node.js**
+
+```javascript Node.js
+import { Lexmount } from "lexmount";
+import { chromium } from "playwright";
+
+const client = new Lexmount();
+let session, browser;
+try {
+  session = await client.sessions.create({
+    browserMode: "normal",
+    recording: { persistent: true },
+  });
+  console.log("session ID", session.id);
+  browser = await chromium.connectOverCDP(session.connectUrl);
+  const context = browser.contexts()[0];
+  const page = context.pages()[0] ?? await context.newPage();
+  await page.goto("https://example.com/", { waitUntil: "load" });
+  console.log("Page title", await page.title());
+} finally {
+  try {
+    await browser?.close();
+  } finally {
+    try {
+      await session?.close();
+    } finally {
+      client.close();
+    }
+  }
+}
+```
+
+If you already have automation scripts, simply add the `recording` parameter when creating a Chromium session, as shown in the example. To disable persistent recording, set `persistent` to `False` in Python or `false` in Node.js.
+
+## Play back a previously ended session {#section-1026}
+
+1. Normally end the session and wait for the recording to generate. The video might still be processing even after the session has been closed.
+2. Enter the full session ID in “Session Management” and open “Details”. Check the “Enable Recording” option.
+3. After recording is available, click play. Drag the timeline to locate a few seconds before the error, and use speed playback and full-screen view to examine operation details.
+
+![Open the recording in the session details.](/images/docs/cn/session-guide-3-en.png)
+
+*Open the recording in the session details.*
+
+## Navigate to the specific page {#section-1030}
+
+Expand “Tabs and Pages”, select the tab where the issue occurred, then find the corresponding visited page. Compare the playback player's “current view” with the timeline to confirm the screen and actions match.
+
+When operations involve multiple tabs, switch to the relevant page and verify the script execution timing and position. If the page does not respond as expected, check [Network and Events](/en/guides/network#section-1038).
+
+## When recording is unavailable {#section-1033}
+
+- **No recording** Check the browser engine and recording options at creation time. Enable Chromium recording before the next session.
+- **Session just ended** Try again later or [check replay status](/en/guides/recording#section-1068). Repeating session creation does not accelerate the generation of existing recordings.
+- **Previously accessible, now inaccessible** First verify the current project and recording retention period. If only old video links fail, requery available addresses.
+
+Playground session recordings are retained by default for up to **7 days**, while Office environment recordings are retained for up to **1 hour**. Console, contract, or regional policies may specify shorter retention periods; in such cases, the shorter period applies. For long-term retention, save recordings to your local machine within the [retention period](https://browser.lexmount.cn/en/browser-data) via [local storage](/en/guides/recording).

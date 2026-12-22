@@ -1,0 +1,30 @@
+---
+title: "下载文件与会话录像"
+---
+
+会话下载的文件按文件 ID 获取，浏览器操作过程按会话 ID 和标签页 ID 查找。下面用 `sid` 表示会话 ID。
+
+## 读取下载文件 {#section-1954}
+
+调用 `client.sessions.downloads` 下的方法。先从 `list(sid)` 的 `downloads` 列表中核对文件名和状态，使用目标文件的 `id` 作为 `fid`。
+
+| **两种 SDK 的方法** | **返回值与用途** |
+| --- | --- |
+| `list(sid)` | `SessionDownloadsListResponse`，包含 `downloads` 和 `summary`。 |
+| `get(sid, fid)` | 单个文件的内容。Python 返回 `bytes`，Node.js 返回 `Buffer`。 |
+| `archive(sid)` | 全部下载文件的 ZIP 压缩包，返回类型与单个文件相同。 |
+| `delete(sid)` | 清除这一会话的全部下载文件。返回 `SessionDownloadsDeleteResponse`，删除数量见 Python 的 `deleted_count` 或 Node.js 的 `deletedCount`。 |
+
+清除云端文件前，先把需要保留的内容保存到本地并核对。完整示例见[文件下载](/guides/downloads)。
+
+## 查询录像 {#section-1958}
+
+以下方法从 `client.sessions` 调用。`tid` 表示录像中某个标签页的 ID。
+
+| **Python** | **Node.js** | **结果** |
+| --- | --- | --- |
+| `get_replay(sid)` | `getReplay(sid)` | `SessionReplayInfo`。检查 `replay_status` 或 `replayStatus`，从 `tabs` 读取标签页列表。 |
+| `get_replay_url(sid)` | `getReplayUrl(sid)` | 首个可用视频地址，尚无可用地址时为 `None` 或 `null`。 |
+| `get_replay_url(sid, tab_id=tid)` | `getReplayUrl(sid, { tabId: tid })` | 指定标签页的视频地址。标签页不存在时也会返回空值。 |
+
+没有地址时，请检查会话是否开启了持久化录制，以及视频是否生成完成。生成失败时，读取 `replay_error` 或 `replayError`。详见[保存会话录像](/guides/recording)。

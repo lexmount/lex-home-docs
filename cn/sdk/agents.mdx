@@ -1,0 +1,114 @@
+---
+title: "管理Agent与控制运行"
+---
+
+以下示例按 Python 和 Node.js SDK 0.12.0 编写。请先完成[SDK 接入](/api/sdks)，使用有操作权限的项目凭据。以下方法以 `client` 表示已初始化的客户端。
+
+## 管理智能体 {#section-1979}
+
+Python 使用 `client.browser_agent.agents`，Node.js 使用 `client.browserAgent.agents`。稳定的规则放在 `instruction`，每次变化的要求放在运行的 `query` 中。
+
+**Python**
+
+```python Python
+agent = client.browser_agent.agents.create(
+    name="示例页检查",
+    instruction="只读网页主标题，不点击链接。",
+    start_url="https://example.com/"
+)
+print(agent.id, agent.revision)
+```
+
+**Node.js**
+
+```javascript Node.js
+const agent = await client.browserAgent.agents.create({
+  name: "示例页检查",
+  instruction: "只读网页主标题，不点击链接。",
+  start_url: "https://example.com/"
+});
+console.log(agent.id, agent.revision);
+```
+
+两段任选其一。创建会保存智能体，执行任务还需创建运行。修改时先读取当前版本，若发生冲突，重新核对其他人的更改。字段说明见[管理智能体](/api/agent/manage)。
+
+## 用参考图发起一次运行 {#section-1986}
+
+准备脱敏的 `reference.png`。项目支持图片输入时，选择一种语言运行。也可以移除 `images` 并改用纯文字任务。
+
+```python Python
+runs = client.browser_agent.v2.runs
+receipt = runs.create(
+    query="对照参考图，只核对网页标题是否一致。",
+    start_url="https://example.com/",
+    images=["reference.png"]
+)
+print(receipt.id)
+```
+
+```javascript Node.js
+const runs = client.browserAgent.v2.runs;
+const receipt = await runs.create({
+  query: "对照参考图，只核对网页标题是否一致。",
+  start_url: "https://example.com/",
+  images: ["reference.png"]
+});
+console.log(receipt.id);
+```
+
+## 暂停与恢复 {#section-1990}
+
+将 `rid` 设为当前的运行 ID。仅对正在执行且需要暂停的运行发起一次暂停请求。等待状态变为 `paused`，人工操作完成后再单独执行恢复代码。
+
+| **操作** | **Python / Node.js** |
+| --- | --- |
+| 暂停 | `runs.pause(rid)` / `await runs.pause(rid)` |
+| 查状态 | `runs.get(rid)` / `await runs.get(rid)` |
+| 取消 | `runs.cancel(rid)` / `await runs.cancel(rid)` |
+
+**Python · 恢复已暂停的运行**
+
+```python Python
+runs = client.browser_agent.v2.runs
+run = runs.get(rid)
+if run.status == "paused" and run.pause:
+    runs.resume(rid, run.pause.id)
+print(runs.get(rid).status)
+```
+
+**Node.js · 恢复已暂停的运行**
+
+```javascript Node.js
+const runs = client.browserAgent.v2.runs;
+const run = await runs.get(rid);
+if (run.status === "paused" && run.pause) {
+  await runs.resume(rid, run.pause.id);
+}
+console.log((await runs.get(rid)).status);
+```
+
+## 完成人工协助 {#section-1997}
+
+当状态为 `waiting_for_human` 时，先阅读当前请求。以下仅适用于智能体正在询问摘要语言、用户已经确定使用中文的场景。请勿将密码或验证码写入答复。
+
+```python Python
+runs = client.browser_agent.v2.runs
+run = runs.get(rid)
+if run.status == "waiting_for_human" and run.intervention:
+    runs.complete_intervention(
+        rid, run.intervention.id,
+        outcome="resolved", response="请使用中文。"
+    )
+```
+
+```javascript Node.js
+const runs = client.browserAgent.v2.runs;
+const run = await runs.get(rid);
+if (run.status === "waiting_for_human" && run.intervention) {
+  await runs.completeIntervention(rid, run.intervention.id, {
+    outcome: "resolved", response: "请使用中文。"
+  });
+}
+```
+
+提交后继续查询原运行，直到状态更新。协助没有完成时，按实际结果反馈 `unresolved`。若提示冲突，请重新读取当前请求，避免提交上一次的编号。

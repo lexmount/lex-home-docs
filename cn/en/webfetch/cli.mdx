@@ -1,0 +1,59 @@
+---
+title: "Web Fetch CLI"
+---
+
+When a public URL is available, extract content or save a page snapshot using `webfetch-cli` without manually creating a browser session.
+
+## Installation and authorization {#section-1562}
+
+In [installing the CLI and Skill](/en/cli-mcp#section-175), select Web Fetch. Add the `bin` directory of the corresponding Skill to your `PATH`. The following commands are for Web Fetch CLI 0.1.5. When using com site, replace the authorization URL with `https://browser.lexmount.com`.
+
+```bash Bash
+webfetch-cli version
+webfetch-cli auth login --connect-base-url https://browser.lexmount.cn --open
+webfetch-cli doctor --json
+```
+
+Complete authorization in the browser. The `ok` field in the result should be `true`, and the `status` should be `pass`. Confirm both `credentials` and `agent_skill` checks pass.
+
+## Extract the web page body {#section-1566}
+
+```bash Bash
+webfetch-cli extract --url https://example.com/ --format text
+```
+
+The output should include `Example Domain`. To continue processing, replace `--format text` with `--format json`. Read the actual body content and verify the source URL to avoid treating login prompts as the target content.
+
+## Save and reuse the web page snapshot {#section-1569}
+
+```bash Bash
+webfetch-cli dump-dom --url https://example.com/ --format json-full
+```
+
+Copy the returned `dom_id` and execute the following command in the same area to extract content from a saved snapshot.
+
+```bash Bash
+webfetch-cli extract --dom-id 'replace-with-dom-id' --format md
+```
+
+Re-enter the URL when you need up-to-date content. Snapshots only reflect the page state at the time of saving. See [Retrieve and Reuse Web Page Snapshots](/en/webfetch/snapshots) for details.
+
+## Common parameters {#section-1574}
+
+| **Parameter** | **Purpose** |
+| --- | --- |
+| `--url` | Specify the full URL of the web page. |
+| `--dom-id` | In `extract`, specify an existing snapshot; this is sufficient on its own. |
+| `--format` | Use `md` for readability, `text` for plain text output, and `json` or `json-full` for programmatic processing. |
+| `--timeout-ms` | Set the wait time in milliseconds. |
+| `--engine` | In `dump-dom`, select the browser engine. Use `webfetch-cli dump-dom --help` to view available values on your machine. |
+
+## Frequently asked questions {#section-1576}
+
+**What if the web page loads but the extraction result is empty?**
+
+First check if the page requires login or clicking to display content. For interactive tasks, please switch to [Browser CLI](/en/guides/browser-cli). If the page is public, verify the target website status and returned content according to [troubleshooting guide](/en/webfetch/troubleshooting).
+
+**Do you need to run the same code regularly in the cloud?**
+
+To deploy a JavaScript project to the cloud, refer to [Runtime CLI](/en/runtime/cli).

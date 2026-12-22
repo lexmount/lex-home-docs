@@ -1,35 +1,38 @@
 ---
-title: "Write task instructions"
-description: "Shape the task with three inputs: instruction defines reusable rules, query specifies this execution, and output_schema defines the result your application needs."
-sidebarTitle: "Write instructions"
+title: "Write instructions and define outputs"
 ---
 
-## 1\. Separate reusable rules from per-run input {#1-separate-reusable-rules-from-per-run-input}
+Save fixed rules in the agent. When initiating a run, provide only the specific requirements and settings to be replaced.
 
-| Location | What belongs here | Page reader example |
+## What content must be filled each time? {#section-1311}
+
+| **Settings** | **When should it be filled?** | **What are the filling requirements?** |
 | --- | --- | --- |
-| instruction | Goal, sources, validation, and action boundaries. | Read the page, use source facts, and do not sign in or submit forms. |
-| query | Targets and requirements that change between Runs. | Read the starting page. |
-| start_url | Starting page; uses the Agent default when omitted. | https://example.com/ |
-| output_schema | Field types and meanings. | title + summary |
+| Instruction (`instruction`) | When saving the agent | Define the agent's operational scope, limitations, and stopping conditions. |
+| Starting URL (`start_url`) | You can save a default value, which can be overridden during a run | Enter the full URL to access at the start of the task. If no new URL is specified, the default value is retained. |
+| Task (`query`) | At run initiation | Describe the goal, content to process, and expected outcome of the task. |
+| Output schema (`output_schema`) | Set fixed fields when required | Define the name, type, and required status of returned fields. |
 
-Keep test targets, dates, and fixed counts out of a reusable Agent. Put them in query. A research Agent can be reused while its topic and result count change between Runs. Supply run-time requirements directly in query; template variables are not needed.
+## Clearly outline task boundaries {#section-1313}
 
-## 2\. Structure the instruction {#2-structure-the-instruction}
+In the task description, specify allowed pages, content to process, and completion conditions.
 
-1. Goal and sources: What to accomplish and which pages to use.
-2. Output and validation: Which facts to return and how to verify their source.
-3. Fallbacks: What to do when information is missing, a page is unavailable, or authentication is required.
-4. Action boundaries: What the Agent may do and what requires human confirmation.
+Specify which steps require your approval. Tell the agent whether to stop, ask for help, or return partial results when information or permissions are missing.
 
-Prefer exact pages supplied with the task. For multiple targets, retain each target’s facts and source before moving on. Report missing information rather than guessing to fill a field.
+<Note>Keep passwords and one-time codes out of instructions, task descriptions, and assistance replies. If you need to sign in, [take over the browser](/en/agent/assistance), sign in on the website, then return control to the agent.</Note>
 
-## 3\. Choose an output format {#3-choose-an-output-format}
+After modifying instructions, rerun the task using the same URL and task. Verify the execution scope, returned content, and handling of missing information align with requirements.
 
-Without output_schema, the result is free-form text. Set a JSON Schema when your application needs individual fields; the root type is object. The quickstart includes Page reader’s two-field schema.
+## Choose text or JSON {#section-1317}
 
-Describe each field’s meaning, source, and missing-data behavior. Keep core fields and avoid deep nesting. Put lists in an array within the root object, for example `{ "items": [], "note": "" }`, with gaps or access limits in note. required means a field must be present; it never permits invented values.
+- **Return readable text** — do not set an output structure; let the agent return plain text.
+- **Pass to application processing** — enable structured output with a JSON Schema defining fields and types. Use `object` as the root type. If multiple records are needed, define an array field `items` within the object.
 
-## 4\. Validate an instruction change {#4-validate-an-instruction-change}
+`required` only specifies which fields must appear. Agree in instructions on how to handle missing information; the application must still verify key facts upon receiving results.
+
+
+For list output, define the empty result as `{ "items": [], "note": "" }` and specify what to put in `note` when no records match.
+
+## Validate an instruction change {#4-validate-an-instruction-change}
 
 Create a new Run with the same query and starting URL, then compare the result with the source. Check completeness and correctness before comparing speed. A successful state still needs to meet your application’s acceptance criteria.

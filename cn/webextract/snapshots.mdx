@@ -1,0 +1,38 @@
+---
+title: "从网页快照中提取"
+---
+
+复用同一份 DOM 快照时，可以调整提取字段和输出结构，无需重新抓取网页。
+
+## 获取快照 ID
+
+先[获取网页快照](/webfetch/snapshots)。检查响应中的 `html` 是否包含所需内容，复制响应最外层的 `dom_id`。
+
+## 从快照中提取字段
+
+沿用获取快照时[在终端设置的环境变量](/webfetch/quickstart#section-1147)，使用创建快照时的项目和区域。将 `YOUR_DOM_ID` 替换为刚才复制的字符串，保留双引号。
+
+```bash
+curl -sS -X POST "$LEXMOUNT_BASE_URL/v1/extract" \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: $LEXMOUNT_API_KEY" \
+  -H "X-Project-Id: $LEXMOUNT_PROJECT_ID" \
+  -d '{
+  "extract": {
+    "dom_id": "YOUR_DOM_ID",
+    "format": "json",
+    "options": {
+      "schema": {
+        "type": "string",
+        "description": "页面主标题"
+      }
+    }
+  }
+}'
+```
+
+## 核对结果
+
+请求成功后，`result` 直接返回页面主标题字符串。要提取其他字段，保留 `extract.dom_id` 和 `extract.format`，修改 `extract.options.schema`。
+
+需要最新内容时，删除 `extract.dom_id`，改用 `extract.url`。同时传入两者时，服务优先读取快照。请求失败时，保留 `request_id` 并[排查错误](/webextract/troubleshooting)。

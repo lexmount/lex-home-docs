@@ -1,0 +1,51 @@
+---
+title: "管理智能体"
+---
+
+智能体保存可重复使用的任务规则。使用 v1 管理智能体，使用 v2 发起一次运行。创建智能体后，需要另行发起运行才会执行任务。
+
+## 接口列表 {#section-1800}
+
+| **方法与路径** | **参数与返回** |
+| --- | --- |
+| `POST /v1/browser-agent/agents` | 提交名称和指令。创建后保存 `data.id` 和 `data.revision`。 |
+| `GET /v1/browser-agent/agents` | 用 `page` 和 `limit` 分页。读取 `data.items` 和 `data.total`。 |
+| `GET /v1/browser-agent/agents/{id}` | 路径中的 `id` 为智能体 ID。返回当前配置与修订号。 |
+| `PATCH /v1/browser-agent/agents/{id}` | 传入当前 `revision` 和需要修改的字段。若版本冲突，重新读取后再修改。 |
+| `DELETE /v1/browser-agent/agents/{id}` | 确认不再使用后再删除。检查响应中的 `data.id` 和 `data.deleted`。 |
+
+## 创建参数 {#section-1802}
+
+`name` 和 `instruction` 必填，长度分别为 1 至 100 个字符和 1 至 6,000 个字符。可选的 `start_url` 为完整 HTTP 或 HTTPS 地址，最长 2,048 个字符，不含账号凭据或网址片段。可选的 `output_schema` 用于约束结构化输出，根类型为 `object`，最大 16 KiB。
+
+## 创建示例 {#section-1804}
+
+以下示例先用 `uuidgen` 生成本次操作的幂等键。它用于识别同一个请求的重试。首次提交时生成一次，重试时保留原值和请求正文。
+
+```bash Bash
+export AGENT_IDEMPOTENCY_KEY="$(uuidgen)"
+```
+
+```bash cURL
+curl -sS -X POST "https://api.lexmount.cn/v1/browser-agent/agents" \
+  -H "API-Key: $LEXMOUNT_API_KEY" \
+  -H "Project-Id: $LEXMOUNT_PROJECT_ID" \
+  -H "Idempotency-Key: ${AGENT_IDEMPOTENCY_KEY:?Set AGENT_IDEMPOTENCY_KEY}" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "name": "网页标题助手",
+    "instruction": "只读取起始页面，返回页面标题，不点击其他链接。",
+    "start_url": "https://example.com/"
+  }'
+```
+
+## 更新示例 {#section-1808}
+
+先查询目标智能体，再向对应的 PATCH 接口提交下面的 JSON。将示例中的 `1` 换成刚读取的 `revision`。修改成功后，以响应中的新版本为准。
+
+```json JSON
+{
+  "revision": 1,
+  "name": "网页标题阅读助手"
+}
+```

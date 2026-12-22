@@ -1,0 +1,67 @@
+---
+title: "获取和复用网页快照（Dump DOM）"
+---
+
+网页上明明有正文，提取结果里却找不到。你可以先用 Dump DOM 查看 Web Fetch 实际抓到的 HTML，再从同一份内容中提取，方便判断正文在哪一步丢失。
+
+## 获取网页快照 {#section-1167}
+
+沿用[入门指南中的环境变量](/webfetch/quickstart#section-1147)，向 `POST /v1/dom/dump` 提交公开网址。这次把 `url` 直接放在请求正文的最外层。
+
+```bash cURL
+curl -sS -X POST "$LEXMOUNT_BASE_URL/v1/dom/dump" \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: $LEXMOUNT_API_KEY" \
+  -H "X-Project-Id: $LEXMOUNT_PROJECT_ID" \
+  -d '{"url": "https://example.com"}'
+```
+
+在响应最外层检查以下信息。
+
+| **字段** | **检查内容** |
+| --- | --- |
+| `status_code`、`final_url` | 目标网站返回了什么状态，最终打开了哪个页面。 |
+| `html` | 搜索原文中一段有辨识度的文字，确认页面是否已经包含它。 |
+| `engine` | 这次实际使用的抓取引擎。 |
+| `dom_id` | 这份快照的标识。复用时请原样保留字符串。 |
+
+## 从同一份快照提取正文 {#section-1172}
+
+确认 `html` 中有目标内容，且 `dom_id` 是非空字符串。把下面的 `<dom-id>` 替换为刚才返回的值，保留两侧的双引号，在同一区域调用 Extract。
+
+```bash cURL
+curl -sS -X POST "$LEXMOUNT_BASE_URL/v1/extract" \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: $LEXMOUNT_API_KEY" \
+  -H "X-Project-Id: $LEXMOUNT_PROJECT_ID" \
+  -d '{"extract": {"dom_id": "<dom-id>"}}'
+```
+
+检查 `result.main_text` 中是否出现了刚才找到的文字。传入 `extract.dom_id` 后，服务会使用已保存的快照。要读取网页的最新内容，请重新提交网址。使用 Web Extract 时，也可以[从同一份快照中提取指定字段](/webextract/snapshots)。
+
+## 快照里也没有正文怎么办？ {#section-1176}
+
+有些文章会在网页打开后再加载正文。先核对最终网址，再根据页面的加载方式选择引擎，重新按网址抓取。
+
+| **页面情况** | **可以尝试的设置** |
+| --- | --- |
+| 不确定网页如何加载 | 保留默认值 `auto`，查看响应中的 `engine`。 |
+| 直接返回的 HTML 已包含正文 | 使用 `http`，无需执行网页脚本。 |
+| 正文由网页脚本加载 | 尝试 `lightmount_domstable`，等页面结构趋于稳定后再取快照。仍需核对正文是否齐全。 |
+
+以下请求会等待页面结构趋于稳定。请将网址替换为需要检查的公开网页地址。
+
+```bash cURL
+curl -sS -X POST "$LEXMOUNT_BASE_URL/v1/dom/dump" \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: $LEXMOUNT_API_KEY" \
+  -H "X-Project-Id: $LEXMOUNT_PROJECT_ID" \
+  -d '{
+    "url": "https://example.com",
+    "options": {
+      "engine_preference": "lightmount_domstable"
+    }
+  }'
+```
+
+Dump DOM 使用 `options.engine_preference`，Extract 使用 `extract.options.engine_preference`。更换引擎时请传入网址，已有快照不会重新渲染。引擎选项见 [Dump DOM 接口参考](/api/webfetch/snapshot)。

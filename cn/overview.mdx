@@ -1,34 +1,151 @@
 ---
 title: "概览"
-description: "Lexmount Browser 提供云浏览器和网页自动化能力。你可以在自己的应用或智能体中调用 Lexmount API 来提取内容和操作浏览器，也可以把网页任务交给 Browser Agent，或在 Runtime 中运行 JavaScript。"
-sidebarTitle: "概览"
 ---
 
-## 一、什么是 Lexmount Browser {#introduction}
+熟悉 Lexmount 控制台，在试验场运行你的第一个云浏览器会话，学习如何查看执行结果和管理会话。
 
-Lexmount Browser 提供云浏览器和网页自动化能力。你可以在自己的应用或智能体中调用 Lexmount API 来提取内容和操作浏览器，也可以把网页任务交给 Browser Agent，或在 Runtime 中运行 <span className="keep-term">JavaScript。</span>
+你可以直接在试验场运行示例，无需在本地安装 SDK 或配置开发环境。
 
-## 二、平台 {#platform}
+## 注册与登录 {#section-26}
 
-- [Cloud Browser](/guides/browser-modes) 创建并控制云浏览器会话，完成网站导航、点击和输入等操作。
-- [Web Fetch](/webfetch) 从公开网页提取结构化内容，或获取 HTML 供后续处理。
-- [Web Extract](/webextract) 按 JSON Schema 提取价格、库存或文章列表等指定数据。
-- [Browser Agent](/agent) 用自然语言向 Browser Agent 描述任务，由它操作浏览器并返回结果。
-- [Runtime](/runtime) 按需在云端运行 JavaScript 项目，并在 Dashboard 查看结果和日志。
+访问[Lexmount 控制台](https://browser.lexmount.cn/dashboard)，注册或登录你的账号。
 
-## 三、为什么选择 Lexmount Browser {#why}
+新组织默认使用免费套餐，包含以下权益。
 
-- **用更少的内存运行浏览器任务。** 在我们的智能体基准测试中，为 AI 智能体开发的 Moli 引擎约使用 Chrome 七分之一的常驻内存，冷启动耗时约为 Chrome 的五分之一。
-- **验证浏览器操作结果。** CAE Protocol 会报告每次操作后的变化，让智能体判断点击是否更新了字段，或是否启动了下载。
-- **统一使用项目凭据。** 在同一站点，使用同一项目的 API Key 和 Project ID，可接入该项目已开通的 Browser、Web Fetch、Web Extract、Browser Agent 和 Runtime 功能。具体操作受密钥权限和项目额度限制。
+- 最多同时运行 **3 个浏览器会话**。
+- 每月 **10 小时**云浏览器使用时长。
+- 每月 **100 MB** 官方代理流量。
+- 每月 **1,000 次** Web Fetch 请求。
 
-## 四、选择合适的 API {#choose-an-api}
+查看[套餐与权益](/plans)，了解各套餐的浏览器时长、并发上限和可用功能。
 
-| 目标 | 接口 | 从这里开始 |
-| --- | --- | --- |
-| 使用 Playwright 或 CDP 控制云浏览器 | 浏览器 SDK | [Python](/python-sdk/quickstart) 或 [Node.js](/nodejs-sdk/quickstart) |
-| 用自然语言给智能体分配网页任务 | Browser Agent | [Browser Agent 快速入门](/agent/quickstart) |
-| 从公开网页提取结构化内容或 DOM 快照 | Web Fetch HTTP API | [Web Fetch 入门](/webfetch/quickstart) |
-| 按指定字段提取网页数据并返回 JSON | Web Extract HTTP API | [Web Extract 入门](/webextract/quickstart) |
-| 在云端运行 JavaScript | Runtime | [Runtime 入门](/runtime/quickstart) |
-| 查看运行中的浏览器会话和项目用量 | Dashboard | [Dashboard 快速入门](/console#overview) |
+## 认识控制台 {#section-31}
+
+登录后，你可以从左侧导航栏进入试验场、管理会话或查看用量。可见的入口和登录后打开的页面取决于你的账号权限。
+
+| **入口** | **可以做什么** |
+| --- | --- |
+| [项目密钥](https://browser.lexmount.cn/settings/api-keys) | 获取项目 API Key，用于调用 Lexmount 服务。 |
+| 构建 → [浏览器试验场](https://browser.lexmount.cn/playground) | 在线编写和运行脚本，实时查看浏览器操作过程。 |
+| 构建 → [Web Fetch](https://browser.lexmount.cn/playground/webfetch) | 获取网页正文、链接、图片及 HTML。 |
+| 构建 → [Web Extract](https://browser.lexmount.cn/playground/webextract) | 自定义提取字段，获取结构化网页数据。 |
+| [Browser Agent](https://browser.lexmount.cn/agents) · [运行历史](https://browser.lexmount.cn/runs) | 通过自然语言执行浏览器任务，查看运行历史和结果。 |
+| [实例管理](https://browser.lexmount.cn/runtime/instances) | 管理 Runtime 实例，查看执行记录和日志。 |
+| 监控 → [会话管理](https://browser.lexmount.cn/settings/sessions) | 查看、管理和回放浏览器会话。 |
+| [方案与用量](https://browser.lexmount.cn/settings/billing) | 查看当前套餐、资源用量及剩余额度。 |
+| [设置](https://browser.lexmount.cn/settings/profile) | 管理个人账户、组织和项目。 |
+
+<Tabs>
+<Tab title="Web Extract">
+
+![Web Extract](/images/docs/cn/dashboard-extract-zh.jpg)
+
+*在「构建」下打开 Web Extract。在左侧填写网址和 JSON Schema，点击「运行」后，在右侧查看结果。*
+
+</Tab>
+<Tab title="Browser Agent">
+
+![Browser Agent](/images/guide/17-10.png)
+
+*在「构建」下打开 Browser Agent，输入任务描述或选择官方模板。*
+
+</Tab>
+<Tab title="会话管理">
+
+![会话管理](/images/guide/03-nav-docs.png)
+
+*在「监控」下打开「会话管理」，查看会话状态，点击「详情」查看单次会话记录。*
+
+</Tab>
+</Tabs>
+
+## 了解组织与项目 {#section-36}
+
+Lexmount 通过组织和项目管理团队成员及平台资源。
+
+- **组织**　管理团队成员、订阅套餐和账单。
+- **项目**　存放浏览器会话、配置文件等资源，方便区分不同业务或任务。
+
+首次进入控制台时，系统会自动创建一个组织和一个初始项目。自己体验时，直接使用初始项目即可。
+
+如果你要使用团队资源，先点击左上角的组织名称切换到团队所在的组织，再点击下方的「项目」选择团队分配给你的项目。
+
+![左上角显示当前组织。展开下方的项目列表，带有勾选标记的是当前项目。](/images/guide/04-org-docs.png)
+
+*左上角显示当前组织。展开下方的项目列表，带有勾选标记的是当前项目。*
+
+如果找不到团队项目，请参阅[选择组织与项目](/organization)，并请组织所有者或管理员确认项目分配和资源权限。
+
+## 在试验场运行第一个浏览器会话 {#section-44}
+
+浏览器试验场是 Lexmount 提供的在线开发和调试环境。运行脚本时，你可以观察云浏览器如何执行网页操作。
+
+### 打开浏览器试验场 {#section-46}
+
+在控制台左侧选择「构建」→「[浏览器试验场](https://browser.lexmount.cn/playground)」。如果你是普通成员，请确认已获得当前项目的资源读写权限。
+
+### 运行示例代码 {#section-48}
+
+选择「打开 Bilibili」示例，保留编辑器中的代码。使用 Moli 内核时，点击「用 Moli 运行」。
+
+如果需要在会话结束后查看回放，请在创建会话时选择 Chromium 并开启录制。
+
+两种内核的区别见[Moli vs Chromium](/guides/browser-modes)。
+
+如果提示缺少 API 密钥，请检查当前项目的权限，或参阅[申请个人调试密钥](/dashboard/keys#section-1625)。
+
+### 查看执行结果 {#section-53}
+
+| **区域** | **如何查看** |
+| --- | --- |
+| JavaScript | 查看示例访问的网址和要执行的操作。 |
+| 实时浏览器 | 观察浏览器打开的标签页和网页加载过程。 |
+| 执行结果 | 查看脚本输出、退出码和错误信息。 |
+
+![左侧是代码编辑器和执行结果，右侧是实时浏览器。示例执行成功后，退出码为 0。](/images/guide/05-play-docs.png)
+
+*左侧是代码编辑器和执行结果，右侧是实时浏览器。示例执行成功后，退出码为 0。*
+
+运行这个示例时，你会在「执行结果」中看到 `Connected!` 和 `Browser session is ready.`。退出码为 `0` 表示脚本已成功执行。此时浏览器会话可能仍在运行。
+
+## 查看会话详情 {#section-58}
+
+每个浏览器会话都有唯一的会话 ID。在同一项目中打开「监控」→「[会话管理](https://browser.lexmount.cn/settings/sessions)」，按创建时间和浏览器内核找到刚才的会话。
+
+- [实时查看](/guides/live)　会话运行中且预览可用时，查看浏览器当前的画面。
+- **会话详情**　会话结束后，点击该行右侧的「详情」，查看会话状态、开始时间和持续时长。
+- [会话回放](/guides/replay)　如果创建 Chromium 会话时开启了录制，录像生成后即可在详情中播放，拖动时间轴查看指定时刻的操作。
+
+本次示例使用 Moli，不支持会话回放。
+
+![概览操作界面](/images/guide/06-list-docs.png)
+
+![上图是本次 Moli 会话的列表记录。下图展示另一条已启用录制的 Chromium 会话详情。](/images/guide/07-replay-full.png)
+
+*上图是本次 Moli 会话的列表记录。下图展示另一条已启用录制的 Chromium 会话详情。*
+
+## 管理浏览器会话 {#section-65}
+
+完成体验后，回到试验场，点击「停止 Moli」。再打开「会话管理」，确认刚才的会话已从「运行中」变为「已完成」。
+
+你也可以在会话列表中查看历史记录、手动停止仍在运行的会话，或在搜索框中输入完整的会话 ID 查找指定记录。
+
+有关会话状态和资源释放的说明，请参阅[会话生命周期与状态](/guides/session-lifecycle)。
+
+## 开始开发 {#section-69}
+
+体验完试验场后，你可以通过代码将 Lexmount 接入自己的应用，或让 AI 工具执行网页自动化任务。
+
+通过代码创建浏览器会话前，请先在左侧的「[项目密钥](https://browser.lexmount.cn/settings/api-keys)」中获取 **API Key**，再到「设置 → 项目 → 项目详情」复制同一项目的 **Project ID**。请妥善保管 API Key，避免将它写入公开代码。详情请参阅[API 密钥管理](/dashboard/keys)。
+
+![在「项目密钥」的 Key 列中，点击复制图标获取 API Key。](/images/guide/08-api-key.png)
+
+*在「项目密钥」的 Key 列中，点击复制图标获取 API Key。*
+
+![在「设置 → 项目 → 项目详情」中，复制同一项目的 Project ID。](/images/guide/09-project.png)
+
+*在「设置 → 项目 → 项目详情」中，复制同一项目的 Project ID。*
+
+- [通过代码连接云浏览器](/guides/playwright)　使用 Lexmount SDK 创建浏览器会话，通过 Playwright 或 Puppeteer 连接并控制云浏览器。
+- [CLI、Skill 与 MCP](/cli-mcp)　将 Lexmount 接入 Codex、ChatGPT 等 AI 工具。
+- [API 与 SDK 参考](/api/reference)　查阅 API 接口、SDK 方法、请求参数及返回值。

@@ -1,31 +1,38 @@
 ---
-title: 提取 HTML、文本和链接
-description: "使用 Playwright 或 Web Fetch 提取网页的 HTML、文本和链接。"
-sidebarTitle: "提取 HTML、文本和链接"
+title: "从网页提取内容"
 ---
 
-## 一、已经有浏览器页面？ {#already-have-a-browser-page}
+读取公开文章时，可以直接使用 [Web Fetch](/webfetch)。只需要公开网页中的指定字段时，使用 [Web Extract](/webextract)。如果内容需要登录、筛选或翻页才能显示，可以在操作网页后从当前标签页读取。
 
-使用 [Playwright](/guides/playwright) 导航后，仅提取下一步所需内容：
+## 提取标题、正文与链接 {#section-907}
 
-```ts
-const html = await page.content();
-const text = await page.locator('body').innerText();
-const links = await page.locator('a[href]').evaluateAll((anchors) =>
-  anchors.map((a) => ({
-    text: a.textContent?.trim() ?? '',
-    url: new URL(a.getAttribute('href') ?? '', document.baseURI).href,
-  }))
-);
-console.log(JSON.stringify({ html, text, links }));
+在已连接的 Python Playwright 页面中运行以下代码。示例将链接文字与地址配对，保留最终网址，方便核对来源。
+
+```python Python
+page.goto("https://example.com/")
+page.locator("h1").wait_for()
+result = {
+    "url": page.url,
+    "title": page.title(),
+    "text": page.locator("body").inner_text(),
+    "links": page.locator("a[href]").evaluate_all(
+        "items => items.map(a => ({text:a.innerText, url:a.href}))"
+    )
+}
+print(result)
 ```
 
-`page.content()` 序列化当前 DOM，不是原始 HTTP 响应字节；`innerText()` 依赖渲染布局；`new URL(..., document.baseURI)` 会根据页面基地址解析相对链接。限制输出大小，避免无必要地采集账号隐私。此示例针对 Chromium。
+## 读取 HTML 或结构化记录 {#section-910}
 
-### 不需要交互会话？ {#no-interactive-session-needed}
+`page.content()` 返回当前页面的 HTML。读取表格时，先定位每一行，再按列读取，避免把不同记录的字段拼在一起。
 
-使用 [Web Fetch extract](/webfetch/reference/all-in-one-extract) 获取文档规定的提取结果，或用 [Dump DOM](/webfetch/reference/dump-dom) 获取 HTML。这是独立请求，使用自己的参数和认证，不会自动复用浏览器会话的 Cookie 或代理。
+```python Python
+rows = page.locator("table tbody tr")
+rows.first.wait_for(timeout=10000)
+records = [row.locator("td").all_inner_texts() for row in rows.all()]
+print(records[:3])
+```
 
-按接口参考选择引擎和超时。纯 HTTP 抓取不会执行客户端 JavaScript；未请求过滤时 DOM 快照可能包含 script/style。在同一区域服务且快照仍可用时复用 `dom_id`，具体见 [快照复用](/webfetch/reference/dump-dom#snapshot-reuse)；它不是持久化浏览器 Context。
+第二段仅适用于含数据行的表格页面。分页时，每次点击下一页后先检查页码或首条记录编号是否变化，再按唯一编号去重。若结果为空，检查当前账号、筛选条件和标签页。
 
-Agent 可使用 CLI 的有界快照和提取能力。不要把任意 HTML 标成 Markdown，也不要把基于 DOM 的快照称为完整浏览器可访问性树。
+如果读取的是原始 `href` 属性，可用 `new URL(href, document.baseURI).href` 将相对路径解析为完整网址。

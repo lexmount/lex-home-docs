@@ -1,0 +1,93 @@
+---
+title: "配置概览"
+---
+
+先选择[浏览器内核](/guides/browser-modes)，再根据任务需要设置登录状态、窗口尺寸、网络出口和会话数据的保存方式。使用 SDK 时，还可以指定运行区域。
+
+## 可用配置项 {#section-549}
+
+- [配置文件](/guides/contexts)　保存 Cookie 和浏览器存储，在后续 Chromium 会话中复用仍然有效的登录状态。
+- [凭据连接](/guides/credentials-and-profiles)　在「资源」→「凭据连接」中授权 Lexmount 读取指定 1Password 保险库中的登录信息。
+- [浏览器窗口尺寸](/guides/window-size)　设置浏览器窗口的宽度和高度，控制网页的显示范围。
+- [浏览器扩展](/guides/extensions)　为 Chromium 会话加载已上传的扩展。
+- [浏览器代理](/guides/proxy)　选择官方代理、外部代理或本地代理，指定访问网站时使用的网络出口。
+- [自动验证码处理](/guides/captcha)　在 Chromium 会话中自动处理受支持的验证码。
+- [浏览器运行区域](/guides/regions)　指定 SDK 优先连接的浏览器服务区域。
+- [本机摄像头](/guides/camera)　在实时预览中授权共享本机摄像头画面，供 Chromium 会话中的网页使用。
+
+## Chromium 与 Moli 配置支持对照表 {#section-551}
+
+下表的两列内核配置对应控制台「会话管理」→「创建」中的选项。「无入口」表示当前项目的创建表单中未显示该选项。SDK 列列出 0.12.0 版的配置方式，实际可用范围还取决于内核及项目权限。
+
+| **配置项** | **Chromium 控制台** | **Moli 控制台** | **SDK 参数（Python / Node.js）** |
+| --- | --- | --- | --- |
+| [浏览器模式](/guides/browser-modes) | Chromium | Moli | `browser_mode` / `browserMode`，分别填 `normal` 或 `light` |
+| [配置文件](/guides/contexts) | 选择配置文件 | 无入口 | `context`，复用登录状态请选择 Chromium |
+| [窗口尺寸](/guides/window-size) | 无入口 | 无入口 | `window_size` / `windowSize` |
+| [浏览器扩展](/guides/extensions) | 选择扩展 | 无入口 | `extension_ids` / `extensionIds`，适用于 Chromium 扩展 |
+| [官方代理](/guides/proxy) | 使用官方代理 | 使用官方代理 | `official_proxy` / `officialProxy` |
+| [外部代理](/guides/proxy)、[本地代理](/guides/proxy#section-682) | 无入口 | 无入口 | `proxy`，本地代理需先建立隧道 |
+| [验证码处理](/guides/captcha) | 自动处理验证码 | 无入口 | `enable_captcha` / `enableCaptcha`，需服务端支持 |
+| [运行区域](/guides/regions) | 无入口 | 无入口 | 初始化客户端时设置 `region` |
+| [会话回放](/guides/replay) | 启用录像持久化 | 不支持持久化回放 | `recording.persistent`，仅用于 Chromium |
+| [文件下载](/guides/downloads) | 存储下载文件 | 无入口 | `downloads.enabled`，需保存下载文件时请选择 Chromium |
+| [本机摄像头](/guides/camera) | 开启摄像头 | 无入口 | 在控制台启用后，通过实时预览授权共享。本版 SDK 未列出独立开关 |
+
+需要保存会话录像时，请在创建会话前[启用录像持久化](/guides/replay)。会话结束后，可[保存会话录像](/guides/recording)或[取回下载文件](/guides/downloads)。
+
+通过 SDK 创建 [Moli](/guides/browser-modes) 会话时，默认开启布局处理并加载图片和网页字体。只需提取文字时，保持布局处理开启，将 Python 的 `enable_lightmount_resource` 设为 `False`，或将 Node.js 的 `enableLightmountResource` 设为 `false`，即可减少资源请求。需要截图时，建议保留默认设置。
+
+如果关闭布局处理（Python 的 `enable_lightmount_layout` 或 Node.js 的 `enableLightmountLayout`），服务端会忽略资源加载设置。
+
+## 组合使用配置项 {#section-557}
+
+在同一次会话创建请求中，可以同时传入多个兼容的配置项。官方代理与外部代理、本地代理不能同时使用。参数名称和类型见[常用创建选项](/sdk/sessions#section-1917)。
+
+以下代码同时设置[配置文件](/guides/contexts)和[浏览器窗口尺寸](/guides/window-size)。在 SDK 中，配置文件对应持久化上下文。
+
+请先安装 Lexmount SDK 并配置项目凭据。将 `<PROFILE_ID>` 替换为当前项目的配置文件 ID。只需要设置窗口尺寸时，可删除包含 `context` 的一行。
+
+**Python**
+
+```python Python
+from lexmount import Lexmount
+
+with Lexmount() as client:
+    with client.sessions.create(
+        browser_mode="normal",
+        context={"id": "<PROFILE_ID>", "mode": "read_only"},
+        window_size="1920,1080",
+    ) as session:
+        print("Session ID:", session.id)
+```
+
+**Node.js**
+
+```javascript Node.js
+import { Lexmount } from "lexmount";
+
+const client = new Lexmount();
+let session;
+
+try {
+  session = await client.sessions.create({
+    browserMode: "normal",
+    context: { id: "<PROFILE_ID>", mode: "readOnly" },
+    windowSize: "1920,1080",
+  });
+  console.log("Session ID:", session.id);
+} finally {
+  await session?.close();
+  client.close();
+}
+```
+
+会话就绪后，示例会输出会话 ID，随后关闭会话。示例不会访问目标网站或验证登录状态。
+
+示例以只读方式加载配置文件，本次会话的更改不会写回。要确认网站登录是否有效，请在关闭会话前访问目标网站，检查当前账号。
+
+## 找到任务使用的资源 {#section-1607}
+
+- **复用登录状态**　打开[配置文件](/guides/contexts)，确认任务使用了上次保存登录状态的 Profile。
+- **检查保险库授权**　打开[凭据连接](/guides/credentials-and-profiles)查看连接状态。连接可用后，仍需在目标网站完成登录。
+- **加载浏览器扩展**　到[扩展管理](https://browser.lexmount.cn/settings/extensions)核对已上传的扩展，再按[浏览器扩展](/guides/extensions)中的说明创建兼容的 Chromium 会话。

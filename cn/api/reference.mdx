@@ -1,26 +1,68 @@
 ---
-title: "API 参考"
-description: "按产品查找 Lexmount 的平台接口、Browser SDK 参考与鉴权说明。"
-sidebarTitle: "API 参考"
+title: "接口概览与鉴权"
 ---
 
-## 一、API 地址与鉴权 {#auth}
+从服务端发送 HTTP 请求，读取网页正文、[按指定字段提取数据](/api/webextract/extract)、运行智能体或查询 Web Fetch 用量。先确定产品和站点，再选择对应的请求头。
 
-API 基础地址为 `https://api.lexmount.cn`。
+<CardGroup cols={2}>
+<Card title="提取网页内容" icon="arrow-right" href="/api/webfetch/read">
+  提交网址或快照 ID，读取网页标题、正文和来源。
+</Card>
+<Card title="获取网页快照" icon="arrow-right" href="/api/webfetch/snapshot">
+  获取 HTML，确认网站实际返回了什么内容。
+</Card>
+<Card title="按指定字段提取数据" icon="arrow-right" href="/api/webextract/extract">
+  使用 Web Extract，按指定的 JSON 结构返回单条记录或列表。
+</Card>
+<Card title="管理智能体" icon="arrow-right" href="/api/agent/manage">
+  保存一套任务规则，按修订号更新设置。
+</Card>
+<Card title="创建和查询运行" icon="arrow-right" href="/api/agent/run">
+  提交一次任务，按运行 ID 查看进度和结果。
+</Card>
+<Card title="暂停、恢复与人工协助" icon="arrow-right" href="/api/agent/assist">
+  查看当前状态，选择正确的编号继续原任务。
+</Card>
+<Card title="查询当前和历史用量" icon="arrow-right" href="/api/usage">
+  查看 Web Fetch 还剩多少次，按配额周期读取历史记录。
+</Card>
+</CardGroup>
 
-在 Dashboard 左侧的「项目密钥」获取 API Key，再到「设置 → 项目 → 项目详情」复制同一项目的 Project ID。「Key」列的密钥值用于 API 请求，Key ID 用于在列表中定位和管理密钥。
+## 选择 API 地址 {#section-1738}
 
-Web Fetch 和 Web Extract 使用 X-API-Key 与 X-Project-Id。用量查询使用 API-Key 与 Project-Id。Browser Agent 按对应参考页的鉴权要求调用。
-
-Browser 会话使用 SDK 的项目凭据。Runtime 内置模块是运行时 JavaScript API，管理接口另见 Runtime 参考。
-
-## 二、接口索引 {#references}
-
-| 参考 | 包含内容 |
+| **项目所在站点** | **API 基础地址** |
 | --- | --- |
-| [Browser](/api/sessions) | SDK 会话生命周期、上下文与下载接口。 |
-| [Browser Agent](/api/agent/reference) | 智能体、运行任务、字段和错误处理。 |
-| [Web Fetch](/api/webfetch/reference/all-in-one-extract) | 提取结构化网页内容，获取和复用 DOM 快照。 |
-| [Web Extract](/api/webextract/reference/extract) | 使用 `X-API-Key` 和 `X-Project-Id`，按 JSON Schema 和可选指令提取数据。 |
-| [Runtime](/api/runtime/capabilities) | 云端 JavaScript 环境与内置 lexmount 模块。 |
-| [用量](/api/usage) | 查询项目当前及历史用量。 |
+| cn站 | `https://api.lexmount.cn` |
+| com站 | `https://api.lexmount.com` |
+
+本页示例默认使用 cn 站。请使用与目标环境匹配的 API 地址和同一项目的 API Key、Project ID。
+
+## 配置请求头 {#section-1741}
+
+从项目密钥列表复制 Key 列的值，再到项目详情中复制同一项目的 Project ID。Key ID 用于在列表中识别密钥。可分别前往[cn站项目密钥](https://browser.lexmount.cn/settings/api-keys)或[com站项目密钥](https://browser.lexmount.com/settings/api-keys)。
+
+```bash Bash
+export LEXMOUNT_API_KEY='<your-api-key>'
+export LEXMOUNT_PROJECT_ID='<your-project-id>'
+```
+
+| **产品** | **密钥请求头** | **项目请求头** |
+| --- | --- | --- |
+| Web Fetch | `X-API-Key` | `X-Project-Id` |
+| [Web Extract](/api/webextract/extract) | X-API-Key | X-Project-Id |
+| Browser Agent、用量查询 | `API-Key` | `Project-Id` |
+
+同一个鉴权头只发送一次。示例中的 JSON 请求使用 `Content-Type: application/json`。请在可信服务端保存凭据，避免把密钥放进网址、前端代码或公开日志。
+
+## 浏览器会话和 Runtime 从哪里接入？ {#section-1746}
+
+创建、连接和关闭浏览器会话可以从[浏览器会话入门](/guides/getting-started)开始。
+
+要在云端运行 JavaScript，请从 [Runtime](/runtime) 开始。脚本中的内置模块由运行环境提供。
+
+## 按产品查阅 {#products}
+
+- [云浏览器会话](/api/sessions)
+- [Runtime 模块与类型声明](/api/runtime/capabilities)
+- [Browser Agent 对象与方法](/api/agent/reference)
+- [SDK 版本与接入](/api/sdks)

@@ -1,0 +1,28 @@
+---
+title: "Browser data and privacy"
+---
+
+When multiple accounts share automated scripts, manage login states separately and save screenshots, recordings, and files as needed for each task.
+
+## Use separate accounts {#section-1119}
+
+1. Create a [profile](/en/guides/contexts) for each account, using distinct and easily identifiable names.
+2. When creating a Chromium session, select the target account's profile. After accessing the website, verify the account identifier displayed on the page.
+3. If the account does not match, pause operations. Check the loaded profile and confirm the website has not switched accounts. Resume only after verification.
+
+If you only need to reuse existing login sessions, you can [load a read-only profile configuration](/en/guides/contexts#section-577). The browser state is read-only and does not write back to the profile; website submissions and modifications still occur on the site. Website permissions are controlled by the corresponding website account.
+
+## Decide which data needs to be saved {#section-1122}
+
+| **Data** | **Save and clean up** |
+| --- | --- |
+| Cookies and browser storage in the profile | Sessions remain after closing. When no longer needed, ensure no tasks are active, then handle the profile via [manage profiles](/en/guides/contexts#section-592). |
+| Session recording | Recordings may include input content, page data, and account information. When replay is not required, disable persistent recording when creating a session via [disable persistent recording](/en/guides/replay#section-1014). |
+| Files downloaded from web pages | Save only files required by the task. After retrieval, verify file names and content, then remove any no longer needed cloud copies. |
+| Local files and recording copies | Save files to approved locations. Ending a cloud session does not delete locally saved copies. |
+
+Each data type has a different retention period; see [Browser Data Processing Guidelines](https://browser.lexmount.cn/en/browser-data) for details.
+
+## Before reporting an issue to a colleague, {#section-1125}
+
+share the session ID, timestamp, time zone, reproduction steps, and anonymized error information. Remove API keys, cookies, proxy passwords, and authenticated connection URLs. If screenshots or recordings contain personal information, business data, or login credentials, obscure those elements first; if necessary, demonstrate the issue using a test account.

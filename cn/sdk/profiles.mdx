@@ -1,0 +1,39 @@
+---
+title: "配置文件与扩展"
+---
+
+要复用登录状态，请使用 `client.contexts`。要为 Chromium 加载额外功能，请使用 `client.extensions`。如果要在新会话中复用这两类资源，请在创建会话时传入对应的 ID。
+
+## 管理配置文件 {#section-1941}
+
+控制台中的[配置文件](/guides/contexts)对应 SDK 里的 Context。下表中的 `cid` 表示配置文件 ID，方法都从 `client.contexts` 调用。
+
+| **Python** | **Node.js** | **结果** |
+| --- | --- | --- |
+| `create(description="配置文件描述")` | `create({ description: "配置文件描述" })` | 返回 `ContextInfo`，保存它的 `id`。 |
+| `get(cid)` | `get(cid)` | 返回 `ContextInfo`，读取 `status` 查看是否可用。 |
+| `list(limit=20)` | `list({ limit: 20 })` | 返回 `ContextListResponse`，从 `data` 读取列表。 |
+| `fork(cid)` | `fork(cid)` | 复制配置文件，返回带有新 ID 的 `ContextInfo`。 |
+| `delete(cid)` | `delete(cid)` | 删除指定配置文件，无返回值。操作前确认已无会话使用。 |
+
+在创建 Chromium 会话时，可按语言选择只读方式加载配置文件。
+
+- **Python**　传入 `context={"id": cid, "mode": "read_only"}`。
+- **Node.js**　传入 `context: { id: cid, mode: "readOnly" }`。
+
+只读模式不会把本次更改写回配置文件，网站上的实际提交仍可能生效。
+
+需要保存新的登录状态时，改用 `read_write` 或 `readWrite`。读写会话会锁定配置文件，结束后等状态恢复为 `available` 再复制或交给下一次读写任务使用。
+
+## 管理浏览器扩展 {#section-1948}
+
+以下方法从 `client.extensions` 调用。`path` 是本地 `.zip` 或 `.crx` 文件路径，`eid` 是扩展 ID。
+
+| **Python** | **Node.js** | **结果** |
+| --- | --- | --- |
+| `upload(path, name="demo")` | `upload(path, { name: "demo" })` | 返回 `ExtensionInfo`，保存它的 `id`。 |
+| `list(limit=20, offset=0)` | `list({ limit: 20, offset: 0 })` | 返回 `ExtensionInfo` 列表。 |
+| `get(eid)` | `get(eid)` | 返回指定扩展的 `ExtensionInfo`。 |
+| `delete(eid)` | `delete(eid)` | 删除扩展，无返回值。 |
+
+将 ID 放入 Python 的 `extension_ids=[eid]` 或 Node.js 的 `extensionIds: [eid]`，再创建 Chromium 会话。正在使用的扩展不能删除。上传和验证步骤见[浏览器扩展](/guides/extensions)。

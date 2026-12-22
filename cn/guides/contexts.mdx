@@ -1,55 +1,134 @@
 ---
-title: "持久化上下文"
-description: "复用持久化上下文。"
-sidebarTitle: "持久化上下文"
+title: "配置文件"
 ---
 
-上下文可在多次 Chromium 会话之间保留浏览器配置文件的状态。一次浏览器会话仅对应一个运行实例，生命周期比上下文短。请为不同账号或需要隔离的工作流程分别使用上下文。
+配置文件可以保存网站的登录状态。创建新的 Chromium 会话时，加载同一份配置文件即可复用仍然有效的登录状态。
 
-## 一、安全复用步骤 {#safe-reuse-sequence}
+控制台中的 **Profile** 和 SDK 中的 **Context** 指同一份浏览器数据。配置文件可以保存 Cookie 和浏览器存储。会话结束后，配置文件可以继续使用，截图、回放和下载文件则需另行保存。
 
-1. 通过 [Node.js](/nodejs-sdk/quickstart) 或 [Python SDK](/python-sdk/quickstart) 创建上下文，也可选择已有上下文。
-2. 使用上下文 ID 和明确的访问模式启动 Chromium 会话。
-3. 完成网站登录或浏览器操作。请勿公开 Cookie 或下载的配置文件。
-4. 关闭会话，并等待浏览器停止、上下文重新可用。
-5. 使用同一上下文启动第二次会话，并在目标网站确认预期的登录状态。
+## 在控制台保存登录状态 {#section-570}
 
-在现有 SDK 会话流程中使用以下创建选项。
+1. 在 Dashboard 中打开「资源」↓「[配置文件](https://browser.lexmount.cn/settings/profiles)」，点击「创建」。
+2. 填写便于识别的描述，点击「保存并设置登录态」。如果已有配置文件，直接选择「设置登录态」。
+3. 在打开的 Chromium 窗口中访问目标网站，完成登录，确认显示的是预期账号。
+4. 点击「保存并关闭」，等待会话结束、配置文件恢复可用。
 
-```ts
-const session = await client.sessions.create({
-  browserMode: 'normal',
-  context: { id: process.env.LEXMOUNT_CONTEXT_ID!, mode: 'readWrite' },
-});
+![配置文件操作界面](/images/guide/30-profile2.png)
+
+<Note>
+如果误关了设置窗口，会话仍会运行。回到原来的 Dashboard 标签页，再次点击「设置登录态」即可继续。
+</Note>
+
+## 在新会话中复用登录状态 {#section-574}
+
+在「会话管理」中创建 Chromium 会话，选择刚才保存的配置文件。访问需要登录的页面，确认当前账号与预期一致。
+
+配置文件显示为 `available`，表示它可以使用。登录是否仍然有效，由目标网站决定。如果网站要求重新登录，请回到「设置登录态」，重新登录并保存。
+
+## 选择读写模式 {#section-577}
+
+使用 SDK 创建会话时，在 `context` 中传入配置文件 ID 和访问模式。
+
+| **模式** | **Python** | **Node.js** | **什么时候用** |
+| --- | --- | --- | --- |
+| 只读 | `read_only` | `readOnly` | 多个任务需要读取同一份登录状态。本次会话的更改不会写回配置文件。 |
+| 读写 | `read_write` | `readWrite` | 首次登录或更新登录状态。同一时间由一个会话独占，正常关闭后写回更改。 |
+
+<Note>
+只读模式限制的是对配置文件的写入。它不会阻止脚本修改目标网站上的数据。
+</Note>
+
+## 通过 SDK 验证登录状态 {#section-581}
+
+先按[创建浏览器会话](/guides/getting-started)配置项目凭据。以下示例使用 Lexmount SDK 0.12.0 和 Playwright，任选一种语言即可。
+
+- **Python**　运行 `python -m pip install lexmount==0.12.0 playwright`。
+- **Node.js**　运行 `npm install lexmount@0.12.0 playwright`，将示例保存为 `.mjs` 文件。
+
+在运行脚本的终端中设置以下环境变量。
+
+| **环境变量** | **填写内容** |
+| --- | --- |
+| `PROFILE_ID` | 当前项目中已保存登录状态的配置文件 ID。 |
+| `ACCOUNT_URL` | 登录后才能访问的账号页完整网址。 |
+| `EXPECTED_ACCOUNT` | 登录后在该页唯一显示的账号名称。请使用页面上完整、可见的文字。 |
+
+以下示例以只读方式打开账号页，找到预期账号后输出「已找到预期账号」，随后关闭会话。
+
+**Python**
+
+```python Python
+import os
+from lexmount import Lexmount
+from playwright.sync_api import sync_playwright
+
+profile_id = os.environ["PROFILE_ID"]
+url = os.environ["ACCOUNT_URL"]
+account = os.environ["EXPECTED_ACCOUNT"]
+
+with Lexmount() as client, sync_playwright() as pw:
+    with client.sessions.create(
+        browser_mode="normal",
+        context={"id": profile_id, "mode": "read_only"},
+    ) as session:
+        browser = pw.chromium.connect_over_cdp(session.connect_url)
+        try:
+            ctx = browser.contexts[0]
+            page = ctx.pages[0] if ctx.pages else ctx.new_page()
+            page.goto(url, wait_until="domcontentloaded")
+            page.get_by_text(account, exact=True).wait_for(state="visible")
+            print("已找到预期账号")
+        finally:
+            browser.close()
 ```
 
-将 LEXMOUNT_CONTEXT_ID 设为当前服务和项目中已获授权的上下文。上述代码仅创建会话，使用后仍须按[会话生命周期](/guides/session-lifecycle)中的说明清理。
+**Node.js**
 
-## 二、锁与持久化 {#locks-and-persistence}
+```javascript Node.js
+import { Lexmount } from "lexmount";
+import { chromium } from "playwright";
 
-发生锁冲突时，先检查占用上下文的会话。写入会话仍在运行时请勿强行释放锁。Cookie 可能过期，目标网站也可能要求重新登录。以只读方式挂载的上下文无法保存新的登录变更。
+const { PROFILE_ID, ACCOUNT_URL, EXPECTED_ACCOUNT } = process.env;
+if (!PROFILE_ID || !ACCOUNT_URL || !EXPECTED_ACCOUNT) {
+  throw new Error("请设置 PROFILE_ID、ACCOUNT_URL 和 EXPECTED_ACCOUNT");
+}
+const client = new Lexmount();
+let session;
+let browser;
 
-在 [Node.js](/nodejs-sdk/examples) 示例中可查看 context-basic、context-modes 和 context-lock-handling 脚本。这里介绍的上下文功能适用于 Chromium。
+try {
+  session = await client.sessions.create({
+    browserMode: "normal",
+    context: { id: PROFILE_ID, mode: "readOnly" },
+  });
+  browser = await chromium.connectOverCDP(session.connectUrl);
+  const ctx = browser.contexts()[0];
+  const page = ctx.pages()[0] ?? await ctx.newPage();
+  await page.goto(ACCOUNT_URL, { waitUntil: "domcontentloaded" });
+  await page.getByText(EXPECTED_ACCOUNT, { exact: true }).waitFor({ state: "visible" });
+  console.log("已找到预期账号");
+} finally {
+  try {
+    await browser?.close();
+  } finally {
+    try {
+      await session?.close();
+    } finally {
+      client.close();
+    }
+  }
+}
+```
 
-## 三、在 Dashboard 中管理配置文件 {#console-contexts}
+如果等待超时，先检查页面是否跳回登录页，再核对账号名称。账号只在菜单展开后才显示时，需要先打开菜单再查找。
 
-Dashboard 将持久化浏览器上下文称为 Profiles。Profile ID 与 SDK/API 的 context 字段指向同一资源。
+## 管理配置文件 {#section-592}
 
-1. 新建配置文件时选择 Save and set up authentication，或在已有配置文件中选择 Set up authentication。
-2. Dashboard 会打开使用该配置文件的 Chromium 读写会话。在嵌入的浏览器中登录需要的网站。
-3. 选择 Save and close。Dashboard 会按正常流程关闭会话，然后等待浏览器停止、配置文件重新可用。
+- **查看状态**　在配置文件列表中查看状态和关联会话。使用 SDK 时，Python 读取 `client.contexts.get(profile_id).status`，Node.js 读取 `(await client.contexts.get(profileId)).status`。
+- **处理占用**　遇到 `ContextLockedError` 时，先检查正在使用它的会话。等该会话正常结束、配置文件解锁后再重试。操作步骤见[会话生命周期与状态](/guides/session-lifecycle)。
+- **创建副本**　要在保留原始状态的同时测试新流程，等配置文件解锁后，用 Python 的 `client.contexts.fork(profile_id)` 或 Node.js 的 `await client.contexts.fork(profileId)` 创建副本。后续测试使用返回的新 ID。
+- **删除配置文件**　先检查关联会话并确认数据不再需要，再在配置文件列表中删除。不同账号建议分别使用独立的配置文件。
 
-关闭弹窗后会话仍会运行。在同一 Dashboard 标签页重新打开 Set up authentication 即可继续，Sessions 中也能看到该会话。启动或保存失败时，请在现有会话上重试。如果浏览器启动前已创建配置文件，该文件仍会留在列表中。
+[上下文管理方法](/api/contexts)
 
-也可在 Sessions 创建 Chromium 会话时选用配置文件。复用或删除前，请检查锁状态及关联会话。可用性和限制取决于项目套餐。Dashboard 不会检测网站登录状态，也不提供丢弃登录变更的操作。
-
-[在 Dashboard 打开配置文件](https://browser.lexmount.cn/settings/profiles) · [旧版上下文入口](https://browser.lexmount.cn/settings/contexts)
-
-## 四、什么是上下文持久化？ {#4-what-is-context-persistence}
-
-上下文可在会话结束后保留浏览器状态。以读写方式挂载时，网站登录状态、Cookie 与浏览器存储可写回，并由后续会话复用。适合需要登录或分多步执行的工作。
-
-上下文不会让同一会话一直运行，也不保存截图、回放或下载文件。活跃的读写会话会锁定上下文，请正常关闭后再由其他任务复用。
-
-- [Node.js 上下文](/nodejs-sdk/capabilities)
-- [Python 上下文](/python-sdk/capabilities)
+遇到写锁冲突时，先检查原会话是否已完全停止。不要强制释放仍在写入的锁。可在 [Node.js 示例项目](/nodejs-sdk/examples)中查看 `context-basic`、`context-modes` 和 `context-lock-handling`。

@@ -1,0 +1,17 @@
+---
+title: "排查提取问题"
+---
+
+**返回了正文，没有指定字段。** 检查 `extract.format` 是否为 `"json"`。不要把 Schema 对象再次转换成字符串。
+
+**结果缺少记录。** 先确认抓取到的 HTML 包含目标内容，再检查提取指令是否限制了范围，以及 `items` 是否完整描述了每条记录。
+
+**请求失败。** 在「完整响应」中查看 `error.code`、`error.stage` 和 `error.message`。遇到凭据、额度或网页抓取问题时，请参阅 [Web Fetch 常见错误](/webfetch/troubleshooting)。
+
+| **错误码** | **如何处理** |
+| --- | --- |
+| 400 · invalid_request | 检查网页地址或快照 ID，确认 `format` 为 `"json"`，并直接传入 Schema 对象。 |
+| 422 · json_extract_empty_html | 检查抓取到的 HTML 是否为空，确认目标网页可以公开访问。 |
+| 502 · json_extract_failed | 先运行「网页标题」示例，再逐步替换为自己的网址和字段，定位失败原因。 |
+| 503 · json_extract_unavailable | 提取服务暂不可用。稍后重试，持续失败时请联系支持。 |
+| 504 · json_extract_timeout | 请求超时。请限制重试次数，并逐步延长重试间隔。 |

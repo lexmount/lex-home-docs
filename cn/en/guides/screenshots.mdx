@@ -1,0 +1,68 @@
+---
+title: "Take screenshots"
+---
+
+To record the result of an operation, use Playwright to capture the current visible area. For content visible only after scrolling, capture the full web page.
+
+## Capture current screen and full web page {#section-961}
+
+Follow the [Playwright quickstart](/en/guides/playwright) to configure credentials and install dependencies. The following example connects to Chromium and adds a line of text at the top and bottom of the test page, then takes two screenshots.
+
+Save the code as `screenshot.py` or `screenshot.mjs`, then run `python screenshot.py` or `node screenshot.mjs`. Use an empty directory to avoid overwriting images with the same name.
+
+**Python**
+
+```python Python
+from lexmount import Lexmount
+from playwright.sync_api import sync_playwright
+
+with Lexmount() as client, sync_playwright() as pw:
+    with client.sessions.create(browser_mode="normal") as session:
+        browser = pw.chromium.connect_over_cdp(session.connect_url)
+        try:
+            page = browser.contexts[0].new_page()
+            page.set_content(
+                '<h1>Top of page</h1><div style="height:120vh"></div>'
+                '<p>Bottom of page</p>'
+            )
+            page.screenshot(path="visible.png")
+            page.screenshot(path="full.png", full_page=True)
+        finally:
+            browser.close()
+```
+
+**Node.js**
+
+```javascript Node.js
+import { Lexmount } from "lexmount";
+import { chromium } from "playwright";
+
+const client = new Lexmount();
+let session, browser;
+try {
+  session = await client.sessions.create({ browserMode: "normal" });
+  browser = await chromium.connectOverCDP(session.connectUrl);
+  const page = await browser.contexts()[0].newPage();
+  await page.setContent(
+    '<h1>Top of page</h1><div style="height:120vh"></div>' +
+    '<p>Bottom of page</p>'
+  );
+  await page.screenshot({ path: "visible.png" });
+  await page.screenshot({ path: "full.png", fullPage: true });
+} finally {
+  try { await browser?.close(); }
+  finally {
+    try { await session?.close(); }
+    finally { client.close(); }
+  }
+}
+```
+
+Open both images in the directory where the script runs to compare the screenshot areas.
+
+- **`visible.png`** contains only the currently visible portion of the web page.
+- **`full.png`** includes the entire scrollable page, allowing verification of content at the page bottom.
+
+## When to take screenshots {#section-970}
+
+After submitting a form, wait for success indicators to appear before calling the screenshot method. If content loads at the bottom after scrolling, scroll first and wait for the content to appear. Full-page screenshots can only capture content that has already loaded.

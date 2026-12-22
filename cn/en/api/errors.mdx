@@ -1,0 +1,27 @@
+---
+title: "Troubleshoot API errors"
+---
+
+During troubleshooting, verify that the API request succeeded, the task is complete, and the target website returns the expected content. A successful API request only indicates the interface processed the request; further checks for task status and website response are still required.
+
+## Understand the response {#section-1867}
+
+| **Scenario** | **First check** |
+| --- | --- |
+| Web Fetch returns 200 | Verify `result.status_code`, `final_url`, and body content to confirm the actual web page accessed. |
+| Web Extract returns 200 | Verify the field names and types in `result` match the Schema. When extracting a list, check the number of records and content of each record. See [Troubleshooting Extraction Issues](/en/webextract/troubleshooting) for details. |
+| Browser Agent returns 201 | Save `data.id`, then query the status and output of the same session. |
+| Browser Agent control returns 202 | Request accepted; continue checking for status transition completion. |
+
+## Common status codes {#section-1869}
+
+| **Response** | **Recommended actions** |
+| --- | --- |
+| 400 Invalid parameters | Check HTTP method, field types, and required fields. Do not include extra query parameters in usage queries. |
+| 401 Authentication failed | Verify the request headers, site, and key validity as required by the [API Authentication](/en/api/reference) documentation. |
+| 403 Access denied | Confirm the key matches the project, and verify project entitlements, remaining quotas, and regional restrictions. |
+| 409 Conflict detected | Before performing Agent operations, re-read the resource version, current pause number, or assistance number. |
+| 413 Request too large | Reduce the size of the request body or attachments, then resubmit. |
+| 422 Extraction validation failed | Web Fetch: check the target page and extraction settings. If Web Extract returns `json_extract_empty_html`, verify that the extracted HTML is empty and confirm the web page is publicly accessible. See [Web Extract Error Codes](/en/webextract/troubleshooting) for other errors. |
+| 429 Too many requests or quota exhausted | First check the error code. If the quota is exhausted, wait for reset or upgrade your plan. If it's a rate limit, follow the `Retry-After` in the response. |
+| 500, 502, 503, 504 | Record the request ID and timestamp to distinguish internal errors, upstream failures, temporary unavailability, and timeouts. Retries are only safe for operations that can be safely repeated. |

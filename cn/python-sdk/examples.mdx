@@ -1,9 +1,120 @@
 ---
-title: 示例
-description: 按浏览器任务选择可运行的 Python quickstart 脚本。
-sidebarTitle: "示例"
+title: "Python SDK 示例项目"
 ---
 
-import Article from '/snippets/shared/python-sdk/examples.mdx';
+先用 [Python 示例项目](https://github.com/lexmount/lexmount-python-sdk-quickstart) 连接云浏览器并保存第一张截图，再按任务选择脚本。点击文件名可在 GitHub 查看完整源码。
 
-<Article />
+## 安装与配置 {#setup}
+
+安装 Git 和 Python 3.11 或更高版本（推荐）。在 macOS 或 Linux 终端中运行以下命令。项目通过 [requirements.txt](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/requirements.txt) 安装 Lexmount SDK 0.11.0。
+
+```bash
+git clone https://github.com/lexmount/lexmount-python-sdk-quickstart.git
+cd lexmount-python-sdk-quickstart
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+cp .env.example .env
+```
+
+打开项目根目录的 `.env`，将接口地址改为 `https://api.lexmount.cn`，用同一项目的 ID 和 API 密钥替换占位符。已有 `.env` 时跳过复制步骤，直接修改文件。
+
+```dotenv
+LEXMOUNT_BASE_URL=https://api.lexmount.cn
+LEXMOUNT_PROJECT_ID=YOUR_PROJECT_ID
+LEXMOUNT_API_KEY=YOUR_API_KEY
+```
+
+请勿提交 `.env` 或分享含密钥的连接地址。以下命令都在项目根目录运行。
+
+## 运行第一个示例 {#start-here}
+
+运行 [demo.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/demo.py)。脚本创建云浏览器会话，通过 Playwright 打开 Lexmount 首页，检查标题中是否包含 Lexmount。
+
+```bash
+python demo.py
+```
+
+在当前目录打开 `screenshot.png`，确认截图显示 Lexmount 首页。按提示在终端按回车键结束会话。
+
+以下示例可单独运行。请将命令中的大写 ID 替换为当前项目的实际值。查询回放需要会话已开启录制。视频仍在处理时，稍后重新查询。
+
+| 功能与源码 | 运行命令 |
+| --- | --- |
+| [light_demo.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/light_demo.py) — 创建 Moli 会话，启用布局和资源加载，读取页面链接。 | `python light_demo.py` |
+| [inspect_url_demo.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/inspect_url_demo.py) — 输出实时查看地址，在会话结束前打开链接观察页面。 | `python inspect_url_demo.py` |
+| [session_targets.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/session_targets.py) — 列出调试目标、标题、网址和 WebSocket 地址。 | `python session_targets.py` |
+| [session_list.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/session_list.py) — 按区域列出活跃会话，查看 ID、状态和创建时间。 | `python session_list.py` |
+| [session_downloads.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/session_downloads.py) — 触发下载，查询文件并将 ZIP 压缩包保存到本地。 | `python session_downloads.py` |
+| [session_replay.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/session_replay.py) — 查询已有会话的回放状态和视频地址。可追加 `--tab-id TAB_ID` 选择标签页。 | `python session_replay.py --session-id SESSION_ID` |
+| [usage_demo.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/usage_demo.py) — 查看当前和历史用量，无需新建浏览器会话。 | `python usage_demo.py` |
+
+## Browser Agent {#browser-agent}
+
+选择有 Browser Agent 权限的项目。通过 `BROWSER_AGENT_QUERY` 和 `BROWSER_AGENT_START_URL` 设置基础任务和起始网址。
+
+| 功能与源码 | 运行命令 |
+| --- | --- |
+| [browser_agent.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/browser_agent.py) — 提交任务并等待结果，查看运行 ID、状态、输出和用量。 | `python browser_agent.py` |
+| [browser_agent_async.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/browser_agent_async.py) — 在异步程序中提交任务，用 await 等待结果。 | `python browser_agent_async.py` |
+| [browser_agent_advanced.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/browser_agent_advanced.py) — 创建并运行可复用的 Agent，按指定结构返回结果。 | `python browser_agent_advanced.py` |
+| [browser_agent_recovery.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/browser_agent_recovery.py) — 保存任务信息，中断后在同一目录重新运行，按原记录继续查询。 | `python browser_agent_recovery.py` |
+| [browser_agent_takeover.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/browser_agent_takeover.py) — 先设置 RUN_ID。在私人终端中暂停运行或响应协助请求，处理后恢复任务。 | `python browser_agent_takeover.py` |
+
+等待超时后，任务可能仍在执行。保留运行 ID 和幂等键，先查询原任务，避免重复提交。详见 [Browser Agent 指南](/python-sdk/capabilities#browser-agent)。
+
+## 持久化上下文与扩展 {#persistent-state-and-extensions}
+
+| 功能与源码 | 运行命令 |
+| --- | --- |
+| [context_basic.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/context_basic.py) — 创建上下文并在读写会话中使用它。 | `python context_basic.py` |
+| [context_list_get.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/context_list_get.py) — 查看上下文列表，追加 --context-id CONTEXT_ID 查询详情。 | `python context_list_get.py` |
+| [context_fork.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/context_fork.py) — 将可用的上下文复制为独立副本。 | `python context_fork.py CONTEXT_ID` |
+| [extension_basic.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/extension_basic.py) — 将 test_extension.zip 放在仓库的上一级目录，再上传、列出并加载扩展。 | `python extension_basic.py` |
+| [extension_list_get.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/extension_list_get.py) — 列出扩展，追加 --extension-id EXTENSION_ID 查看详情。脚本也支持上传和删除。 | `python extension_list_get.py` |
+
+## 网络、区域与连接 {#network-region-and-connection}
+
+使用自有代理时，在 `.env` 中设置 `LEXMOUNT_PROXY_SERVER`。需要认证时填写 `LEXMOUNT_PROXY_USERNAME` 和 `LEXMOUNT_PROXY_PASSWORD`。
+
+| 功能与源码 | 运行命令 |
+| --- | --- |
+| [catalog_info.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/catalog_info.py) — 查看可用区域的 ID 和服务地址。 | `python catalog_info.py` |
+| [connection_demo.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/connection_demo.py) — 通过 /connection 建立 WebSocket 连接并保存页面截图。 | `python connection_demo.py` |
+| [proxy_demo.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/proxy_demo.py) — 使用自有代理访问网页，保存截图。 | `python proxy_demo.py` |
+| [official_proxy_demo.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/official_proxy_demo.py) — 通过 Lexmount 官方代理访问网页并截图。 | `python official_proxy_demo.py` |
+
+## 窗口尺寸与诊断 {#runtime-shape-and-diagnostics}
+
+运行前先确认项目具备所需的代理、上下文或扩展权限。负载测试会占用会话和计算资源，先用单个会话运行。
+
+| 功能与源码 | 运行命令 |
+| --- | --- |
+| [window_size_demo.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/window_size_demo.py) — 将窗口设为 1280 × 720 像素，打开网页并读取标题。 | `python window_size_demo.py --window_size 1280,720` |
+| [wpt_demo.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/wpt_demo.py) — 运行一组 Web 平台测试。用 --path 指定测试路径。 | `python wpt_demo.py --count 1` |
+| [cpu_load_demo.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/cpu_load_demo.py) — 在一个会话的单个页面上生成 5 秒 CPU 负载。 | `python cpu_load_demo.py --count 1 --pages 1 --duration-seconds 5` |
+
+## 本地网络代理 {#local-network-proxy-demo}
+
+确认项目有 `custom_proxy` 权限。在能访问目标网站的电脑上运行 [local_proxy_demo.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/local_proxy_demo.py)，将网址替换为获准访问的地址。
+
+```bash
+python local_proxy_demo.py --url 'https://your-internal-site.example/'
+```
+
+用 `--region` 或 `.env` 中的 `LEXMOUNT_REGION` 指定区域。页面打开后按任意键退出并清理资源。详见 [本地代理指南](/guides/local-proxy)。
+
+## 清理资源 {#safe-cleanup}
+
+脚本意外退出或创建会话超时后，先在控制台的「会话管理」中查看是否有遗留的测试会话，关闭后再重试。确认不再需要时，删除测试用的上下文和扩展。
+
+在自己的脚本中，使用 `with` 在退出时释放会话。
+
+```python
+from lexmount import Lexmount
+
+with Lexmount() as client:
+    with client.sessions.create() as session:
+        # Browser work
+        ...
+```

@@ -1,0 +1,19 @@
+---
+title: "Upgrade or roll back"
+---
+
+## Validate in an isolated environment {#section-2027}
+
+Backup dependency and lock files, and note the current available versions. The following command installs version 0.12.0. Choose one command based on your project.
+
+```bash Bash
+python -m pip install "lexmount==0.12.0"
+npm install --save-exact lexmount@0.12.0
+```
+
+## Verify the upgrade result {#section-2030}
+
+1. Check the site, project, and current installed version. Run a read-only task in a test project.
+2. Create a session, open `https://example.com/`, verify the title, close the session, and confirm the status.
+3. Use the Playground to create and query runs, verify their status and output. When switching SDK versions, confirm whether the code calls v1 or v2.
+4. Compare key outputs and error handling between the original and new versions. If incompatibilities are found, revert to the old dependency and lock files, reinstall, and revalidate. Before rolling back dependencies, clear test sessions and unfinished tasks.

@@ -5,7 +5,7 @@
 ## 一、身份验证 {#authentication}
 
 - 外部调用时，请求需要同时带 `X-API-Key` 和 `X-Project-Id`
-- 在「[项目密钥](https://browser.lexmount.cn/settings/api-keys)」获取 API Key，在「设置 → 项目 → [项目详情](/organization#project-id)」查看同一项目的 Project ID。
+- 在「[项目密钥](https://browser.lexmount.cn/settings/api-keys)」获取 API Key，在「设置 → 项目 → [项目详情](/organization#section-1594)」查看同一项目的 Project ID。
 - 中国站使用 `https://api.lexmount.cn`，API Key 和 Project ID 须属于同一项目
 
 ## 二、请求正文 {#request-body}
@@ -230,5 +230,5 @@ curl -sS -X POST https://api.lexmount.cn/v1/extract \
 
 如果缺少 `schema` 或它不是 JSON 对象，接口会返回 `400 invalid_request`。页面 HTML 为空时返回 `422`，提取服务不可用时返回 `503`，超时返回 `504`，其他提取失败返回 `502`。
 
-- [Web Extract 入门指南](/webextract/quickstart#playground)介绍如何在试验场运行示例和复制 cURL。
+- [Web Extract 入门指南](/webextract/quickstart#section-1203)介绍如何在试验场运行示例和复制 cURL。
 - [Web Extract API 参考](/webextract/reference/extract)提供数组输出和复用 DOM 快照的请求示例。

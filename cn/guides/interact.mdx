@@ -1,24 +1,30 @@
 ---
-title: 提交表单并验证结果
-description: "使用 Playwright 填写和提交表单，并在页面上验证结果。"
-sidebarTitle: "提交表单并验证结果"
+title: "网页交互"
 ---
 
-## 一、等待真正需要的结果 {#wait-for-the-thing-you-need}
+要验证表单是否保存成功，除了点击按钮，还要确认网页给出了预期结果。
 
-导航达到 `domcontentloaded` 不等于所有组件已就绪。使用定位器和明确的结果检查，不依赖固定 sleep。下面的 Playwright 片段要求页面有标签为 Name 的输入框、Save 按钮和 status 元素：
+## 填写表单并检查页面反馈 {#section-874}
 
-```ts
-await page.getByLabel('Name', { exact: true }).fill('Ada');
-await page.getByRole('button', { name: 'Save', exact: true }).click();
-await page.getByRole('status').filter({ hasText: 'Saved Ada' }).waitFor();
-console.log(await page.getByRole('status').innerText());
+下面的 Python 示例使用已连接的 Playwright 页面。请在空白测试页执行，`set_content` 会替换当前页面内容。示例只模拟页面反馈，不会向网站提交数据。
+
+```python Python
+page.set_content("""
+<label>昵称<input id="name"></label>
+<button onclick="document.querySelector('output').textContent =
+'已保存：' + document.querySelector('input').value">保存</button>
+<output></output>
+""")
+page.get_by_label("昵称").fill("小林")
+button = page.get_by_role("button", name="保存")
+button.scroll_into_view_if_needed()
+button.click()
+page.get_by_text("已保存：小林", exact=True).wait_for(timeout=5000)
+print(page.locator("output").inner_text())
 ```
 
-把标签和预期结果替换成应用的真实合约，确保定位唯一控件；碰巧命中第一个按钮并不可靠。iframe 内操作应先选择正确 frame，弹窗处理器要在触发操作前注册。
+## 判断真实提交是否成功 {#section-877}
 
-## 二、谨慎重试 {#retry-carefully}
+在实际网站上，提交前记录对象编号和原值。提交后重新打开详情，核对同一编号下的新值。若等待超时，先查记录，再决定是否重试。涉及付款、发信等操作时尤其要避免重复提交。
 
-导航重试与提交表单重试后果不同。提交超时时，先确认是否已成功，不要立即再点击。设置有界超时，用业务确认 ID/状态判断成功，而不只是“浏览器没有报错”。
-
-等待失败时也执行[会话清理](/guides/session-lifecycle)。终端自动化可通过 `browser-cli action fill --help`、`browser-cli action click --help` 和 `browser-cli action wait-text --help` 查看所安装版本的语法。
+通过命令行操作时，用 `browser-cli action fill --help` 查看输入参数，用 `browser-cli action wait-text --help` 确认等待条件。

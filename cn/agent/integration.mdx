@@ -1,9 +1,21 @@
 ---
-title: "集成 API & SDK"
-description: "用代码创建并运行 Page reader。选择 Python 或 Node.js，运行对应的完整示例。任务异步执行，创建后先取得运行 ID，再查询进度并读取结果。"
-sidebarTitle: "集成 API & SDK"
+title: "让应用读取结构化结果"
 ---
 
-import Article from '/snippets/shared/agent/integration.mdx';
+在智能体的输出结构中填写 JSON Schema，定义应用需要的字段、数据类型和允许的取值。
 
-<Article />
+```json JSON
+{
+  "type": "object",
+  "properties": {
+    "title": {"type": "string"},
+    "source": {"type": "string"},
+    "upgrade": {"type": "string", "enum": ["需要", "无需", "未说明"]}
+  },
+  "required": ["title", "source", "upgrade"]
+}
+```
+
+在任务指令中说明每个字段的来源和判断规则。运行后检查返回字段是否完整，并对照来源网址核实内容。先确认页面已加载且有权访问，再判断原文是否缺少相关信息。
+
+[通过 Python、Node.js 或 HTTP 发起任务并读取结果](/api/agent/integration)

@@ -27,7 +27,11 @@
               {
                 "group": "欢迎",
                 "pages": [
+                  "home",
                   "overview",
+                  "features",
+                  "why-lexmount",
+                  "identity",
                   {
                     "group": "快速入门",
                     "pages": [
@@ -35,11 +39,9 @@
                       "agent/quickstart",
                       "guides/playwright",
                       "guides/puppeteer"
-                    ],
-                    "expanded": true
+                    ]
                   }
-                ],
-                "icon": "hand"
+                ]
               },
               {
                 "group": "平台",
@@ -47,45 +49,81 @@
                   {
                     "group": "Browser",
                     "pages": [
-                      "guides/browser-modes",
-                      "guides/session-lifecycle",
-                      "guides/contexts",
-                      "guides/live",
                       {
-                        "group": "参考",
+                        "group": "入门指南",
                         "pages": [
-                          {
-                            "group": "Python SDK",
-                            "pages": [
-                              "python-sdk",
-                              "python-sdk/quickstart",
-                              "python-sdk/capabilities",
-                              "python-sdk/examples"
-                            ]
-                          },
-                          {
-                            "group": "Node.js SDK",
-                            "pages": [
-                              "nodejs-sdk",
-                              "nodejs-sdk/quickstart",
-                              "nodejs-sdk/capabilities",
-                              "nodejs-sdk/examples"
-                            ]
-                          },
-                          "guides/browser-cli"
+                          "guides/getting-started",
+                          "guides/browser-modes",
+                          "guides/connect",
+                          "guides/headless",
+                          "guides/managed"
                         ]
                       },
-                      "guides/troubleshooting",
                       {
-                        "group": "示例",
+                        "group": "浏览器配置",
                         "pages": [
-                          "guides/interact",
-                          "guides/extract-content",
-                          "guides/proxy",
+                          "guides/configuration",
+                          "guides/contexts",
                           "guides/credentials-and-profiles",
-                          "guides/downloads"
+                          "guides/window-size",
+                          "guides/extensions",
+                          "guides/proxy",
+                          "guides/captcha",
+                          "guides/regions",
+                          "guides/camera"
                         ]
-                      }
+                      },
+                      {
+                        "group": "会话管理",
+                        "pages": [
+                          "guides/session-management",
+                          "guides/session-lifecycle",
+                          "guides/timeouts",
+                          "guides/stop-session",
+                          "guides/long-sessions",
+                          "guides/resume",
+                          "guides/concurrency"
+                        ]
+                      },
+                      {
+                        "group": "浏览器操作",
+                        "pages": [
+                          "guides/browser-actions",
+                          "guides/interact",
+                          "guides/tabs",
+                          "guides/dialogs",
+                          "guides/extract-content",
+                          "guides/timezone"
+                        ]
+                      },
+                      {
+                        "group": "文件与截图",
+                        "pages": [
+                          "guides/files",
+                          "guides/downloads",
+                          "guides/screenshots",
+                          "guides/pdf"
+                        ]
+                      },
+                      {
+                        "group": "会话监控与排查",
+                        "pages": [
+                          "guides/observability",
+                          "guides/live",
+                          "guides/replay",
+                          "guides/network",
+                          "guides/recording"
+                        ]
+                      },
+                      {
+                        "group": "安全与访问控制",
+                        "pages": [
+                          "guides/security",
+                          "guides/local-proxy",
+                          "guides/privacy"
+                        ]
+                      },
+                      "guides/browser-cli"
                     ]
                   },
                   {
@@ -93,14 +131,10 @@
                     "pages": [
                       "webfetch",
                       "webfetch/quickstart",
-                      {
-                        "group": "API 参考",
-                        "pages": [
-                          "webfetch/reference/all-in-one-extract",
-                          "webfetch/reference/dump-dom"
-                        ]
-                      },
-                      "webfetch/reference/common-errors"
+                      "webfetch/results",
+                      "webfetch/snapshots",
+                      "webfetch/troubleshooting",
+                      "webfetch/cli"
                     ]
                   },
                   {
@@ -108,20 +142,25 @@
                     "pages": [
                       "webextract",
                       "webextract/quickstart",
-                      "webextract/reference/extract",
-                      "webextract/reference/common-errors"
+                      "webextract/lists",
+                      "webextract/snapshots",
+                      "webextract/troubleshooting"
                     ]
                   },
                   {
                     "group": "Browser Agent",
                     "pages": [
                       "agent",
-                      "agent/integration",
+                      "agent/first-task",
                       "agent/instructions",
                       "agent/examples",
                       "agent/runs",
+                      "agent/assistance",
                       "guides/browser-agent-takeover",
-                      "agent/reference"
+                      "agent/profiles",
+                      "agent/images",
+                      "agent/integration",
+                      "agent/troubleshooting"
                     ]
                   },
                   {
@@ -129,60 +168,61 @@
                     "pages": [
                       "runtime",
                       "runtime/quickstart",
+                      "runtime/instances",
+                      "runtime/browser",
+                      "runtime/storage",
                       "runtime/cli",
-                      {
-                        "group": "API 参考",
-                        "pages": [
-                          "runtime/capabilities",
-                          "runtime/capabilities/fetch",
-                          "runtime/capabilities/env",
-                          {
-                            "group": "lexmount:storage",
-                            "pages": [
-                              "runtime/capabilities/storage",
-                              "runtime/capabilities/storage/indexeddb",
-                              "runtime/capabilities/storage/object-storage",
-                              "runtime/capabilities/storage/kv-storage"
-                            ]
-                          },
-                          {
-                            "group": "lexmount:remote",
-                            "pages": [
-                              "runtime/capabilities/remote",
-                              "runtime/capabilities/remote/fs",
-                              "runtime/capabilities/remote/fetch",
-                              "runtime/capabilities/remote/process",
-                              "runtime/capabilities/remote/tcp",
-                              "runtime/capabilities/remote/http"
-                            ]
-                          },
-                          "runtime/capabilities/browser"
-                        ]
-                      },
+                      "runtime/commands",
+                      "runtime/http",
+                      "runtime/modules",
                       "runtime/examples"
                     ]
-                  },
-                  "identity"
-                ],
-                "icon": "layers"
+                  }
+                ]
               },
               {
-                "group": "更多",
+                "group": "管理与支持",
                 "pages": [
-                  "organization",
-                  "account",
                   {
-                    "group": "套餐与账单",
+                    "group": "组织与项目",
+                    "pages": [
+                      "organization",
+                      "dashboard/members",
+                      "dashboard/keys"
+                    ]
+                  },
+                  {
+                    "group": "个人账户",
+                    "pages": [
+                      "account",
+                      "dashboard/notifications"
+                    ]
+                  },
+                  {
+                    "group": "套餐与计费",
                     "pages": [
                       "plans",
-                      "billing",
-                      "usage"
-                    ],
-                    "expanded": true
+                      "usage",
+                      "dashboard/packs"
+                    ]
                   },
-                  "contact"
-                ],
-                "icon": "folder-open"
+                  {
+                    "group": "帮助与支持",
+                    "pages": [
+                      "capability-faq",
+                      "dashboard/troubleshooting",
+                      "contact"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "实战案例",
+                "pages": [
+                  "examples",
+                  "examples/browser",
+                  "examples/search-agent"
+                ]
               }
             ]
           },
@@ -190,71 +230,56 @@
             "tab": "API & SDK",
             "groups": [
               {
-                "group": "开始使用",
-                "pages": [
-                  "api",
-                  "api/reference",
-                  "api/sdks"
-                ],
-                "icon": "hand"
-              },
-              {
-                "group": "SDKs",
+                "group": "API 参考",
                 "pages": [
                   {
-                    "group": "Python SDK",
+                    "group": "接入准备",
                     "pages": [
-                      "api/python-sdk",
-                      "api/python-sdk/quickstart",
-                      "api/python-sdk/capabilities",
-                      "api/python-sdk/examples"
+                      "api/reference"
                     ]
                   },
                   {
-                    "group": "Node.js SDK",
+                    "group": "云浏览器",
                     "pages": [
-                      "api/nodejs-sdk",
-                      "api/nodejs-sdk/quickstart",
-                      "api/nodejs-sdk/capabilities",
-                      "api/nodejs-sdk/examples"
+                      "api/sessions",
+                      "api/contexts",
+                      "api/downloads",
+                      "api/extensions"
                     ]
-                  }
-                ],
-                "icon": "box"
-              },
-              {
-                "group": "Browser 接口",
-                "pages": [
-                  "api/sessions",
-                  "api/contexts",
-                  "api/downloads",
-                  "api/extensions"
-                ],
-                "icon": "app-window"
-              },
-              {
-                "group": "平台接口",
-                "pages": [
+                  },
+                  {
+                    "group": "网页读取与数据提取",
+                    "pages": [
+                      "api/webfetch/read",
+                      "api/webfetch/snapshot",
+                      "api/webextract/extract",
+                      "api/webfetch/reference/common-errors",
+                      "api/webextract/reference/common-errors"
+                    ]
+                  },
                   {
                     "group": "Browser Agent",
                     "pages": [
+                      "api/agent/manage",
+                      "api/agent/integration",
                       "api/agent/reference",
-                      "api/agent/integration"
+                      "api/agent/run",
+                      "api/agent/assist",
+                      "api/agent/images",
+                      "api/agent/migration"
                     ]
                   },
                   {
-                    "group": "Web Fetch",
+                    "group": "项目用量",
                     "pages": [
-                      "api/webfetch/reference/all-in-one-extract",
-                      "api/webfetch/reference/dump-dom",
-                      "api/webfetch/reference/common-errors"
+                      "api/usage"
                     ]
                   },
                   {
-                    "group": "Web Extract",
+                    "group": "请求错误与重试",
                     "pages": [
-                      "api/webextract/reference/extract",
-                      "api/webextract/reference/common-errors"
+                      "api/errors",
+                      "api/retries"
                     ]
                   },
                   {
@@ -263,8 +288,9 @@
                       "api/runtime/capabilities",
                       "api/runtime/capabilities/fetch",
                       "api/runtime/capabilities/env",
+                      "api/runtime/capabilities/browser",
                       {
-                        "group": "lexmount:storage",
+                        "group": "存储",
                         "pages": [
                           "api/runtime/capabilities/storage",
                           "api/runtime/capabilities/storage/indexeddb",
@@ -273,7 +299,7 @@
                         ]
                       },
                       {
-                        "group": "lexmount:remote",
+                        "group": "远程客户端",
                         "pages": [
                           "api/runtime/capabilities/remote",
                           "api/runtime/capabilities/remote/fs",
@@ -282,22 +308,88 @@
                           "api/runtime/capabilities/remote/tcp",
                           "api/runtime/capabilities/remote/http"
                         ]
-                      },
-                      "api/runtime/capabilities/browser"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "SDK 参考",
+                "pages": [
+                  {
+                    "group": "安装与接入",
+                    "pages": [
+                      "api/sdks"
                     ]
                   },
-                  "api/usage"
-                ],
-                "icon": "plug"
+                  {
+                    "group": "Python SDK",
+                    "pages": [
+                      "python-sdk/quickstart",
+                      "python-sdk/capabilities",
+                      "python-sdk/examples"
+                    ]
+                  },
+                  {
+                    "group": "Node.js SDK",
+                    "pages": [
+                      "nodejs-sdk/quickstart",
+                      "nodejs-sdk/capabilities",
+                      "nodejs-sdk/examples"
+                    ]
+                  },
+                  {
+                    "group": "资源与方法",
+                    "pages": [
+                      "sdk/sessions",
+                      "sdk/profiles",
+                      "sdk/files",
+                      "sdk/agent-usage",
+                      "sdk/agents"
+                    ]
+                  },
+                  {
+                    "group": "异常处理",
+                    "pages": [
+                      "sdk/errors"
+                    ]
+                  },
+                  {
+                    "group": "版本与升级",
+                    "pages": [
+                      "sdk/versions",
+                      "sdk/upgrade"
+                    ]
+                  }
+                ]
               }
             ]
           },
-          {"tab": "模板", "href": "https://browser.lexmount.cn/templates"},
-          {"tab": "博客", "href": "https://browser.lexmount.cn/blog"},
-          {"tab": "帮助中心", "href": "https://browser.lexmount.cn/faq"},
-          {"tab": "更新日志", "href": "https://browser.lexmount.cn/changelog"},
-          {"tab": "GitHub", "href": "https://github.com/lexmount", "icon": "github"},
-          {"tab": "Dashboard", "href": "https://browser.lexmount.cn/dashboard"}
+          {
+            "tab": "模板",
+            "href": "https://browser.lexmount.cn/templates"
+          },
+          {
+            "tab": "博客",
+            "href": "https://browser.lexmount.cn/blog"
+          },
+          {
+            "tab": "帮助中心",
+            "href": "https://browser.lexmount.cn/faq"
+          },
+          {
+            "tab": "更新日志",
+            "href": "https://browser.lexmount.cn/changelog"
+          },
+          {
+            "tab": "GitHub",
+            "href": "https://github.com/lexmount",
+            "icon": "github"
+          },
+          {
+            "tab": "Dashboard",
+            "href": "https://browser.lexmount.cn/dashboard"
+          }
         ],
         "default": true
       },
@@ -310,65 +402,103 @@
               {
                 "group": "Welcome",
                 "pages": [
+                  "en/home",
                   "en/overview",
+                  "en/features",
+                  "en/why-lexmount",
+                  "en/identity",
                   {
-                    "group": "Quick start",
+                    "group": "Quickstarts",
                     "pages": [
                       "en/cli-mcp",
                       "en/agent/quickstart",
                       "en/guides/playwright",
                       "en/guides/puppeteer"
-                    ],
-                    "expanded": true
+                    ]
                   }
-                ],
-                "icon": "hand"
+                ]
               },
               {
                 "group": "Platform",
                 "pages": [
                   {
-                    "group": "Browsers",
+                    "group": "Browser",
                     "pages": [
-                      "en/guides/browser-modes",
-                      "en/guides/session-lifecycle",
-                      "en/guides/contexts",
-                      "en/guides/live",
                       {
-                        "group": "Reference",
+                        "group": "Getting started",
                         "pages": [
-                          {
-                            "group": "Python SDK",
-                            "pages": [
-                              "en/python-sdk",
-                              "en/python-sdk/quickstart",
-                              "en/python-sdk/capabilities",
-                              "en/python-sdk/examples"
-                            ]
-                          },
-                          {
-                            "group": "Node.js SDK",
-                            "pages": [
-                              "en/nodejs-sdk",
-                              "en/nodejs-sdk/quickstart",
-                              "en/nodejs-sdk/capabilities",
-                              "en/nodejs-sdk/examples"
-                            ]
-                          },
-                          "en/guides/browser-cli"
+                          "en/guides/getting-started",
+                          "en/guides/browser-modes",
+                          "en/guides/connect",
+                          "en/guides/headless",
+                          "en/guides/managed"
                         ]
                       },
-                      "en/guides/troubleshooting",
                       {
-                        "group": "Examples",
+                        "group": "Browser configuration",
                         "pages": [
-                          "en/guides/interact",
-                          "en/guides/extract-content",
-                          "en/guides/proxy",
+                          "en/guides/configuration",
+                          "en/guides/contexts",
                           "en/guides/credentials-and-profiles",
-                          "en/guides/downloads"
+                          "en/guides/window-size",
+                          "en/guides/extensions",
+                          "en/guides/proxy",
+                          "en/guides/captcha",
+                          "en/guides/regions",
+                          "en/guides/camera"
                         ]
-                      }
+                      },
+                      {
+                        "group": "Session management",
+                        "pages": [
+                          "en/guides/session-management",
+                          "en/guides/session-lifecycle",
+                          "en/guides/timeouts",
+                          "en/guides/stop-session",
+                          "en/guides/long-sessions",
+                          "en/guides/resume",
+                          "en/guides/concurrency"
+                        ]
+                      },
+                      {
+                        "group": "Browser actions",
+                        "pages": [
+                          "en/guides/browser-actions",
+                          "en/guides/interact",
+                          "en/guides/tabs",
+                          "en/guides/dialogs",
+                          "en/guides/extract-content",
+                          "en/guides/timezone"
+                        ]
+                      },
+                      {
+                        "group": "Files and screenshots",
+                        "pages": [
+                          "en/guides/files",
+                          "en/guides/downloads",
+                          "en/guides/screenshots",
+                          "en/guides/pdf"
+                        ]
+                      },
+                      {
+                        "group": "Observability",
+                        "pages": [
+                          "en/guides/observability",
+                          "en/guides/live",
+                          "en/guides/replay",
+                          "en/guides/network",
+                          "en/guides/recording"
+                        ]
+                      },
+                      {
+                        "group": "Security and access control",
+                        "pages": [
+                          "en/guides/security",
+                          "en/guides/local-proxy",
+                          "en/guides/privacy"
+                        ]
+                      },
+                      "en/guides/browser-cli"
                     ]
                   },
                   {
@@ -376,14 +506,10 @@
                     "pages": [
                       "en/webfetch",
                       "en/webfetch/quickstart",
-                      {
-                        "group": "API Reference",
-                        "pages": [
-                          "en/webfetch/reference/all-in-one-extract",
-                          "en/webfetch/reference/dump-dom"
-                        ]
-                      },
-                      "en/webfetch/reference/common-errors"
+                      "en/webfetch/results",
+                      "en/webfetch/snapshots",
+                      "en/webfetch/troubleshooting",
+                      "en/webfetch/cli"
                     ]
                   },
                   {
@@ -391,20 +517,25 @@
                     "pages": [
                       "en/webextract",
                       "en/webextract/quickstart",
-                      "en/webextract/reference/extract",
-                      "en/webextract/reference/common-errors"
+                      "en/webextract/lists",
+                      "en/webextract/snapshots",
+                      "en/webextract/troubleshooting"
                     ]
                   },
                   {
                     "group": "Browser Agent",
                     "pages": [
                       "en/agent",
-                      "en/agent/integration",
+                      "en/agent/first-task",
                       "en/agent/instructions",
                       "en/agent/examples",
                       "en/agent/runs",
+                      "en/agent/assistance",
                       "en/guides/browser-agent-takeover",
-                      "en/agent/reference"
+                      "en/agent/profiles",
+                      "en/agent/images",
+                      "en/agent/integration",
+                      "en/agent/troubleshooting"
                     ]
                   },
                   {
@@ -412,60 +543,61 @@
                     "pages": [
                       "en/runtime",
                       "en/runtime/quickstart",
+                      "en/runtime/instances",
+                      "en/runtime/browser",
+                      "en/runtime/storage",
                       "en/runtime/cli",
-                      {
-                        "group": "API Reference",
-                        "pages": [
-                          "en/runtime/capabilities",
-                          "en/runtime/capabilities/fetch",
-                          "en/runtime/capabilities/env",
-                          {
-                            "group": "lexmount:storage",
-                            "pages": [
-                              "en/runtime/capabilities/storage",
-                              "en/runtime/capabilities/storage/indexeddb",
-                              "en/runtime/capabilities/storage/object-storage",
-                              "en/runtime/capabilities/storage/kv-storage"
-                            ]
-                          },
-                          {
-                            "group": "lexmount:remote",
-                            "pages": [
-                              "en/runtime/capabilities/remote",
-                              "en/runtime/capabilities/remote/fs",
-                              "en/runtime/capabilities/remote/fetch",
-                              "en/runtime/capabilities/remote/process",
-                              "en/runtime/capabilities/remote/tcp",
-                              "en/runtime/capabilities/remote/http"
-                            ]
-                          },
-                          "en/runtime/capabilities/browser"
-                        ]
-                      },
+                      "en/runtime/commands",
+                      "en/runtime/http",
+                      "en/runtime/modules",
                       "en/runtime/examples"
                     ]
-                  },
-                  "en/identity"
-                ],
-                "icon": "layers"
+                  }
+                ]
               },
               {
-                "group": "More",
+                "group": "Administration and support",
                 "pages": [
-                  "en/organization",
-                  "en/account",
+                  {
+                    "group": "Organizations and projects",
+                    "pages": [
+                      "en/organization",
+                      "en/dashboard/members",
+                      "en/dashboard/keys"
+                    ]
+                  },
+                  {
+                    "group": "Personal account",
+                    "pages": [
+                      "en/account",
+                      "en/dashboard/notifications"
+                    ]
+                  },
                   {
                     "group": "Plans and billing",
                     "pages": [
                       "en/plans",
-                      "en/billing",
-                      "en/usage"
-                    ],
-                    "expanded": true
+                      "en/usage",
+                      "en/dashboard/packs"
+                    ]
                   },
-                  "en/contact"
-                ],
-                "icon": "folder-open"
+                  {
+                    "group": "Help and support",
+                    "pages": [
+                      "en/capability-faq",
+                      "en/dashboard/troubleshooting",
+                      "en/contact"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "Examples",
+                "pages": [
+                  "en/examples",
+                  "en/examples/browser",
+                  "en/examples/search-agent"
+                ]
               }
             ]
           },
@@ -473,71 +605,56 @@
             "tab": "API & SDK",
             "groups": [
               {
-                "group": "Get started",
-                "pages": [
-                  "en/api",
-                  "en/api/reference",
-                  "en/api/sdks"
-                ],
-                "icon": "hand"
-              },
-              {
-                "group": "SDKs",
+                "group": "API reference",
                 "pages": [
                   {
-                    "group": "Python SDK",
+                    "group": "Getting started",
                     "pages": [
-                      "en/api/python-sdk",
-                      "en/api/python-sdk/quickstart",
-                      "en/api/python-sdk/capabilities",
-                      "en/api/python-sdk/examples"
+                      "en/api/reference"
                     ]
                   },
                   {
-                    "group": "Node.js SDK",
+                    "group": "Cloud Browser",
                     "pages": [
-                      "en/api/nodejs-sdk",
-                      "en/api/nodejs-sdk/quickstart",
-                      "en/api/nodejs-sdk/capabilities",
-                      "en/api/nodejs-sdk/examples"
+                      "en/api/sessions",
+                      "en/api/contexts",
+                      "en/api/downloads",
+                      "en/api/extensions"
                     ]
-                  }
-                ],
-                "icon": "box"
-              },
-              {
-                "group": "Browser reference",
-                "pages": [
-                  "en/api/sessions",
-                  "en/api/contexts",
-                  "en/api/downloads",
-                  "en/api/extensions"
-                ],
-                "icon": "app-window"
-              },
-              {
-                "group": "Platform APIs",
-                "pages": [
+                  },
+                  {
+                    "group": "Web Fetch and Web Extract",
+                    "pages": [
+                      "en/api/webfetch/read",
+                      "en/api/webfetch/snapshot",
+                      "en/api/webextract/extract",
+                      "en/api/webfetch/reference/common-errors",
+                      "en/api/webextract/reference/common-errors"
+                    ]
+                  },
                   {
                     "group": "Browser Agent",
                     "pages": [
+                      "en/api/agent/manage",
+                      "en/api/agent/integration",
                       "en/api/agent/reference",
-                      "en/api/agent/integration"
+                      "en/api/agent/run",
+                      "en/api/agent/assist",
+                      "en/api/agent/images",
+                      "en/api/agent/migration"
                     ]
                   },
                   {
-                    "group": "Web Fetch",
+                    "group": "Project usage",
                     "pages": [
-                      "en/api/webfetch/reference/all-in-one-extract",
-                      "en/api/webfetch/reference/dump-dom",
-                      "en/api/webfetch/reference/common-errors"
+                      "en/api/usage"
                     ]
                   },
                   {
-                    "group": "Web Extract",
+                    "group": "Errors and retries",
                     "pages": [
-                      "en/api/webextract/reference/extract",
-                      "en/api/webextract/reference/common-errors"
+                      "en/api/errors",
+                      "en/api/retries"
                     ]
                   },
                   {
@@ -546,8 +663,9 @@
                       "en/api/runtime/capabilities",
                       "en/api/runtime/capabilities/fetch",
                       "en/api/runtime/capabilities/env",
+                      "en/api/runtime/capabilities/browser",
                       {
-                        "group": "lexmount:storage",
+                        "group": "Storage",
                         "pages": [
                           "en/api/runtime/capabilities/storage",
                           "en/api/runtime/capabilities/storage/indexeddb",
@@ -556,7 +674,7 @@
                         ]
                       },
                       {
-                        "group": "lexmount:remote",
+                        "group": "Remote clients",
                         "pages": [
                           "en/api/runtime/capabilities/remote",
                           "en/api/runtime/capabilities/remote/fs",
@@ -565,27 +683,165 @@
                           "en/api/runtime/capabilities/remote/tcp",
                           "en/api/runtime/capabilities/remote/http"
                         ]
-                      },
-                      "en/api/runtime/capabilities/browser"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "SDK reference",
+                "pages": [
+                  {
+                    "group": "Installation and setup",
+                    "pages": [
+                      "en/api/sdks"
                     ]
                   },
-                  "en/api/usage"
-                ],
-                "icon": "plug"
+                  {
+                    "group": "Python SDK",
+                    "pages": [
+                      "en/python-sdk/quickstart",
+                      "en/python-sdk/capabilities",
+                      "en/python-sdk/examples"
+                    ]
+                  },
+                  {
+                    "group": "Node.js SDK",
+                    "pages": [
+                      "en/nodejs-sdk/quickstart",
+                      "en/nodejs-sdk/capabilities",
+                      "en/nodejs-sdk/examples"
+                    ]
+                  },
+                  {
+                    "group": "Resources and methods",
+                    "pages": [
+                      "en/sdk/sessions",
+                      "en/sdk/profiles",
+                      "en/sdk/files",
+                      "en/sdk/agent-usage",
+                      "en/sdk/agents"
+                    ]
+                  },
+                  {
+                    "group": "Error handling",
+                    "pages": [
+                      "en/sdk/errors"
+                    ]
+                  },
+                  {
+                    "group": "Versions and upgrades",
+                    "pages": [
+                      "en/sdk/versions",
+                      "en/sdk/upgrade"
+                    ]
+                  }
+                ]
               }
             ]
           },
-          {"tab": "Templates", "href": "https://browser.lexmount.cn/templates"},
-          {"tab": "Blog", "href": "https://browser.lexmount.cn/blog"},
-          {"tab": "Help Center", "href": "https://browser.lexmount.cn/faq"},
-          {"tab": "Changelog", "href": "https://browser.lexmount.cn/changelog"},
-          {"tab": "GitHub", "href": "https://github.com/lexmount", "icon": "github"},
-          {"tab": "Dashboard", "href": "https://browser.lexmount.cn/dashboard"}
+          {
+            "tab": "Templates",
+            "href": "https://browser.lexmount.cn/en/templates"
+          },
+          {
+            "tab": "Blog",
+            "href": "https://browser.lexmount.cn/en/blog"
+          },
+          {
+            "tab": "Help Center",
+            "href": "https://browser.lexmount.cn/en/faq"
+          },
+          {
+            "tab": "Changelog",
+            "href": "https://browser.lexmount.cn/en/changelog"
+          },
+          {
+            "tab": "GitHub",
+            "href": "https://github.com/lexmount",
+            "icon": "github"
+          },
+          {
+            "tab": "Dashboard",
+            "href": "https://browser.lexmount.cn/en/dashboard"
+          }
         ]
       }
     ]
   },
   "icons": {
     "library": "lucide"
-  }
+  },
+  "redirects": [
+    {
+      "source": "/console",
+      "destination": "/overview#section-31",
+      "permanent": false
+    },
+    {
+      "source": "/dashboard/resources",
+      "destination": "/overview#section-31",
+      "permanent": false
+    },
+    {
+      "source": "/dashboard/roles",
+      "destination": "/dashboard/members#matrix",
+      "permanent": false
+    },
+    {
+      "source": "/guides/api-keys",
+      "destination": "/dashboard/keys",
+      "permanent": false
+    },
+    {
+      "source": "/dashboard/updates",
+      "destination": "https://browser.lexmount.cn/changelog",
+      "permanent": false
+    },
+    {
+      "source": "/en/console",
+      "destination": "/en/overview#section-31",
+      "permanent": false
+    },
+    {
+      "source": "/en/dashboard/resources",
+      "destination": "/en/overview#section-31",
+      "permanent": false
+    },
+    {
+      "source": "/en/dashboard/roles",
+      "destination": "/en/dashboard/members#matrix",
+      "permanent": false
+    },
+    {
+      "source": "/en/guides/api-keys",
+      "destination": "/en/dashboard/keys",
+      "permanent": false
+    },
+    {
+      "source": "/en/dashboard/updates",
+      "destination": "https://browser.lexmount.cn/en/changelog",
+      "permanent": false
+    },
+    {
+      "source": "/python-sdk",
+      "destination": "/python-sdk/quickstart",
+      "permanent": false
+    },
+    {
+      "source": "/nodejs-sdk",
+      "destination": "/nodejs-sdk/quickstart",
+      "permanent": false
+    },
+    {
+      "source": "/en/python-sdk",
+      "destination": "/en/python-sdk/quickstart",
+      "permanent": false
+    },
+    {
+      "source": "/en/nodejs-sdk",
+      "destination": "/en/nodejs-sdk/quickstart",
+      "permanent": false
+    }
+  ]
 }

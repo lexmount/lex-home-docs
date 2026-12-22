@@ -1,0 +1,95 @@
+---
+title: "Browser window size"
+---
+
+Browser window size affects web page layout and element visibility. To compare display effects across different sizes, open the same web page in separate Chromium sessions with different window dimensions.
+
+## Set window width and height {#section-617}
+
+When creating a session, pass two positive integers in the order "width, height," in pixels, separated by an English comma.
+
+| **Window size** | **Python** | **Node.js** |
+| --- | --- | --- |
+| 1280 × 800 | `window_size="1280,800"` | `windowSize: "1280,800"` |
+| 1920 × 1080 | `window_size="1920,1080"` | `windowSize: "1920,1080"` |
+
+## Compare the layout of the same web page under two different dimensions {#section-620}
+
+First configure project credentials via [Create Browser Session](/en/guides/getting-started), install the Lexmount SDK and Playwright. The following example opens an example web page, outputs the actual window and viewport dimensions, and saves a screenshot of the currently visible area.
+
+1. Run with `1280,800` to generate `layout-1280.png`.
+2. Change `size` to `1920,1080` and rerun to generate `layout-1920.png`.
+3. Open the two images in the directory where the script is running. When testing your own pages, replace the example URL with the target URL and wait for the content to load before taking the screenshot.
+
+**Python**
+
+```python Python
+from lexmount import Lexmount
+from playwright.sync_api import sync_playwright
+
+size = "1280,800"
+
+with Lexmount() as client, sync_playwright() as pw:
+    with client.sessions.create(
+        browser_mode="normal",
+        window_size=size,
+    ) as session:
+        browser = pw.chromium.connect_over_cdp(session.connect_url)
+        try:
+            ctx = browser.contexts[0]
+            page = ctx.pages[0] if ctx.pages else ctx.new_page()
+            page.goto("https://example.com/", wait_until="load")
+            print("Window", page.evaluate("() => [window.outerWidth, window.outerHeight]"))
+            print("Viewport", page.evaluate("() => [window.innerWidth, window.innerHeight]"))
+            page.screenshot(path=f"layout-{size.split(',')[0]}.png")
+        finally:
+            browser.close()
+```
+
+**Node.js**
+
+```javascript Node.js
+import { Lexmount } from "lexmount";
+import { chromium } from "playwright";
+
+const size = "1280,800";
+const client = new Lexmount();
+let session;
+let browser;
+
+try {
+  session = await client.sessions.create({
+    browserMode: "normal",
+    windowSize: size,
+  });
+  browser = await chromium.connectOverCDP(session.connectUrl);
+  const ctx = browser.contexts()[0];
+  const page = ctx.pages()[0] ?? await ctx.newPage();
+  await page.goto("https://example.com/", { waitUntil: "load" });
+  console.log("Window", await page.evaluate(() => [window.outerWidth, window.outerHeight]));
+  console.log("Viewport", await page.evaluate(() => [window.innerWidth, window.innerHeight]));
+  await page.screenshot({ path: `layout-${size.split(",")[0]}.png` });
+} finally {
+  try {
+    await browser?.close();
+  } finally {
+    try {
+      await session?.close();
+    } finally {
+      client.close();
+    }
+  }
+}
+```
+
+![The same page in local Chromium at 1280 × 800 and 1920 × 1080.](/images/guide/32-compare.png)
+
+*The same page in local Chromium at 1280 × 800 and 1920 × 1080.*
+
+## Why does the screenshot size differ from the set value? {#section-629}
+
+**Window size** refers to the browser window's width and height and can be viewed using `window.outerWidth` and `window.outerHeight`.
+
+**Viewport size** refers to the space available for the web page and can be viewed using `window.innerWidth` and `window.innerHeight`. Browser toolbars and other UI elements may occupy part of this space.
+
+To determine if a web page triggers a narrow-screen layout, first check the viewport width, then examine menus and tables in the screenshot. Simply resizing the window will not automatically simulate touch interactions or device types.

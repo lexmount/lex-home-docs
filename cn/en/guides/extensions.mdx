@@ -1,0 +1,132 @@
+---
+title: "Browser extensions"
+---
+
+You can upload a browser extension to Lexmount and load it when creating a Chromium session.
+
+Upload a `.zip` or `.crx` file. Your plan determines availability and the number of extensions you can use. Moli does not support Chromium extensions.
+
+## Prepare the extension package {#section-636}
+
+Upload an extension you trust and are authorized to use, or follow the steps below to create one that only runs on `https://example.com/`.
+
+Create the following two files in the same folder.
+
+**manifest.json** specifies which web pages the extension runs on and which script to load.
+
+```json manifest.json
+{
+  "manifest_version": 3,
+  "name": "Lexmount Demo",
+  "version": "1.0",
+  "content_scripts": [{
+    "matches": ["https://example.com/*"],
+    "js": ["mark.js"],
+    "run_at": "document_idle"
+  }]
+}
+```
+
+**mark.js** adds an “Extension loaded” banner at the top of the page.
+
+```javascript mark.js
+const badge = document.createElement("div");
+badge.id = "lexmount-demo";
+badge.textContent = "Extension loaded";
+badge.style.cssText = "background:#086859;color:white;padding:12px";
+document.body.prepend(badge);
+```
+
+Package both files in `demo.zip`. Place `manifest.json` and `mark.js` at the archive root without an enclosing folder.
+
+## Upload and load the extension {#section-644}
+
+1. In Dashboard, go to“Resources”↓“[Extension Management](https://browser.lexmount.cn/en/settings/extensions)”and click“Upload New Extension”.
+2. Enter a name, click“Select File”, choose the extension package and save it.
+3. Find the uploaded extension in the extension list and copy the“Extension ID”. This ID can be reused in future sessions under the same project.
+
+![Upload the extension to your project.](/images/docs/cn/identity-3-en.png)
+
+**Load from the Dashboard** Create a Chromium session in Sessions and select the extension you uploaded. With the sample extension, open `https://example.com/` and look for “Extension loaded” at the top of the page.
+
+**Upload via SDK** You can also use `client.extensions.upload()` to upload an extension package. The following two lines are for initialized Python and Node.js clients respectively. After upload, use the returned object's `id` to load the extension. Extensions already uploaded via the console do not need to be uploaded again.
+
+- **Python** `extension = client.extensions.upload("demo.zip", name="Page Marker")`
+- **Node.js** `const extension = await client.extensions.upload("demo.zip", { name: "Page Marker" })`
+
+![Select extensions lists the extensions uploaded to this project.](/images/docs/cn/review-extensions-en.jpg)
+
+*Select extensions lists the extensions uploaded to this project.*
+
+## Load and verify the extension via SDK {#section-652}
+
+Configure project credentials as described in [Getting Started](/en/guides/getting-started), install the Lexmount SDK and Playwright. Set the environment variable `EXTENSION_ID` to the ID of the example extension.
+
+The following code loads the extension when creating a Chromium session and then uses Playwright to check for markers on the web page. The terminal outputs "Extension is active" only when visible markers are found.
+
+**Python**
+
+```python Python
+import os
+from lexmount import Lexmount
+from playwright.sync_api import sync_playwright
+
+extension_id = os.environ["EXTENSION_ID"]
+
+with Lexmount() as client, sync_playwright() as pw:
+    with client.sessions.create(
+        browser_mode="normal",
+        extension_ids=[extension_id],
+    ) as session:
+        browser = pw.chromium.connect_over_cdp(session.connect_url)
+        try:
+            ctx = browser.contexts[0]
+            page = ctx.pages[0] if ctx.pages else ctx.new_page()
+            page.goto("https://example.com/", wait_until="load")
+            page.locator("#lexmount-demo").wait_for(state="visible")
+            print("Extension is active")
+        finally:
+            browser.close()
+```
+
+**Node.js**
+
+```javascript Node.js
+import { Lexmount } from "lexmount";
+import { chromium } from "playwright";
+
+const { EXTENSION_ID } = process.env;
+if (!EXTENSION_ID) throw new Error("Set EXTENSION_ID");
+const client = new Lexmount();
+let session;
+let browser;
+
+try {
+  session = await client.sessions.create({
+    browserMode: "normal",
+    extensionIds: [EXTENSION_ID],
+  });
+  browser = await chromium.connectOverCDP(session.connectUrl);
+  const ctx = browser.contexts()[0];
+  const page = ctx.pages()[0] ?? await ctx.newPage();
+  await page.goto("https://example.com/", { waitUntil: "load" });
+  await page.locator("#lexmount-demo").waitFor({ state: "visible" });
+  console.log("Extension is active");
+} finally {
+  try {
+    await browser?.close();
+  } finally {
+    try {
+      await session?.close();
+    } finally {
+      client.close();
+    }
+  }
+}
+```
+
+## Manage extensions {#section-659}
+
+- **View extension** View the list in the "Extension Management" section, or use `client.extensions.list()` to query. To view a specific extension, call `client.extensions.get()` and pass the extension ID.
+- **Extension not working** Check that the browser engine and extension ID used when creating the session match, and verify the target URL aligns with the `matches` field in the `manifest.json`. If using a custom extension, replace the example URL and lookup steps with actual functionality checks.
+- **Delete extension** First, end any active sessions using the extension, then remove it from the extension list, or call `client.extensions.delete()` and pass the extension ID.

@@ -1,26 +1,83 @@
 ---
 title: "Browser CLI"
-description: "Browser CLI for agents and terminals."
-sidebarTitle: "Browser CLI"
 ---
 
-## 1\. Install and authorize {#install-and-authorize}
+Using `browser-cli`, you can create a cloud browser session, operate web pages, and view results from the terminal.
 
-Use the [official CLI and Skill setup](/en/cli-mcp) for your OS. Run the CLI from the installed skill's bin directory or add that directory to PATH. Check the active project before creating a session.
+## Installation and authorization {#section-1524}
 
-```bash
+Follow the steps in [Install CLI and Skill](/en/cli-mcp#section-175) to install the Cloud Browser tool and add the `bin` directory of the corresponding Skill to your `PATH`. If authorization has already been completed, run `browser-cli doctor` to check your current project.
+
+During first-time authorization, run the following command in the terminal, select a project and confirm authorization as prompted by the browser. When using the com site, replace the authorization URL with `https://browser.lexmount.com`.
+
+```bash Bash
 browser-cli version
 browser-cli auth login --connect-base-url https://browser.lexmount.cn
 browser-cli doctor
 ```
 
-## 2\. Create, inspect, and close {#create-inspect-and-close}
+When `data.ready_for_browser_actions` is `true`, you can create a session.
 
-```bash
+## Create and verify a session {#section-1529}
+
+Run the following command to create a Chromium session.
+
+```bash Bash
 browser-cli session create --browser-mode normal
 ```
 
-Copy the returned session ID into `SESSION_ID`. This is an identifier, not the authenticated connection URL:
+Paste the returned session ID into the first line of the following example, and run the subsequent examples sequentially in the same Bash terminal. Use only the session ID—do not include authentication details or connection addresses.
+
+```bash Bash
+SESSION_ID='replace-with-returned-session-id'
+browser-cli session get --session-id "$SESSION_ID"
+```
+
+Confirm the returned session is the one just created. After the session enters the `active` state, begin interacting with web pages.
+
+## Interact with web pages {#section-1535}
+
+### Open a web page and verify the result {#section-1536}
+
+```bash Bash
+browser-cli action open-url --session-id "$SESSION_ID" --url https://example.com/
+browser-cli action wait-text --session-id "$SESSION_ID" --text "Example Domain" --timeout-ms 5000
+browser-cli action eval --session-id "$SESSION_ID" --expression "document.title"
+browser-cli action snapshot --session-id "$SESSION_ID"
+```
+
+The first command opens the web page; the second command waits up to 5 seconds for the page to display the specified text. The third command reads the page title, and the output should include `Example Domain`. The final command returns a page snapshot for inspecting current content.
+
+### Select the tab to operate {#section-1539}
+
+If clicking a link opens a new tab, first list all tabs in the current session and locate the target page by URL.
+
+```bash Bash
+browser-cli session targets --session-id "$SESSION_ID"
+```
+
+Enter the target tab's ID into `TARGET_ID`, then view the snapshot of that page.
+
+```bash Bash
+TARGET_ID='replace-with-target-id'
+browser-cli action snapshot --session-id "$SESSION_ID" --target-id "$TARGET_ID"
+```
+
+## Close the session {#section-1544}
+
+After completing operations, close the session and query its status.
+
+```bash Bash
+browser-cli session close --session-id "$SESSION_ID"
+browser-cli session get --session-id "$SESSION_ID"
+```
+
+When the status changes to `closed`, the session has ended. If the terminal unexpectedly exits, check and stop any running sessions by session ID in [Sessions](/en/guides/session-lifecycle).
+
+
+## Close the session when the script exits {#script-cleanup}
+
+Save the script as `inspect.sh`, insert the ID of a newly created session, and run `bash inspect.sh`. The EXIT trap closes the session if a command fails. If the process is killed, verify the session status in the Dashboard.
 
 ```bash
 set -euo pipefail
@@ -34,28 +91,39 @@ browser-cli session close --session-id "$SESSION_ID"
 trap - EXIT
 ```
 
-Save the block as `inspect.sh` and run `bash inspect.sh` after replacing the session ID. Expect the page title `Example Domain`. The EXIT trap closes the session if an action fails; the final close handles success. If your shell or machine is forcibly terminated, inspect Dashboard for abandoned sessions.
+## Common commands and parameters {#section-1548}
 
-## 3\. Discover without guessing {#discover-without-guessing}
+Commands all start with `browser-cli`. When operating web pages, specify the session with `--session-id`; add `--target-id` when selecting a tab.
 
-Run `browser-cli --help` to list command groups, `browser-cli action --help` to list actions, and `browser-cli action <command> --help` to check the flags for an action. An agent can inspect, act, and inspect again rather than assuming a click succeeded. A snapshot is an observation, not proof of a completed transaction.
+| **Command** | **Purpose** |
+| --- | --- |
+| `session list` | List sessions to find the session ID you need to check. |
+| `action open-url` | Use `--url` to specify the URL to open. |
+| `action wait-text` | Use `--text` to specify the text to wait for, and set the maximum wait time with `--timeout-ms`, in milliseconds. |
+| `action snapshot` | View the current page content to confirm changes before and after operations. |
+| `action fill` | Use `--selector` to specify an input field and `--value` to specify the content to fill. |
+| `action click` | Use `--selector` to specify a page element to click. |
 
-Keep CLI/runtime versions with bug reports. Remove authenticated connection URLs before sharing logs. CLI availability does not imply a website grants access or that every action is supported by every browser mode.
+View command groupings, web page operations, and individual command parameters based on the locally installed version.
 
-## 4\. Retry carefully {#4-retry-carefully}
+```bash Bash
+browser-cli --help
+browser-cli action --help
+browser-cli action click --help
+```
 
-A navigation retry and a form-submit retry have different consequences. If a submit times out, inspect whether it already succeeded before clicking again. Set bounded timeouts and use the application's confirmation ID/status as the success signal, not just the absence of browser errors.
+## Frequently asked questions {#section-1553}
 
-Use session lifecycle cleanup even when a wait fails. Check the syntax with `browser-cli action fill --help`, `browser-cli action click --help`, and `browser-cli action wait-text --help`.
+**What if the terminal cannot find `browser-cli`?**
 
-## 5\. No interactive session needed? {#5-no-interactive-session-needed}
+Navigate to the `bin` directory of the installed Cloud Browser Skill and run `./browser-cli version`. If a version number is displayed, verify that the terminal's `PATH` includes this directory.
 
-Use Web Fetch extract for its documented extraction result, or Dump DOM for HTML. These are separate requests with their own options and authentication; they do not automatically reuse a browser session's cookies or proxy.
+**Why is there no change after clicking?**
 
-Choose an engine and timeout using the endpoint reference. An HTTP-only fetch will not execute client JavaScript. DOM snapshots may contain scripts/styles unless you request filtering. Reuse a captured dom_id with the same regional service while the snapshot is available; see snapshot reuse. It is not a persistent browser Context.
+First check the page snapshot, then use `session targets` to confirm a new tab is opened. If a submission times out, verify the submission record on the target website to avoid duplicate submissions.
 
-For agents, the CLI exposes bounded snapshots and content extraction. Do not label arbitrary HTML as Markdown or claim a full browser accessibility tree from a DOM-based snapshot.
+**Do you still need to create a session to just retrieve web page content?**
 
-## 6\. Troubleshooting {#6-troubleshooting}
+If a public URL is available and no interaction is needed, directly extract content using [Web Fetch CLI](/en/webfetch/cli). To deploy a JavaScript project in the cloud, use [Runtime CLI](/en/runtime/cli).
 
-In Sessions, create a session with the available browser and resource options, filter session records, and wait for the active state before connecting. Use Stop to release a session when finished.
+Run `browser-cli session --help` to list session commands. Replace `<command>` in `browser-cli action <command> --help` with an action name to check the flags in your installed version.

@@ -1,0 +1,43 @@
+---
+title: "Generate PDFs"
+---
+
+To save a printed version of the current web page, you can export it to your local machine via Browser CLI, or generate PDF bytes in Runtime and write them to object storage. If the web page provides a PDF download link, see [File Download](/en/guides/downloads).
+
+## Export the current page in the terminal {#section-974}
+
+The following example uses Browser CLI 1.5.0. Create a Chromium session according to [Browser Command-Line Tool](/en/guides/browser-cli), and insert the returned ID into the example below. Run this in the same terminal, ensuring the current directory does not contain any files with the same name that you want to retain.
+
+```bash Bash
+SESSION_ID='replace-with-session-id'
+browser-cli action open-url --session-id "$SESSION_ID" --url https://example.com/
+browser-cli action wait-text --session-id "$SESSION_ID" --text "Example Domain" --timeout-ms 5000
+browser-cli action pdf --session-id "$SESSION_ID" --path ./example.pdf --print-background
+```
+
+Open the `example.pdf` file in the current directory to verify the title and body content. If the previous step failed, first check the page before exporting. After completion, run `browser-cli session close --session-id "$SESSION_ID"` to close the session, even if an error occurred during execution.
+
+## Save PDF in Runtime {#section-978}
+
+First associate an object storage named `reports` with the instance. The following example creates a file named with a timestamp in the storage.
+
+```javascript JavaScript
+import browser from "lexmount:browser";
+import { ObjectStorage } from "lexmount:storage";
+
+const store = await ObjectStorage.open("reports");
+const session = await browser.create({ browserMode: "normal" });
+try {
+  await session.openUrl("https://example.com/");
+  const result = await session.waitText("Example Domain", { timeoutMs: 10000 });
+  if (result.timed_out) throw new Error("Page not ready");
+  const pdf = await session.pdf({ printBackground: true });
+  const key = "report-" + Date.now() + ".pdf";
+  await store.put(key, pdf);
+  console.log(key, pdf.byteLength);
+} finally {
+  await session.destroy();
+}
+```
+
+Copy the file name from logs and verify it in the corresponding storage. If the web page contains charts, wait for them to load before generating a PDF. The print style of the page might hide navigation bars or alter pagination.

@@ -1,0 +1,148 @@
+---
+title: "获取网页快照（Dump DOM）"
+---
+
+`POST /v1/dom/dump`　获取抓取后的 HTML，以及可交给 Extract 使用的快照 ID。这里的 `url` 和 `options` 都位于请求最外层。
+
+## 请求参数 {#section-1776}
+
+| **字段** | **类型** | **规则** |
+| --- | --- | --- |
+| `url` | string，必填 | 公开网页的完整网址。 |
+| `options.engine_preference` | string | 默认 `auto`。可选 `http`、`chrome`、`chrome_cdp`、`lightmount_lite`、`lightmount_dcl` 或 `lightmount_domstable`。 |
+| `options.timeout_ms` | integer | 抓取处理时限，正整数，单位为毫秒。网关另有超时限制。 |
+| `options.user_agent` | string | 自定义请求的 User-Agent。 |
+| `options.filter_scripts_styles` | boolean | 启用后，返回的 HTML 和保存的快照都会移除脚本及样式标签。 |
+
+## 请求示例 {#section-1778}
+
+```bash cURL
+curl -sS -X POST "https://api.lexmount.cn/v1/dom/dump" \
+  -H "X-API-Key: $LEXMOUNT_API_KEY" \
+  -H "X-Project-Id: $LEXMOUNT_PROJECT_ID" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "url": "https://example.com",
+    "options": {
+      "engine_preference": "auto",
+      "timeout_ms": 15000
+    }
+  }'
+```
+
+## 响应与复用 {#section-1780}
+
+先核对顶层的 `status_code`、`final_url` 和 `html`。即使 API 返回 HTTP `200`，目标网站也可能返回 `403` 或 `404`。`engine` 表示实际使用的引擎。
+
+若响应包含非空字符串 `dom_id`，可将它原样填入下面的请求正文，发送给 `POST /v1/extract`。
+
+```json JSON
+{
+  "extract": {
+    "dom_id": "<dom-id>"
+  }
+}
+```
+
+两次成功请求分别计入 Web Fetch 用量。遇到 `dom_snapshot_not_found` 时，请在原区域重新抓取网址并使用新 ID。需要长期保存的正文，请保存在自己的应用中。
+
+## 引擎行为 {#engine-behavior}
+
+`auto` 先使用服务端匹配到的站点引擎规则；没有匹配规则时当前使用 `lightmount_dcl`。它不保证先 HTTP、再依次尝试所有浏览器。需要稳定选择时显式指定引擎，并读取响应的 `engine`。
+
+| 引擎 | 行为 |
+| --- | --- |
+| `http` | 直接获取 HTML，不执行页面 JavaScript |
+| `chrome` / `chrome_cdp` | Chrome 获取路径 |
+| `lightmount_lite` | 轻量级获取路径 |
+| `lightmount_dcl` | LightMount，等待 `DOMContentLoaded` |
+| `lightmount_domstable` | LightMount，等待 DOM 稳定 |
+
+不同引擎的页面兼容性不同；DOMContentLoaded 或 DOM 稳定不保证所有异步正文已经加载。该接口每次按 `url` 抓取；需要复用快照时将 ID 交给提取接口。
+
+## 指定引擎并用 jq 检查输出 {#basic-example}
+
+```bash
+API_KEY='<your-api-key>'
+PROJECT_ID='<your-project-id>'
+
+curl -sS -X POST https://api.lexmount.cn/v1/dom/dump \
+  -H 'Content-Type: application/json' \
+  -H "X-API-Key: $API_KEY" \
+  -H "X-Project-Id: $PROJECT_ID" \
+  -d '{
+    "url": "https://example.com",
+    "options": {
+      "engine_preference": "lightmount_dcl",
+      "timeout_ms": 30000
+    }
+  }' \
+  | jq '{final_url, engine, dom_id, html_len:(.html|length)}'
+```
+
+## 响应字段 {#response-fields}
+
+常见响应字段：
+
+- `request_id`
+- `url`
+- `final_url`
+- `status_code`
+- `fetched_at`
+- `engine`
+- `dom_id`
+- `html`
+- `debug`
+
+`request_id` 是请求关联 ID。同一个值也会出现在响应头 `X-Request-ID` 里。
+
+## 过滤脚本 / 样式 {#filter-script--style}
+
+```bash
+curl -sS -X POST https://api.lexmount.cn/v1/dom/dump \
+  -H 'Content-Type: application/json' \
+  -H "X-API-Key: $API_KEY" \
+  -H "X-Project-Id: $PROJECT_ID" \
+  -d '{
+    "url": "https://example.com",
+    "options": {
+      "engine_preference": "lightmount_dcl",
+      "filter_scripts_styles": true
+    }
+  }' \
+  | jq '{dom_id, has_script:(.html|test("<script"; "i")), has_style:(.html|test("<style"; "i"))}'
+```
+
+这个模式适合拿到更干净的 DOM 用于检查和模板调试，但不要把它当成浏览器原始快照的完全等价物。
+
+## 重新使用 `dom_id` {#reuse-dom_id}
+
+先抓取快照，再把 `dom_id` 交给 `/v1/extract`：
+
+```bash
+set -euo pipefail
+
+DOM_ID="$(curl --fail-with-body -sS -X POST https://api.lexmount.cn/v1/dom/dump \
+  -H 'Content-Type: application/json' \
+  -H "X-API-Key: $API_KEY" \
+  -H "X-Project-Id: $PROJECT_ID" \
+  -d '{"url":"https://example.com","options":{"engine_preference":"lightmount_dcl"}}' \
+  | jq -er '.dom_id | select(type == "string" and length > 0)')"
+
+curl -sS -X POST https://api.lexmount.cn/v1/extract \
+  -H 'Content-Type: application/json' \
+  -H "X-API-Key: $API_KEY" \
+  -H "X-Project-Id: $PROJECT_ID" \
+  -d "{\"extract\":{\"dom_id\":\"$DOM_ID\"}}" \
+  | jq '{title:.result.title, engine:.result.engine, dom_id:.metadata.dom_id}'
+```
+
+关于排除故障，请参见[常见错误](/api/webfetch/reference/common-errors)。
+
+## 快照重用和响应检查 {#snapshot-reuse-and-response-checks}
+
+`dom_id` 是返回的字符串标识（例如 `"123"`），请原样保存。示例值不是可复用的真实快照。继续使用捕获快照时的区域入口；快照不是跨区域浏览器 Context，也没有公开保证的固定保留时长。遇到 `dom_snapshot_not_found` 时重新抓取 URL，长期保存应由应用存储需要的内容。
+
+Dump DOM 的 HTTP 200 表示抓取流程完成；目标页仍可能返回 403、404 等，请同时检查顶层 `status_code`、`final_url` 和 `html`。`html` 为空、`debug` 不存在等情况都应兼容。普通 dump 返回 HTML；设置过滤后，保存的快照也是清理后的内容。
+
+生产代码应先检查 HTTP 状态和 `dom_id`，再发起复用请求；不要在第一次调用失败后把 `null` 作为 ID 传入。两次成功调用分别计入 Web Fetch 用量。

@@ -1,41 +1,46 @@
 ---
-title: Web Fetch
-description: Public overview for fetching structured content from public web pages with Lexmount Web Fetch.
-sidebarTitle: "Overview"
+title: "Web Fetch overview"
 ---
 
-Lexmount Web Fetch is the public API for fetching web pages, rendering when needed, and returning structured output without building your own scraping pipeline.
+Provide a public web page URL to Web Fetch, and it will extract the title, body, and links. Results are returned in JSON format and do not require a prior browser session.
 
-## 1\. What It Covers {#what-it-covers}
+<CardGroup cols={2}>
+<Card title="Fetch your first page" icon="arrow-right" href="/en/webfetch/quickstart">
+  Enter a URL in the Playground or send a cURL request to view the returned page title.
+</Card>
+<Card title="Read a Web Fetch response" icon="arrow-right" href="/en/webfetch/results">
+  Before saving an article to the knowledge base, verify the body is complete and save the source URL and author.
+</Card>
+<Card title="Retrieve and reuse web page snapshots" icon="arrow-right" href="/en/webfetch/snapshots">
+  View the captured HTML, then extract the body from the same snapshot without re-accessing the website.
+</Card>
+<Card title="Troubleshoot Web Fetch" icon="arrow-right" href="/en/webfetch/troubleshooting">
+  When the body is missing or the request fails, determine whether the issue lies with the page itself, project credentials, or request parameters.
+</Card>
+</CardGroup>
 
-- `POST /v1/extract` for all-in-one structured extraction
-- `POST /v1/dom/dump` for captured HTML and DOM snapshot reuse
-- `dom_id` reuse between fetch and extract flows
-- trace and raw DOM controls for debugging
-- common HTTP and API error handling patterns
+## Read the body, extract specific fields, or operate on a web page? {#section-1133}
 
-## 2\. Authentication {#authentication}
+- **Requires web page body, link, or HTML** Use Web Fetch to retrieve public web pages. Save a web page snapshot using Dump DOM.
+- **Only needs specific fields** Use [Web Extract](/en/webextract) to define field names and types, and retrieve results in a specified JSON structure.
+- **Page requires login, clicking, or form filling** Use the [Cloud Browser](/en/guides/getting-started) to perform actions. Web Fetch requests do not inherit login sessions, profiles, or proxy settings from the browser.
 
-- External requests must include both `X-API-Key` and `X-Project-Id`
-- Get the API key from [Project keys](https://browser.lexmount.cn/en/settings/api-keys). Find the Project ID under Settings → Project → [Project details](/en/organization#project-id).
-- Use `https://api.lexmount.cn`; the API key and project ID must belong to the same project
+## How are requests counted? {#section-1135}
 
-## 3\. Start Here {#start-here}
+When fetching article content with Web Fetch, directly call the Extract API. One successful call counts as 1 unit. First, use Dump DOM to get a snapshot, then use Extract to extract data. Two successful calls count as 2 units. Reusing a snapshot avoids re-accessing the site, but extraction still counts toward usage.
 
-- [Quick Start](/en/webfetch/quickstart) for the first request, response shape, and when to use `dump-dom`
-- [Getting started with Web Extract](/en/webextract/quickstart) for custom output fields defined by a JSON Schema
-- [All-in-One Extract](/en/webfetch/reference/all-in-one-extract) for the full `/v1/extract` request and response contract
-- [Dump DOM](/en/webfetch/reference/dump-dom) for engine selection, HTML capture, and `dom_id` reuse
-- [Common Errors](/en/webfetch/reference/common-errors) for integration troubleshooting
+You can view the remaining Web Fetch quota in [Plan & Usage](https://browser.lexmount.cn/en/settings/billing). Updates may be delayed.
 
-## 4\. Typical Workflow {#typical-workflow}
+[Check error responses and troubleshooting steps](/en/api/webfetch/reference/common-errors)
+
+## Typical Workflow {#typical-workflow}
 
 1. Call `POST /v1/extract` with `extract.url` for the normal production path.
 2. If you need workflow diagnostics, explicitly enable `trace.include_steps`.
 3. If extraction fails or you need to inspect captured HTML, call `POST /v1/dom/dump`.
 4. Reuse the returned `dom_id` in `/v1/extract` to separate fetch problems from extraction problems.
 
-## 5\. Common Output Fields {#common-output-fields}
+## Common Output Fields {#common-output-fields}
 
 The most common `result` fields are:
 
@@ -50,7 +55,7 @@ The most common `result` fields are:
 - `engine`
 - `dom_id`
 
-## 6\. Integration Scope and Usage {#integration-scope-and-usage}
+## Integration Scope and Usage {#integration-scope-and-usage}
 
 The public API exposes the two POST endpoints above. Web Fetch targets public HTTP/HTTPS pages and does not inherit Cloud Browser session cookies, Contexts, or proxy settings. For login, clicks, or company-network access, use [Cloud Browser](/en/guides/browser-modes); see [SDK local proxy](/en/guides/local-proxy) for private-network access.
 

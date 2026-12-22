@@ -1,55 +1,134 @@
 ---
-title: "Persistent contexts"
-description: "Reuse a persistent Context."
-sidebarTitle: "Persistent contexts"
+title: "Profiles"
 ---
 
-A Context stores browser profile state across Chromium sessions. A browser session is one running instance; its lifetime is shorter than the Context's. Use a dedicated Context for each account or isolated workflow.
+A profile can save website login states. When creating a new Chromium session, loading the same profile reuses valid login states.
 
-## 1\. Safe reuse sequence {#safe-reuse-sequence}
+In the console, **Profile** and **Context** in the SDK refer to the same browser data. Profiles can save cookies and browser storage. After a session ends, the profile remains usable; screenshots, replays, and file downloads must be saved separately.
 
-1. Create a Context or select an existing one with the [Node.js](/en/nodejs-sdk/quickstart) or [Python SDK](/en/python-sdk/quickstart).
-2. Start a Chromium session with the Context ID and explicit access mode.
-3. Complete login or browser work. Never publish cookies or downloaded profiles.
-4. Close the session and wait for shutdown and Context availability.
-5. Start a second session using the same Context and verify the expected login state on the target site.
+## Save login state in the Dashboard {#section-570}
 
-Example create options (inside your existing SDK lifecycle):
+1. In Dashboard, go to “Resources” ↓ “[Profiles](https://browser.lexmount.cn/en/settings/profiles)”, then click “Create”.
+2. Enter a descriptive name, then click “Save and Set Login State”. If a profile already exists, select “Set Login State” instead.
+3. Access the target website in the opened Chromium window, complete login, and confirm the expected account is displayed.
+4. Click “Save and Close”, then wait for the session to end and the profile to become available again.
 
-```ts
-const session = await client.sessions.create({
-  browserMode: 'normal',
-  context: { id: process.env.LEXMOUNT_CONTEXT_ID!, mode: 'readWrite' },
-});
+![Create a profile in the Dashboard.](/images/docs/cn/identity-1-en.png)
+
+<Note>
+If you accidentally close the settings window, the session will continue running. Return to the original Dashboard tab and click "Set Login State" again to resume.
+</Note>
+
+## Reuse login state in a new session {#section-574}
+
+Create a Chromium session in "Session Management" and select the profile saved earlier. Visit the login-required page to confirm the current account matches expectations.
+
+The profile displays as `available`, indicating it can be used. Whether login remains valid is determined by the target website. If the site requires re-login, return to "Set Login State," log in again, and save.
+
+## Choose read-write mode {#section-577}
+
+When creating a session via SDK, pass the profile ID and access mode in the `context`.
+
+| **Mode** | **Python** | **Node.js** | **When to use** |
+| --- | --- | --- | --- |
+| Read-only | `read_only` | `readOnly` | Multiple tasks need to read the same login state. Changes made in this session won't be written back to the profile. |
+| Read and write | `read_write` | `readWrite` | First login or update login state. Only one session can use it at a time; changes are written back after normal closure. |
+
+<Note>
+Read-only mode restricts write operations to the profile. It does not prevent scripts from modifying data on the target website.
+</Note>
+
+## Verify login state via SDK {#section-581}
+
+First, [create a browser session](/en/guides/getting-started) and configure project credentials. The following example uses Lexmount SDK 0.12.0 and Playwright; choose any language you prefer.
+
+- **Python** Run `python -m pip install lexmount==0.12.0 playwright`.
+- **Node.js** Run `npm install lexmount@0.12.0 playwright`, and save the example as a `.mjs` file.
+
+Set the following environment variables in the terminal where the script runs.
+
+| **Environment variables** | **Fill in the details** |
+| --- | --- |
+| `PROFILE_ID` | The profile ID of a saved login session in the current project. |
+| `ACCOUNT_URL` | The full URL of the account page accessible only after login. |
+| `EXPECTED_ACCOUNT` | The unique account name displayed on the page after login. Use the exact, visible text shown on the page. |
+
+The sample opens the account page in read-only mode, prints “Expected account found” if the account matches, and closes the session.
+
+**Python**
+
+```python Python
+import os
+from lexmount import Lexmount
+from playwright.sync_api import sync_playwright
+
+profile_id = os.environ["PROFILE_ID"]
+url = os.environ["ACCOUNT_URL"]
+account = os.environ["EXPECTED_ACCOUNT"]
+
+with Lexmount() as client, sync_playwright() as pw:
+    with client.sessions.create(
+        browser_mode="normal",
+        context={"id": profile_id, "mode": "read_only"},
+    ) as session:
+        browser = pw.chromium.connect_over_cdp(session.connect_url)
+        try:
+            ctx = browser.contexts[0]
+            page = ctx.pages[0] if ctx.pages else ctx.new_page()
+            page.goto(url, wait_until="domcontentloaded")
+            page.get_by_text(account, exact=True).wait_for(state="visible")
+            print("Expected account found")
+        finally:
+            browser.close()
 ```
 
-Set LEXMOUNT_CONTEXT_ID to an authorized Context in the same service/project. The snippet only creates a session; always apply the cleanup from [session lifecycle](/en/guides/session-lifecycle).
+**Node.js**
 
-## 2\. Locks and persistence {#locks-and-persistence}
+```javascript Node.js
+import { Lexmount } from "lexmount";
+import { chromium } from "playwright";
 
-Treat lock conflicts as a signal to inspect the owning session. Do not force-release a live writer just to make a retry succeed. Reusing a Context is not a guarantee that the target website's login remains valid: cookies can expire and the site may require reauthentication. Read-only access is not a way to persist new login changes.
+const { PROFILE_ID, ACCOUNT_URL, EXPECTED_ACCOUNT } = process.env;
+if (!PROFILE_ID || !ACCOUNT_URL || !EXPECTED_ACCOUNT) {
+  throw new Error("Set PROFILE_ID, ACCOUNT_URL and EXPECTED_ACCOUNT");
+}
+const client = new Lexmount();
+let session;
+let browser;
 
-Use the maintained context-basic, context-modes, and context-lock-handling scripts in the Node examples. Context features described here target Chromium; do not apply them to Moli without an explicit supported contract.
+try {
+  session = await client.sessions.create({
+    browserMode: "normal",
+    context: { id: PROFILE_ID, mode: "readOnly" },
+  });
+  browser = await chromium.connectOverCDP(session.connectUrl);
+  const ctx = browser.contexts()[0];
+  const page = ctx.pages()[0] ?? await ctx.newPage();
+  await page.goto(ACCOUNT_URL, { waitUntil: "domcontentloaded" });
+  await page.getByText(EXPECTED_ACCOUNT, { exact: true }).waitFor({ state: "visible" });
+  console.log("Expected account found");
+} finally {
+  try {
+    await browser?.close();
+  } finally {
+    try {
+      await session?.close();
+    } finally {
+      client.close();
+    }
+  }
+}
+```
 
-## 3\. Manage Profiles in the Dashboard {#console-contexts}
+If the timeout occurs, first verify whether the page redirects to the login page, then check the account name. When the account only appears after expanding the menu, expand the menu first before searching.
 
-The Dashboard calls persistent browser Contexts Profiles. Profile IDs and SDK/API context fields still refer to the same resource.
+## Manage profiles {#section-592}
 
-1. Create a Profile and choose Save and set up authentication, or choose Set up authentication on an existing Profile.
-2. The Dashboard creates and opens a Chromium session with that Profile in read-write mode. Log in to the websites you need in the embedded browser.
-3. Choose Save and close. The Dashboard uses the same normal session shutdown as Sessions, then waits for the browser to close and the Profile to become available.
+- **Check status** View the status and associated sessions in the profile list. When using SDK, Python reads `client.contexts.get(profile_id).status`, Node.js reads `(await client.contexts.get(profileId)).status`.
+- **Handle lock** When encountering a `ContextLockedError`, first check the session currently using it. Wait until the session ends normally and the profile is unlocked before retrying. Follow the steps in [Session Lifecycle and Status](/en/guides/session-lifecycle).
+- **Create a copy** To test a new workflow while preserving the original state, after the profile is unlocked, create a copy using Python's `client.contexts.fork(profile_id)` or Node.js's `await client.contexts.fork(profileId)`. Use the returned new ID for subsequent testing.
+- **Delete a profile** First, check associated sessions and confirm the data is no longer needed, then delete the profile from the profile list. Different accounts should use separate profiles.
 
-Closing the dialog leaves the session running. Open Set up authentication again in the same Dashboard tab to resume it; the session is also visible in Sessions. If startup or saving fails, retry with the existing session. A Profile created before a browser startup failure remains in the list.
+[Context methods](/en/api/contexts)
 
-You can still select a Profile when creating a Chromium session in Sessions. Check its lock state and associated sessions before reusing or deleting it. Availability and limits depend on the project plan. The Dashboard does not detect which websites are logged in or offer a way to discard login changes.
-
-[Open Profiles in Dashboard](https://browser.lexmount.cn/en/settings/profiles) · [Legacy contexts](https://browser.lexmount.cn/en/settings/contexts)
-
-## 4\. What is context persistence? {#4-what-is-context-persistence}
-
-A Context is reusable browser state that can outlive a Session. Mounting a Context read-write lets website sign-in state, cookies, and browser storage be written back and reused by later Sessions. It is useful for authenticated or multi-step workflows.
-
-It does not keep one Session running forever, and it does not preserve screenshots, replays, or downloaded files. An active read-write Session locks its Context. Close the Session normally before another task reuses that Context.
-
-- [Node.js Contexts](/en/nodejs-sdk/capabilities)
-- [Python Contexts](/en/python-sdk/capabilities)
+If a write lock is held, check whether the original session has fully stopped. Do not force a lock release during a write. See `context-basic`, `context-modes`, and `context-lock-handling` in the [Node.js examples](/en/nodejs-sdk/examples).

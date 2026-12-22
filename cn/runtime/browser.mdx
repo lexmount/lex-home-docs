@@ -1,0 +1,42 @@
+---
+title: "操作云浏览器（Cloud Browser）"
+---
+
+有些网页打开后还要等待脚本加载内容。使用 `lexmount:browser`，可以等指定文字出现后再截图，避免把加载中的空白页当成最终结果。
+
+## 创建浏览器并检查标题 {#section-1407}
+
+选择已开通云浏览器能力的项目。浏览器使用本次提交任务的项目身份，无需在脚本中填写 API Key。
+
+在实例的「代码」页运行以下示例。可以将本次任务的最长运行时间设为 900 秒，为创建和关闭浏览器留出时间。代码中的 15 秒只用于等待页面内的主标题。
+
+```javascript JavaScript
+import browser from "lexmount:browser";
+
+const session = await browser.create({ browserMode: "normal" });
+try {
+  console.log("会话 ID", session.sessionId);
+  const page = await session.openUrl("https://example.com");
+  const heading = await session.waitText("Example Domain", {
+    selector: "h1",
+    exact: true,
+    timeoutMs: 15000
+  });
+  if (heading.timed_out) throw new Error("没有找到预期标题");
+
+  const png = await session.screenshot({ fullPage: true });
+  console.log(page.title, "PNG 字节数", png.byteLength);
+} finally {
+  await session.destroy();
+}
+```
+
+## 确认截图结果 {#section-1411}
+
+运行成功后，输出日志中会出现会话 ID、网页标题 `Example Domain` 和 PNG 字节数。如果等不到指定标题，脚本会报错，并在 `finally` 中请求关闭此次创建的会话。
+
+`session.screenshot()` 返回 PNG 图片数据，`session.pdf()` 返回 PDF 文件数据。示例只记录截图大小。需要保留文件时，可将返回的字节写入已关联的对象存储。
+
+## 使用已有会话 {#section-1414}
+
+如果页面已经在一个云浏览器中打开，可通过 `browser.get(sessionId)` 接入。请先确认该会话是否还有其他任务在使用。接入已有会话不会转移关闭责任，任务结束后仍由原调用方安排清理。

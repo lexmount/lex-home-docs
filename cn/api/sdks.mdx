@@ -1,35 +1,50 @@
 ---
-title: "SDK 参考"
-description: "选择 Python 或 Node.js，查看安装、项目凭据配置、功能参考和使用示例。"
-sidebarTitle: "SDK 参考"
+title: "SDK 概览"
 ---
 
-## 一、选择 SDK {#1-choose-an-sdk}
+使用 Lexmount SDK 在 Python 或 Node.js 应用中创建云浏览器、管理配置文件、读取下载文件，或跟踪智能体任务。以下示例使用两个 SDK 的 `0.12.0` 版本。
 
-<div className="sdk-card">
+<CardGroup cols={2}>
+<Card title="Python SDK 快速入门" icon="arrow-right" href="/python-sdk/quickstart">
+  用 with 管理会话，连接 Chromium 并读取第一个网页标题。
+</Card>
+<Card title="Node.js SDK 快速入门" icon="arrow-right" href="/nodejs-sdk/quickstart">
+  用 JavaScript 创建会话，在任务结束或出错时清理资源。
+</Card>
+<Card title="浏览器会话" icon="arrow-right" href="/sdk/sessions">
+  查找创建参数，按 ID 查询状态，查看标签页或结束会话。
+</Card>
+<Card title="配置文件与扩展" icon="arrow-right" href="/sdk/profiles">
+  在新会话中使用已有登录状态，或加载已上传的扩展。
+</Card>
+<Card title="下载文件与会话录像" icon="arrow-right" href="/sdk/files">
+  按文件 ID 取回下载的文件，或查看指定标签页的录像是否就绪。
+</Card>
+<Card title="智能体运行与项目用量" icon="arrow-right" href="/sdk/agent-usage">
+  跟踪 Browser Agent 任务，查询 Web Fetch 已用次数和剩余额度。
+</Card>
+<Card title="错误处理与资源清理" icon="arrow-right" href="/sdk/errors">
+  区分激活超时、凭据错误和配置文件占用，检查任务结束后会话是否已关闭。
+</Card>
+</CardGroup>
 
-### [Python SDK](/api/python-sdk) {#python-sdk}
+## 选择运行环境 {#section-1879}
 
-使用 Python 创建和管理 Lexmount 浏览器会话。
+| **语言** | **仅使用 Lexmount SDK** | **运行本文的 Playwright 示例** |
+| --- | --- | --- |
+| Python | Python 3.8 及以上 | Python 3.10 及以上 |
+| JavaScript | Node.js 18 及以上 | Node.js 20 及以上 |
 
-[配置与首次运行](/api/python-sdk/quickstart)
+Lexmount SDK 负责申请和管理云浏览器。Playwright 使用会话的连接地址操作网页。只查询会话或项目用量时，安装 Lexmount SDK 即可。
 
-[功能](/api/python-sdk/capabilities)
+## 配置项目凭据 {#section-1882}
 
-[示例](/api/python-sdk/examples)
+从[项目密钥](/dashboard/keys)获取已生效的读写 API Key，在「设置」↓「项目」↓「项目详情」复制同一项目的 Project ID。在运行示例的终端中设置以下环境变量。
 
-</div>
+```bash Bash
+export LEXMOUNT_API_KEY='<your-api-key>'
+export LEXMOUNT_PROJECT_ID='<your-project-id>'
+export LEXMOUNT_BASE_URL='https://api.lexmount.cn'
+```
 
-<div className="sdk-card">
-
-### [Node.js SDK](/api/nodejs-sdk) {#nodejs-sdk}
-
-使用 JavaScript 或 TypeScript 集成 Lexmount。
-
-[配置与首次运行](/api/nodejs-sdk/quickstart)
-
-[功能](/api/nodejs-sdk/capabilities)
-
-[示例](/api/nodejs-sdk/examples)
-
-</div>
+使用com站时，请将 API 地址设为 `https://api.lexmount.com`，并使用对应的项目凭据。请在本地或服务端运行代码，避免将密钥和浏览器连接地址暴露在网页或公开日志中。

@@ -1,22 +1,54 @@
 ---
-title: Web Extract 入门指南
-description: 发送一次 HTTP 请求，提取网页主标题。
-sidebarTitle: "入门指南"
+title: "提取第一个网页标题"
 ---
 
-## 一、在试验场体验 {#playground}
+## 在试验场运行示例 {#section-1203}
 
-打开 [Web Extract 试验场](https://browser.lexmount.cn/playground/webextract)，选择「网页标题」，点击「运行」。这个示例从 `https://example.com` 提取主标题，保存到字符串字段 `heading` 中。
+1. 打开[Web Extract 试验场](https://browser.lexmount.cn/playground/webextract)，选择「网页标题」。
+2. 确认目标 URL 为 `https://example.com`。示例已填入 JSON Schema 和提取指令。
+3. 点击「运行」，在「提取结果」中查看网页主标题。
 
-![Web Extract 试验场中的标题 Schema、可选指令和提取结果](/images/docs/webextract-zh.png)
+```json JSON
+{
+  "heading": "Example Domain"
+}
+```
 
-切换「提取结果」和「完整响应」后，右上角的复制按钮会复制当前视图的内容。修改网址、JSON Schema 或提取指令时，cURL 预览也会同步更新。
+![在左侧填写目标 URL 和 JSON Schema，运行后在右侧查看结果。](/images/docs/cn/dashboard-extract-zh.jpg)
 
-## 二、准备凭据 {#authentication}
+*在左侧填写目标 URL 和 JSON Schema，运行后在右侧查看结果。*
 
-在[项目密钥](https://browser.lexmount.cn/settings/api-keys)获取读写权限的 API Key，在[项目详情](/organization#project-id)查看同一项目的 Project ID。请在服务端发起请求，避免在网页代码中暴露密钥。
+## 理解字段和提取指令 {#section-1206}
 
-## 三、发送第一个请求 {#send-your-first-request}
+JSON Schema 用来定义输出结构。下面的 Schema 要求返回一个对象，其中必须包含名为 `heading` 的字符串字段。
+
+```json JSON
+{
+  "type": "object",
+  "properties": {
+    "heading": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "heading"
+  ]
+}
+```
+
+在「提取指令」中填写「提取页面的主标题。」这条指令告诉 Web Extract 应该把什么内容放进 `heading`。需要限定范围或排序时，也可以在这里补充要求。
+
+## 在应用中使用结果 {#section-1210}
+
+「提取结果」直接展示 `result` 的内容。「完整响应」还包含请求 ID 等信息。右上角的复制按钮会复制当前视图的内容。
+
+修改网址、Schema 或提取指令时，试验场会同步更新 cURL 预览。要在自己的程序中发起请求，请参阅 [Web Extract API 参考](/api/webextract/extract)，运行完整示例并读取 `result.heading`。
+
+## 准备凭据 {#authentication}
+
+在[项目密钥](https://browser.lexmount.cn/settings/api-keys)获取读写权限的 API Key，在[项目详情](/dashboard/keys#project-id)查看同一项目的 Project ID。请在服务端发起请求，避免在网页代码中暴露密钥。
+
+## 发送第一个请求 {#send-your-first-request}
 
 将示例中的两个占位符换成你的凭据。把 `extract.format` 设为 `"json"`，在 `extract.options.schema` 中传入 Schema 对象。可以按需填写 `instruction`。
 
@@ -44,7 +76,7 @@ curl -sS -X POST https://api.lexmount.cn/v1/extract \
   }'
 ```
 
-## 四、读取结果 {#read-the-result}
+## 读取结果 {#read-the-result}
 
 请求成功后，直接读取 `result.heading` 即可获得主标题。保留 `request_id` 有助于排查问题。以下是响应节选。
 
@@ -57,4 +89,4 @@ curl -sS -X POST https://api.lexmount.cn/v1/extract \
 }
 ```
 
-一次提取多条记录时，可以参考[文章列表示例](/webextract/reference/extract#article-list)。如果请求失败，请查看[常见错误](/webextract/reference/common-errors)。
+一次提取多条记录时，可以参考[文章列表示例](/api/webextract/extract#article-list)。如果请求失败，请查看[常见错误](/api/webextract/reference/common-errors)。

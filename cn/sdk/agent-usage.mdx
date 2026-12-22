@@ -1,0 +1,53 @@
+---
+title: "Agent运行与项目用量"
+---
+
+你可以按运行编号查询 [Browser Agent](/agent) 的任务进度，或按项目查询 Web Fetch 用量。
+
+## 跟踪 Browser Agent 任务 {#section-1964}
+
+Python 从 `client.browser_agent.v2.runs` 调用，Node.js 从 `client.browserAgent.v2.runs` 调用。以下用 `runs` 代表对应对象。
+
+| **Python** | **Node.js** | **结果** |
+| --- | --- | --- |
+| `runs.create(query=task, start_url=url)` | `runs.create({ query: task, start_url: url })` | 返回 `RunReceipt`。保存 `id` 作为运行编号。 |
+| `runs.get(rid)` | `runs.get(rid)` | 返回 `RunV2`，查看 `status` 和 `output`。 |
+| `runs.cancel(rid)` | `runs.cancel(rid)` | 请求取消任务，返回 `RunV2`。再查状态确认取消结果。 |
+
+`task` 是任务描述，`url` 是起始网址，`rid` 为这次运行的编号。两种语言都使用 `start_url`。如果只是查询超时，请用原编号继续查看运行状态，避免重复发起任务。
+
+## 查询 Web Fetch 用量 {#section-1968}
+
+在已启用用量查询的项目中，`client.usage.current()` 返回 `CurrentUsage`。以下示例读取 [Web Fetch](/webfetch) 已用次数与剩余额度。Node.js 也使用 `webfetch_count` 字段。
+
+### Python {#section-1970}
+
+保存为 `usage.py`，运行 `python usage.py`。
+
+```python Python
+from lexmount import Lexmount
+
+with Lexmount() as client:
+    current = client.usage.current()
+    print("已用次数", current.usage.webfetch_count)
+    print("剩余次数", current.remaining.webfetch_count)
+```
+
+### Node.js {#section-1973}
+
+保存为 `usage.mjs`，运行 `node usage.mjs`。
+
+```javascript Node.js
+import { Lexmount } from "lexmount";
+
+const client = new Lexmount();
+try {
+  const current = await client.usage.current();
+  console.log("已用次数", current.usage.webfetch_count);
+  console.log("剩余次数", current.remaining.webfetch_count);
+} finally {
+  client.close();
+}
+```
+
+剩余额度可能包含赠送或购买的次数，请直接读取 `remaining.webfetch_count`。调用 `client.usage.history()` 可获得 `UsageHistory`。遍历 `periods` 时，若某一周期的 `usage` 为空，表示缺少完整记录，不能按用量为零处理。

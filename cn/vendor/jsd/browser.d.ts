@@ -19,7 +19,6 @@ declare module "lexmount:browser" {
     weakLock?: boolean;
     officialProxy?: boolean;
     localProxyTunnelId?: string;
-    customImageId?: string;
     windowSize?: string;
     downloads?: boolean;
     recording?: boolean;

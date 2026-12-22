@@ -1,0 +1,30 @@
+---
+title: "Session management"
+---
+
+<CardGroup cols={2}>
+<Card title="Session lifecycle and status" icon="arrow-right" href="/en/guides/session-lifecycle">
+  Query session status, duration, and resource usage.
+</Card>
+<Card title="Session timeouts" icon="arrow-right" href="/en/guides/timeouts">
+  Distinguish between active session, idle connection, and web page timeout.
+</Card>
+<Card title="Stop a session" icon="arrow-right" href="/en/guides/stop-session">
+  Close the session via the Dashboard or SDK and verify the final state.
+</Card>
+<Card title="Long-running tasks" icon="arrow-right" href="/en/guides/long-sessions">
+  Set up waiting conditions and time limits to determine if the session should remain active.
+</Card>
+<Card title="Resume interrupted tasks" icon="arrow-right" href="/en/guides/resume">
+  Verify the original session and task progress to avoid duplicate submissions.
+</Card>
+<Card title="Batch processing and concurrency" icon="arrow-right" href="/en/guides/concurrency">
+  Limit the number of concurrent running sessions and schedule pending tasks.
+</Card>
+</CardGroup>
+
+## How to find the session created by code? {#section-1590}
+
+Open the site corresponding to the API endpoint used by the code, select the project matching the code's `LEXMOUNT_PROJECT_ID`. After switching projects in the console, your local application continues using its own configuration.
+
+If the session has ended but no files are found locally, first confirm whether the web page triggered a download, then refer to [file download](/en/guides/downloads) for instructions on retrieving files.

@@ -1,0 +1,41 @@
+---
+title: "手动结束会话"
+---
+
+## 通过 Dashboard 结束 {#section-813}
+
+在「会话管理」中找到需要结束的运行中会话，点击「停止」。
+
+![手动结束会话操作界面](/images/guide/40-stop.png)
+
+## 通过 SDK 结束 {#section-816}
+
+如果你已经拥有会话对象，可以直接调用 `session.close()`。
+
+如果只知道会话 ID，也可以通过以下方式关闭指定会话。
+
+**Python**
+
+```python Python
+from lexmount import Lexmount
+
+with Lexmount() as client:
+    client.sessions.delete(session_id="<session-id>")
+```
+
+**Node.js**
+
+```javascript Node.js
+import { Lexmount } from "lexmount";
+
+const client = new Lexmount();
+try {
+  await client.sessions.delete({ sessionId: "<session-id>" });
+} finally {
+  client.close();
+}
+```
+
+会话关闭可能需要一定时间。请通过 Dashboard 或重新查询会话状态，确认会话已关闭。
+
+如果使用了[持久化上下文](/guides/contexts)，请等待上下文恢复为 `available` 状态后再复用。

@@ -1,0 +1,186 @@
+---
+title: "连接并使用浏览器会话"
+---
+
+## 通过代码连接并操作浏览器 {#section-460}
+
+先按 [Playwright 快速入门](/guides/playwright) 或 [Puppeteer 快速入门](/guides/puppeteer) 配置项目凭据并安装所需的包。以下三组代码任选一组运行。每组都会创建一个 Chromium 会话，连接浏览器，打开网页并读取标题，最后关闭会话。
+
+### 获取连接地址 {#section-462}
+
+使用 Lexmount SDK 创建浏览器会话后，从返回的会话对象中获取连接地址。Python 使用 `session.connect_url`，Node.js 使用 `session.connectUrl`。
+
+下面的示例会自动读取连接地址，无需提前在控制台创建会话或手动复制地址。
+
+<Note>
+请妥善保管浏览器连接地址，避免将其暴露在公开日志、前端代码或共享文件中。
+</Note>
+
+### 使用 Playwright {#section-466}
+
+Playwright 通过 CDP 连接云浏览器。Python 调用 `connect_over_cdp()`，Node.js 调用 `connectOverCDP()`。
+
+**Python**　保存为 `connect.py`，运行 `python connect.py`。
+
+```python Python
+from lexmount import Lexmount
+from playwright.sync_api import sync_playwright
+
+with Lexmount() as client:
+    # 1. 用 Lexmount SDK 创建 Chromium 会话
+    with client.sessions.create(browser_mode="normal") as session:
+        print("Session ID:", session.id)
+
+        # 2. 用 Playwright 连接云浏览器
+        with sync_playwright() as pw:
+            browser = pw.chromium.connect_over_cdp(session.connect_url)
+
+            try:
+                context = browser.contexts[0]
+                page = context.pages[0] if context.pages else context.new_page()
+
+                # 3. 打开网页并读取标题
+                page.goto("https://example.com")
+                print("Page title:", page.title())
+            finally:
+                browser.close()
+```
+
+**Node.js**　保存为 `connect.mjs`，运行 `node connect.mjs`。
+
+```javascript Node.js
+import { Lexmount } from "lexmount";
+import { chromium } from "playwright";
+
+const client = new Lexmount();
+let session;
+let browser;
+
+try {
+  // 1. 用 Lexmount SDK 创建 Chromium 会话
+  session = await client.sessions.create({
+    browserMode: "normal"
+  });
+
+  console.log("Session ID:", session.id);
+
+  // 2. 用 Playwright 连接云浏览器
+  browser = await chromium.connectOverCDP(session.connectUrl);
+
+  const context = browser.contexts()[0];
+  const page = context.pages()[0] ?? await context.newPage();
+
+  // 3. 打开网页并读取标题
+  await page.goto("https://example.com");
+  console.log("Page title:", await page.title());
+} finally {
+  try {
+    await browser?.close();
+  } finally {
+    try {
+      await session?.close();
+    } finally {
+      client.close();
+    }
+  }
+}
+```
+
+### 使用 Puppeteer {#section-472}
+
+在 Node.js 中调用 `puppeteer.connect()`，将会话连接地址传给 `browserWSEndpoint`。保存为 `connect-puppeteer.mjs`，运行 `node connect-puppeteer.mjs`。
+
+```javascript Node.js
+import { Lexmount } from "lexmount";
+import puppeteer from "puppeteer-core";
+
+const client = new Lexmount();
+let session;
+let browser;
+
+try {
+  // 1. 用 Lexmount SDK 创建 Chromium 会话
+  session = await client.sessions.create({
+    browserMode: "normal"
+  });
+
+  console.log("Session ID:", session.id);
+
+  // 2. 用 Puppeteer 连接云浏览器
+  browser = await puppeteer.connect({
+    browserWSEndpoint: session.connectUrl
+  });
+
+  const page = (await browser.pages())[0] ?? await browser.newPage();
+
+  // 3. 打开网页并读取标题
+  await page.goto("https://example.com");
+  console.log("Page title:", await page.title());
+} finally {
+  try {
+    await browser?.disconnect();
+  } finally {
+    try {
+      await session?.close();
+    } finally {
+      client.close();
+    }
+  }
+}
+```
+
+### 连接注意事项 {#section-475}
+
+**确认运行结果**　任一示例运行成功后，终端都会显示本次会话的 ID 和网页标题。
+
+```plaintext 运行结果
+Session ID: <your-session-id>
+Page title: Example Domain
+```
+
+**连接时机**
+
+会话进入 `active` 状态后，即可使用连接地址。
+
+**激活超时**
+
+SDK 默认等待会话激活的时间为 600 秒。如果激活超时，请先检查会话列表，避免重复创建浏览器会话。
+
+**使用默认浏览器上下文**
+
+连接浏览器后，建议优先使用默认浏览器上下文和已有标签页，以保留当前浏览器环境及登录状态。
+
+文件相关操作请参阅[文件下载](/guides/downloads)、[网页截图](/guides/screenshots)和[文件上传](/guides/files#section-935)。
+
+## 手动操作与接管 {#section-485}
+
+如果当前 Chromium 会话支持实时交互，先暂停脚本的网页操作，保持会话运行。打开该会话的交互页面，完成登录或身份验证后，再让脚本在同一会话中继续执行。
+
+使用 Browser Agent 时，你还可以通过[人工协助](/agent/assistance)功能，在任务执行过程中介入，并将控制权交还给 Agent。
+
+## 实时查看浏览器 {#section-488}
+
+只能实时查看仍在运行的会话。上面的示例读取标题后就会关闭会话。如果想观察页面，请在读取标题后、关闭浏览器前设置断点，使用调试器运行脚本。查看完毕后，继续运行脚本以释放资源。
+
+**通过 Dashboard 查看**
+
+在控制台打开[会话管理](https://browser.lexmount.cn/settings/sessions)，找到运行中的会话，点击该行的「实时查看」。如需同时查看多个会话，在「会话概览」中点击「查看实时会话」。
+
+**通过 SDK 获取查看地址**
+
+连接地址供自动化框架使用。查看地址用于在浏览器中查看会话。脚本暂停后，在调试器中查看 `session.inspect_url`（Python）或 `session.inspectUrl`（Node.js），在浏览器中打开该地址。
+
+查看操作步骤和常见问题，请参阅[实时查看](/guides/live)。会话结束后，可在会话详情中查看已保存的[会话回放](/guides/replay)。
+
+## 结束浏览器会话 {#section-495}
+
+上面的示例已包含清理步骤，运行结束后无需再次关闭会话。编写自己的脚本时，请分别处理以下两步。
+
+- **断开框架连接**　Playwright 使用 `browser.close()`，Puppeteer 使用 `browser.disconnect()`。在 Node.js 中使用 `await` 等待操作完成。
+- **关闭云端会话**　Python 示例退出 `with` 代码块时会自动关闭会话。Node.js 示例在 `finally` 中调用 `await session?.close()`，即使网页操作失败也会尝试关闭会话。
+
+如果脚本意外中断，请到[会话管理](https://browser.lexmount.cn/settings/sessions)确认会话是否已结束。
+
+需要进一步排查时，请查看[会话生命周期与状态](/guides/session-lifecycle)、[会话超时](/guides/timeouts)或[手动结束会话](/guides/stop-session)。
+
+[用 Python 连接 Chromium 或 Moli](/python-sdk/quickstart) · [用 Node.js 连接 Chromium 或 Moli](/nodejs-sdk/quickstart)

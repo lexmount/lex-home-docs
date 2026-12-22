@@ -1,0 +1,93 @@
+---
+title: "Configuration overview"
+---
+
+Select a [browser engine](/en/guides/browser-modes), then configure login state, window size, network egress, and session data preservation based on your task needs. With the SDK, you can also specify the operating region.
+
+## Available configuration options {#section-549}
+
+- [Profile](/en/guides/contexts) Save cookies and browser storage to reuse valid login sessions across subsequent Chromium sessions.
+- [Credential connections](/en/guides/credentials-and-profiles) Grant Lexmount read access to login items in a 1Password vault under **Resources** → **Credential connections**.
+- [Window Size](/en/guides/window-size) Set the width and height of the browser window to control the displayed web page area.
+- [Browser Extensions](/en/guides/extensions) Load uploaded extensions into a Chromium session.
+- [Browser Proxy](/en/guides/proxy) Choose official, external, or local proxies to specify the network egress when accessing websites.
+- [Automatic CAPTCHA Handling](/en/guides/captcha) Automatically handle supported CAPTCHAs in a Chromium session.
+- [Browser Region](/en/guides/regions) Specify the browser service region prioritized by the SDK.
+- [Local Camera](/en/guides/camera) Authorize sharing your local camera feed for real-time preview, for use in Chromium sessions.
+
+## Configuration support by browser engine {#section-551}
+
+The two columns below correspond to options in the console under "Session Management" → "Create". "No entry" indicates the option is not displayed in the creation form for the current project. The SDK column lists the configuration for version 0.12.0; actual availability also depends on the browser engine and project permissions.
+
+| **Setting** | **Chromium Dashboard** | **Moli Dashboard** | **SDK Parameters (Python / Node.js)** |
+| --- | --- | --- | --- |
+| [Browser Mode](/en/guides/browser-modes) | Chromium | Moli | `browser_mode` / `browserMode`, enter either `normal` or `light` |
+| [Profiles](/en/guides/contexts) | Select a profile | No Dashboard option | `context`, to reuse login state, select Chromium |
+| [Window size](/en/guides/window-size) | No Dashboard option | No Dashboard option | `window_size` / `windowSize` |
+| [Browser Extensions](/en/guides/extensions) | Select extensions | No Dashboard option | `extension_ids` / `extensionIds`, for Chromium extensions |
+| [Official proxy](/en/guides/proxy) | Use official proxy | Use official proxy | `official_proxy` / `officialProxy` |
+| [External proxy](/en/guides/proxy), [local proxy](/en/guides/proxy#section-682) | No Dashboard option | No Dashboard option | `proxy`, a tunnel must be established for local proxy |
+| [CAPTCHA handling](/en/guides/captcha) | Automatically handle CAPTCHAs | No Dashboard option | `enable_captcha` / `enableCaptcha`, requires server support |
+| [Run region](/en/guides/regions) | No Dashboard option | No Dashboard option | Set `region` when initializing the client |
+| [Session replay](/en/guides/replay) | Enable recording persistence | Persistent replay is not supported | `recording.persistent`, available only for Chromium |
+| [File downloads](/en/guides/downloads) | Store downloaded files | No Dashboard option | `downloads.enabled`, select Chromium if you need to save downloaded files |
+| [Local Camera](/en/guides/camera) | Enable camera | No Dashboard option | After enabling in the Dashboard, authorize sharing via real-time preview. This SDK does not include a separate toggle |
+
+To save session recordings, enable recording persistence before creating a session [enable recording persistence](/en/guides/replay). After the session ends, you can [save the session recording](/en/guides/recording) or [retrieve and download files](/en/guides/downloads).
+
+By default, [Moli](/en/guides/browser-modes) sessions created with the SDK process page layouts and load images and web fonts. For text extraction, leave layout processing on and set `enable_lightmount_resource` to `False` in Python or `enableLightmountResource` to `false` in Node.js to reduce requests. Keep the defaults for screenshots.
+
+If you turn off layout processing with `enable_lightmount_layout` in Python or `enableLightmountLayout` in Node.js, the server ignores the resource loading setting.
+
+## Combine configuration options {#section-557}
+
+In a single session creation request, multiple compatible options can be passed simultaneously. Official proxies and external proxies, as well as local proxies, cannot be used together. Parameter names and types are detailed in [Common Creation Options](/en/sdk/sessions#section-1917).
+
+The following code sets both the [profile](/en/guides/contexts) and [browser window size](/en/guides/window-size). In the SDK, the profile corresponds to a persistent context.
+
+First install the Lexmount SDK and configure project credentials. Replace `<PROFILE_ID>` with the configuration profile ID for your project. If you only need to set window size, remove the line containing `context`.
+
+**Python**
+
+```python Python
+from lexmount import Lexmount
+
+with Lexmount() as client:
+    with client.sessions.create(
+        browser_mode="normal",
+        context={"id": "<PROFILE_ID>", "mode": "read_only"},
+        window_size="1920,1080",
+    ) as session:
+        print("Session ID:", session.id)
+```
+
+**Node.js**
+
+```javascript Node.js
+import { Lexmount } from "lexmount";
+
+const client = new Lexmount();
+let session;
+
+try {
+  session = await client.sessions.create({
+    browserMode: "normal",
+    context: { id: "<PROFILE_ID>", mode: "readOnly" },
+    windowSize: "1920,1080",
+  });
+  console.log("Session ID:", session.id);
+} finally {
+  await session?.close();
+  client.close();
+}
+```
+
+After the session is ready, the example outputs the session ID and then closes the session. The example does not access the target website or verify login state.
+
+The example loads the profile in read-only mode, so changes made during this session will not be saved. To verify if website login is valid, visit the target website before closing the session to check your current account.
+
+## Locate the resources used by the task {#section-1607}
+
+- **Reuse login state** Open [Profiles](/en/guides/contexts) and confirm the task uses the profile where you saved your login.
+- **Check vault access** Open [Credential connections](/en/guides/credentials-and-profiles) to check the connection status. You still need to sign in to the website.
+- **Load a browser extension** Check the uploaded extension in [Extensions](https://browser.lexmount.cn/en/settings/extensions), then follow [Browser extensions](/en/guides/extensions) to create a compatible Chromium session.

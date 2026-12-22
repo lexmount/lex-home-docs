@@ -1,0 +1,95 @@
+---
+title: "浏览器窗口尺寸"
+---
+
+浏览器窗口尺寸会影响网页布局和元素的可见性。要比较不同尺寸下的显示效果，请在不同窗口尺寸的 Chromium 会话中打开同一网页。
+
+## 设置窗口宽度和高度 {#section-617}
+
+创建会话时，按「宽度,高度」的顺序传入两个正整数，单位为像素。宽度和高度之间使用英文逗号分隔。
+
+| **窗口尺寸** | **Python** | **Node.js** |
+| --- | --- | --- |
+| 1280 × 800 | `window_size="1280,800"` | `windowSize: "1280,800"` |
+| 1920 × 1080 | `window_size="1920,1080"` | `windowSize: "1920,1080"` |
+
+## 对比同一网页在两种尺寸下的布局 {#section-620}
+
+先按[创建浏览器会话](/guides/getting-started)配置项目凭据，安装 Lexmount SDK 和 Playwright。以下示例打开示例网页，输出实际窗口和视口尺寸，并保存当前可见区域的截图。
+
+1. 使用 `1280,800` 运行示例，得到 `layout-1280.png`。
+2. 将 `size` 改为 `1920,1080`，重新运行，得到 `layout-1920.png`。
+3. 在运行脚本的目录中打开两张图片。测试自己的页面时，将示例网址换成目标网址，并在截图前等待需要对比的内容加载完成。
+
+**Python**
+
+```python Python
+from lexmount import Lexmount
+from playwright.sync_api import sync_playwright
+
+size = "1280,800"
+
+with Lexmount() as client, sync_playwright() as pw:
+    with client.sessions.create(
+        browser_mode="normal",
+        window_size=size,
+    ) as session:
+        browser = pw.chromium.connect_over_cdp(session.connect_url)
+        try:
+            ctx = browser.contexts[0]
+            page = ctx.pages[0] if ctx.pages else ctx.new_page()
+            page.goto("https://example.com/", wait_until="load")
+            print("窗口", page.evaluate("() => [window.outerWidth, window.outerHeight]"))
+            print("视口", page.evaluate("() => [window.innerWidth, window.innerHeight]"))
+            page.screenshot(path=f"layout-{size.split(',')[0]}.png")
+        finally:
+            browser.close()
+```
+
+**Node.js**
+
+```javascript Node.js
+import { Lexmount } from "lexmount";
+import { chromium } from "playwright";
+
+const size = "1280,800";
+const client = new Lexmount();
+let session;
+let browser;
+
+try {
+  session = await client.sessions.create({
+    browserMode: "normal",
+    windowSize: size,
+  });
+  browser = await chromium.connectOverCDP(session.connectUrl);
+  const ctx = browser.contexts()[0];
+  const page = ctx.pages()[0] ?? await ctx.newPage();
+  await page.goto("https://example.com/", { waitUntil: "load" });
+  console.log("窗口", await page.evaluate(() => [window.outerWidth, window.outerHeight]));
+  console.log("视口", await page.evaluate(() => [window.innerWidth, window.innerHeight]));
+  await page.screenshot({ path: `layout-${size.split(",")[0]}.png` });
+} finally {
+  try {
+    await browser?.close();
+  } finally {
+    try {
+      await session?.close();
+    } finally {
+      client.close();
+    }
+  }
+}
+```
+
+![同一网页在本地 Chromium 中的显示效果。左侧视口为 1280 × 800，右侧为 1920 × 1080。](/images/guide/32-compare.png)
+
+*同一网页在本地 Chromium 中的显示效果。左侧视口为 1280 × 800，右侧为 1920 × 1080。*
+
+## 为什么截图尺寸与设置值不同？ {#section-629}
+
+**窗口尺寸** 是浏览器外框的宽度和高度，可通过 `window.outerWidth` 和 `window.outerHeight` 查看。
+
+**视口尺寸** 是网页可以使用的空间，可通过 `window.innerWidth` 和 `window.innerHeight` 查看。浏览器工具栏等界面可能占用部分空间。
+
+判断网页是否触发了窄屏布局时，先看视口宽度，再检查截图中的菜单和表格。只缩小窗口不会自动模拟手机的触控操作或设备类型。

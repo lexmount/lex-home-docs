@@ -1,10 +1,8 @@
 ---
-title: 人工协助
-description: 暂停正在执行的任务、在浏览器中完成人工操作，并将控制权交还给 Agent。
-sidebarTitle: "人工协助"
+title: "通过 SDK 接管运行"
 ---
 
-## 一、启用协助请求 {#enable-human-assistance}
+## 启用协助请求 {#enable-human-assistance}
 
 在 Dashboard 的运行设置中打开「人工协助」，再启动运行。
 
@@ -27,17 +25,13 @@ run_id = receipt.id
 
 将返回的 `id` 设为 `RUN_ID`。在本地终端设置 `LEXMOUNT_API_KEY` 和 `LEXMOUNT_PROJECT_ID` 后，运行下方任一示例。交互地址只提供给实际操作者，避免写入共享日志。
 
-<a id="handle-pauses-and-requests" />
-
-## 二、阅读请求并完成操作 {#assist}
+## 阅读请求并完成操作 {#assist}
 
 当运行需要人工协助时，从[运行历史](https://browser.lexmount.cn/runs)打开对应任务，点击「打开协助」。在协助工作台中阅读请求，完成所需操作。
 
-![在运行详情中打开人工协助](/images/docs/cn/assist-zh.png)
-
 当状态为 `waiting_for_human` 时，读取 `intervention.summary` 和 `intervention.instructions`。需要操作页面时，打开当前的 `intervention.url`，先在工作台确认接管。密码和验证码只在目标网站输入。
 
-## 三、确认结果并继续原运行 {#confirm-outcome}
+## 确认结果并继续原运行 {#confirm-outcome}
 
 如果 `response_required` 为真，按要求简要答复操作结果。在 Dashboard 确认完成后，Agent 会继续原运行。通过 SDK 提交时，使用当前的 `intervention.id`。
 
@@ -48,8 +42,6 @@ run_id = receipt.id
 | 停止任务 | `cancel` | 等待任务到达终态。 |
 
 **状态变化**：若 URL 暂不可用，稍后重新读取。403 时检查当前项目访问权限；409 时重新获取 Run 状态和 ID。202 表示请求已受理，再次读取 Run 可确认状态。创建、暂停、恢复或提交协助结果如需由应用重试，从第一次调用起就传入固定的幂等键（Node.js 用 `idempotencyKey`，Python 用 `idempotency_key`），重试时保持请求内容一致。
-
-<span id="python" />
 
 ```python
 import os
@@ -92,17 +84,15 @@ with Lexmount(base_url="https://api.lexmount.cn",
 
 使用 `AsyncLexmount` 时，方法名和参数相同。用 `async with` 创建客户端，对每次 SDK 调用使用 `await`，轮询间隔使用 `await asyncio.sleep(1)`。
 
-## 四、复用已登录的浏览器状态 {#reuse-a-signed-in-context}
+## 复用已登录的浏览器状态 {#reuse-a-signed-in-context}
 
 在[持久化 Context](/guides/contexts) 中先完成登录并保存。创建 v2 Run 时用 `context_id` 引用该状态。运行可能使用派生副本，协助中完成登录后，需再开一次任务验证登录是否保留。
 
-## 五、暂停运行并接管浏览器 {#pause-run}
+## 暂停运行并接管浏览器 {#pause-run}
 
 **主动接管**：对运行中的任务调用 `pause`，轮询到 `paused` 后打开当前 `preview_url`。完成操作后，用本轮 `pause.id` 恢复。
 
-<a id="run-the-examples" />
-
-## 六、Node.js v2 接管示例 {#nodejs}
+## Node.js v2 接管示例 {#nodejs}
 
 ```js
 import { Lexmount } from 'lexmount';

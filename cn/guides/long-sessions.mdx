@@ -1,0 +1,99 @@
+---
+title: "长时间运行任务"
+---
+
+网站接受请求后，任务可能仍在运行。请等待对应任务进入完成状态，并确认结果可用后再继续。
+
+长时间运行任务时，请设置等待上限并保存任务进度。程序中断后，可根据[已保存的进度继续任务](/guides/resume)。
+
+## 需要一直开着浏览器吗？ {#section-828}
+
+是否需要保持会话运行，取决于任务能否在关闭页面后独立执行。
+
+- **需要保留当前页面**　如果离开页面会中断任务，保持脚本和浏览器会话运行，直到[页面显示完成结果](/guides/long-sessions#section-833)或达到你设置的等待上限。
+- **任务可在后台运行**　确认关闭页面不影响任务后，记下任务编号，关闭不再使用的会话。稍后可以重新登录，按编号[取回结果](/guides/resume)。
+- **分多批执行**　每完成一批，就在自己的程序中保存已处理的数据范围和结果。下一次从未完成的批次开始。
+
+## 选择能代表完成的页面内容 {#section-831}
+
+1. 提交后，记下网站返回的任务编号。
+2. 在任务列表中按编号定位本次提交的记录。
+3. 等待这条记录的状态更新。如果网站只在刷新后更新状态，按网站提供的查询方式重新查看进度，避免重复提交任务。
+
+## 用 Playwright 等待指定结果 {#section-833}
+
+按 [Playwright 快速入门](/guides/playwright) 配置项目凭据，安装 Lexmount SDK 和 Playwright。选择一种语言，运行 `python wait.py` 或 `node wait.mjs`。
+
+以下代码在 Chromium 云会话中创建临时测试页。页面约 2 秒后更新状态，脚本在检测到指定文本后继续执行，最多等待 90 秒。运行代码会占用云浏览器时长，不会向外部网站提交任务。
+
+**Python**
+
+```python Python
+from lexmount import Lexmount
+from playwright.sync_api import sync_playwright
+
+with Lexmount() as client, sync_playwright() as pw:
+    with client.sessions.create(browser_mode="normal") as session:
+        print("会话 ID", session.id, flush=True)
+        browser = pw.chromium.connect_over_cdp(session.connect_url)
+        try:
+            context = browser.contexts[0]
+            page = context.pages[0] if context.pages else context.new_page()
+            # 演示页面在 2 秒后更新任务状态。
+            page.set_content("""
+                <p id="report">生成中</p>
+                <script>
+                  setTimeout(() => {
+                    document.querySelector("#report").textContent = "任务已完成";
+                  }, 2000);
+                </script>
+            """)
+            result = page.get_by_text("任务已完成", exact=True)
+            result.wait_for(state="visible", timeout=90_000)
+            print(result.inner_text())
+        finally:
+            browser.close()
+```
+
+**Node.js**
+
+```javascript Node.js
+import { Lexmount } from "lexmount";
+import { chromium } from "playwright";
+
+const client = new Lexmount();
+let session, browser;
+try {
+  session = await client.sessions.create({ browserMode: "normal" });
+  console.log("会话 ID", session.id);
+  browser = await chromium.connectOverCDP(session.connectUrl);
+  const context = browser.contexts()[0];
+  const page = context.pages()[0] ?? await context.newPage();
+  // 演示页面在 2 秒后更新任务状态。
+  await page.setContent(`
+    <p id="report">生成中</p>
+    <script>
+      setTimeout(() => {
+        document.querySelector("#report").textContent = "任务已完成";
+      }, 2000);
+    </script>
+  `);
+  const result = page.getByText("任务已完成", { exact: true });
+  await result.waitFor({ state: "visible", timeout: 90_000 });
+  console.log(await result.innerText());
+} finally {
+  try {
+    await browser?.close();
+  } finally {
+    try {
+      await session?.close();
+    } finally {
+      client.close();
+    }
+  }
+}
+```
+
+终端依次显示会话 ID 和页面返回的完成状态。脚本随后断开浏览器连接，并请求关闭云会话。
+
+接入自己的网站时，把生成演示页面的 `set_content` 或 `setContent` 换成实际页面操作，再将等待文本换成本次任务的完成提示。**90 秒只控制这一条页面等待。** 如果超时，先在网站上核对原任务的结果，避免重复提交。

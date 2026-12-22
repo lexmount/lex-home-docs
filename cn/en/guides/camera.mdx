@@ -1,0 +1,38 @@
+---
+title: "Local camera access"
+---
+
+Web pages run in the cloud, while the camera runs on your computer. With real-time preview, you can share your local camera feed to the web page in the current session. Checking "Enable Camera" grants the session the ability to receive the feed. The camera starts capturing only after the web page requests access and receives local authorization.
+
+## Try out camera sharing in the Playground {#section-760}
+
+1. Open the [Browser Playground](https://browser.lexmount.cn/en/playground), select "Local Camera" under "More Examples," and click "Run with Chrome."
+2. Wait until the live preview shows Camera on standby. Click Enable camera on the **sample page in the cloud browser**.
+3. If your **local browser** requests permission, verify the site and session before selecting Allow.
+4. Move a blank card in front of the camera. The card's movement is visible in the web page's viewport, confirming the web page received the local screen feed.
+
+During sharing, the preview top shows **local frame rate** and **cloud received frame rate**, helping you verify if the computer is capturing and if the cloud is receiving. After experience ends, click “Stop sharing camera” at the top, then end the playground session.
+
+## Use it in your own session {#section-763}
+
+Camera sharing is available on the Free plan. You need read and write access to project resources and available browser time in the project. No upgrade or special project permission is required. You still need to allow camera access in your local browser.
+
+1. Open [Sessions](https://browser.lexmount.cn/en/settings/sessions), click + Create, and choose **Chromium**. In the [Create session dialog](/en/guides/getting-started#section-382), select Enable camera and click Create. This option requires a cold start, so the session may take longer to start.
+2. Find the newly created session and click [Live View](/en/guides/live). Keep the real-time preview open on the camera-connected computer, waiting for the top to display “Camera Ready”.
+3. Initiate recording in the cloud web page and authorize according to the local browser prompt. Share only your screen with websites you trust.
+
+## Stop sharing {#section-765}
+
+Click "Stop camera sharing" at the top of the real-time preview. After seeing **"Camera released"**, the web page no longer receives your local screen. Closing the real-time preview also ends the sharing.
+
+**After stopping sharing, the cloud browser session continues running.** You can continue operating within the same session. After completing your task, please[manually end the session](/en/guides/stop-session).
+
+## Troubleshoot issues based on preview status {#section-768}
+
+| **The situation you observe** | **How to identify and resolve** |
+| --- | --- |
+| No "Turn on camera" option | Ensure Chromium is selected first. |
+| Camera on standby does not appear | Check that you enabled the camera when creating this session, that the session is still running, and that you have access to it. |
+| The camera is on standby but there is no video | Standby mode does not capture video. Start capture on the page in the cloud browser, then check that your local browser allows the live preview to use your camera. |
+| The viewfinder disappeared | The page might only have hidden the view. Check the status at the top of the preview. If still shared, click "Stop Sharing Camera." |
+| After sharing, returns to "Camera Ready" | The web page has stopped using the camera; data collection has ended. The preview can still receive new requests. To disconnect the shared connection, close the real-time preview. |

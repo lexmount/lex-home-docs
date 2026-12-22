@@ -1,35 +1,25 @@
 ---
-title: Web Extract
-description: Choose the fields you need from a public web page and get them back as JSON.
-sidebarTitle: "Overview"
+title: "Web Extract overview"
 ---
 
-For a product page, you might want the name, price and availability. For a news feed, you might want a list of titles and links. Web Extract lets you define both shapes with JSON Schema.
+Web Extract reads the fields you specify from public pages and returns a single record or a list matching your JSON schema.
 
-## 1\. Try an example {#try-an-example}
+To retrieve web page body, links, or HTML, use [Web Fetch](/en/webfetch). To retain only specified fields, use **Web Extract**. If you already have a web page snapshot, you can directly extract from the snapshot.
 
-Open the [Web Extract Playground](https://browser.lexmount.cn/en/playground/webextract) and run **Page heading**. The example reads the main heading of `https://example.com`. The **Extracted data** view shows the value of `result`.
-
-```json
-{ "heading": "Example Domain" }
-```
-
-Choose **Model pricing** or **Article list** to load a different URL, schema and instruction together.
-
-## 2\. Define the output {#define-the-output}
+## Define the output {#define-the-output}
 
 - Use `schema` to define the field names and types. For a list, describe each entry in `items`.
-- Use the optional `instruction` to narrow the selection. For example, ask for the first five articles with absolute links.
+- Use the optional `instruction` to narrow the selection. Specify how many records to return, their order, and the link format.
 - Read `result` directly. Its shape follows your schema, so a list appears as a JSON array.
 
-## 3\. Integrate Web Extract {#integrate}
+## Integrate Web Extract {#integrate}
 
 - [Getting started](/en/webextract/quickstart) walks through credentials, a cURL request and the response.
-- [API reference](/en/webextract/reference/extract) covers request fields, arrays and DOM snapshots.
-- [Common errors](/en/webextract/reference/common-errors) explains how to diagnose a rejected schema, an empty page or a timeout.
+- [API reference](/en/api/webextract/extract) covers request fields, arrays and DOM snapshots.
+- [Common errors](/en/api/webextract/reference/common-errors) explains how to diagnose a rejected schema, an empty page or a timeout.
 
-## 4\. Choose a page source {#page-source}
+## Choose a page source {#page-source}
 
-Pass a public URL to fetch the latest version of a page. If you already have a [DOM snapshot](/en/webfetch/reference/dump-dom#snapshot-reuse-and-response-checks), pass its `dom_id` to extract a different set of fields from the same page.
+Pass a public URL to fetch the latest version of a page. If you already have a [DOM snapshot](/en/api/webfetch/snapshot#snapshot-reuse-and-response-checks), pass its `dom_id` to extract a different set of fields from the same page.
 
 For standard page content such as the title and body text, use [Web Fetch](/en/webfetch). For tasks that require signing in or clicking, use [Cloud Browser](/en/guides/browser-modes).

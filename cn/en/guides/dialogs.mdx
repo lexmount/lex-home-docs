@@ -1,0 +1,115 @@
+---
+title: "Handle pop-ups and dialogs"
+---
+
+After clicking "Save", a window with buttons may appear, or the browser may prompt for confirmation. First determine which type it is, then decide how to proceed.
+
+## Determine the popup type {#section-892}
+
+| **The situation you observe** | **How to handle it** |
+| --- | --- |
+| Popups within the web page are composed of page elements | Treat popup handling like regular web page operations: first locate the popup, then click the button inside. |
+| Browser dialog triggered by web page calls to `alert()`, `confirm()`, or `prompt()` | Listen to the `dialog` event before clicking, then select confirm, cancel, or input text after receiving the event. |
+
+The `<dialog>` element in the web page is also a page element. Even if it covers the entire page, Playwright will not trigger a `dialog` event for it.
+
+## Preview and confirm saving draft {#section-895}
+
+Follow the [Playwright quickstart](/en/guides/playwright) to configure project credentials and install dependencies. Save the example as `dialogs.py` or `dialogs.mjs`, then run `python dialogs.py` or `node dialogs.mjs`.
+
+The example creates a Chromium session and generates a test form in a blank tab, without submitting data to any real website.
+
+1. Click "Preview", then click "Back" in the popup window, and wait for the popup to disappear.
+2. Register a one-time listener, then click “Save”. Confirm only when the dialog type is `confirm` and the prompt is “Save draft?”; cancel all other prompts.
+3. Wait for “Draft saved” before printing the result and closing the session.
+
+**Python**
+
+```python Python
+from lexmount import Lexmount
+from playwright.sync_api import sync_playwright
+
+html = """
+<button onclick="document.querySelector('dialog').showModal()">Preview</button>
+<dialog><button onclick="this.closest('dialog').close()">Back</button></dialog>
+<button onclick="document.querySelector('output').textContent =
+    confirm('Save draft?') ? 'Draft saved' : 'Canceled'">Save</button>
+<output></output>
+"""
+
+def handle(dialog):
+    if dialog.type == "confirm" and dialog.message == "Save draft?":
+        dialog.accept()
+    else:
+        dialog.dismiss()
+
+with Lexmount() as client, sync_playwright() as pw:
+    with client.sessions.create(browser_mode="normal") as session:
+        browser = pw.chromium.connect_over_cdp(session.connect_url)
+        try:
+            page = browser.contexts[0].new_page()
+            page.set_content(html)
+            page.get_by_role("button", name="Preview").click()
+            popup = page.get_by_role("dialog")
+            popup.get_by_role("button", name="Back").click()
+            popup.wait_for(state="hidden")
+
+            page.once("dialog", handle)
+            page.get_by_role("button", name="Save").click()
+            page.get_by_text("Draft saved", exact=True).wait_for()
+            print("Draft saved")
+        finally:
+            browser.close()
+```
+
+**Node.js**
+
+```javascript Node.js
+import { Lexmount } from "lexmount";
+import { chromium } from "playwright";
+
+const html = `
+<button onclick="document.querySelector('dialog').showModal()">Preview</button>
+<dialog><button onclick="this.closest('dialog').close()">Back</button></dialog>
+<button onclick="document.querySelector('output').textContent =
+    confirm('Save draft?') ? 'Draft saved' : 'Canceled'">Save</button>
+<output></output>
+`;
+
+const client = new Lexmount();
+let session;
+let browser;
+try {
+  session = await client.sessions.create({ browserMode: "normal" });
+  browser = await chromium.connectOverCDP(session.connectUrl);
+  const page = await browser.contexts()[0].newPage();
+  await page.setContent(html);
+  await page.getByRole("button", { name: "Preview" }).click();
+  const popup = page.getByRole("dialog");
+  await popup.getByRole("button", { name: "Back" }).click();
+  await popup.waitFor({ state: "hidden" });
+
+  page.once("dialog", async dialog => {
+    if (dialog.type() === "confirm" && dialog.message() === "Save draft?") {
+      await dialog.accept();
+    } else {
+      await dialog.dismiss();
+    }
+  });
+  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByText("Draft saved", { exact: true }).waitFor();
+  console.log("Draft saved");
+} finally {
+  try {
+    await browser?.close();
+  } finally {
+    try { await session?.close(); } finally { client.close(); }
+  }
+}
+```
+
+## Clicking produces no expected result {#section-903}
+
+- **The confirmation box flashes briefly** Without a listener, Playwright defaults to closing the browser dialog. Place the listener before the triggering action.
+- **Clicking never completes** After registering a listener, you must call `accept()` or `dismiss()`. Simply reading the prompt text causes the page to continue waiting.
+- **The page does not show save success** Verify the actual prompt against the website's draft record. Only after confirming the operation result should you retry.

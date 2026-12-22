@@ -1,0 +1,28 @@
+---
+title: "提交参考图片"
+---
+
+创建带参考图片的 v2 运行时，使用 `POST /v2/browser-agent/runs`，请求类型为 `multipart/form-data`。仅在项目已开放图片输入时使用。
+
+## 表单字段 {#section-1838}
+
+| **字段** | **填写方式** |
+| --- | --- |
+| `request` | 必填。将任务描述、起始页等[创建参数](/api/agent/run#section-1813)编码成 JSON 字符串。 |
+| `files` | 每张图片一个同名字段，按指令中的顺序提交二进制文件。不要把本地路径写入 JSON。 |
+
+## 请求示例 {#section-1840}
+
+准备一张脱敏的 `reference.png` 和同一项目的凭据。为新任务生成一次幂等键。如需重试同一次请求，请沿用原键和完全相同的正文。
+
+```bash cURL
+export RUN_IDEMPOTENCY_KEY="$(uuidgen)"
+curl -sS -X POST "https://api.lexmount.cn/v2/browser-agent/runs" \
+  -H "API-Key: $LEXMOUNT_API_KEY" \
+  -H "Project-Id: $LEXMOUNT_PROJECT_ID" \
+  -H "Idempotency-Key: $RUN_IDEMPOTENCY_KEY" \
+  -F 'request={"query":"对照参考图，报告网页主标题是否一致。","start_url":"https://example.com/"}' \
+  -F 'files=@reference.png;type=image/png'
+```
+
+由 cURL 自动生成表单边界。创建成功返回 HTTP 201，保存 `data.id`。使用同一编号查询运行结果。收到格式错误时，先检查文件实际格式、表单字段名和指令中的图片顺序。

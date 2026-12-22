@@ -1,0 +1,20 @@
+---
+title: "Check your SDK version"
+---
+
+Execute the corresponding command in the same environment where the program is running. Python checks the packages used by the current interpreter, while for Node.js, run the command from the project's root directory.
+
+```bash Bash
+python -m pip show lexmount
+npm ls lexmount --depth=0
+```
+
+## Example version and feature comparison {#section-2023}
+
+| **Version** | **Comparison content** |
+| --- | --- |
+| 0.6.1 and later | The minimum SDK version required for the [automatic CAPTCHA handling](/en/guides/captcha) example. Actual usage still requires a corresponding plan and quota. |
+| 0.11.0 and later | [Human assistance and takeover](/en/agent/assistance) SDK example version requires the capability to be enabled in the project. |
+| 0.12.0 | The installation examples for [Python](/en/python-sdk/quickstart) and [Node.js](/en/nodejs-sdk/quickstart) in this document are fixed to a specific version. |
+
+Platform capability changes are listed in the [Product update log](https://browser.lexmount.cn/en/changelog). When troubleshooting discrepancies, also record the SDK version, site, browser engine, and project permissions.
