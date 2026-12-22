@@ -30,7 +30,47 @@ curl -sS "$BASE_URL/v1/search" \
 
 This request returns up to 20 deduplicated results. Omitting `limit` sets the maximum to 10.
 
-Read page URLs, titles, and snippets from `results`; `returned` is the actual count. Results in a `partial` response are usable but may be incomplete. An empty `partial` response does not establish that no relevant pages exist. See the [complete response example](/websearch/reference/search#complete-response-example).
+Check `status` before using the results. Read the URL, title, and snippet from each item in `results`. The `returned` field tells you how many items you received. A `partial` response can contain useful links, but zero results in a partial response do not rule out matches.
+
+<Accordion title="View a complete response example">
+
+To reproduce the request, set `query` to `PostgreSQL documentation` and `limit` to `1`. The result and timing below are illustrative.
+
+```json
+{
+  "query": "PostgreSQL documentation",
+  "limit": 1
+}
+```
+
+```json
+{
+  "schema_version": "1.0",
+  "request_id": "019a04e0-0000-7000-8000-000000000001",
+  "query": "PostgreSQL documentation",
+  "status": "complete",
+  "results": [
+    {
+      "id": "web_example_1",
+      "kind": "web",
+      "position": 1,
+      "title": "PostgreSQL Documentation",
+      "url": "https://www.postgresql.org/docs/",
+      "canonical_url": "https://www.postgresql.org/docs/",
+      "url_resolved": true,
+      "domain": "www.postgresql.org",
+      "snippet": "Documentation for PostgreSQL.",
+      "published_at": null
+    }
+  ],
+  "returned": 1,
+  "timing": {
+    "elapsed_ms": 1280
+  }
+}
+```
+
+</Accordion>
 
 ## 3\. Set language, region, and domains {#set-language-region-and-domains}
 
