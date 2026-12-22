@@ -355,3 +355,17 @@ html.dark {
   max-width: none;
   margin: 0 0 0 -26.6%;
 }
+
+/* Keep the relevant controls readable without showing an older navigation rail. */
+.docs-playground-detail, .docs-session-dialog {
+  overflow: hidden;
+  margin: 1.25rem auto;
+}
+.docs-session-dialog { max-width: 430px; }
+.docs-playground-detail img, .docs-session-dialog img {
+  display: block;
+  max-width: none;
+  width: 122.5%;
+  margin: 0 0 0 -22.5%;
+}
+.docs-session-dialog img { width: 260%; margin-left: -80%; }

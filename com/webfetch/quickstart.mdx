@@ -6,15 +6,17 @@ Set the target URL to `https://example.com` and extract the page title. You can 
 
 ## Prerequisites {#section-1140}
 
-Select a project with Web Fetch enabled and remaining quota. Use the already synchronized [read-write project key](/dashboard/keys). If making an API call, you also need to copy the Project ID from the project details under Settings ↓ Projects ↓ Project Details.
+Select a project with Web Fetch enabled and quota available. For the terminal example, get a [read-write project key](/dashboard/keys) and copy the Project ID from Settings → Project → [Project details](/organization#section-1594) in the same project.
 
 ## Run it in the Playground {#section-1142}
 
 1. Log in to the Dashboard and go to [Web Fetch Playground](https://browser.lexmount.com/playground/webfetch).
-2. Input `https://example.com`, select `POST /v1/extract`, click “Run”.
+2. Enter `https://example.com`, select `POST /v1/extract`, and click **Run**.
 3. In the returned result, locate `result.title` and verify the title is `Example Domain`.
 
-![Enter the target URL, select an endpoint, and click Run.](/images/docs/webfetch-request.png)
+<div className="docs-playground-detail">
+  <img noZoom alt="Enter the target URL, select an endpoint, and click Run." src="/images/docs/webfetch-request.png" />
+</div>
 
 *Enter the target URL, select an endpoint, and click Run.*
 

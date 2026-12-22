@@ -41,7 +41,7 @@ Package both files in `demo.zip`. Place `manifest.json` and `mark.js` at the arc
 
 ## Upload and load the extension {#section-644}
 
-1. In Dashboard, go to“Resources”↓“[Extension Management](https://browser.lexmount.com/settings/extensions)”and click“Upload New Extension”.
+1. In Dashboard, go to Resources → [Extensions](https://browser.lexmount.com/settings/extensions) and click **Upload New Extension**.
 2. Enter a name, click“Select File”, choose the extension package and save it.
 3. Find the uploaded extension in the extension list and copy the“Extension ID”. This ID can be reused in future sessions under the same project.
 
@@ -54,7 +54,9 @@ Package both files in `demo.zip`. Place `manifest.json` and `mark.js` at the arc
 - **Python** `extension = client.extensions.upload("demo.zip", name="Page Marker")`
 - **Node.js** `const extension = await client.extensions.upload("demo.zip", { name: "Page Marker" })`
 
-![Choose the extensions to load under Select extensions.](/images/docs/browser-en.png)
+<div className="docs-session-dialog">
+  <img noZoom alt="Choose the extensions to load under Select extensions." src="/images/docs/browser-en.png" />
+</div>
 
 *Choose the extensions to load under Select extensions.*
 

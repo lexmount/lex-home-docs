@@ -6,26 +6,24 @@ sidebarTitle: "Overview"
 
 Web Search finds public web pages from a text query. `POST /v1/search` returns a ranked list of links, titles, and snippets, with optional language, region, and domain filters.
 
-Send Web Search requests to `https://api.lexmount.com/v1/search`. Get the API key from [Project keys](https://browser.lexmount.com/settings/api-keys). Find the same project’s ID under Settings → Project → [Project details](/organization#section-1594).
+## Try a search {#try-a-search}
 
-## 1\. Try a search {#try-a-search}
+Open the [Web Search Playground](https://browser.lexmount.com/playground/websearch), enter a query, and click **Search**. Use **Visual** to review the pages or **JSON** to inspect the response. To repeat the search from your application, start with the **cURL** example.
 
-Open the [Web Search Playground](https://browser.lexmount.com/playground/websearch), sign in, and enter a query. Results appear below the search box with clickable titles, URLs, snippets, and publication dates when available. Expand Search settings to adjust the result limit, time budget, language, region, or domains.
+Under **Options**, set language and region preferences, include or exclude domains, and adjust the timeout. The result limit is next to the search controls.
 
-You can copy the full JSON response or expand the request and cURL example below the results to integrate the same query in your application.
+## Pricing and monthly allowance {#pricing-and-monthly-allowance}
 
-## 2\. Pricing and monthly allowance {#pricing-and-monthly-allowance}
-
-Every account includes **1,000 free requests per month**, shared across its projects and API keys on all Browser tiers. Each successful search counts once, including partial or empty results; it does not consume Web Fetch allowance. The monthly window follows the account's allowance start date, and unused requests do not carry over.
+Every account includes **1,000 free requests per month**, shared across its projects and API keys on all Browser tiers. Each successful search counts once, even if the results are partial or empty. Searches do not consume your Web Fetch allowance. The monthly window follows the account's allowance start date, and unused requests do not carry over.
 
 The listed rate is **US$0.75 per 1,000 requests**. Additional requests are not available for purchase yet, including through Stripe, and there is no automatic overage charge. Exhaustion returns HTTP 429 with `websearch_quota_exhausted`; wait for the next monthly window. See [pricing](https://browser.lexmount.com/pricing) for accounting details.
 
-## 3\. Integrate the API {#integrate-the-api}
+## Integrate the API {#integrate-the-api}
 
-- [Quick Start](/websearch/quickstart): credentials, a first cURL request, and reading results.
+- [Quick Start](/websearch/quickstart): try the Playground, get credentials, and send your first request to `POST https://api.lexmount.com/v1/search`.
 - [Search API](/websearch/reference/search): request fields, domain filtering, response fields, and error handling.
 
-## 4\. Search, extract, or interact {#search-extract-or-interact}
+## Search, extract, or interact {#search-extract-or-interact}
 
 Use Web Search to **find pages** from a query. Its snippets are search summaries, not full page content. To retrieve a result's page content, pass its URL to [Web Fetch](/webfetch). To extract specific fields, pass the URL to [Web Extract](/webextract). To sign in, click, or interact with a page, use [Cloud Browser](/guides/browser-modes).
 
