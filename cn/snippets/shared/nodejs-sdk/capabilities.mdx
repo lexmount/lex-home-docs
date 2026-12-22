@@ -35,7 +35,6 @@ const session = await client.sessions.create({
 | `proxy` / `officialProxy`          | 选择本地代理、外部代理或官方代理池  |
 | `downloads`                        | 开启或关闭 session 存储下载               |
 | `recording`                        | 开启或关闭持久化回放；Moli 会强制关闭     |
-| `customImageId`                    | 使用获准的自定义浏览器镜像                |
 | `windowSize`                       | 以 `width,height` 设置 ACE 浏览器尺寸     |
 | `enableLightmountLayout`           | 开启 LightMount layout 集成，默认 `true`  |
 | `enableLightmountResource`         | 覆盖当前 session 的 layout-resource 集成  |
@@ -43,7 +42,7 @@ const session = await client.sessions.create({
 | `asyncCreate`                      | 异步创建并等待 `active`，默认 `true`      |
 | `pollIntervalMs` / `pollTimeoutMs` | 控制激活状态轮询                          |
 
-`officialProxy: true` 与 `proxy` 不能同时使用。Context、扩展、代理和自定义镜像是否可用由套餐能力决定。
+`officialProxy: true` 与 `proxy` 不能同时使用。Context、扩展和代理是否可用由套餐能力决定。
 
 ### （2）自动验证码处理 {#automatic-captcha-processing}
 

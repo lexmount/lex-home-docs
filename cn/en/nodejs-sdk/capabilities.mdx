@@ -39,7 +39,6 @@ const session = await client.sessions.create({
 | `proxy` / `officialProxy`          | Select a local, external, or official proxy    |
 | `downloads`                        | Enable or disable stored session downloads                   |
 | `recording`                        | Enable or disable persistent replay; forced off for Moli     |
-| `customImageId`                    | Start an approved custom browser image                       |
 | `windowSize`                       | Set ACE browser size as `width,height`                       |
 | `enableLightmountLayout`           | Enable the LightMount layout integration; defaults to `true` |
 | `enableLightmountResource`         | Override layout-resource integration for this session        |
@@ -47,7 +46,7 @@ const session = await client.sessions.create({
 | `asyncCreate`                      | Use async create and wait for `active`; defaults to `true`   |
 | `pollIntervalMs` / `pollTimeoutMs` | Control activation polling                                   |
 
-`officialProxy: true` and `proxy` are mutually exclusive. Plan capabilities determine whether contexts, extensions, proxies, and custom images are available.
+`officialProxy: true` and `proxy` are mutually exclusive. Plan capabilities determine whether contexts, extensions and proxies are available.
 
 ### Automatic CAPTCHA processing {#automatic-captcha-processing}
 

@@ -84,14 +84,13 @@ For an external proxy, set `LEXMOUNT_PROXY_SERVER` in `.env`. If the proxy requi
 | [proxy_demo.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/proxy_demo.py) — Route traffic through your proxy and save a screenshot. | `python proxy_demo.py` |
 | [official_proxy_demo.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/official_proxy_demo.py) — Open a page through a Lexmount proxy and capture a screenshot. | `python official_proxy_demo.py` |
 
-## Window size, images and diagnostics {#runtime-shape-and-diagnostics}
+## Window size and diagnostics {#runtime-shape-and-diagnostics}
 
-Check that your project has access to the image, proxy, context or extension you plan to use. Load tests consume session and compute resources. Start with one session.
+Check that your project has access to the proxy, context or extension you plan to use. Load tests consume session and compute resources. Start with one session.
 
 | Example and source | Command |
 | --- | --- |
 | [window_size_demo.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/window_size_demo.py) — Open a page in a 1280 × 720 window and read its title. | `python window_size_demo.py --window_size 1280,720` |
-| [custom_image_demo.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/custom_image_demo.py) — Start a session with an image your project can access. | `python custom_image_demo.py --custom_image_id IMAGE_ID` |
 | [wpt_demo.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/wpt_demo.py) — Run Web Platform Tests. Set --path to select a test path. | `python wpt_demo.py --count 1` |
 | [cpu_load_demo.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/cpu_load_demo.py) — Generate CPU load on one page in one session for five seconds. | `python cpu_load_demo.py --count 1 --pages 1 --duration-seconds 5` |
 

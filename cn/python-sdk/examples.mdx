@@ -84,14 +84,13 @@ python demo.py
 | [proxy_demo.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/proxy_demo.py) — 使用自有代理访问网页，保存截图。 | `python proxy_demo.py` |
 | [official_proxy_demo.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/official_proxy_demo.py) — 通过 Lexmount 官方代理访问网页并截图。 | `python official_proxy_demo.py` |
 
-## 窗口、镜像与诊断 {#runtime-shape-and-diagnostics}
+## 窗口尺寸与诊断 {#runtime-shape-and-diagnostics}
 
-运行前先确认项目具备所需的镜像、代理、上下文或扩展权限。负载测试会占用会话和计算资源，先用单个会话运行。
+运行前先确认项目具备所需的代理、上下文或扩展权限。负载测试会占用会话和计算资源，先用单个会话运行。
 
 | 功能与源码 | 运行命令 |
 | --- | --- |
 | [window_size_demo.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/window_size_demo.py) — 将窗口设为 1280 × 720 像素，打开网页并读取标题。 | `python window_size_demo.py --window_size 1280,720` |
-| [custom_image_demo.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/custom_image_demo.py) — 使用项目有权访问的镜像创建会话。 | `python custom_image_demo.py --custom_image_id IMAGE_ID` |
 | [wpt_demo.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/wpt_demo.py) — 运行一组 Web 平台测试。用 --path 指定测试路径。 | `python wpt_demo.py --count 1` |
 | [cpu_load_demo.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/cpu_load_demo.py) — 在一个会话的单个页面上生成 5 秒 CPU 负载。 | `python cpu_load_demo.py --count 1 --pages 1 --duration-seconds 5` |
 

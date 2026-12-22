@@ -70,7 +70,6 @@
                           "guides/proxy",
                           "guides/captcha",
                           "guides/regions",
-                          "guides/custom-images",
                           "guides/camera"
                         ]
                       },
@@ -446,7 +445,6 @@
                           "en/guides/proxy",
                           "en/guides/captcha",
                           "en/guides/regions",
-                          "en/guides/custom-images",
                           "en/guides/camera"
                         ]
                       },

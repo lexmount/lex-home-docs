@@ -24,9 +24,8 @@ title: "浏览器会话"
 | `downloads` | `downloads` | 对象。`enabled` 控制下载文件存储，默认开启。 |
 | `recording` | `recording` | 对象。`persistent` 控制持久化录制，Moli 始终关闭。 |
 | `enable_captcha` | `enableCaptcha` | 布尔值。为当前 Chromium 会话开启[自动验证码处理](/guides/captcha)，默认关闭。 |
-| `custom_image_id` | `customImageId` | 字符串。指定项目已获授权的浏览器镜像。 |
 
-配置文件、扩展、代理和自定义镜像受项目权限与套餐限制。代理类型与配置示例见[浏览器代理](/guides/proxy)。
+配置文件、扩展和代理受项目权限与套餐限制。代理类型与配置示例见[浏览器代理](/guides/proxy)。
 
 ## 等待会话就绪 {#section-1920}
 
@@ -78,10 +77,6 @@ console.log(info.usingRegion, info.selectedRegion);
 ```
 
 如果未选中区域，请先检查当前站点和项目可用的服务入口。需要指定时，将实际区域 ID 传给 Python 的 `Lexmount(region=region_id)` 或 Node.js 的 `new Lexmount({ region: regionId })`。
-
-## 自定义浏览器镜像 {#section-1935}
-
-已有授权镜像时，创建会话可使用 Python 的 `custom_image_id` 或 Node.js 的 `customImageId`。
 
 ## 按业务任务查找会话 {#section-1937}
 

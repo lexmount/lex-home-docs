@@ -2,7 +2,7 @@
 title: "Configuration overview"
 ---
 
-Select a [browser engine](/en/guides/browser-modes), then configure login state, window size, network egress, and session data preservation based on your task needs. With the SDK, you can also specify the operating region and authorized browser images.
+Select a [browser engine](/en/guides/browser-modes), then configure login state, window size, network egress, and session data preservation based on your task needs. With the SDK, you can also specify the operating region.
 
 ## Available configuration options {#section-549}
 
@@ -13,7 +13,6 @@ Select a [browser engine](/en/guides/browser-modes), then configure login state,
 - [Browser Proxy](/en/guides/proxy) Choose official, external, or local proxies to specify the network egress when accessing websites.
 - [Automatic CAPTCHA Handling](/en/guides/captcha) Automatically handle supported CAPTCHAs in a Chromium session.
 - [Browser Region](/en/guides/regions) Specify the browser service region prioritized by the SDK.
-- [Custom Browser Image](/en/guides/custom-images) Launch a browser session using an authorized image from your project.
 - [Local Camera](/en/guides/camera) Authorize sharing your local camera feed for real-time preview, for use in Chromium sessions.
 
 ## Configuration support by browser engine {#section-551}
@@ -31,7 +30,6 @@ The two columns below correspond to options in the console under "Session Manage
 | [External proxy](/en/guides/proxy), [local proxy](/en/guides/proxy#section-682) | No Dashboard option | No Dashboard option | `proxy`, a tunnel must be established for local proxy |
 | [CAPTCHA handling](/en/guides/captcha) | Automatically handle CAPTCHAs | No Dashboard option | `enable_captcha` / `enableCaptcha`, requires server support |
 | [Run region](/en/guides/regions) | No Dashboard option | No Dashboard option | Set `region` when initializing the client |
-| [Custom image](/en/guides/custom-images) | No Dashboard option | No Dashboard option | `custom_image_id` / `customImageId`, requires image authorization |
 | [Session replay](/en/guides/replay) | Enable recording persistence | Persistent replay is not supported | `recording.persistent`, available only for Chromium |
 | [File downloads](/en/guides/downloads) | Store downloaded files | No Dashboard option | `downloads.enabled`, select Chromium if you need to save downloaded files |
 | [Local Camera](/en/guides/camera) | Enable camera | No Dashboard option | After enabling in the Dashboard, authorize sharing via real-time preview. This SDK does not include a separate toggle |

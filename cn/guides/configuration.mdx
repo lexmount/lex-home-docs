@@ -2,7 +2,7 @@
 title: "配置概览"
 ---
 
-先选择[浏览器内核](/guides/browser-modes)，再根据任务需要设置登录状态、窗口尺寸、网络出口和会话数据的保存方式。使用 SDK 时，还可以指定运行区域和已授权的浏览器镜像。
+先选择[浏览器内核](/guides/browser-modes)，再根据任务需要设置登录状态、窗口尺寸、网络出口和会话数据的保存方式。使用 SDK 时，还可以指定运行区域。
 
 ## 可用配置项 {#section-549}
 
@@ -13,7 +13,6 @@ title: "配置概览"
 - [浏览器代理](/guides/proxy)　选择官方代理、外部代理或本地代理，指定访问网站时使用的网络出口。
 - [自动验证码处理](/guides/captcha)　在 Chromium 会话中自动处理受支持的验证码。
 - [浏览器运行区域](/guides/regions)　指定 SDK 优先连接的浏览器服务区域。
-- [自定义浏览器镜像](/guides/custom-images)　使用项目已获授权的镜像启动浏览器会话。
 - [本机摄像头](/guides/camera)　在实时预览中授权共享本机摄像头画面，供 Chromium 会话中的网页使用。
 
 ## Chromium 与 Moli 配置支持对照表 {#section-551}
@@ -31,7 +30,6 @@ title: "配置概览"
 | [外部代理](/guides/proxy)、[本地代理](/guides/proxy#section-682) | 无入口 | 无入口 | `proxy`，本地代理需先建立隧道 |
 | [验证码处理](/guides/captcha) | 自动处理验证码 | 无入口 | `enable_captcha` / `enableCaptcha`，需服务端支持 |
 | [运行区域](/guides/regions) | 无入口 | 无入口 | 初始化客户端时设置 `region` |
-| [自定义镜像](/guides/custom-images) | 无入口 | 无入口 | `custom_image_id` / `customImageId`，需镜像授权 |
 | [会话回放](/guides/replay) | 启用录像持久化 | 不支持持久化回放 | `recording.persistent`，仅用于 Chromium |
 | [文件下载](/guides/downloads) | 存储下载文件 | 无入口 | `downloads.enabled`，需保存下载文件时请选择 Chromium |
 | [本机摄像头](/guides/camera) | 开启摄像头 | 无入口 | 在控制台启用后，通过实时预览授权共享。本版 SDK 未列出独立开关 |
