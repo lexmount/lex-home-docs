@@ -343,30 +343,3 @@ html.dark {
 @media (min-width: 1024px) {
   #content-area { max-width: 744px; min-width: 0; }
 }
-
-/* Focus shared Dashboard screenshots on the task panel, excluding the site-specific sidebar. */
-.docs-control-detail {
-  overflow: hidden;
-  margin: 1.25rem 0;
-}
-.docs-control-detail img {
-  display: block;
-  width: 126.6%;
-  max-width: none;
-  margin: 0 0 0 -26.6%;
-}
-
-/* Keep the relevant controls readable without showing an older navigation rail. */
-.docs-playground-detail, .docs-main-panel, .docs-session-dialog {
-  overflow: hidden;
-  margin: 1.25rem auto;
-}
-.docs-session-dialog { max-width: 430px; }
-.docs-playground-detail img, .docs-main-panel img, .docs-session-dialog img {
-  display: block;
-  max-width: none;
-  width: 122.5%;
-  margin: 0 0 0 -22.5%;
-}
-.docs-session-dialog img { width: 260%; margin-left: -80%; }
-.docs-wide-panel img { width: 120%; margin-left: -20%; }
