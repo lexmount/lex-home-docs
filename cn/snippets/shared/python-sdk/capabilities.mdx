@@ -36,8 +36,8 @@ session = client.sessions.create(
 | `downloads`                              | 开启或关闭 session 下载文件存储           |
 | `recording`                              | 开启或关闭持久化回放；Moli 会强制关闭     |
 | `window_size`                            | 使用 `width,height` 设置 ACE 浏览器尺寸   |
-| `enable_lightmount_layout`               | LightMount layout 集成，默认 `True`       |
-| `enable_lightmount_resource`             | 覆盖本次 session 的 layout resource 集成  |
+| `enable_lightmount_layout` | 控制 Moli 的页面布局处理。默认 `True` |
+| `enable_lightmount_resource` | 控制 Moli 是否加载图片和网页字体。关闭布局处理后，此设置不生效。默认 `True` |
 | `enable_captcha` | 为当前会话开启自动验证码处理，默认关闭 |
 | `async_create`                           | 异步创建并等待 `active`，默认 `True`      |
 | `poll_interval_sec` / `poll_timeout_sec` | 控制 active 状态轮询                      |
@@ -60,7 +60,7 @@ with client.sessions.create(
 
 服务端会为已开启且符合项目权益的会话自动检测、处理验证码。可用性和使用量受[项目套餐及剩余验证码额度](https://browser.lexmount.cn/pricing)约束；客户端继续使用原有 SDK 或 CDP 控制浏览器。
 
-[会话生命周期](/guides/session-lifecycle#automatic-captcha-processing)介绍 Dashboard 中的对应开关。
+控制台操作见[开启自动验证码处理](/guides/captcha#section-702)。
 
 ### （3）详情、列表、targets 与关闭 {#read-list-targets-and-close}
 

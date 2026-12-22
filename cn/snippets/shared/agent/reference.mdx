@@ -8,7 +8,7 @@
 
 用 Node.js 的 `client.browserAgent.agents` 或 Python 的 `client.browser_agent.agents` 管理已保存的智能体。运行入口为 `client.browserAgent.v2.runs` 或 `client.browser_agent.v2.runs`。默认读取 `receipt.id`，只有开启 `withResponse` 或 `with_response` 时才读 `receipt.data.id`。v2 使用 `get` 轮询。
 
-[用 Node.js 读取 v2 运行](/agent/integration#read-v2)
+[用 Node.js 读取 v2 运行](/api/agent/integration#read-v2)
 
 ## 二、SDK 客户端配置 {#client}
 
@@ -68,7 +68,7 @@
 | `context_id` | 可选的持久化上下文，复用前先释放其他会话。 |
 | `human_intervention_enabled` | 允许智能体发起人工协助。 |
 | `metadata` | 业务关联标识，如工单号。避免填写个人信息或密钥。 |
-| `images` | SDK 可选参数，按顺序传本地 PNG、JPEG、GIF 或 WebP 图片路径，最多 20 张，每张不超过 5 MiB。需要服务端支持。 |
+| `images` | 可选。通过 SDK 按顺序传入本地图片路径，建议使用 PNG 或 JPEG。每次最多 20 张，每张不超过 5 MiB。需要服务端支持图片输入。 |
 
 HTTP 有图片时用 multipart 表单，`request` 字段传 JSON，每张图片按顺序重复一个 `files` 字段。不要把本地路径放进 HTTP JSON。
 

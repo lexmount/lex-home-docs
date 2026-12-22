@@ -70,7 +70,7 @@ Give the Agent a `name` and store repeatable rules in `instruction`. Use an abso
 | `context_id` | Optional persistent context for reuse. Release other sessions first. |
 | `human_intervention_enabled` | Allow the agent to request help. |
 | `metadata` | Application references such as a ticket ID. Omit personal details and secrets. |
-| `images` | Optional ordered SDK paths. Up to 20 local PNG, JPEG, GIF, or WebP files, up to 5 MiB each. Requires server support. |
+| `images` | Optional. Pass local image paths to the SDK in order. We recommend PNG or JPEG. Supply up to 20 images, each up to 5 MiB. The server must support image input. |
 
 For HTTP with images, send multipart form data with a JSON `request` field and one `files` part per image, in order. Never pass local paths in an HTTP JSON body.
 

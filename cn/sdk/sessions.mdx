@@ -78,6 +78,8 @@ console.log(info.usingRegion, info.selectedRegion);
 
 如果未选中区域，请先检查当前站点和项目可用的服务入口。需要指定时，将实际区域 ID 传给 Python 的 `Lexmount(region=region_id)` 或 Node.js 的 `new Lexmount({ region: regionId })`。
 
+客户端选中的服务区域与会话实际运行区域需分别核对。调用 `get(sid)` 后，读取返回对象的 `region_id`（Python）或 `regionId`（Node.js）。详见[查看会话实际运行区域](/guides/regions#session-region)。
+
 ## 按业务任务查找会话 {#section-1937}
 
 建议在自己的任务记录中保存业务编号、会话 ID 和创建时间，再按会话 ID 查询。

@@ -36,7 +36,7 @@ To access content that requires a login, use an account with permission to acces
 
 ### Sign in manually {#section-135}
 
-In the interactive browser, enter your credentials directly on the website and complete any required verification.
+If the website asks you to sign in, check its address in the cloud browser, enter your credentials directly on the site, and complete any required verification.
 
 Save the login state in a profile to reuse the account for future tasks.
 
@@ -117,12 +117,3 @@ Website credentials and signed-in browser data can contain sensitive information
 - Grant the 1Password service account access only to the vaults the task requires.
 - Keep passwords, verification codes, API keys, and authenticated connection URLs out of public code, task instructions, and shared logs.
 - Assign project permissions according to each team member's responsibilities.
-
-## OAuth applications {#oauth}
-
-1. On a Dashboard site that exposes [OAuth applications](https://browser.lexmount.cn/en/settings/oauth-apps), open the page with an account authorized to manage applications.
-2. Create an application, enter its name, and add the allowed redirect URIs, one per line.
-
-3. Copy the Client ID into the application you are integrating.
-- To edit an application, update its name or allowed redirect URIs.
-   - If you disable it, review the confirmation first. Disabling affects its authorization flow.

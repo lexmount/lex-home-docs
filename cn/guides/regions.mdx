@@ -6,7 +6,7 @@ title: "浏览器运行区域"
 
 ## 查询可选区域 {#section-731}
 
-打开[区域目录](https://api.lexmount.cn/v1/regions/catalog)，在 `regions` 列表中找到目标区域，复制 `region_id`。具体可用范围取决于项目。
+控制台暂不提供按项目查询可选区域的入口。打开[区域目录](https://api.lexmount.cn/v1/regions/catalog)，在 `regions` 列表中找到目标区域，复制 `region_id`。目录列出服务区域，具体可用范围取决于项目。
 
 ![区域目录查询结果。红框标出了创建会话时使用的区域 ID，实际可选区域以查询结果和项目权限为准。](/images/guide/37-catalog.png)
 
@@ -56,3 +56,19 @@ try {
 如果区域目录不可用、区域 ID 不匹配或区域连接检查失败，SDK 可能回退到默认服务地址。任务要求固定区域时，请先停止创建会话，核对区域 ID 和网络连通性，再重新初始化客户端。
 
 使用[本地代理](/guides/proxy)时，隧道和浏览器会话需使用同一项目、同一 API Key 和同一区域。
+
+## 查看会话实际运行区域 {#session-region}
+
+创建会话后，在关闭会话和客户端之前，使用创建该会话的 `client` 和返回的 `session` 查询会话详情。以下代码读取该会话的运行区域 ID。浏览器访问目标网站时使用的网络出口由代理设置决定。
+
+**Python**
+
+```python Python
+print(client.sessions.get(session.id).region_id)
+```
+
+**Node.js**
+
+```javascript Node.js
+console.log((await client.sessions.get(session.id)).regionId)
+```

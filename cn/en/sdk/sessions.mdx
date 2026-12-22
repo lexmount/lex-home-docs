@@ -78,6 +78,8 @@ console.log(info.usingRegion, info.selectedRegion);
 
 If no region is selected, first verify the available service entry points for your current site and project. Specify the actual region ID in Python via `Lexmount(region=region_id)` or in Node.js via `new Lexmount({ region: regionId })`.
 
+To [check where a session runs](/en/guides/regions#session-region), call `get(sid)` and read `region_id` in Python or `regionId` in Node.js. The client’s region setting alone does not confirm the session’s location.
+
 ## Find sessions by business task {#section-1937}
 
 It's recommended to record business number, session ID, and creation time in your task logs, then query by session ID.

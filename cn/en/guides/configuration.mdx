@@ -35,7 +35,9 @@ The two columns below correspond to options in the console under "Session Manage
 
 To save session recordings, enable recording persistence before creating a session [enable recording persistence](/en/guides/replay). After the session ends, you can [save the session recording](/en/guides/recording) or [retrieve and download files](/en/guides/downloads).
 
-When using the SDK with [Moli](/en/guides/browser-modes), set the layout handling via `enable_lightmount_layout` (Python) or `enableLightmountLayout` (Node.js). This option is enabled by default. The `enable_lightmount_resource` (Python) or `enableLightmountResource` (Node.js) option only takes effect when layout handling is enabled. If the resource option is omitted, the server's default value is used.
+By default, [Moli](/en/guides/browser-modes) sessions created with the SDK process page layouts and load images and web fonts. For text extraction, leave layout processing on and set `enable_lightmount_resource` to `False` in Python or `enableLightmountResource` to `false` in Node.js to reduce requests. Keep the defaults for screenshots.
+
+If you turn off layout processing with `enable_lightmount_layout` in Python or `enableLightmountLayout` in Node.js, the server ignores the resource loading setting.
 
 ## Combine configuration options {#section-557}
 

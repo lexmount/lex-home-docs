@@ -35,7 +35,9 @@ title: "配置概览"
 
 需要保存会话录像时，请在创建会话前[启用录像持久化](/guides/replay)。会话结束后，可[保存会话录像](/guides/recording)或[取回下载文件](/guides/downloads)。
 
-通过 SDK 使用[Moli](/guides/browser-modes) 时，可用 `enable_lightmount_layout`（Python）或 `enableLightmountLayout`（Node.js）设置布局处理。该选项默认开启。只有开启布局处理后，`enable_lightmount_resource`（Python）或 `enableLightmountResource`（Node.js）才生效。省略资源选项时，沿用服务端默认值。
+通过 SDK 创建 [Moli](/guides/browser-modes) 会话时，默认开启布局处理并加载图片和网页字体。只需提取文字时，保持布局处理开启，将 Python 的 `enable_lightmount_resource` 设为 `False`，或将 Node.js 的 `enableLightmountResource` 设为 `false`，即可减少资源请求。需要截图时，建议保留默认设置。
+
+如果关闭布局处理（Python 的 `enable_lightmount_layout` 或 Node.js 的 `enableLightmountLayout`），服务端会忽略资源加载设置。
 
 ## 组合使用配置项 {#section-557}
 

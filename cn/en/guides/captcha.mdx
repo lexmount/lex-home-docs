@@ -4,7 +4,7 @@ title: "Automatic CAPTCHA handling"
 
 ## What is automatic CAPTCHA handling {#section-696}
 
-When browsing web pages in a Chromium session, Lexmount can automatically detect and handle supported CAPTCHAs. This feature is disabled by default and only activates for sessions that are explicitly enabled. Before enabling, please verify your project's plan and remaining quota.
+Automatic CAPTCHA handling is off by default for Chromium sessions. Check that your plan includes this feature before enabling it when you create a session.
 
 ## Enable automatic CAPTCHA handling {#section-701}
 
@@ -61,15 +61,15 @@ The example will output a session ID, then close the session. To access web page
 
 ## CAPTCHA handling mechanism {#section-713}
 
-After enabling this feature, the server detects CAPTCHAs on web pages. When encountering supported types, the server attempts to solve them and returns the results back to the web page.
+The service attempts to handle supported CAPTCHAs and fills in the result on the page. The website decides whether to accept it.
 
-Check the verification results in real time via [live view](/en/guides/live). If the page has reached the expected state, proceed with your task. If it remains on the CAPTCHA page, review the website instructions to avoid repeated submissions.
+The SDK does not notify you when an individual CAPTCHA is processed or the result is filled in. Check the website’s response in [Live View](/en/guides/live). If the verification page remains visible, review its instructions before submitting again.
 
-The script should check if the target page has advanced to the next step based on the verification result.
+Before continuing, have your script check whether the page has reached the expected state.
 
 ## Usage quotas and billing rules {#section-717}
 
-Before processing, Lexmount checks the project's[plan benefits](/en/plans#section-1663) and remaining quota. Free plans do not include CAPTCHA handling. Monthly usage limits are **Pro: 100 times, Pro+: 500 times, Enterprise: 1,500 times**.
+Before processing, Lexmount checks the project's [plan benefits](/en/plans#section-1663) and remaining quota. Free plans do not include CAPTCHA handling. Monthly usage limits are **Pro: 100 times, Pro+: 500 times, Enterprise: 1,500 times**.
 
 **Refill** means inserting the CAPTCHA solution back into the web page. Each successful refill deducts 1 usage unit. Whether the website accepts the result is determined by the page's prompt.
 
@@ -92,6 +92,6 @@ The website might reject this result or trigger a new verification. Check the li
 
 Upgrade your plan or wait for the [next usage cycle](/en/usage#section-1638). This quota does not support individual purchases, and no overage fees will be charged automatically after exhaustion.
 
-**Where can you view your usage?**
+**Can I check my remaining CAPTCHA quota?**
 
-Organization owners can check usage cycles under“Organization”↓“Plan & Usage”.
+The dashboard does not currently show a separate count of remaining CAPTCHA requests. Organization owners can check the current usage period under **Org** → **Plan & Usage**.

@@ -6,7 +6,7 @@ The region determines which browser service the SDK connects to by default. To s
 
 ## Query available regions {#section-731}
 
-Open the [region catalog](https://api.lexmount.cn/v1/regions/catalog), find the target region in the `regions` list, and copy the `region_id`. The exact availability depends on the project.
+The dashboard does not list available regions by project. Open the [region catalog](https://api.lexmount.cn/v1/regions/catalog), find the region in `regions`, and copy its `region_id`. Your project may have access to only some of the listed regions.
 
 ![Use a region ID returned by the catalog for your project.](/images/guide/37-catalog.png)
 
@@ -56,3 +56,19 @@ The above code only checks the service region selected by the SDK and does not c
 If the region directory is unavailable, the region ID does not match, or the region connectivity check fails, the SDK may fall back to the default service address. When a task requires a fixed region, stop session creation first, verify the region ID and network connectivity, then reinitialize the client.
 
 With a [local proxy](/en/guides/proxy), use the same project, API key, and region for the tunnel and browser session.
+
+## Check where a session runs {#session-region}
+
+After creating a session, use the same `client` and the returned `session` to read the session’s region ID before closing either one. Proxy settings determine the network exit used to reach websites.
+
+**Python**
+
+```python Python
+print(client.sessions.get(session.id).region_id)
+```
+
+**Node.js**
+
+```javascript Node.js
+console.log((await client.sessions.get(session.id)).regionId)
+```
