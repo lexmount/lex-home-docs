@@ -32,7 +32,9 @@ You can use one personal debug key across projects you have access to. Change `L
 2. Select “Read-only” when only querying resource information or usage. Select “Read-write” when creating browser sessions or executing Web Fetch.
 3. Wait until the key status changes from “Synchronizing” to “Active”, copy the value from the “Key” column, and use it with the Project ID of the same project.
 
-![Use the Key value for authentication. Key ID identifies the key in the list.](/images/docs/session-guide-1-en.png)
+<div style={{position: "relative", overflow: "hidden", aspectRatio: "530 / 704", maxWidth: "390px", margin: "1.25rem auto"}}>
+  <img noZoom alt="Use the Key value for authentication. Key ID identifies the key in the list." src="/images/docs/session-guide-1-en.png" style={{position: "absolute", width: "301.88679%", maxWidth: "none", height: "auto", left: "-100.94340%", top: "-13.63636%", margin: 0}} />
+</div>
 
 *Use the Key value for authentication. Key ID identifies the key in the list.*
 
@@ -49,7 +51,7 @@ You can use one personal debug key across projects you have access to. Change `L
 
 ## Credentials and service address {#credentials}
 
-Copy the Project ID from Settings → Project → Project details. Set these variables in the shell that starts your application.
+Copy the Project ID from Settings → Project → [Project details](https://browser.lexmount.com/organizations?section=project). Set these variables in the shell that starts your application.
 
 ```bash
 export LEXMOUNT_API_KEY='replace-with-your-api-key'

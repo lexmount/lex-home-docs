@@ -357,15 +357,16 @@ html.dark {
 }
 
 /* Keep the relevant controls readable without showing an older navigation rail. */
-.docs-playground-detail, .docs-session-dialog {
+.docs-playground-detail, .docs-main-panel, .docs-session-dialog {
   overflow: hidden;
   margin: 1.25rem auto;
 }
 .docs-session-dialog { max-width: 430px; }
-.docs-playground-detail img, .docs-session-dialog img {
+.docs-playground-detail img, .docs-main-panel img, .docs-session-dialog img {
   display: block;
   max-width: none;
   width: 122.5%;
   margin: 0 0 0 -22.5%;
 }
 .docs-session-dialog img { width: 260%; margin-left: -80%; }
+.docs-wide-panel img { width: 120%; margin-left: -20%; }

@@ -97,7 +97,7 @@ The initial open creates the object store inside the existing database. Repeated
 
 ## Store and serve a file {#object-storage}
 
-Create object storage named `uploads` in [Storage management](https://browser.lexmount.com/runtime/storage), stop the instance, and associate it under **Storage → Object storage**. Set a maximum runtime such as 120 seconds. This uploads a text file, lists it, and serves its body as a stream:
+In [Storage management](https://browser.lexmount.com/runtime/storage), select **Object storage** and create `uploads`. Stop the instance and associate it under **Storage → Object storage**. Set a maximum runtime such as 120 seconds. This uploads a text file, lists it, and serves its body as a stream:
 
 ```js
 import { ObjectStorage } from 'lexmount:storage';
@@ -134,7 +134,7 @@ Select **Visit** and open `/hello.txt`. The handler streams the downloaded body 
 
 ## Save JSON with a TTL in KV storage {#kv-storage}
 
-Create KV storage named `cache` in [Storage management](https://browser.lexmount.com/runtime/storage), then associate it with the stopped instance under **Storage → KV storage**:
+In [Storage management](https://browser.lexmount.com/runtime/storage), select **KV storage** and create `cache`, then associate it with the stopped instance under **Storage → KV storage**:
 
 ```js
 import { KVStorage } from 'lexmount:storage';

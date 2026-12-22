@@ -49,23 +49,37 @@ Use the sidebar to open the Playground, manage sessions, and check usage.
 
 </Tab>
 
+<Tab title="Web Fetch">
+
+<div className="docs-playground-detail">
+  <img noZoom alt="Web Fetch request URL, endpoint, and Run button" src="/images/docs/webfetch-request.png" />
+</div>
+
+*Enter a **Target URL**, choose an **Endpoint**, and click **Run**. Inspect the returned page content under **Response**.*
+
+</Tab>
+
 <Tab title="Web Extract">
 
 ![Web Extract](/images/docs/webextract-en.png)
 
-*Open Web Extract under Build. Enter the URL and JSON Schema on the left, then select Run to see the results on the right.*
+*Under **Request**, enter a **Target URL** and **JSON Schema**. Click **Run** and check **Response**.*
 
 </Tab>
 <Tab title="Browser Agent">
 
-![Browser Agent](/images/docs/agent-1-en.png)
+<div className="docs-main-panel">
+  <img noZoom alt="Browser Agent" src="/images/docs/agent-1-en.png" />
+</div>
 
-*Open Browser Agent under Build and enter a task or select an official template.*
+*Enter a **Task goal** or choose a starting point under **Official templates**.*
 
 </Tab>
 <Tab title="Sessions">
 
-![Sessions](/images/docs/session-guide-2-en.png)
+<div className="docs-main-panel docs-wide-panel">
+  <img noZoom alt="Sessions" src="/images/docs/session-guide-2-en.png" />
+</div>
 
 *Open Sessions under Monitor to check session status. Select Details to inspect a session.*
 
@@ -83,7 +97,9 @@ When you first open the Dashboard, Lexmount creates an organization and a projec
 
 To work with team resources, select your team’s organization in the upper left. Open the project selector below it and choose your assigned project.
 
-![Check the organization name in the organization settings.](/images/docs/organization-1-en.png)
+<div className="docs-main-panel">
+  <img noZoom alt="Check the organization name in the organization settings." src="/images/docs/organization-1-en.png" />
+</div>
 
 *Check the organization name in the organization settings.*
 
@@ -99,7 +115,7 @@ In the Dashboard sidebar, choose Build → [Browser Playground](https://browser.
 
 ### Run the sample {#section-48}
 
-Select a sample that opens a public page and leave the code unchanged. With Moli selected, click Run Moli.
+Select **Open Muse.ai** or **Open X** and leave the sample code unchanged. Choose **Moli** and click **Run Moli**.
 
 For replay after the session ends, choose Chromium and enable recording when you create the session.
 
@@ -108,11 +124,11 @@ Compare [Moli and Chromium](/guides/browser-modes) to choose an engine.
 If the Playground reports a missing API key, check your project permissions or [request a personal development key](/dashboard/keys#section-1625).
 
 
-<div className="docs-control-detail">
-  <img alt="Select a sample in Browser Playground and click Run Moli." src="/images/docs/review-play-en.jpg" />
+<div style={{position: "relative", overflow: "hidden", aspectRatio: "478 / 84", maxWidth: "480px", margin: "1.25rem auto"}}>
+  <img noZoom alt="With Moli selected, use Run Moli to start the sample." src="/images/docs/review-play-en.jpg" style={{position: "absolute", width: "267.78243%", maxWidth: "none", height: "auto", left: "-166.52720%", top: "-123.80952%", margin: 0}} />
 </div>
 
-*Select a sample in Browser Playground and click Run Moli.*
+*With Moli selected, use Run Moli to start the sample.*
 
 ### Check the results {#section-53}
 
@@ -134,9 +150,13 @@ Each session has a unique ID. In the same project, open Monitor → [Sessions](h
 
 The Moli session in this walkthrough does not support replay.
 
-![Find the session in the Sessions list.](/images/docs/session-guide-2-en.png)
+<div className="docs-main-panel docs-wide-panel">
+  <img noZoom alt="Find the session in the Sessions list." src="/images/docs/session-guide-2-en.png" />
+</div>
 
-![Open a recorded Chromium session to inspect its replay.](/images/docs/session-guide-3-en.png)
+<div className="docs-main-panel docs-wide-panel">
+  <img noZoom alt="Open a recorded Chromium session to inspect its replay." src="/images/docs/session-guide-3-en.png" />
+</div>
 
 *Open a recorded Chromium session to inspect its replay.*
 
@@ -154,12 +174,14 @@ Integrate Lexmount into your application or connect an AI tool to automate brows
 
 Before creating a session in code, copy your **API key** from [Project keys](https://browser.lexmount.com/settings/api-keys). In Settings → Project → Project details, copy the **Project ID** for the same project. Keep your key out of public code. See [API key management](/dashboard/keys).
 
-![Use a project key from the same project as your session.](/images/docs/session-guide-1-en.png)
+<div style={{position: "relative", overflow: "hidden", aspectRatio: "530 / 704", maxWidth: "390px", margin: "1.25rem auto"}}>
+  <img noZoom alt="Use a project key from the same project as your session." src="/images/docs/session-guide-1-en.png" style={{position: "absolute", width: "301.88679%", maxWidth: "none", height: "auto", left: "-100.94340%", top: "-13.63636%", margin: 0}} />
+</div>
 
 *Use a project key from the same project as your session.*
 
-<div className="docs-control-detail">
-  <img alt="Open Settings → Project details and copy the Project ID for the same project." src="/images/docs/review-project-en.jpg" />
+<div style={{position: "relative", overflow: "hidden", aspectRatio: "1004 / 255", maxWidth: "730px", margin: "1.25rem auto"}}>
+  <img noZoom alt="Open Settings → Project details and copy the Project ID for the same project." src="/images/docs/review-project-en.jpg" style={{position: "absolute", width: "127.49004%", maxWidth: "none", height: "auto", left: "-27.49004%", top: "-39.21569%", margin: 0}} />
 </div>
 
 *Open Settings → Project details and copy the Project ID for the same project.*

@@ -7,14 +7,14 @@ sidebarTitle: "Getting started"
 ## Try a search in the Playground {#playground}
 
 1. Open [Build → Web Search](https://browser.lexmount.com/playground/websearch) in the Dashboard.
-2. Enter `PostgreSQL documentation`. Use the number below the search box to set the maximum number of results.
+2. Enter `PostgreSQL documentation` in **Search query** (1–512 characters). Choose **5**, **10**, **15**, or **25** results. The default is **10**.
 3. Click **Search**. Review the links in **Visual**, then switch to **JSON** to inspect the response.
 
 <div className="docs-playground-detail">
   <img noZoom alt="Web Search query, result limit, Search button, and Visual and JSON tabs" src="/images/docs/search-en.png" />
 </div>
 
-*Use **Options** to adjust language, region, domains, and timeout. The **cURL** example shows how to send the request from a terminal.*
+*Under **Options**, choose **Language** and **Region**, use **Include** or **Exclude** for domains, and set **Timeout** in milliseconds. The **cURL** example shows how to send the request from a terminal.*
 
 Successful searches in the Playground count toward your [monthly allowance](/websearch#pricing-and-monthly-allowance).
 
@@ -23,6 +23,8 @@ Successful searches in the Playground count toward your [monthly allowance](/web
 Get the API key from [Project keys](https://browser.lexmount.com/settings/api-keys). Find the same project’s ID under Settings → Project → [Project details](/organization#section-1594). Send them in the `X-API-Key` and `X-Project-Id` headers. Both must belong to the same project. Keep API keys on your server, out of browser code and public repositories.
 
 ## Search the web {#search-the-web}
+
+The API accepts an integer `limit` from 1 to 100. This example requests a single result so you can compare it with the sample response.
 
 ```bash
 BASE_URL='https://api.lexmount.com'
@@ -40,7 +42,7 @@ curl -sS "$BASE_URL/v1/search" \
   }'
 ```
 
-This request returns at most one result. Omitting `limit` sets the maximum to 10.
+Omitting `limit` sets the maximum to 10.
 
 Check `status` before using the results. Read the URL, title, and snippet from each item in `results`. The `returned` field tells you how many items you received. A `partial` response can contain useful links, but zero results in a partial response do not rule out matches.
 

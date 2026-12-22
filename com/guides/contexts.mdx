@@ -9,21 +9,23 @@ In the console, **Profile** and **Context** in the SDK refer to the same browser
 ## Save login state in the Dashboard {#section-570}
 
 1. In Dashboard, go to “Resources” → “[Profiles](https://browser.lexmount.com/settings/profiles)”, then click “Create”.
-2. Enter a descriptive name, then click “Save and Set Login State”. If a profile already exists, select “Set Login State” instead.
+2. Enter a name in **Description**, then click “Save and set up authentication”. If a profile already exists, select “Set up authentication” instead.
 3. Access the target website in the opened Chromium window, complete login, and confirm the expected account is displayed.
 4. Click “Save and Close”, then wait for the session to end and the profile to become available again.
 
-![Create a profile in the Dashboard.](/images/docs/identity-1-en.png)
+<div style={{position: "relative", overflow: "hidden", aspectRatio: "566 / 313", maxWidth: "510px", margin: "1.25rem auto"}}>
+  <img noZoom alt="Create a profile in the Dashboard." src="/images/docs/identity-1-en.png" style={{position: "absolute", width: "254.41696%", maxWidth: "none", height: "auto", left: "-77.20848%", top: "-103.51438%", margin: 0}} />
+</div>
 
 <Note>
-If you accidentally close the settings window, the session will continue running. Return to the original Dashboard tab and click "Set Login State" again to resume.
+If you accidentally close the settings window, the session will continue running. Return to the original Dashboard tab and click "Set up authentication" again to resume.
 </Note>
 
 ## Reuse login state in a new session {#section-574}
 
-Create a Chromium session in "Session Management" and select the profile saved earlier. Visit the login-required page to confirm the current account matches expectations.
+Create a Chromium session in **Sessions** and select the profile saved earlier. Visit the login-required page to confirm the current account matches expectations.
 
-The profile displays as `available`, indicating it can be used. Whether login remains valid is determined by the target website. If the site requires re-login, return to "Set Login State," log in again, and save.
+The profile displays as `available`, indicating it can be used. Whether login remains valid is determined by the target website. If the site requires re-login, return to "Set up authentication," log in again, and save.
 
 ## Choose read-write mode {#section-577}
 

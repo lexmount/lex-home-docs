@@ -42,10 +42,12 @@ Package both files in `demo.zip`. Place `manifest.json` and `mark.js` at the arc
 ## Upload and load the extension {#section-644}
 
 1. In Dashboard, go to Resources → [Extensions](https://browser.lexmount.com/settings/extensions) and click **Upload New Extension**.
-2. Enter a name, click“Select File”, choose the extension package and save it.
-3. Find the uploaded extension in the extension list and copy the“Extension ID”. This ID can be reused in future sessions under the same project.
+2. Enter a name, select **Choose file** under **File**, choose your extension package, and click **Save**.
+3. Find the uploaded extension in the extension list and copy the **Extension ID**. This ID can be reused in future sessions under the same project.
 
-![Upload the extension to your project.](/images/docs/identity-3-en.png)
+<div style={{position: "relative", overflow: "hidden", aspectRatio: "566 / 382", maxWidth: "520px", margin: "1.25rem auto"}}>
+  <img noZoom alt="Upload the extension to your project." src="/images/docs/identity-3-en.png" style={{position: "absolute", width: "254.41696%", maxWidth: "none", height: "auto", left: "-77.20848%", top: "-74.34555%", margin: 0}} />
+</div>
 
 **Load from the Dashboard** Create a Chromium session in Sessions and select the extension you uploaded. With the sample extension, open `https://example.com/` and look for “Extension loaded” at the top of the page.
 
@@ -129,6 +131,6 @@ try {
 
 ## Manage extensions {#section-659}
 
-- **View extension** View the list in the "Extension Management" section, or use `client.extensions.list()` to query. To view a specific extension, call `client.extensions.get()` and pass the extension ID.
+- **View extension** View the list in the **Extensions** section, or use `client.extensions.list()` to query. To view a specific extension, call `client.extensions.get()` and pass the extension ID.
 - **Extension not working** Check that the browser engine and extension ID used when creating the session match, and verify the target URL aligns with the `matches` field in the `manifest.json`. If using a custom extension, replace the example URL and lookup steps with actual functionality checks.
 - **Delete extension** First, end any active sessions using the extension, then remove it from the extension list, or call `client.extensions.delete()` and pass the extension ID.
