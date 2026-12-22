@@ -2,4 +2,37 @@
 title: "Extract data from a snapshot"
 ---
 
-To try different fields on the same web page content, first [get a web page snapshot](/en/webfetch/snapshots). Replace `extract.url` in the request with `extract.dom_id`, fill in the snapshot ID, and retain the output format and Schema. For the latest content of a web page, reissue the request using the URL.
+Reuse a DOM snapshot to change the fields or output structure without fetching the page again.
+
+## Get the snapshot ID
+
+[Capture a snapshot](/en/webfetch/snapshots). Check that the returned `html` contains the content you need, then copy the top-level `dom_id`.
+
+## Extract fields from the snapshot
+
+Use the environment variables from the [quickstart](/en/webextract/quickstart#authentication) and the same project and region that created the snapshot. Replace `YOUR_DOM_ID` with the copied string, keeping the quotation marks.
+
+```bash
+curl -sS -X POST "$LEXMOUNT_BASE_URL/v1/extract" \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: $LEXMOUNT_API_KEY" \
+  -H "X-Project-Id: $LEXMOUNT_PROJECT_ID" \
+  -d '{
+  "extract": {
+    "dom_id": "YOUR_DOM_ID",
+    "format": "json",
+    "options": {
+      "schema": {
+        "type": "string",
+        "description": "Main heading of the page"
+      }
+    }
+  }
+}'
+```
+
+## Check the result
+
+On success, `result` contains the main heading as a string. To extract different fields, keep `extract.dom_id` and `extract.format` and change `extract.options.schema`.
+
+For fresh content, remove `extract.dom_id` and supply `extract.url`. If both are present, the snapshot takes precedence. If the request fails, keep the `request_id` and [troubleshoot the error](/en/webextract/troubleshooting).
