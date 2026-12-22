@@ -2,6 +2,10 @@
 title: "Limit retries"
 ---
 
-For query requests encountering temporary failures, gradually increase intervals and limit retry attempts within the application. Stop retrying after reaching the limit and record the last error.
+If a read request fails temporarily, increase the delay between attempts and set a retry limit. When you reach the limit, stop and record the last error.
 
-Create a runtime; if a runtime ID is available, query that runtime directly. If the result is unknown, retain the original idempotency key. When creating a regular browser session times out, first check the session list. After a website submission times out, first query the business record to avoid duplicate creation or charges.
+For HTTP 429, check the error code. If you hit a rate limit, wait for the interval specified in the `Retry-After` header when present. If you have exhausted your quota, wait for it to reset or change your plan.
+
+If you received a Browser Agent run ID, check the status of that run. If you didn't receive an ID and the outcome is unknown, retry with the original idempotency key and exactly the same request body.
+
+If a browser session creation request times out, check the session list first. If a form submission times out, check the site's records before trying again to avoid duplicate submissions or charges.
