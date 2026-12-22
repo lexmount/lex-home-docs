@@ -123,7 +123,8 @@
                           "guides/local-proxy",
                           "guides/privacy"
                         ]
-                      }
+                      },
+                      "guides/browser-cli"
                     ]
                   },
                   {
@@ -133,7 +134,8 @@
                       "webfetch/quickstart",
                       "webfetch/results",
                       "webfetch/snapshots",
-                      "webfetch/troubleshooting"
+                      "webfetch/troubleshooting",
+                      "webfetch/cli"
                     ]
                   },
                   {
@@ -177,13 +179,6 @@
                       "runtime/examples"
                     ]
                   }
-                ]
-              },
-              {
-                "group": "开发者工具",
-                "pages": [
-                  "guides/browser-cli",
-                  "webfetch/cli"
                 ]
               },
               {
@@ -504,7 +499,8 @@
                           "en/guides/local-proxy",
                           "en/guides/privacy"
                         ]
-                      }
+                      },
+                      "en/guides/browser-cli"
                     ]
                   },
                   {
@@ -514,7 +510,8 @@
                       "en/webfetch/quickstart",
                       "en/webfetch/results",
                       "en/webfetch/snapshots",
-                      "en/webfetch/troubleshooting"
+                      "en/webfetch/troubleshooting",
+                      "en/webfetch/cli"
                     ]
                   },
                   {
@@ -558,13 +555,6 @@
                       "en/runtime/examples"
                     ]
                   }
-                ]
-              },
-              {
-                "group": "Developer tools",
-                "pages": [
-                  "en/guides/browser-cli",
-                  "en/webfetch/cli"
                 ]
               },
               {
