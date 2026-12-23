@@ -35,15 +35,14 @@ session = client.sessions.create(
 | `proxy` / `official_proxy`               | Select a local, external, or official proxy    |
 | `downloads`                              | Enable or disable stored session downloads                   |
 | `recording`                              | Enable or disable persistent replay; forced off for Moli     |
-| `custom_image_id`                        | Start an approved custom browser image                       |
 | `window_size`                            | Set ACE browser size as `width,height`                       |
-| `enable_lightmount_layout`               | Enable the LightMount layout integration; defaults to `True` |
-| `enable_lightmount_resource`             | Override layout-resource integration for this session        |
+| `enable_lightmount_layout` | Controls page layout processing in Moli. Defaults to `True` |
+| `enable_lightmount_resource` | Controls image and web font loading in Moli. Ignored when layout processing is off. Defaults to `True` |
 | `enable_captcha` | Request automatic CAPTCHA processing for this session; disabled by default |
 | `async_create`                           | Use async create and wait for `active`; defaults to `True`   |
 | `poll_interval_sec` / `poll_timeout_sec` | Control activation polling                                   |
 
-`official_proxy=True` and `proxy={...}` are mutually exclusive. Plan capabilities determine whether contexts, extensions, proxies, and custom images are available.
+`official_proxy=True` and `proxy={...}` are mutually exclusive. Plan capabilities determine whether contexts, extensions and proxies are available.
 
 ### (2) Automatic CAPTCHA processing {#automatic-captcha-processing}
 
@@ -61,7 +60,7 @@ The default is `False`. This preference applies only to the new session; other s
 
 The service automatically detects and processes CAPTCHAs for opted-in sessions with eligible project access. Availability and usage depend on the project's [plan and remaining CAPTCHA allowance](https://browser.lexmount.com/pricing). Continue controlling the browser with the existing SDK or CDP connection.
 
-See [session lifecycle](/guides/session-lifecycle#automatic-captcha-processing) for the corresponding Dashboard option.
+See [Enable automatic CAPTCHA handling in the dashboard](/guides/captcha#section-702).
 
 ### (3) Read, list, targets, and close {#read-list-targets-and-close}
 

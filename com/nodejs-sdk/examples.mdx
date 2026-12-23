@@ -1,9 +1,106 @@
 ---
-title: Examples
-description: Choose a runnable Node.js quickstart script by browser task.
-sidebarTitle: "Examples"
+title: "Node.js SDK Examples"
 ---
 
-import Article from '/snippets/shared/nodejs-sdk/examples.mdx';
+Use the [Node.js quickstart](https://github.com/lexmount/lexmount-js-sdk-quickstart) to connect to a cloud browser and capture your first screenshot. Then choose a task below. Each filename links to its source on GitHub.
 
-<Article />
+## Set up the project {#setup}
+
+Install Git and Node.js 18.17 or later with npm. Run these commands on macOS or Linux. The project pins the Lexmount SDK to 0.11.0 in [package.json](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/package.json).
+
+```bash
+git clone https://github.com/lexmount/lexmount-js-sdk-quickstart.git
+cd lexmount-js-sdk-quickstart
+npm install
+cp .env.example .env
+```
+
+Edit `.env` in the project root. Set the API endpoint to `https://api.lexmount.com` and replace the placeholders with the project ID and API key from the same project. Skip the copy command if `.env` already exists.
+
+```dotenv
+LEXMOUNT_BASE_URL=https://api.lexmount.com
+LEXMOUNT_PROJECT_ID=YOUR_PROJECT_ID
+LEXMOUNT_API_KEY=YOUR_API_KEY
+```
+
+Keep `.env` and connection URLs containing credentials private. Run all commands from the project root.
+
+## Run your first example {#browser-creation-and-connection}
+
+Run [demo.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/demo.ts) to create a cloud browser session, open the Lexmount home page with Playwright and check that the title contains Lexmount.
+
+```bash
+npm run demo
+```
+
+Open `screenshot.png` in the current directory and check that it shows the Lexmount home page. The script closes the browser connection and session automatically.
+
+Run each example independently. Replace uppercase ID placeholders with values from your project. Replay requires a recorded session. If the video is still processing, query it again later.
+
+| Example and source | Command |
+| --- | --- |
+| [light-demo.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/light-demo.ts) — Start a Moli session with layout and resource loading enabled and read page links. | `npm run light-demo` |
+| [inspect-url-demo.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/inspect-url-demo.ts) — Open the printed live view URL while the session is running. | `npm run inspect-url-demo` |
+| [session-targets.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/session-targets.ts) — List browser targets, titles, URLs and WebSocket endpoints. | `npm run session-targets` |
+| [session-list.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/session-list.ts) — Create two sessions, compare all and active sessions, then remove both test sessions. | `npm run session-list` |
+| [session-downloads.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/session-downloads.ts) — Trigger a download, list the files and save a ZIP archive locally. | `npm run session-downloads` |
+| [session-replay.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/session-replay.ts) — Check replay status and video URLs for an existing session. Append `--tab-id TAB_ID` to select a tab. | `npm run session-replay -- --session-id SESSION_ID` |
+| [usage-demo.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/usage-demo.ts) — Read current and historical usage without starting a browser session. | `npm run usage-demo` |
+
+## Browser Agent {#browser-agent}
+
+Use a project with Browser Agent access. Set `BROWSER_AGENT_QUERY` and `BROWSER_AGENT_START_URL` to customize the basic task and starting URL.
+
+| Example and source | Command |
+| --- | --- |
+| [browser-agent.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/browser-agent.ts) — Submit a task, wait for completion and inspect the run ID, status, output and usage. | `npm run browser-agent` |
+| [browser-agent-advanced.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/browser-agent-advanced.ts) — Create and run a reusable agent with structured output. | `npm run browser-agent-advanced` |
+| [browser-agent-recovery.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/browser-agent-recovery.ts) — Save job details. After an interruption, rerun from the same directory to resume the saved job. | `npm run browser-agent-recovery` |
+| [browser-agent-takeover.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/browser-agent-takeover.ts) — Set RUN_ID for an existing run. Use a private terminal to pause or assist the run and resume it. | `npm run browser-agent-takeover` |
+
+A run can continue after a wait timeout. Keep the run ID and idempotency key and check the existing run before submitting another. See [Browser Agent guide](/nodejs-sdk/capabilities#browser-agent).
+
+## Persistent contexts {#persistent-contexts}
+
+| Example and source | Command |
+| --- | --- |
+| [context-basic.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/context-basic.ts) — Create a context and use it in a read-write session. | `npm run context-basic` |
+| [context-list-get.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/context-list-get.ts) — Create two temporary contexts, list them, retrieve details and clean up. | `npm run context-list-get` |
+| [context-fork.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/context-fork.ts) — Fork an available context into an independent copy. | `npm run context-fork -- CONTEXT_ID` |
+| [context-lock-handling.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/context-lock-handling.ts) — Attempt concurrent writes and handle a context lock conflict. | `npm run context-lock-handling` |
+| [context-modes.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/context-modes.ts) — Compare read-write and concurrent read-only access to one context. | `npm run context-modes` |
+
+## Extensions and proxies {#extensions-and-proxies}
+
+For an external proxy, set `LEXMOUNT_PROXY_SERVER` in `.env`. If the proxy requires authentication, set `LEXMOUNT_PROXY_USERNAME` and `LEXMOUNT_PROXY_PASSWORD`.
+
+| Example and source | Command |
+| --- | --- |
+| [extension-basic.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/extension-basic.ts) — Set LEXMOUNT_EXTENSION_PATH to the package path to upload and load an extension. | `npm run extension-basic` |
+| [extension-list-get.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/extension-list-get.ts) — Inspect extensions. When a package path is set, the script also uploads and removes a test extension. | `npm run extension-list-get` |
+| [catalog-info.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/catalog-info.ts) — List available region IDs and service hosts. | `npm run catalog-info` |
+| [connection-demo.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/connection-demo.ts) — Connect over WebSocket through /connection and save a screenshot. | `npm run connection-demo` |
+| [proxy-demo.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/proxy-demo.ts) — Route traffic through your proxy and save a screenshot. | `npm run proxy-demo` |
+| [official-proxy-demo.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/official-proxy-demo.ts) — Open a page through a Lexmount proxy and capture a screenshot. | `npm run official-proxy-demo` |
+
+## Window size {#runtime-shape-and-diagnostics}
+
+Check that your project has access to the proxy, context or extension you plan to use.
+
+| Example and source | Command |
+| --- | --- |
+| [window-size-demo.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/window-size-demo.ts) — Open a page in a 1280 × 720 window and read its title. | `npm run window-size-demo -- --window_size 1280,720` |
+
+## Local network proxy {#local-network-proxy-demo}
+
+Check that your project has the `custom_proxy` permission. Run [local-proxy-demo.ts](https://github.com/lexmount/lexmount-js-sdk-quickstart/blob/main/local-proxy-demo.ts) on a computer that can reach the site. Replace the URL with one you have permission to access.
+
+```bash
+npm run local-proxy-demo -- --url 'https://your-internal-site.example/'
+```
+
+Set the region with `--region` or `LEXMOUNT_REGION` in `.env`. After the page opens, press any key to exit and release resources. See [local proxy guide](/guides/local-proxy).
+
+## Clean up resources {#cleanup}
+
+If the script exits unexpectedly or session creation times out, check the dashboard for active test sessions and close them before retrying. Remove test contexts and extensions when you no longer need them.

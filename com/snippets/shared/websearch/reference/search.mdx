@@ -2,7 +2,7 @@
 
 Use an uncompressed `application/json` body of at most **16 KiB**. Include both `X-API-Key` and `X-Project-Id`; see [Quick Start](/websearch/quickstart) for credentials.
 
-## 1\. Request body {#request-body}
+## Request body {#request-body}
 
 ```json
 {
@@ -20,7 +20,7 @@ Use an uncompressed `application/json` body of at most **16 KiB**. Include both 
 
 Only `query` is required.
 
-## 2\. Request fields {#request-fields}
+## Request fields {#request-fields}
 
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -33,7 +33,7 @@ Only `query` is required.
 
 Field names are case-sensitive. Unknown fields, duplicate JSON keys, `null`, and wrong field types return HTTP 400. Omit unused `language` and `region` fields instead of sending empty strings.
 
-## 3\. Domain filters {#domain-filters}
+## Domain filters {#domain-filters}
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -48,7 +48,7 @@ Field names are case-sensitive. Unknown fields, duplicate JSON keys, `null`, and
 
 You can put `site:` in a query, but it does not replace strict result-domain filtering. Use `filters.include_domains` when the returned domain must match.
 
-## 4\. Complete cURL example {#complete-curl-example}
+## Complete cURL example {#complete-curl-example}
 
 ```bash
 BASE_URL='https://api.lexmount.com'
@@ -72,13 +72,13 @@ curl -sS "$BASE_URL/v1/search" \
   }'
 ```
 
-## 5\. Time budget and result count {#time-budget-and-result-count}
+## Time budget and result count {#time-budget-and-result-count}
 
 `timeout_ms` covers processing after the body is received. Processing may finish early when enough results are available. Search completion or an exhausted budget can also produce fewer results than requested.
 
 Language and region are search preferences, not strict per-result filters. Read the [search status](#http-and-search-status) to determine completeness instead of only comparing `returned` with `limit`.
 
-## 6\. Response {#response}
+## Response {#response}
 
 Search returns `results`, `status`, and `returned` at the top level, without Web Fetch's `result` wrapper. Keep `request_id` or the `X-Request-ID` response header when reporting a problem.
 
@@ -160,7 +160,7 @@ The following response uses illustrative content and timing for this request:
 
 Domain filters exclude results whose target domain cannot be determined. For page content, use [Web Fetch](/webfetch).
 
-## 7\. Request errors {#request-errors}
+## Request errors {#request-errors}
 
 Requests rejected before search begins return `request_id` and an `error` object without a result list. For example:
 

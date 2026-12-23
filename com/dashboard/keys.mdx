@@ -1,0 +1,89 @@
+---
+title: "API key management"
+---
+
+Use personal debugging keys when testing on your own computer. Use project keys when deploying tasks to a server or handing them over to a team for long-term operation.
+
+## Compare the two key types {#4-compare-the-two-key-types}
+
+| What to compare | Project key | Personal debug key |
+| --- | --- | --- |
+| When to use it | Production services, scheduled jobs, automated pipelines, and shared team deployments | Trying the cloud platform, debugging locally, and switching between organizations when testing |
+| Belongs to | A specific project | An individual account |
+| Where to manage it | Project keys in the main sidebar | Lower left: Settings → Personal → Personal debug key |
+| Who can create one | Owners and administrators only | Any signed-in user can request one |
+| How many are allowed | Multiple per project, up to the project limit | One active key per person at a time |
+| How long it is valid | Until someone revokes it or the organization is deleted | Time-limited, for up to 30 days |
+| Permissions | Fixed at creation as read-write or read-only. They cannot be changed. | Updates immediately with the user’s role and project access in the target organization. |
+| Effect of member changes | Does not expire automatically when an individual’s membership changes. | Changes immediately when the user’s access changes or they leave the organization. |
+
+## Apply for a personal debugging key {#section-1625}
+
+Open "Settings" → "Personal" → "[Personal Debugging Key](https://browser.lexmount.com/settings/personal-api-key)," select validity period, click "Apply Personal Key." Use the key in conjunction with the target project's Project ID.
+
+Each account can have only one valid personal debugging key active at a time, valid for up to 30 days. Debugging permissions change with your project authorization. After leaving an organization, the key can no longer access resources in that organization.
+
+
+You can use one personal debug key across projects you have access to. Change `LEXMOUNT_PROJECT_ID` when switching projects and verify your permissions in the target organization. To reset the key or change its lifetime, revoke it and request a new one. When the key expires, it stops working and you receive a notification.
+
+## Create a project key {#section-1628}
+
+1. As an owner or administrator, navigate to the target project and open [Project Keys](https://browser.lexmount.com/settings/api-keys), click “Create Key”, and enter a name.
+2. Select “Read-only” when only querying resource information or usage. Select “Read-write” when creating browser sessions or executing Web Fetch.
+3. Wait until the key status changes from “Synchronizing” to “Active”, copy the value from the “Key” column, and use it with the Project ID of the same project.
+
+![Use the Key value for authentication. Key ID identifies the key in the list.](https://raw.githubusercontent.com/lexmount/lex-home-docs/7b51f94d5c5e6c9c2c784cf0121ecd29a26f5200/com/images/dashboard-en/keys.jpg)
+
+*Use the Key value for authentication. Key ID identifies the key in the list.*
+
+### Sync status and key-read auditing {#2-sync-status-and-key-read-auditing}
+
+- Regional sync: A new key starts in Syncing. Use it after it becomes Active, once sync across regions is complete.
+- Key limit: A project can have only a limited number of keys. If it has reached the limit, revoke an unused key first.
+- Key-read audit: The key value is hidden by default. Each time someone views or copies the key value, the organization’s [Audit log](/dashboard/members#section-1619) records a Read Key event.
+
+## Project ID {#project-id}
+
+- Unique, permanent identifier: The system generates a Project ID when it creates the project. The ID identifies which project a request belongs to. Renaming the project, rotating a key, or revoking a key does not change the Project ID.
+- Pairing a key with a project: A project key and Project ID must belong to the same project. With a personal debug key, change the Project ID to specify which authorized project you want to access.
+
+## Credentials and service address {#credentials}
+
+Copy the Project ID from Settings → Project → [Project details](https://browser.lexmount.com/organizations?section=project). Set these variables in the shell that starts your application.
+
+```bash
+export LEXMOUNT_API_KEY='replace-with-your-api-key'
+export LEXMOUNT_PROJECT_ID='replace-with-your-project-id'
+export LEXMOUNT_BASE_URL='https://api.lexmount.com'
+```
+
+Use a key issued by this site. Keep keys and authenticated CDP URLs out of screenshots and shared logs.
+
+## Rotate a production API key {#section-1631}
+
+After creating a project key, permissions cannot be modified. To adjust permissions or replace a key, first create a new key, wait for it to take effect, then update the server's `LEXMOUNT_API_KEY`.
+
+Test the new key with a request your service normally makes. If your service reuses browser profiles, verify that it can open an existing profile with the new key. If the original key is still required, keep it until you resolve the issue.
+
+After confirming all services have switched and the old key is no longer in use, destroy the old key. **The key cannot be recovered after deletion. Deleting it immediately disconnects any browsers that still use it.** Please check [Sessions](/guides/session-lifecycle) to verify active sessions.
+
+## Membership changes and security practices {#5-membership-changes-and-security-practices}
+
+### How membership changes affect keys {#1-how-membership-changes-affect-keys}
+
+The two key types respond differently when someone’s role changes or they leave an organization:
+
+| Membership change | Effect on project keys | Effect on personal debug keys |
+| --- | --- | --- |
+| A member leaves | No effect. Keys the member previously created remain active. | Immediately loses access to the organization’s projects. |
+| A member is removed | No effect. Existing project keys remain active. | Immediately loses access to the organization’s projects. |
+| A member’s role is reduced or project access is removed | No effect. Project key permissions remain the same. | Access to the project narrows or ends immediately. |
+| Organization ownership is transferred | No effect. Existing project keys remain active. | When the former owner becomes a regular member, access updates immediately to match the new role. |
+| The organization is deleted | All project keys for that organization are revoked immediately. | The key can no longer access the deleted organization. It still works in the other organizations the user has joined. |
+
+### Security practices {#2-security-practices}
+
+1. Separate production from personal debugging: Use project keys for production services, scheduled jobs, and automated pipelines. Use personal debug keys for everyday cloud-platform testing and local debugging to limit the number of people who handle project keys.
+2. Use a key per service and grant only what it needs: Create a separate, clearly named project key for each production service. Issue a read-only key when a service only queries usage or performs status checks.
+3. Review and rotate keys when a member leaves: If the member used only a personal debug key, removing them from the organization automatically revokes their access. If they were an owner or administrator or had seen a project key value, check their Read Key events in the Audit log after removing them. [Rotate and revoke](/dashboard/keys#section-1631) the affected project keys.
+4. Protect key values: Do not hardcode API Keys or connection URLs containing authentication parameters into frontend code, client bundles, code repositories, or public logs.

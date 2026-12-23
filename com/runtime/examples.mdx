@@ -1,12 +1,10 @@
 ---
-title: Examples
-description: Copyable JavaScript examples for persistent databases, object and KV storage, HTTP services, remote clients, and cloud browsers.
-sidebarTitle: "Examples"
+title: "Runtime examples"
 ---
 
-Each JavaScript block is a standalone task: paste it into the instance's **Code** tab and select **Run**. For remote examples, start the client, replace `<client-id>` with its full ID, and confirm the required [permissions](/runtime/capabilities/remote#permissions) are applied on Clients. Relative file paths use the client's startup directory.
+Each JavaScript block is a standalone task: paste it into the instance's **Code** tab and select **Run**. For remote examples, start the client, replace `<client-id>` with its full ID, and confirm the required [permissions](/api/runtime/capabilities/remote#permissions) are applied on Clients. Relative file paths use the client's startup directory.
 
-## 1\. Publish a public HTTP service {#public-http}
+## Publish a public HTTP service {#public-http}
 
 ```js
 export default {
@@ -23,7 +21,7 @@ After running, select **Visit** in the instance list to open the public entry. C
 
 `env` is a frozen empty object. `ctx.waitUntil()` registers work after a response, but stop, replacement, or timeout can interrupt it; completion is not guaranteed. The service runs until you stop it, replace the code, or reach the maximum runtime set in the console. This public entry and the client-local `host.http.serve()` below are separate service interfaces.
 
-## 2\. Multiple files and images {#projects}
+## Multiple files and images {#projects}
 
 In **Code**, use **Import files** or **Import directory** to upload a project, or create files in the editor. Directory imports retain relative paths and skip `.git` and `node_modules`. Select a JS/MJS entry; by default, the root `main.js` takes precedence over `main.mjs`. Both static and dynamic local imports work, for example `import { value } from './lib/value.mjs'`.
 
@@ -44,7 +42,7 @@ export default {
 
 Paths resolve relative to the importing file and must include extensions. Dynamic `import()` also works: `const { default: image } = await import('./assets/logo.png')`. Local files other than JS/MJS load as binary bytes, including text and JSON files; decode or parse them in your code. Uploading an image alone does not create a public URL.
 
-## 3\. Keep data across runs {#storage}
+## Keep data across runs {#storage}
 
 1. Open [Storage management](https://browser.lexmount.com/runtime/storage) and select **Databases**, **Object storage**, or **KV storage**.
 2. Create a named resource. For the [KV example](/runtime/examples#kv-storage), select KV storage and create `cache`.
@@ -52,9 +50,9 @@ Paths resolve relative to the importing file and must include extensions. Dynami
 4. In its **Storage** tab, select the matching storage type, choose the resource, and select **Associate KV storage** (or the corresponding database/object storage action).
 5. Run the example using that exact resource name and inspect its output logs. Another instance with the same association can access the saved data.
 
-Each run has a fresh JavaScript environment, while associated storage persists. Removing an association or deleting an instance keeps the resource and data. Deleting a resource requires removing every association first. Read the [storage reference](/runtime/capabilities/storage) for sharing, size limits, TTL, and deletion behavior.
+Each run has a fresh JavaScript environment, while associated storage persists. Removing an association or deleting an instance keeps the resource and data. Deleting a resource requires removing every association first. Read the [storage reference](/api/runtime/capabilities/storage) for sharing, size limits, TTL, and deletion behavior.
 
-## 4\. Persist structured records with IndexedDB {#indexeddb}
+## Persist structured records with IndexedDB {#indexeddb}
 
 In [Storage management](https://browser.lexmount.com/runtime/storage), create a database named `application`. While the instance is stopped, associate it under **Storage → Databases**. No remote client or database driver is required:
 
@@ -95,11 +93,11 @@ try {
 }
 ```
 
-The initial open creates the object store inside the existing database. Repeated runs update the same primary key; another instance associated with `application` can read the committed record. To verify persistence, rerun with the write transaction removed. Wait for transaction completion before reporting success, and coordinate schema upgrades across instances. [Database behavior and restrictions](/runtime/capabilities/storage/indexeddb).
+The initial open creates the object store inside the existing database. Repeated runs update the same primary key; another instance associated with `application` can read the committed record. To verify persistence, rerun with the write transaction removed. Wait for transaction completion before reporting success, and coordinate schema upgrades across instances. [Database behavior and restrictions](/api/runtime/capabilities/storage/indexeddb).
 
-## 5\. Store and serve a file {#object-storage}
+## Store and serve a file {#object-storage}
 
-Create object storage named `uploads` in [Storage management](https://browser.lexmount.com/runtime/storage), stop the instance, and associate it under **Storage → Object storage**. Set a maximum runtime such as 120 seconds. This uploads a text file, lists it, and serves its body as a stream:
+In [Storage management](https://browser.lexmount.com/runtime/storage), select **Object storage** and create `uploads`. Stop the instance and associate it under **Storage → Object storage**. Set a maximum runtime such as 120 seconds. This uploads a text file, lists it, and serves its body as a stream:
 
 ```js
 import { ObjectStorage } from 'lexmount:storage';
@@ -132,11 +130,11 @@ export default {
 };
 ```
 
-Select **Visit** and open `/hello.txt`. The handler streams the downloaded body without reading it twice. The file remains after the instance stops. Use `await uploads.head('examples/hello.txt')` for metadata or `await uploads.delete('examples/hello.txt')` to remove only that file. Uploaded binary module bytes can also be passed to `put()`. [Object storage limits](/runtime/capabilities/storage/object-storage).
+Select **Visit** and open `/hello.txt`. The handler streams the downloaded body without reading it twice. The file remains after the instance stops. Use `await uploads.head('examples/hello.txt')` for metadata or `await uploads.delete('examples/hello.txt')` to remove only that file. Uploaded binary module bytes can also be passed to `put()`. [Object storage limits](/api/runtime/capabilities/storage/object-storage).
 
-## 6\. Save JSON with a TTL in KV storage {#kv-storage}
+## Save JSON with a TTL in KV storage {#kv-storage}
 
-Create KV storage named `cache` in [Storage management](https://browser.lexmount.com/runtime/storage), then associate it with the stopped instance under **Storage → KV storage**:
+In [Storage management](https://browser.lexmount.com/runtime/storage), select **KV storage** and create `cache`, then associate it with the stopped instance under **Storage → KV storage**:
 
 ```js
 import { KVStorage } from 'lexmount:storage';
@@ -156,9 +154,9 @@ do {
 } while (cursor !== undefined);
 ```
 
-The value expires one hour after the write; rerunning the put resets that TTL. Another associated instance can read it until expiry. Use `await cache.delete('user:1')` to delete the key, or put the value without expiry options to retain it indefinitely. Missing and expired values return null. [KV limits and expiry rules](/runtime/capabilities/storage/kv-storage).
+The value expires one hour after the write; rerunning the put resets that TTL. Another associated instance can read it until expiry. Use `await cache.delete('user:1')` to delete the key, or put the value without expiry options to retain it indefinitely. Missing and expired values return null. [KV limits and expiry rules](/api/runtime/capabilities/storage/kv-storage).
 
-## 7\. Cloud browser navigation, screenshots, and snapshots {#browser}
+## Cloud browser navigation, screenshots, and snapshots {#browser}
 
 No remote client is required. Browser calls use the task submission's project credentials and require browser entitlements. Allow up to 900 seconds for this example to cover creation and cleanup:
 
@@ -191,9 +189,9 @@ try {
 
 Screenshots return PNG bytes; this logs their length. To retain a file, call `host.fs.writeFile(path, bytes)` on a client with write permission. Form interaction uses `session.fill(selector, value, options)` and `session.click(selector, options)`; PDF export uses `session.pdf(options)`.
 
-The example explicitly closes its created session in finally. Attach to an existing session with `browser.get(sessionId)` without taking automatic cleanup ownership. See [browser capabilities](/runtime/capabilities/browser) for additional options.
+The example explicitly closes its created session in finally. Attach to an existing session with `browser.get(sessionId)` without taking automatic cleanup ownership. See [browser capabilities](/api/runtime/capabilities/browser) for additional options.
 
-## 8\. Discover clients {#hosts}
+## Discover clients {#hosts}
 
 ```js
 import { getRemoteHosts, remoteHosts } from 'lexmount:remote';
@@ -206,7 +204,7 @@ for (const info of await getRemoteHosts()) {
 
 Host records include client ID, OS, CPU, and memory information. An empty list means no clients are currently available. Subsequent examples select a specific ID to target the intended computer.
 
-## 9\. Debug a client in Dashboard {#debug}
+## Debug a client in Dashboard {#debug}
 
 1. Find an online, reachable client on [Clients](https://browser.lexmount.com/runtime/clients) and select **Debug**.
 2. Choose a module and operation. For example, use the file system's readDir operation with path `.` to inspect the client's startup directory.
@@ -215,7 +213,7 @@ Host records include client ID, OS, CPU, and memory information. An empty list m
 
 The debug panel also supports HTTP requests, process queries and execution, TCP connections and listeners, and HTTP services. Before writing files or executing commands, confirm the relevant permissions are applied through the client's Configure dialog. Use the [examples](/runtime/examples) to compose several operations into your own task.
 
-## 10\. Read files and directories {#read-files-and-directories}
+## Read files and directories {#read-files-and-directories}
 
 ```js
 import { getRemoteHosts, remoteHosts } from 'lexmount:remote';
@@ -236,7 +234,7 @@ console.log((await host.fs.readTextFile(path)).slice(0, 2000));
 
 The output contains up to 10 directory entries, file metadata, and the first 2000 text characters. `readTextFile` still reads the whole file; truncating the displayed text does not limit read memory.
 
-## 11\. Write a file {#write-a-file}
+## Write a file {#write-a-file}
 
 Enable `fs.allow_write` first. This example creates a dedicated directory and overwrites its `result.txt`:
 
@@ -258,7 +256,7 @@ console.log(await host.fs.readTextFile('runtime-docs-example/result.txt'));
 
 For bytes, use `writeFile(path, new TextEncoder().encode(text))`. To remove the example directory, call `remove('runtime-docs-example', { recursive: true })`.
 
-## 12\. Request a service on the client's local or private network {#request-a-service-on-the-clients-local-or-private-network}
+## Request a service on the client's local or private network {#request-a-service-on-the-clients-local-or-private-network}
 
 Replace the URL with an HTTP(S) service reachable by the client. This example expects an existing `/health` endpoint on the client's port 8080 and applies a five-second cancellation timer to both the request and body read:
 
@@ -286,7 +284,7 @@ try {
 
 Here, 127.0.0.1 refers to the client computer. Global `fetch` would originate in the cloud and would reject this local address.
 
-## 13\. Inspect and execute processes {#inspect-and-execute-processes}
+## Inspect and execute processes {#inspect-and-execute-processes}
 
 ```js
 import { getRemoteHosts, remoteHosts } from 'lexmount:remote';
@@ -345,7 +343,7 @@ try {
 
 The output should include `Hello stdin`. `Response.text()` collects the small sample output. For large output, use two concurrent reader loops to process chunks without retaining the full contents.
 
-## 14\. Connect and listen over TCP {#connect-and-listen-over-tcp}
+## Connect and listen over TCP {#connect-and-listen-over-tcp}
 
 Allocate a temporary client-loopback port, connect to it, and echo some bytes. This requires `tcp.enabled`. Send write EOF, continue reading the echo, then close connections and the listener separately:
 
@@ -390,7 +388,7 @@ try {
 
 The output should include `Hello TCP`. To reach another service, replace the connect argument with `{ hostname, port }`. Listening addresses and reachability depend on the client's network.
 
-## 15\. Listen for HTTP on the client {#listen-for-http-on-the-client}
+## Listen for HTTP on the client {#listen-for-http-on-the-client}
 
 Start a loopback HTTP service on a free port, then request it through the same client. This requires `http_server.enabled` and does not publish a public task URL.
 
@@ -420,7 +418,7 @@ try {
 
 The output is `{"path":"/hello"}`. To keep serving, wait for `server.finished` instead and access its actual address from another program. Task cleanup releases the listener when execution ends.
 
-## 16\. Debug an instance {#inspect}
+## Debug an instance {#inspect}
 
 While an instance is running and reachable, open its detail page and select **Inspect** to open DevTools. In Sources, open your entry file, such as `main.mjs`, and set a breakpoint, then trigger an HTTP request or an asynchronous callback. Use Console to evaluate expressions and inspect values. To use your own CDP client, select **Copy CDP** and connect to the copied WebSocket address. The address is fixed for the instance and has no expiry; anyone with it can debug the current execution without an API key or ticket, so keep it private.
 

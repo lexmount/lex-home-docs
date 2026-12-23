@@ -1,6 +1,6 @@
 **Prepare credentials first**
 
-Get an API key from [Project keys](https://browser.lexmount.com/settings/api-keys) in the Dashboard sidebar. Copy the same project's Project ID from Settings → Project → [Project details](/organization#project-id). For a tour of the Dashboard, see [Dashboard Quick Start](/console#overview).
+Get an API key from [Project keys](https://browser.lexmount.com/settings/api-keys) in the Dashboard sidebar. Copy the same project's Project ID from Settings → Project → [Project details](/organization#section-1594). For a tour of the Dashboard, see [Dashboard Quick Start](/overview#section-31).
 
 ## 1\. Install {#1-install}
 
@@ -18,11 +18,11 @@ pip install lexmount==0.12.0 playwright==1.63.0 python-dotenv
 export LEXMOUNT_API_KEY='<your-api-key>'
 export LEXMOUNT_PROJECT_ID='<your-project-id>'
 
-# Optional; defaults to this API base URL
+# Set the API base URL explicitly
 export LEXMOUNT_BASE_URL=https://api.lexmount.com
 ```
 
-Never commit the API Key to source control.
+Use `https://api.lexmount.com` as the API base URL. Never commit the API Key to source control.
 
 ## 3\. Create and control Chromium {#3-create-and-control-chromium}
 

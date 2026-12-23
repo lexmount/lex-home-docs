@@ -1,9 +1,25 @@
 ---
-title: Usage API and SDKs
-description: Check your project’s current Web Fetch usage, remaining allowance, and usage history.
-sidebarTitle: "Usage API and SDKs"
+title: "Usage and quotas"
 ---
 
-import Article from '/snippets/shared/usage.mdx';
+Organization owners can check resource usage and remaining allowances in [Plan & Usage](https://browser.lexmount.com/settings/billing).
 
-<Article />
+## View remaining quota and reset time {#section-1638}
+
+Under **Current Plan**, check the remaining amount and usage for **Cloud Browser**, **Web Fetch**, **Web Search**, and **Official proxy traffic**. The Web Search card shows its own usage period.
+
+![Enterprise plan example. Your allowances depend on your plan.](https://raw.githubusercontent.com/lexmount/lex-home-docs/7b51f94d5c5e6c9c2c784cf0121ecd29a26f5200/com/images/dashboard-en/plan-usage.jpg)
+
+*Enterprise plan example. Your allowances depend on your plan.*
+
+Recently completed tasks may not yet be reflected in usage. If the page is still loading or temporarily unavailable, please refresh later. For querying Web Fetch usage within the program, see [Query current and historical usage](/api/usage).
+
+## Web Search allowance {#search-usage}
+
+Each account shares 1,000 free searches each month across all projects. A successful search counts once, even if it returns partial results or no matches. Buying a Web Fetch pack does not increase this allowance. If you receive `websearch_quota_exhausted`, wait until the next monthly window. See [Web Search pricing](/websearch#pricing-and-monthly-allowance).
+
+## Which allowance applies? {#section-1646}
+
+Check the card for the resource you used. For example, a search followed by a page fetch uses separate Web Search and Web Fetch allowances. Select the correct project before reviewing browser hours and proxy traffic.
+
+[Purchases and renewals](/dashboard/packs) · [Verify payment](/dashboard/packs#section-1643)

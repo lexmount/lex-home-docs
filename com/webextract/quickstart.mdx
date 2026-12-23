@@ -1,22 +1,54 @@
 ---
-title: Getting started with Web Extract
-description: Extract the main heading of a page with a single HTTP request.
-sidebarTitle: "Getting started"
+title: "Extract your first page title"
 ---
 
-## 1\. Try it in the Playground {#playground}
+## Run an example in the Playground {#section-1203}
 
-In the [Web Extract Playground](https://browser.lexmount.com/playground/webextract), select **Page heading** and click **Run**. The example uses `https://example.com` and asks for one string named `heading`.
+1. Open the [Web Extract Playground](https://browser.lexmount.com/playground/webextract) and select "Webpage Title".
+2. Confirm the target URL is `https://example.com`. The example has been filled in the JSON Schema and extraction instructions.
+3. Click “Run” to view the page's main heading in the “Extraction Results”.
 
-![Web Extract Playground showing the heading schema, optional instruction and extracted data](/images/docs/webextract-en.png)
+```json JSON
+{
+  "heading": "Example Domain"
+}
+```
 
-Switch between **Extracted data** and **Full response**. The copy button copies the current view. The cURL preview updates as you edit the URL, JSON Schema or instruction.
+![Enter the URL and JSON Schema on the left. Run the request to see results on the right.](https://raw.githubusercontent.com/lexmount/lex-home-docs/7b51f94d5c5e6c9c2c784cf0121ecd29a26f5200/com/images/dashboard-en/web-extract.jpg)
 
-## 2\. Get credentials {#authentication}
+*Enter the URL and JSON Schema on the left. Run the request to see results on the right.*
 
-Get a read-write API key from [Project keys](https://browser.lexmount.com/settings/api-keys) and the Project ID from [Project details](/organization#project-id). Use credentials from the same project. Run requests on your server and keep the key out of client-side code.
+## Understand the fields and extraction instructions {#section-1206}
 
-## 3\. Send the first request {#send-your-first-request}
+The JSON Schema defines the output structure. The following schema requires a returned object containing a string field named `heading`.
+
+```json JSON
+{
+  "type": "object",
+  "properties": {
+    "heading": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "heading"
+  ]
+}
+```
+
+Enter the instruction “Extract the page's main heading” in the “Extraction Instructions” field. This instruction tells Web Extract what content should be placed in the `heading` field. Additional requirements such as scope or sorting can also be added here.
+
+## Use the results in your application {#section-1210}
+
+The “Extraction Results” directly display the content of `result`. The “Full Response” also includes information like request ID. The copy button in the top-right corner copies the current view's content.
+
+When you modify the URL, schema, or extraction instructions in the Playground, the cURL preview updates in real time. To initiate requests in your own application, see the [Web Extract API Reference](/api/webextract/extract), run the full example, and read `result.heading`.
+
+## Get credentials {#authentication}
+
+Get a read-write API key from [Project keys](https://browser.lexmount.com/settings/api-keys) and the Project ID from [Project details](/dashboard/keys#project-id). Use credentials from the same project. Run requests on your server and keep the key out of client-side code.
+
+## Send the first request {#send-your-first-request}
 
 Replace the two placeholders with your credentials. Set `extract.format` to `"json"` and pass the schema as an object in `extract.options.schema`. The `instruction` field is optional.
 
@@ -44,7 +76,7 @@ curl -sS -X POST https://api.lexmount.com/v1/extract \
   }'
 ```
 
-## 4\. Read the result {#read-the-result}
+## Read the result {#read-the-result}
 
 On success, read `result.heading`. You can keep `request_id` to help diagnose a specific request. This response excerpt shows both fields.
 
@@ -57,4 +89,4 @@ On success, read `result.heading`. You can keep `request_id` to help diagnose a 
 }
 ```
 
-To extract multiple rows, use the [article list example](/webextract/reference/extract#article-list). If the request fails, check the [error code](/webextract/reference/common-errors).
+To extract multiple rows, use the [article list example](/api/webextract/extract#article-list). If the request fails, check the [error code](/api/webextract/reference/common-errors).

@@ -1,0 +1,28 @@
+---
+title: "Notifications"
+---
+
+Click the bell in the upper-right corner of the Dashboard to open [Notifications](https://browser.lexmount.com/settings/notifications). You can refresh **Account notifications** and **Payment notifications** separately.
+
+![The bell in the Dashboard and the Refresh button in each notification section.](https://raw.githubusercontent.com/lexmount/lex-home-docs/7b51f94d5c5e6c9c2c784cf0121ecd29a26f5200/com/images/dashboard-en/notifications.jpg)
+
+*Click Refresh in the section you want to check.*
+
+## Check account notifications {#account-notifications}
+
+Check **Account notifications** for updates about organization membership and personal debugging key expiration.
+
+| Notification | What to do |
+| --- | --- |
+| You joined an organization | Switch to the organization in the upper-left corner of the Dashboard and select your project. If it’s missing, ask an administrator to check your [project access](/dashboard/members#section-1617). |
+| Your personal debugging key expired | [Request a new personal debugging key](/dashboard/keys#section-1625), update `LEXMOUNT_API_KEY` in your local environment, and run your script again. |
+
+## Verify a payment {#payment-notifications}
+
+A payment appears in **Payment notifications** once the payment succeeds and your plan or Web Fetch pack becomes active.
+
+1. After checkout, [verify the order](/dashboard/packs#section-1643) on the Payment status page.
+2. Return to Notifications and click **Refresh** next to **Payment notifications**.
+3. Open [Plan & Usage](https://browser.lexmount.com/settings/billing) to check your current plan or remaining Web Fetch requests.
+
+If the order is paid but you still see “No payment notifications yet,” check the selected organization and project, then review your [remaining quota](/usage#section-1638). Avoid paying twice. If the balance still hasn’t updated, [contact support](/contact).

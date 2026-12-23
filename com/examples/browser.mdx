@@ -1,0 +1,108 @@
+---
+title: "Collect data and interact with pages"
+---
+
+## Organize public web pages into JSON format {#section-1700}
+
+Install and authorize [Web Fetch CLI](/webfetch/cli). The following example extracts results into a newly created temporary directory and then uses Python to verify the title, body, and source.
+
+```bash Bash
+(
+  set -eu
+  out="$(mktemp -d)"
+  webfetch-cli extract --url https://example.com/ --format json-full > "$out/page.json"
+  python3 -m json.tool "$out/page.json"
+  echo "$out/page.json"
+)
+```
+
+Check the output for `Example Domain` and the corresponding body content. The ability to parse JSON confirms correct formatting, but content validation is still required. When calling an HTTP API, retrieve `result.title`, `result.main_text`, and `result.final_url` from [extracted results](/api/webfetch/read).
+
+## After logging in, verify the specified account {#section-1704}
+
+First save the [profile](/guides/contexts) for the test account. Configure the Lexmount Python SDK and Playwright, then in the terminal set `PROFILE_ID`, `ACCOUNT_URL`, and `EXPECTED_ACCOUNT`, filling in the profile ID, the URL of the authorized account page, and the unique visible test account name on the page.
+
+```python Python
+import os
+from lexmount import Lexmount
+from playwright.sync_api import sync_playwright
+
+with Lexmount() as client, sync_playwright() as pw:
+    with client.sessions.create(
+        browser_mode="normal",
+        context={"id": os.environ["PROFILE_ID"], "mode": "read_only"}
+    ) as session:
+        browser = pw.chromium.connect_over_cdp(session.connect_url)
+        try:
+            page = browser.contexts[0].new_page()
+            page.goto(os.environ["ACCOUNT_URL"])
+            account = os.environ["EXPECTED_ACCOUNT"]
+            page.get_by_text(account, exact=True).wait_for(timeout=10000)
+            print("Expected account found")
+        finally:
+            browser.close()
+```
+
+Output success only when the expected name appears on the page. If the name is not found, inspect the live view and differentiate between expired login, incorrect account, and website redesign. Read-only mode restricts profile writeback; actual operations on the website may still have effects.
+
+## Fill out the form and verify the saved result {#section-1708}
+
+Obtain the Python Playwright `page` via the [connection example](/guides/connect), then run the following form simulation on a dedicated blank page. Data is saved only on this page.
+
+```python Python
+page.set_content("""
+<form onsubmit="event.preventDefault();
+document.querySelector('output').textContent =
+document.querySelector('select').value + ' / ' + document.querySelector('input').value">
+<label>City<select><option>Beijing</option><option>Shanghai</option></select></label>
+<label>Recipient<input></label>
+<button>Save</button></form><output></output>
+""")
+page.get_by_label("City").select_option(label="Shanghai")
+page.get_by_label("Recipient").fill("Test user")
+page.get_by_role("button", name="Save").click()
+page.get_by_text("Shanghai / Test user", exact=True).wait_for(timeout=5000)
+print(page.locator("output").inner_text())
+```
+
+The output `Shanghai / Test user` confirms that the page displays the submitted values. On a live site, reopen the saved record and verify its contents before treating the submission as successful.
+
+## Batch-check web page titles {#section-1712}
+
+Replace the `urls` in the [batch run example](/guides/concurrency) with the authorization URLs to be checked. First verify two entries, then process the rest based on available concurrency limits. The code below replaces the portion starting from `with ThreadPoolExecutor` in the example, reusing the existing `inspect` function.
+
+```python Python
+import json
+from pathlib import Path
+from uuid import uuid4
+
+path = Path("checks-" + uuid4().hex + ".jsonl")
+with ThreadPoolExecutor(max_workers=2) as pool, path.open("x", encoding="utf-8") as f:
+    for url, result in pool.map(inspect, urls):
+        f.write(json.dumps({"url": url, "result": result}, ensure_ascii=False) + "\n")
+        f.flush()
+print(path)
+```
+
+Each line in the file corresponds to one input URL. Verify the line count, and separately inspect empty titles, error types, and unexpectedly appearing login pages. Before rerunning, exclude previously successful records.
+
+## Save screenshots and check reports {#section-1716}
+
+Prepare a Playwright page that's already connected, generating a PNG and a JSON report on the machine where the script runs. Use a unique directory to save each check, preventing old results from being overwritten.
+
+```python Python
+import json
+from pathlib import Path
+from uuid import uuid4
+
+folder = Path("report-" + uuid4().hex)
+folder.mkdir()
+page.goto("https://example.com/")
+page.get_by_role("heading", name="Example Domain").wait_for()
+page.screenshot(path=str(folder / "page.png"), full_page=True)
+report = {"title": page.title(), "url": page.url, "image": "page.png"}
+(folder / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+print(folder)
+```
+
+Open the screenshot and verify the title and source URL from the JSON. For printable pages, see [Generate PDF](/guides/pdf).

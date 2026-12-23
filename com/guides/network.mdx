@@ -1,0 +1,82 @@
+---
+title: "Inspect network requests and events"
+---
+
+Review actions on the session replay page. To verify if the browser sent requests and how the website responded, check network requests and browser events.
+
+## Identify the time and page where the error occurred {#section-1038}
+
+1. Open the [Sessions](https://browser.lexmount.com/settings/sessions) page, then access the session details by session ID. Verify the status, start time, and duration, and cross-reference with script logs to pinpoint the error time.
+2. In the "Tabs and Pages" section, select the page where the operation occurred. If the operation opened a new tab, also verify the original and new tabs.
+3. View requests and timing for the selected page in "Network & Events," then switch to "Events" to see browser activity during the corresponding period.
+
+![Compare request status and timing in Network & Events.](https://raw.githubusercontent.com/lexmount/lex-home-docs/7b51f94d5c5e6c9c2c784cf0121ecd29a26f5200/com/images/dashboard-en/network.jpg)
+
+*Compare request status and timing in Network & Events.*
+
+## Investigate anomalies based on request status {#section-1042}
+
+In the replay, confirm the time of the anomaly, then locate the corresponding request by time, target domain, and request path, and inspect the response status and browser events.
+
+| **Your findings** | **What to do next** |
+| --- | --- |
+| No matching request found | Verify the page and time range, and check if a popup blocked the click. Confirm whether the operation requires a network request. |
+| Request returns `403` | Check if the current website account has operational permissions. The response here comes from the target website; first verify which domain the request was sent to. |
+| Request shows `Failed` | Compare browser events and script errors to check for page redirects, request cancellation, or network disconnection. |
+| Request returns `200` or `202`, but the task is not completed | Verify the response content and task status. After an asynchronous request is accepted, you must query the final result. |
+
+If a session ends before a task is complete, first check the last error in the script, timeout settings, and the session termination code. You can also query session status via [SDK query session status](/sdk/sessions#section-1924), using `client.sessions.get(session_id)` in Python or `await client.sessions.get(sessionId)` in Node.js. Session status alone cannot determine who ended the session.
+
+CPU usage time, peak memory, and network traffic in the details can be compared across multiple runs to assess consumption; a single metric does not directly indicate a failure cause.
+
+## Categorize three types of troubleshooting information {#section-1047}
+
+| **What specific questions you have** | **Where to find the information** |
+| --- | --- |
+| Which page was visited by the browser and how long did the request take? | The "Tabs and Pages" and "Network and Events" sections in the Lexmount session details. |
+| Did the web page script report errors or trigger downloads? | In your automation script, monitor the browser console, script errors, and download events. |
+| Did the SDK call fail? | View terminal or application logs for running scripts. For more logs, import and call `set_log_level("INFO")` (Python) or `setLogLevel("INFO")` (Node.js) from `lexmount`. Refer to [Common SDK Exceptions](/sdk/errors#section-2014) when errors occur. |
+
+### Use Playwright to capture error signals {#section-1049}
+
+Save the following function in an example file. In Python, import with `from watch import watch`; in Node.js, import with `import { watch } from "./watch.mjs"`. Call `watch(page)` before acquiring the `page` and before opening the target web page. If an operation opens a new tab, also register a listener for the new page. The listener records only events occurring after registration.
+
+**Python**
+
+```python Python
+def watch(page):
+    page.on("console", lambda msg: print("Browser console", msg.type))
+    page.on("pageerror", lambda _: print("Page script error"))
+    page.on("requestfailed", lambda req: print("Request failed", req.method))
+    page.on("download", lambda _: print("Download triggered"))
+
+    def on_response(res):
+        if res.status >= 400:
+            print("HTTP Error", res.request.method, res.status)
+
+    page.on("response", on_response)
+```
+
+**Node.js**
+
+```javascript Node.js
+export function watch(page) {
+  page.on("console", msg => console.log("Browser console", msg.type()));
+  page.on("pageerror", () => console.log("Page script error"));
+  page.on("requestfailed", req => console.log("Request failed", req.method()));
+  page.on("download", () => console.log("Download triggered"));
+  page.on("response", res => {
+    if (res.status() >= 400) {
+      console.log("HTTP Error", res.request().method(), res.status());
+    }
+  });
+}
+```
+
+Logs should only include message types, request methods, and error statuses, avoiding logging business data or authentication information.
+
+If the terminal prints `HTTP Error POST 403`, the server returned an HTTP response. “Request failed” means the request did not complete normally. “Download triggered” only means the download started. [Check that the file was saved and opens correctly](/guides/downloads#section-940).
+
+## Report a reproducible issue {#section-1057}
+
+Organize the session ID, timestamp, and timezone, browser engine, API domain, SDK version, operation steps, and sanitized error messages according to the [issue report template](/contact#section-1689). Indicate the exact time of the exception and corresponding response status. Remove API keys, cookies, signed URLs, and personal information.

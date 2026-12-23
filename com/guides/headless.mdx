@@ -1,0 +1,70 @@
+---
+title: "What is a headless browser?"
+---
+
+Headless browser is a browser that runs without a graphical user interface (GUI). It can automatically access web pages, execute JavaScript, click buttons, fill out forms, and extract data through code.
+
+Compared to regular browsers, headless browsers can run on servers without a display, requiring no human intervention, making them widely used in web automation, data scraping, automated testing, and AI Agent scenarios.
+
+## How headless browsers work {#section-503}
+
+Developers can send commands to headless browsers via [Playwright](/guides/playwright) or [Puppeteer](/guides/puppeteer), controlling web page loading, interacting with page elements, and extracting data. The browser loads web resources in the background, parses HTML and CSS, executes JavaScript, and updates content based on page changes.
+
+Even without displaying a browser window, the browser still calculates page layout and renders content as needed. Programs can read the current page state, retrieve operation results, and then decide on the next set of instructions.
+
+## Why use headless browsers {#section-506}
+
+Many websites do not offer public APIs, and some web content requires JavaScript execution, account login, or user interaction before it can be accessed.
+
+Headless browsers can operate web pages just like a user, helping automate these tasks.
+
+Common use cases include:
+
+- **Web data scraping** extract dynamically loaded data from web pages.
+- **Web automation** automatically log in to websites, fill out forms, download files, and perform repetitive operations.
+- **Automated testing** validate web functionality, user workflows, and page rendering.
+- **Web screenshot capture** generate screenshots of web pages for monitoring and result archiving.
+- **AI Agent** enable agents to browse web pages, gather information, and execute tasks autonomously.
+
+## How to use a headless browser {#section-511}
+
+### Run Moli locally {#section-512}
+
+[Install Moli](https://github.com/lexmount/moli#direct-installation), then run the following commands in your terminal to read the page title or save a screenshot.
+
+**Retrieve web page title**
+
+**Bash**
+
+```bash Bash
+moli fetch --eval 'document.title' https://browser.lexmount.com/moli
+```
+
+**Run result**
+
+```plaintext Output
+Moli · An Open Source Browser Engine for AI Agents | Lexmount
+```
+
+**Capture web page screenshot**
+
+Even without displaying a browser window, you can obtain screenshots by enabling page rendering.
+
+**Bash**
+
+```bash Bash
+moli fetch --layout --resource --viewport 1280x720 \
+  --dump screenshot https://browser.lexmount.com/moli > moli.png
+```
+
+After execution, the web page screenshot will be saved to `moli.png` in the current directory.
+
+![The English Moli page used in the screenshot command.](https://raw.githubusercontent.com/lexmount/lex-home-docs/563cb6c834c1a0588d65fe15eca54ae0d3b37805/com/images/docs/review-moli-en.jpg)
+
+*The English Moli page used in the screenshot command.*
+
+### Run browser in the cloud {#section-526}
+
+When using Lexmount Cloud Browser, the browser runs in the cloud and no local installation is required. You can select [Moli or Chromium](/guides/browser-modes) based on your task needs, create a session via the Lexmount SDK, and then connect the browser using an automation framework.
+
+For detailed steps, see [Connect and use browser sessions](/guides/connect).

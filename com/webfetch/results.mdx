@@ -1,0 +1,25 @@
+---
+title: "Read a Web Fetch response"
+---
+
+When reading the extracted results, save the title, body, and source URL to allow returning to the original page for content verification.
+
+## Save the title, body, and source {#section-1159}
+
+Send a request via [extracting the first web page](/webfetch/quickstart), then read the following fields from `result`.
+
+| **Content to be saved** | **Response fields** | **How to use** |
+| --- | --- | --- |
+| Title | `title` | As the article title. |
+| Body | `main_text` | Check whether the key paragraph is included before writing to the knowledge base. |
+| Source URL | `final_url` | Record the actual URL after page redirection. Save the `url` along with it when tracing back to the original input. |
+| Author and publication date | `author`, `publish_time` | When the page does not provide or extract author or publication date, keep it empty. |
+| Related links and images | `links`, `images` | Read `text` and `href` from links, and `src` and `alt` from images. Handle missing fields as empty lists. |
+
+## Is the content ready to use? {#section-1162}
+
+1. Verify `result.final_url` and `result.status_code` to confirm the request ultimately opens the intended article.
+2. Search for a key phrase from the original content in `result.main_text`. Do not store results in the knowledge base if only navigation, copyright notices, or login prompts are present.
+3. When the body is complete but the author is missing, if business requirements allow, save only the body and source. If the author is required, retain the original URL for verification and avoid using the website name as the author.
+
+Request parameters and response examples are available in the [Extract API Reference](/api/webfetch/read).

@@ -4,13 +4,25 @@ description: Make your first web search request and read the results.
 sidebarTitle: "Getting started"
 ---
 
-To try it online first, sign in to the [Web Search Playground](https://browser.lexmount.com/playground/websearch), enter a query, and browse the clickable results.
+## Try a search in the Playground {#playground}
 
-## 1\. Get credentials {#get-credentials}
+1. Open [Build → Web Search](https://browser.lexmount.com/playground/websearch) in the Dashboard.
+2. Enter `PostgreSQL documentation` in **Search query** (1–512 characters). Choose **5**, **10**, **15**, or **25** results. The default is **10**.
+3. Click **Search**. Review the links in **Visual**, then switch to **JSON** to inspect the response.
 
-Get the API key from [Project keys](https://browser.lexmount.com/settings/api-keys). Find the same project’s ID under Settings → Project → [Project details](/organization#project-id). Send them in the `X-API-Key` and `X-Project-Id` headers. Both must belong to the same project. Keep API keys on your server, out of browser code and public repositories.
+![Web Search query, result limit, Search button, and Visual and JSON tabs](https://raw.githubusercontent.com/lexmount/lex-home-docs/7b51f94d5c5e6c9c2c784cf0121ecd29a26f5200/com/images/dashboard-en/web-search.jpg)
 
-## 2\. Search the web {#search-the-web}
+*Under **Options**, choose **Language** and **Region**, use **Include** or **Exclude** for domains, and set **Timeout** in milliseconds. The **cURL** example shows how to send the request from a terminal.*
+
+Successful searches in the Playground count toward your [monthly allowance](/websearch#pricing-and-monthly-allowance).
+
+## Get credentials {#get-credentials}
+
+Get the API key from [Project keys](https://browser.lexmount.com/settings/api-keys). Find the same project’s ID under Settings → Project → [Project details](/organization#section-1594). Send them in the `X-API-Key` and `X-Project-Id` headers. Both must belong to the same project. Keep API keys on your server, out of browser code and public repositories.
+
+## Search the web {#search-the-web}
+
+The API accepts an integer `limit` from 1 to 100. This example requests a single result so you can compare it with the sample response.
 
 ```bash
 BASE_URL='https://api.lexmount.com'
@@ -22,17 +34,50 @@ curl -sS "$BASE_URL/v1/search" \
   -H "X-API-Key: $API_KEY" \
   -H "X-Project-Id: $PROJECT_ID" \
   --data '{
-    "query": "PostgreSQL replication",
-    "limit": 20,
+    "query": "PostgreSQL documentation",
+    "limit": 1,
     "timeout_ms": 10000
   }'
 ```
 
-This request returns up to 20 deduplicated results. Omitting `limit` sets the maximum to 10.
+Omitting `limit` sets the maximum to 10.
 
-Read page URLs, titles, and snippets from `results`; `returned` is the actual count. Results in a `partial` response are usable but may be incomplete. An empty `partial` response does not establish that no relevant pages exist. See the [complete response example](/websearch/reference/search#complete-response-example).
+Check `status` before using the results. Read the URL, title, and snippet from each item in `results`. The `returned` field tells you how many items you received. A `partial` response can contain useful links, but zero results in a partial response do not rule out matches.
 
-## 3\. Set language, region, and domains {#set-language-region-and-domains}
+<Accordion title="View a complete response example">
+
+The result and timing below are illustrative.
+
+```json
+{
+  "schema_version": "1.0",
+  "request_id": "019a04e0-0000-7000-8000-000000000001",
+  "query": "PostgreSQL documentation",
+  "status": "complete",
+  "results": [
+    {
+      "id": "web_example_1",
+      "kind": "web",
+      "position": 1,
+      "title": "PostgreSQL Documentation",
+      "url": "https://www.postgresql.org/docs/",
+      "canonical_url": "https://www.postgresql.org/docs/",
+      "url_resolved": true,
+      "domain": "www.postgresql.org",
+      "snippet": "Documentation for PostgreSQL.",
+      "published_at": null
+    }
+  ],
+  "returned": 1,
+  "timing": {
+    "elapsed_ms": 1280
+  }
+}
+```
+
+</Accordion>
+
+## Set language, region, and domains {#set-language-region-and-domains}
 
 ```bash
 curl -sS "$BASE_URL/v1/search" \
@@ -50,20 +95,12 @@ curl -sS "$BASE_URL/v1/search" \
   }'
 ```
 
-Language and region are preferences, not guarantees about every result. `filters.include_domains` is a strict filter that keeps only matching domains and their subdomains.
+Language and region are preferences, not guarantees about every result. The example keeps up to 20 results from `postgresql.org` and its subdomains. To omit those sites instead, replace `include_domains` with `exclude_domains`.
 
-## 4\. Set a time budget {#set-a-time-budget}
+## Set a time budget {#set-a-time-budget}
 
 `timeout_ms` defaults to 10000 milliseconds and accepts 1000–60000. Set your client timeout above that budget to allow time for request transmission, network latency, and response transfer.
 
 Read the response body even for HTTP 503. When reporting a problem, retain `request_id` or the `X-Request-ID` response header.
 
 For HTTP 401, check the API key. For 403, check that the project matches and the request origin meets service-region restrictions. `region` affects search preferences, not API access restrictions. See [Search API](/websearch/reference/search) for all fields and errors.
-
-## 5\. Try in the Playground {#playground}
-
-Enter a search query, set the available search options, and run it to inspect the returned results. The playground uses the current account’s search allowance. This API does not expose a browser selector.
-
-[Open in Dashboard](https://browser.lexmount.com/playground/websearch)
-
-![Enter a query in the Web Search Playground](/images/docs/search-en.png)

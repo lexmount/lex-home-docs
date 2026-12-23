@@ -13,14 +13,18 @@ Create each project key as read-only or read-write. This choice cannot be change
 
 Leaving the organization or transferring ownership does not revoke its project keys. Do not share a key when access should end with membership. During the initial rollout, an existing persistent Context must still be opened using its original key; other keys receive an explicit compatibility error.
 
-[Open in Dashboard: Organizations](https://browser.lexmount.com/organizations)
+[General](https://browser.lexmount.com/organizations) · [Project details](https://browser.lexmount.com/organizations?section=project) · [Members](https://browser.lexmount.com/organizations?section=members) · [Project keys](https://browser.lexmount.com/settings/api-keys)
 
 
 ## Overview {#overview}
 
-Review running sessions and the current project’s usage, then open the resource or Plan & Usage page for details. Usage may arrive after the operation; a loading or unavailable value is not zero.
+The Dashboard opens **Sessions**. Check the running and completed counts under **Session overview**, or choose **View live sessions** to monitor active sessions.
 
-[Open in Dashboard: Overview](https://browser.lexmount.com/dashboard)
+[Open Sessions](https://browser.lexmount.com/settings/sessions)
+
+## Web Search {#websearch}
+
+Open [Web Search](https://browser.lexmount.com/playground/websearch) under Build. Enter a query, review the results, and copy the request to use it in your application. See the [Web Search quickstart](/websearch/quickstart).
 
 ## Browser extensions {#extensions}
 
@@ -32,7 +36,7 @@ Upload and manage browser extension packages here. Select an extension when crea
 
 Open Resources → Credential connections. Enter a name and a 1Password service account token (`ops_…`); the form includes steps for creating the token and selecting readable vaults. The list shows connection names and status, with a confirmation before deletion. There is no separate connection key to copy.
 
-The page uses the site's configured operation-manager service to list, create, and delete connections. If the service is unavailable, the page reports the failure; this does not by itself mean your token is invalid. The development preview accepts only its displayed sample token and never connects to 1Password.
+Adding a connection does not sign you in to a website. See [Credential connections](/guides/credentials-and-profiles) for vault permissions and troubleshooting.
 
 [Open in Dashboard: Credential connections](https://browser.lexmount.com/settings/credential-connections)
 
@@ -50,51 +54,29 @@ Review the current plan, usage period, remaining allowances, and purchased balan
 
 ## Payment status {#payment}
 
-After checkout, this page checks the payment result. Wait for confirmation, then return to [Plan & Usage](https://browser.lexmount.com/settings/billing) to verify the delivered plan or balance. A redirect or closed checkout window alone does not confirm payment or delivery.
-
-[Open in Dashboard: Payment status](https://browser.lexmount.com/payment)
+After checkout, wait for the payment result on the page opened for that order. A redirect or closed checkout window alone does not confirm payment. Return to [Plan & Usage](https://browser.lexmount.com/settings/billing) to verify the plan or balance for the selected project.
 
 ## Credits {#credits}
 
-When Credits is enabled on your site, review the balance and transaction history here. This balance is separate from the Browser, Web Fetch, and proxy allowances in Plan & Usage. Sites without Credits redirect to Plan & Usage.
-
-[Open in Dashboard: Credits](https://browser.lexmount.com/settings/credits)
+To check remaining browser hours, Web Fetch requests, Web Search requests, or proxy traffic, see [Usage and quotas](/usage). The Web Search allowance is shared across projects.
 
 ## Profile {#profile}
 
 Update your display name, avatar, or phone number using the controls available for your account. Complete any verification requested by the form and wait for the save result before leaving.
 
-[Open in Dashboard: Profile](https://browser.lexmount.com/settings/profile)
+[Account & security](https://browser.lexmount.com/settings/profile)
 
 ## Account security {#security}
 
 Manage the password options available to your sign-in method. Account deletion is a separate destructive action: read the confirmation carefully and export any needed data before continuing.
 
-[Open in Dashboard: Account security](https://browser.lexmount.com/settings/security)
+[Change password](https://browser.lexmount.com/settings/security)
 
 ## Notifications {#notifications}
 
 Read the payment and reward history available to your account. Newsletter preferences appear when enabled on your site. If a payment notification is delayed, check the order result and Plan & Usage rather than submitting another payment immediately.
 
 [Open in Dashboard: Notifications](https://browser.lexmount.com/settings/notifications)
-
-## Invite friends {#referrals}
-
-On supported sites, copy your referral link and review the offer, eligibility, and progress shown on the page. Reward conditions and availability are defined by the displayed offer; sharing a link alone does not confirm a reward.
-
-[Open in Dashboard: Invite friends](https://browser.lexmount.com/settings/referrals)
-
-## GitHub Star reward {#star-reward}
-
-Follow the page’s account connection and verification steps, then check the claim result. Availability depends on the site and your account. The page explains whether a reward can be claimed or has already been claimed.
-
-[Open in Dashboard: GitHub Star reward](https://browser.lexmount.com/settings/star-reward)
-
-## Yours reward {#yours}
-
-When this campaign is enabled, follow its submission steps and check the resulting reward status. Use the current page for eligibility and offer details.
-
-[Open in Dashboard: Yours reward](https://browser.lexmount.com/settings/yours)
 
 ## Browser Agents {#agents}
 
@@ -125,15 +107,3 @@ Review browser-agent executions and filter the list using the available controls
 Select a run from the list to inspect its progress, result, and error information. Stop a running task when appropriate and wait for the updated state. Use the reported failure to decide whether to retry.
 
 [Open in Dashboard: Run details](https://browser.lexmount.com/runs)
-
-## User administration {#admin-users}
-
-Administrators can search and manage users using the available row actions. Review the selected account and confirmation before an operation that changes access. This page requires administrator permission.
-
-[Open in Dashboard: User administration](https://browser.lexmount.com/admin/users)
-
-## Invitation codes {#invitation-codes}
-
-Administrators can create and manage invitation codes and inspect their usage. Check validity and usage restrictions before sharing a code. This page requires administrator permission.
-
-[Open in Dashboard: Invitation codes](https://browser.lexmount.com/admin/invitation-codes)

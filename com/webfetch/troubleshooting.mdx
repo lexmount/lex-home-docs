@@ -1,0 +1,49 @@
+---
+title: "Troubleshoot Web Fetch"
+---
+
+If the returned result does not meet expectations, first verify that the request succeeded, then check what the target website actually returned.
+
+## The request succeeded, but no body content was retrieved {#section-1184}
+
+The API's HTTP status indicates how Lexmount processed the request. Also check the `status_code` in the response to confirm whether the target website successfully returned the page content.
+
+- **Final URL is incorrect** Check the `final_url`. If redirected to a login page, please log in using the [Cloud Browser](/guides/getting-started).
+- **Web page content is incomplete** First [check the web page snapshot](/webfetch/snapshots) to confirm if the article body has loaded.
+- **Snapshot contains body content, but extraction result is missing** Use the `dom_id` from this snapshot for re-extraction and enable workflow tracing to reduce impact of page changes during debugging.
+
+## View the extraction process {#section-1187}
+
+Replace `<dom-id>` with the snapshot ID. Place both `trace` and `extract` at the same level and enable `include_steps`. The `-i` flag in the command will display both HTTP status and response headers.
+
+```bash cURL
+curl -sS -i -X POST "$LEXMOUNT_BASE_URL/v1/extract" \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: $LEXMOUNT_API_KEY" \
+  -H "X-Project-Id: $LEXMOUNT_PROJECT_ID" \
+  -d '{
+    "extract": {
+      "dom_id": "<dom-id>"
+    },
+    "trace": {
+      "include_steps": true
+    }
+  }'
+```
+
+View the returned `trace` to verify processing steps. To inspect the original page simultaneously, add `"include_raw_dom": true` to the `trace`. If a snapshot is available, the outermost response will include `raw_dom`. The original page may be large; enable this only during troubleshooting.
+
+## Where should you check first when a request fails? {#section-1191}
+
+| **Response** | **Recommended actions** |
+| --- | --- |
+| `400` Invalid input | Check `X-Project-Id` and the request body. For Extract, use `extract.url` or `extract.dom_id`; for Dump DOM, use the top-level `url`. |
+| `401` Invalid key | Confirm the API Key is active and the API address matches the site associated with the key. |
+| `403` Request denied | First, read the error message. If the project doesn't match, verify the key and Project ID. When encountering `webfetch_quota_exhausted`, check the [remaining quota](https://browser.lexmount.com/settings/billing). When encountering `client_ip_geo_blocked`, verify the service's open regions. |
+| Extraction failed with code `422` | Review the error message and extraction steps, and check if the body content exists in the snapshot. |
+| `invalid_dom_id` or `dom_snapshot_not_found` | Verify the snapshot ID and region. If the snapshot is no longer available, re-capture the original URL and use the new returned ID. |
+| `502`, `503`, `504` | First, check the status of the target website and service. Temporary outages can be retried after a delay and with limited attempts. After client timeout, the server may have already processed the request and recorded usage. |
+
+## What should be provided when reporting an issue? {#section-1193}
+
+Record the time, API endpoint, HTTP status, and redacted request and response. Include the `request_id` from the response or the `X-Request-ID` header. If a gateway rejected the request before assigning an ID, keep the original error. Remove credentials and sensitive data before sharing.

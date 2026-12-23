@@ -1,0 +1,99 @@
+---
+title: "Long-running tasks"
+---
+
+After a website receives a request, the task might still be running. Please wait for the task to reach a completed state and verify the results are available before proceeding.
+
+When running long-running tasks, set a maximum wait time and save task progress. After program interruption, you can resume the task from [saved progress](/guides/resume).
+
+## Do you need to keep the browser open? {#section-828}
+
+Whether you need to keep the session running depends on whether the task can execute independently after the page is closed.
+
+- **Keep the current page open** If leaving the page interrupts the task, keep the script and browser session active until [the page displays completion results](/guides/long-sessions#section-833) or you reach your set wait limit.
+- **Run the task in the background** Confirm that closing the page does not affect the task. Note the task ID and close unused sessions. Later, you can log back in and retrieve the results by task ID [from /guides/resume](/guides/resume).
+- **Run in batches** After each batch is completed, save the processed data range and results in your program. On the next run, start from the next uncompleted batch.
+
+## Select a page that represents completion of the task {#section-831}
+
+1. After submission, note the task ID returned by the website.
+2. In the task list, locate the record corresponding to the submitted task by its ID.
+3. Wait for the status update of this record. If the website only updates status after a page refresh, use the query method provided by the website to check progress again, avoiding duplicate task submissions.
+
+## Use Playwright to wait for the specified result {#section-833}
+
+Follow the [Playwright Getting Started](/guides/playwright) guide to configure project credentials, install the Lexmount SDK and Playwright. Choose a language and run `python wait.py` or `node wait.mjs`.
+
+The following code creates a temporary test page in a Chromium cloud session. The page updates its status approximately 2 seconds later, and the script continues execution upon detecting the specified text, with a maximum wait time of 90 seconds. Running this code consumes cloud browser time and does not submit tasks to external websites.
+
+**Python**
+
+```python Python
+from lexmount import Lexmount
+from playwright.sync_api import sync_playwright
+
+with Lexmount() as client, sync_playwright() as pw:
+    with client.sessions.create(browser_mode="normal") as session:
+        print("session ID", session.id, flush=True)
+        browser = pw.chromium.connect_over_cdp(session.connect_url)
+        try:
+            context = browser.contexts[0]
+            page = context.pages[0] if context.pages else context.new_page()
+            # The demo page updates the task status after 2 seconds.
+            page.set_content("""
+                <p id="report">Processing</p>
+                <script>
+                  setTimeout(() => {
+                    document.querySelector("#report").textContent = "Task complete";
+                  }, 2000);
+                </script>
+            """)
+            result = page.get_by_text("Task complete", exact=True)
+            result.wait_for(state="visible", timeout=90_000)
+            print(result.inner_text())
+        finally:
+            browser.close()
+```
+
+**Node.js**
+
+```javascript Node.js
+import { Lexmount } from "lexmount";
+import { chromium } from "playwright";
+
+const client = new Lexmount();
+let session, browser;
+try {
+  session = await client.sessions.create({ browserMode: "normal" });
+  console.log("session ID", session.id);
+  browser = await chromium.connectOverCDP(session.connectUrl);
+  const context = browser.contexts()[0];
+  const page = context.pages()[0] ?? await context.newPage();
+  // The demo page updates the task status after 2 seconds.
+  await page.setContent(`
+    <p id="report">Processing</p>
+    <script>
+      setTimeout(() => {
+        document.querySelector("#report").textContent = "Task complete";
+      }, 2000);
+    </script>
+  `);
+  const result = page.getByText("Task complete", { exact: true });
+  await result.waitFor({ state: "visible", timeout: 90_000 });
+  console.log(await result.innerText());
+} finally {
+  try {
+    await browser?.close();
+  } finally {
+    try {
+      await session?.close();
+    } finally {
+      client.close();
+    }
+  }
+}
+```
+
+The terminal displays the session ID and the page's completion status sequentially. Afterward, the script disconnects the browser session and requests to close the cloud session.
+
+When accessing your own website, replace the `set_content` or `setContent` command with actual page operations, and change the waiting text to the completion prompt for this task. **Only wait up to 90 seconds for one page.** If timeout occurs, verify the original task result on the website to avoid duplicate submissions.

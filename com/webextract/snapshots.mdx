@@ -1,0 +1,38 @@
+---
+title: "Extract data from a snapshot"
+---
+
+Reuse a DOM snapshot to change the fields or output structure without fetching the page again.
+
+## Get the snapshot ID
+
+[Capture a snapshot](/webfetch/snapshots). Check that the returned `html` contains the content you need, then copy the top-level `dom_id`.
+
+## Extract fields from the snapshot
+
+Reuse the [environment variables you set in the terminal](/webfetch/quickstart#section-1147) when capturing the snapshot. Use the same project and region. Replace `YOUR_DOM_ID` with the copied string, keeping the quotation marks.
+
+```bash
+curl -sS -X POST "$LEXMOUNT_BASE_URL/v1/extract" \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: $LEXMOUNT_API_KEY" \
+  -H "X-Project-Id: $LEXMOUNT_PROJECT_ID" \
+  -d '{
+  "extract": {
+    "dom_id": "YOUR_DOM_ID",
+    "format": "json",
+    "options": {
+      "schema": {
+        "type": "string",
+        "description": "Main heading of the page"
+      }
+    }
+  }
+}'
+```
+
+## Check the result
+
+On success, `result` contains the main heading as a string. To extract different fields, keep `extract.dom_id` and `extract.format` and change `extract.options.schema`.
+
+For fresh content, remove `extract.dom_id` and supply `extract.url`. If both are present, the snapshot takes precedence. If the request fails, keep the `request_id` and [troubleshoot the error](/webextract/troubleshooting).

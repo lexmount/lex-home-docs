@@ -1,67 +1,31 @@
 ---
-title: "Account Settings"
-description: "Open the Lexmount Dashboard and sign in if prompted."
-sidebarTitle: "Account Settings"
+title: "Account and security"
 ---
 
-<div className="account-notice">
+## View User ID and profile information {#section-1649}
 
-Open the Lexmount Dashboard and sign in if prompted.
+Go to Settings → Personal → [Account & security](https://browser.lexmount.com/settings/profile) and find **Account**. Click "Copy User ID" to provide your account identifier to an organization administrator. Joining a team does not require a password or API Key.
 
-[Open Dashboard ↗](https://browser.lexmount.com/dashboard)
+![Review your account details.](https://raw.githubusercontent.com/lexmount/lex-home-docs/7b51f94d5c5e6c9c2c784cf0121ecd29a26f5200/com/images/dashboard-en/account.jpg)
 
-</div>
+*Review your account details.*
 
-## 1\. Account Profile {#1-account-profile}
+To update your display name, enter 3 to 30 characters in the "Name" field, click "Save," then verify the new name appears on the page.
 
-In the Dashboard sidebar, select Settings. Under Personal, open Account & security and scroll to Account.
+If your account offers phone verification, enter your number and the SMS code. You cannot change a verified number here. If profile picture editing is available, save your changes after uploading a picture.
 
-- **Copy your User ID.** Select Copy User ID to share it with your organization administrator.
-- **Change your display name.** Enter a name of 3–30 characters in Name, then select Save.
-- **Link a phone number.**
-   1. If this option is available, enter your number and select Send verification code.
-   2. Enter the SMS code, then select Verify and bind phone number.
-- Update your avatar using the profile controls available to your account. Wait for the save result before leaving the page.
+## Change or reset your password {#section-1654}
 
-![Account settings · Account profile](/images/docs/account-1-en.png)
+Open the "Security" section under "Account & security." If the page shows "Reset Password," click the link in the email to proceed. If a password change form appears, fill in the details and save.
 
-## 2\. Account security {#2-account-security}
+If you forgot your password, use the recovery option on the sign-in page. To manage a debug key, open Settings → Personal → Personal debug key.
 
-### (1) Change or reset your password. {#1-change-or-reset-your-password}
+[Compare keys and expiration rules](/dashboard/keys)
 
-1. In Security, open Change Password and enter your current and new passwords.
-2. Follow the prompts to confirm the change.
-   - If you’ve forgotten your password, select Forgot Password? on the sign-in page.
+## Delete your account {#3-delete-your-account}
 
-![Account settings · Security controls](/images/docs/account-2-en.png)
+Before you delete your account under Settings → Personal → Account & security, leave every other organization you have joined. For each organization you own, [transfer ownership](/organization#transfer) or delete the organization.
 
-### (2) Find your personal debug key. {#2-find-your-personal-debug-key}
+Under Account and security, find Security and select Delete account. Review which account and data will be removed before you confirm.
 
-Go to Settings → Personal → Personal debug key for personal debugging.
-
-- For production deployments, ask your project owner to create a key in Project keys.
-
-### (3) Delete your account. {#3-delete-your-account}
-
-Select Delete Account in Security and review the confirmation before proceeding.
-
-For organization roles and account access, see [Organization](/organization).
-
-## 3\. Notifications {#3-notifications}
-
-In the Dashboard header, select the bell icon to open Notifications.
-
-- Account notifications. View account updates, such as joining an organization or a personal debug key expiring.
-- Payment notifications. View payment notices. Select Refresh in this section to check for new notices.
-
-To confirm a purchase, check its payment status, then open Plan & Usage to verify that your plan or balance has updated.
-
-If Newsletter preferences appear on your site, use them to manage which updates you receive. Check reward history here when it is available to your account.
-
-## 4\. Rewards {#4-rewards}
-
-- If your Dashboard shows Invite friends, review the offer and eligibility, copy your referral link, and check your progress on that page.
-- If GitHub Star reward is available, follow the account connection and verification instructions, then check the claim result.
-- When the Yours campaign is enabled, follow the current submission instructions and check the reward status.
-
-The Dashboard displays the eligibility and progress for each active offer.
+[Notifications](/dashboard/notifications)

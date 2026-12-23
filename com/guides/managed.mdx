@@ -1,0 +1,45 @@
+---
+title: "Managed vs. self-hosted browsers"
+---
+
+You can deploy the browser on your own computer or server, or use Lexmount Cloud Browser to create managed sessions. The main difference between these approaches is who is responsible for deploying and maintaining the browser's runtime environment.
+
+## What do you need to manage when self-hosting a browser {#section-531}
+
+When self-hosting a browser, you must install and update the browser, maintain the runtime environment, and ensure browser version compatibility with your automation framework.
+
+When multiple tasks run simultaneously, you also need to manage accounts, concurrency, and resource usage, and retain logs for troubleshooting.
+
+- **Account Isolation** Assigns a separate browser environment for each account, isolating cookies and browser storage.
+- **Concurrency Management** Sets a concurrency limit based on server capacity, queuing tasks beyond the limit.
+- **Resource Release** Tracks browser processes and recovers resources after a task ends or a script exits abnormally.
+- **Troubleshooting** Logs task status, operation steps, and error information to identify failure points.
+
+## What capabilities does Lexmount Cloud Browser offer? {#section-535}
+
+When using Playwright to connect to Lexmount, the script runs on your computer or server, while the browser executes in the cloud.
+
+| **Feature** | **Self-hosted Browser** | **Lexmount Cloud Browser** |
+| --- | --- | --- |
+| Runtime Environment | Install, configure, and update the browser as needed. | Create cloud-based sessions on demand, with options for Moli or Chromium. |
+| Account Isolation | Configures a separate browser environment for each account. | Sessions isolate cookies and browser storage by default. In Chromium, use a separate [persistent context](/guides/contexts) for each account to reuse login state across sessions. The site may still require you to sign in again. |
+| Concurrent execution | Tasks are distributed based on server capacity and additional machines can be added as needed. | Multiple sessions can run simultaneously within the project's concurrency limit and remaining quota. For heavy workloads, tasks can be executed in batches within scripts. |
+| Sessions | Manually track browser processes and reclaim resources. | Use the Dashboard or SDK to locate sessions, view their status, and terminate sessions. |
+| Debugging and replay | Configure screenshots, logs, and recordings manually. | You can view live browser sessions in the [Live Session Dashboard](https://browser.lexmount.com/settings/sessions/live). Preview availability depends on browser type and session status. When starting a Chromium session with recording enabled, you can view the [Session Replay](/guides/replay) after the session ends and the recording is ready. Moli does not support persistent replay. |
+
+When using hosted browsers, you still need to schedule tasks, check execution results, and handle exceptions within your scripts. After the task completes, close the session. For detailed instructions, see [Session Lifecycle and Status](/guides/session-lifecycle).
+
+## How to compare performance between the two methods {#section-539}
+
+When running the browser locally, scripts can directly send operation commands. When connecting to cloud browsers, commands must pass through the network, and browser access speed to target websites may differ from local performance.
+
+Start timing from script initiation until the task completes and passes result validation. Record the time taken for session creation, web page operations, and result retrieval to identify performance differences.
+
+During testing, use the same browser engine, target website, and task steps, and keep proxy, recording, and other settings consistent. When running in bulk, also compare the number of tasks completed successfully per unit of time.
+
+## How to choose a deployment method {#section-543}
+
+- **Choose self-hosted browser** Suitable for local development and script debugging, or for running browsers in specific servers or isolated networks.
+- **Choose hosted browser** Ideal for running multiple tasks in parallel, centralized session monitoring, or teams that want to reduce browser deployment and maintenance efforts.
+
+If your script is already running locally, first execute the same task in a cloud session, compare the results, execution time, and maintenance cost, then decide whether to migrate. For connection details, see [Connect and use browser sessions](/guides/connect).

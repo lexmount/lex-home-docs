@@ -1,36 +1,145 @@
 ---
-title: Choose an interface and connect
-description: Choose an interface and connect.
+title: "Create a browser session"
 ---
 
-## Choose by task {#choose-by-task}
+## What is a browser session? {#section-363}
 
-| Task | Start here |
-| --- | --- |
-| Click, type, log in, or reuse a browser | [Playwright](/guides/playwright) |
-| Existing Puppeteer application | [Puppeteer](/guides/puppeteer) |
-| Agent or terminal automation | [Browser CLI](/guides/browser-cli) |
-| One request for readable content or HTML | [Web Fetch](/webfetch/quickstart) |
-| Extract specific fields with JSON Schema | [Web Extract](/webextract/quickstart) |
+A browser session is the basic unit of Lexmount Browser. Each session represents a running browser instance in the cloud, providing an isolated environment for your web automation tasks.
 
-Lexmount hosts the browser. Your machine runs the SDK and automation library; it does not need a local Chromium download to connect over CDP. A local Chromium installation is needed only if your own program also launches a local browser.
+## Create a browser session {#section-365}
 
-## Credentials and service address {#credentials}
+### Prerequisites {#section-366}
 
-[Open Project keys in Dashboard](https://browser.lexmount.com/settings/api-keys)
+Before creating a browser session, ensure you have the following information.
 
-Get the API key from Project keys. Find the same project’s ID under Settings → Project → [Project details](/organization#project-id). Set these in the shell that launches your program:
+- **API Key**: Obtain an API key with read and write permissions from the Dashboard under "Project Keys".
+- **Project ID**: Obtain it from Settings → Project → [Project details](/organization#section-1594).
+- **API Endpoint**: Use `https://api.lexmount.com`
 
-```bash
-export LEXMOUNT_API_KEY='replace-with-your-api-key'
-export LEXMOUNT_PROJECT_ID='replace-with-your-project-id'
+Ensure that the API Key and Project ID belong to the same project, and configure environment variables in the terminal.
+
+```bash Bash
+export LEXMOUNT_API_KEY='<your-api-key>'
+export LEXMOUNT_PROJECT_ID='<your-project-id>'
 export LEXMOUNT_BASE_URL='https://api.lexmount.com'
 ```
 
-Use `https://api.lexmount.com` with credentials issued by this site. The API key and project ID must belong to the same project. Never put keys or authenticated CDP URLs in browser-side code, screenshots, Git, or shared logs.
+### Create via code {#section-371}
 
-## First success {#first-success}
+You can create a browser session using the Lexmount SDK and customize browser settings as needed.
 
-Run the [Node.js quickstart](/nodejs-sdk/quickstart) or [Python quickstart](/python-sdk/quickstart). Success means the session becomes active, the script prints `Example Domain`, and the session is closed afterward. A successful create response alone does not prove navigation works.
+The following example creates a Chromium browser session, outputs the session ID, and closes the session after execution.
 
-Select `normal` for Chromium. Select `light` for Moli only after checking [browser compatibility](/guides/browser-modes). Session execution and optional resources can consume quota; review [pricing](https://browser.lexmount.com/pricing) before increasing concurrency.
+**Python**
+
+Run `python -m pip install lexmount==0.12.0` to install the SDK. Save the following code as `create.py`, then run `python create.py`.
+
+```python Python
+from lexmount import Lexmount
+
+with Lexmount() as client:
+    with client.sessions.create(browser_mode="normal") as session:
+        print("Session ID:", session.id)
+```
+
+**Node.js**
+
+Run `npm install lexmount@0.12.0` to install the SDK. Save the following code as `create.mjs`, then run `node create.mjs`.
+
+```javascript Node.js
+import { Lexmount } from "lexmount";
+
+const client = new Lexmount();
+let session;
+
+try {
+  session = await client.sessions.create({ browserMode: "normal" });
+  console.log("Session ID:", session.id);
+} finally {
+  await session?.close();
+  client.close();
+}
+```
+
+### Create via dashboard {#section-382}
+
+You can also create browser sessions directly in the Dashboard.
+
+1. Log in to the Dashboard and expand the "Sessions Management" section in the left navigation bar.
+2. Click "+ Create" to open the "Create Session" window.
+3. Select either Chromium or Moli as the browser engine.
+4. Configure proxy, recording, and download storage settings as needed.
+5. Click "Create" and wait until the session status changes to Active.
+
+![Review the browser settings before creating a session.](https://raw.githubusercontent.com/lexmount/lex-home-docs/7b51f94d5c5e6c9c2c784cf0121ecd29a26f5200/com/images/dashboard-en/new-session.jpg)
+
+### What do you receive after creation {#section-386}
+
+Once the browser session is created and ready, you can obtain the following information.
+
+- **Session ID**: A unique identifier for each browser session, used for querying, managing, and closing sessions.
+- **Connection URL**: Used to connect and control compatible cloud browsers via automation frameworks such as Playwright or Puppeteer.
+
+## Optional configuration during session creation {#section-389}
+
+When creating a browser session, you can customize the browser's runtime environment based on your task requirements.
+
+### Select browser engine {#section-391}
+
+Lexmount Browser offers two browser engines, suitable for different automation scenarios.
+
+| **Browser engine** | **Best for** |
+| --- | --- |
+| Chromium (`normal`) | Suitable for complex web interactions, persistent login sessions, browser extensions, file downloads, or session replay tasks. |
+| Moli (`light`) | Ideal for lightweight web content processing and AI Agent tasks. |
+
+<Note>
+Note: Moli does not support persistent session replay, and some CDP commands may not be available.
+</Note>
+
+### Basic Configuration {#section-395}
+
+When creating a browser session, you can adjust the following settings as needed.
+
+| **Setting** | **Description** |
+| --- | --- |
+| [Browser window size](/guides/window-size) | Set the width and height of the browser window. |
+| [Proxy](/guides/proxy) | Configure the proxy used when the browser accesses the network, supporting local, external, and official proxies. |
+| [Session recording](/guides/replay#section-1014) | Save the browser's operation process for later replay and issue troubleshooting. |
+| [File downloads](/guides/downloads) | Store files downloaded during a browser session for later retrieval. |
+
+### Advanced Configuration {#section-398}
+
+For more complex automation tasks, you can also use the following features.
+
+| **Setting** | **Description** |
+| --- | --- |
+| [Persistent Context](/guides/contexts) | Reuse browser data such as cookies and login states across different browser sessions. |
+| [Browser Extensions](/guides/extensions) | Load uploaded browser extensions to add extra functionality to the browser. |
+| [Automatic CAPTCHA handling](/guides/captcha) | Automatically detect and handle CAPTCHAs in sessions; disabled by default. |
+| [Local Camera](/guides/camera) | Check "Enable Camera" when creating a Chromium session to authorize sharing your local screen in real-time preview. |
+
+<Note>
+Functionality availability depends on the browser engine, project plan, and remaining quota.
+</Note>
+
+View [common creation options](/sdk/sessions#section-1917) and compare parameter names between the two languages. Full code for creating a session and reading a web page title is available in the [Python example](/python-sdk/quickstart#3-create-and-control-chromium) and [Node.js example](/nodejs-sdk/quickstart#3-create-and-control-chromium).
+
+## What can you do after creating a browser session {#section-403}
+
+After creating a browser session, you can perform the following actions.
+
+1. Connect to the browser using your preferred automation framework, see [Connect and use browser sessions](/guides/connect) for details.
+2. Monitor browser runtime through the [real-time session dashboard](https://browser.lexmount.com/settings/sessions/live).
+3. End a session via the console or SDK, see [Session lifecycle and status](/guides/session-lifecycle) for details.
+
+## When to use cloud browsers {#section-406}
+
+When a web page requires interaction, data needs to be accessed after login, or complex web operations are needed, we recommend using Cloud Browser.
+
+You can select the appropriate product based on your task requirements:
+
+- [Cloud Browser](/guides/getting-started) Log in to websites, operate complex pages, and retrieve data that requires interaction.
+- [Web Fetch](/webfetch) Retrieve the body, links, or HTML of publicly available web pages.
+- [Web Extract](/webextract) Extract specific fields from public web pages and return results in the JSON structure you define.
+- [Browser Agent](/agent) Describe tasks in natural language, and let an AI agent autonomously operate the browser and return results.

@@ -1,0 +1,17 @@
+---
+title: "Troubleshoot failed runs"
+---
+
+## Locate issues by run number {#section-1367}
+
+| **Symptom** | **Troubleshooting Methods** |
+| --- | --- |
+| Unable to obtain a run number | Check request status, project, permissions, and request parameters. If a request times out, first verify that a run has been created. |
+| Stuck on the login page | Verify account, profile, and website prompts. When human confirmation is needed, review the current assistance request. |
+| Run has been paused | Retrieve the pause run number. If the status is `waiting_for_human`, complete the human assistance using the assistance number. |
+| Shows success but content is incorrect | Check the starting URL, actual page account, task scope, and output example. First reproduce one field, then expand the scope. |
+| Failure, timeout, or cancellation | Determine if submission has occurred based on the last operation. Verify the record on the target website before deciding whether to retry. |
+
+## Reproduce and report the issue {#section-1369}
+
+Retain site URL, run ID, timestamp and timezone, last step, expected vs. actual results. Use read-only tasks to reproduce, with anonymized screenshots. Do not provide API keys, cookies, raw login links, or sensitive business data.

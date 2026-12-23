@@ -1,10 +1,8 @@
 ---
-title: "Examples"
-description: "These three examples use the same page to demonstrate structured results, ad-hoc tasks, and human assistance."
-sidebarTitle: "Examples"
+title: "Task examples"
 ---
 
-## 1\. Structured page reading {#1-structured-page-reading}
+## Structured page reading {#1-structured-page-reading}
 
 | Parameter | Value |
 | --- | --- |
@@ -14,7 +12,7 @@ sidebarTitle: "Examples"
 
 On success, output is an object containing title and summary. Check that the title is Example Domain and the summary matches the source page.
 
-## 2\. One-off summary {#2-one-off-summary}
+## One-off summary {#2-one-off-summary}
 
 | Parameter | Value |
 | --- | --- |
@@ -24,7 +22,7 @@ On success, output is an object containing title and summary. Check that the tit
 
 On success, output is free-form text.
 
-## 3\. Ask for a summary language {#3-ask-for-a-summary-language}
+## Ask for a summary language {#3-ask-for-a-summary-language}
 
 | Parameter | Value |
 | --- | --- |
@@ -33,4 +31,4 @@ On success, output is free-form text.
 | start_url | https://example.com/ |
 | query | Before reading the page, use the runtime human-assistance mechanism to ask the operator which language to use for the summary: English or Spanish. Stop and wait for the response. After the operator answers, read the starting page and return its page title as title and a one-sentence summary in that language. |
 
-At [waiting_for_human](/agent/runs#assist), reply English and submit outcome=resolved, then query the same Run. On success, output contains title and summary, with the summary in English.
+At [waiting_for_human](/agent/assistance), reply English and submit outcome=resolved, then query the same Run. On success, output contains title and summary, with the summary in English.

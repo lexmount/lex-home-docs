@@ -1,71 +1,146 @@
 ---
-title: "Browsers"
-description: "Create a Lexmount browser session, connect to it, and verify that it closes when you finish."
-sidebarTitle: "Getting started"
+title: "Moli vs. Chromium"
 ---
 
-**Choose how to connect**
+Lexmount Browser offers two browser engines: Moli and Chromium. Choose an engine based on what your task requires, the sites you visit, and the resources available.
 
-| | |
-| --- | --- |
-| Use an automation framework | [Playwright](/guides/playwright) · [Puppeteer](/guides/puppeteer) |
-| Manage sessions in your app | [Python SDK](/python-sdk/quickstart) · [Node.js SDK](/nodejs-sdk/quickstart) |
-| Work from your terminal | [Browser CLI](/guides/browser-cli) |
+## What is Moli? {#section-412}
 
-## 1\. Create a browser session {#chromium-and-moli}
+Moli is an open-source browser engine developed by Lexmount, specifically designed for AI Agent applications.
 
-In the Dashboard, open [Sessions](https://browser.lexmount.com/settings/sessions) and select Create to open the session form.
+Moli prioritizes parsing web page structure, textual content, and interaction logic, and performs layout and rendering only when necessary, reducing unnecessary computation and memory usage.
 
-![Create a browser session](/images/docs/browser-en.png)
+You can deploy Moli independently or create a hosted Moli browser session directly through Lexmount Browser.
 
-**Choose Chromium or Moli**
+## How Moli and Chromium work {#section-416}
 
-- **Chromium (normal)** Choose Chromium for full browser workflows, persistent contexts, extensions, stored downloads, or session replay.
-- **Moli (light)** Use Moli for lightweight content and agent tasks. Test your page, including screenshots or specific CDP commands you need.
+Both Moli and Chromium can parse web page structure, execute JavaScript, and respond to user interactions. The key difference lies in when they calculate page layout and render the page.
 
-Moli disables persistent replay. Some CDP commands can be unavailable even when navigation works.
+**Chromium**
 
-Wait until the session is Active before connecting. The SDK usually waits for you.
+Chromium calculates element sizes and positions when loading a web page and renders the page. When content or styling changes, Chromium updates only the affected areas.
 
-The default activation timeout is 600 seconds. If it times out, check the SDK error and the Sessions list before retrying. A session ID may already exist, and a retry can create a second billable session.
+**Moli**
 
-## 2\. Connect to a session {#connection-model}
+Moli prioritizes parsing web page structure, textual content, and interaction logic. It performs layout calculations or rendering only when a task requires element positioning or visual information.
 
-When your Chromium session is active, use its CDP connection URL.
+For tasks not relying on visual page elements, Moli reduces computational overhead from layout and rendering.
 
-Use connectUrl in Node.js or connect_url in Python.
+## Feature and compatibility comparison {#section-423}
 
-- [Playwright](/guides/playwright) · Node.js: connectOverCDP · Python: connect_over_cdp
-- [Puppeteer](/guides/puppeteer) · connect
+| **Feature** | **Moli** | **Chromium** |
+| --- | --- | --- |
+| Product positioning | A lightweight browser engine designed specifically for AI Agents | General-purpose browser engine |
+| Page rendering | On-demand rendering | Standard browser rendering |
+| JavaScript execution | Supported | Supported |
+| Text and link extraction | Supported | Supported |
+| Form filling and web page interaction | Supported, requires verification of target web page | Supported |
+| Take screenshots | Supported with on-demand rendering, requires verification of screenshot results | Supported |
+| Reuse login state across sessions | For such tasks, we recommend selecting Chromium | Supported |
+| Browser extensions | Does not support Chromium extensions | Support available, subject to plan limits |
+| Download file storage | For such tasks, we recommend selecting Chromium | Supported |
+| Persistent session replay | Not supported | Supported |
+| CDP compatibility | Some commands may not be available | Broader compatibility |
+| SDK parameter values | `light` | `normal` |
 
-Expected output: The selected quickstart prints Example Domain as the page title.
+## Performance and resource consumption comparison {#section-425}
 
-## 3\. Inspect and close the session {#3-inspect-and-close-the-session}
+Moli reduces resource consumption during browser operation through on-demand rendering and lightweight architecture, especially suitable for scenarios requiring the concurrent execution of numerous browser instances.
 
-### (1) Check session details {#1-check-session-details}
+The following data comes from internal Lexmount reinforcement learning training task test results.
 
-In Sessions, open Details for the session you want to inspect. Check its state and review any available recording or debugging actions. Keep authenticated connection URLs private.
+| **Performance metrics** | **Moli** | **Chromium** |
+| --- | --- | --- |
+| Browser debugging interface readiness time | 34.85 ms | 169.37 ms |
+| Peak memory usage | 102.46 MiB | 348.82 MiB |
+| Peak process count | 1 | 11 |
+| Peak thread count | 24 | 123 |
 
-### (2) Close the connection and session {#2-close-the-connection-and-session}
+In this test environment, Moli started about **5 times** as fast as Chromium and used about **1/3** of its peak memory.
 
-The automation connection and the cloud session are separate resources. Disconnecting Puppeteer or closing the Playwright connection is not a substitute for closing the Lexmount session. Use nested try/finally blocks so a connection-close error cannot skip session cleanup; close the HTTP client last. The complete Playwright example shows this order.
+<Note>
+Actual performance may vary based on target websites, task complexity, network conditions, and rendering requirements. We recommend testing with your actual business scenarios.
+</Note>
 
-Session close can begin asynchronous shutdown. If a Context is still locked, wait for final session closure and Context availability before reusing or deleting it. The Node SDK's `session.close()` logs some close failures rather than throwing them; for critical cleanup, verify the final session state through the Dashboard or session API. Do not treat a returned promise as proof of remote teardown.
+## How to choose the right browser engine {#section-431}
 
-### (3) Confirm the session has stopped {#3-confirm-the-session-has-stopped}
+### When to select Moli {#section-432}
 
-Return to Sessions and check that the session has stopped. If it is still active and you are done with it, select Stop.
+If your tasks primarily rely on web page content and structure, prioritize trying Moli.
 
-### Session limits {#bound-concurrency}
+- Extracting web page text and links
+- Structured field data collection
+- Automatic form filling
+- AI Agent web browsing and interaction
+- Large-scale concurrent web page processing
+- Tasks sensitive to memory usage and startup speed
 
-Limit simultaneous sessions to your project's entitlement and available quota. A worker should acquire a slot, create a session, do bounded work, close it, and release the slot. Retry transient transport errors with bounded backoff; do not blindly retry create calls, authentication failures, or operations that submit a form/payment. A process kill can bypass finally: reconcile your own recorded session IDs before restarting jobs.
+### When to select Chromium {#section-435}
 
-For Context-backed work, see [persistent contexts](/guides/contexts). For retention and billing, see capabilities and [pricing](https://browser.lexmount.com/pricing).
+If your tasks require broader web compatibility or full browser functionality, choose Chromium.
 
-To monitor an active session or review a recording, see [Live view and replay](/guides/live).
+- Complex web page interactions
+- Reusing website login states across sessions
+- Browser extensions
+- File download and storage
+- Session recording and replay
+- Screenshot tasks requiring high visual fidelity
+- Automation tasks dependent on specific CDP commands
 
-### Try in the Playground {#playground}
+If you're unsure which browser engine to select, you can run the same task in the [Playground](https://browser.lexmount.com/playground) to compare execution results, performance, and compatibility.
 
-The Cloud Browser Playground starts with Moli (`light`) for new sessions. Select Chromium (`normal`) when you need its compatibility or features. A restored active session keeps its original browser mode. Select Run to create the session and execute the example; stop it when finished.
+## How to specify the browser engine {#section-439}
 
-[Open in Dashboard](https://browser.lexmount.com/playground)
+### Via the console {#section-440}
+
+1. Log in to the Dashboard and go to **Sessions**.
+2. Click “+ Create”.
+3. In the browser mode, select Moli or Chromium.
+4. Adjust other settings as needed, then click “Create”.
+
+### Via SDK {#section-442}
+
+When creating a browser session, you can specify the browser engine using the following parameters.
+
+| **Browser engine** | **Python** | **Node.js** |
+| --- | --- | --- |
+| Moli | `browser_mode="light"` | `browserMode: "light"` |
+| Chromium | `browser_mode="normal"` | `browserMode: "normal"` |
+
+**Python**
+
+```python Python
+# create Moli browser session
+session = client.sessions.create(browser_mode="light")
+```
+
+**Node.js**
+
+```javascript Node.js
+// create Moli browser session
+const session = await client.sessions.create({
+  browserMode: "light"
+});
+```
+
+To use Chromium, replace `light` with `normal` in the example. After the task completes, close the browser session.
+
+## Frequently asked questions {#section-450}
+
+### Can Moli execute JavaScript? {#section-451}
+
+Yes. Moli supports JavaScript execution and can handle dynamic web page content and interactive logic.
+
+### Can Moli take screenshots of web pages? {#section-453}
+
+Yes. Moli supports on-demand rendering and screenshotting. For tasks requiring high precision in page layout, typography, or visual fidelity, we recommend using Chromium instead.
+
+### Can Moli fully replace Chromium? {#section-455}
+
+It depends on your specific use case. Moli is best suited for tasks involving web page structure and content interaction. For tasks relying on browser extensions, persistent replay, or specific CDP commands, we recommend using Chromium.
+
+### Is Moli always faster in task execution? {#section-457}
+
+Not necessarily. While Moli offers advantages in browser startup speed and resource consumption, the total execution time also depends on website response time, page complexity, and the specific workflow.
+
+New Playground sessions default to Moli (`light`). Choose Chromium (`normal`) before starting if needed. Resuming an active session preserves its engine.

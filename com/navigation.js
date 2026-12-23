@@ -1,10 +1,10 @@
 // Keep the selected documentation section when a shared article links to another.
 (() => {
-  const shared = /^\/(?:runtime\/capabilities(?:\/.*)?|web(?:fetch|extract|search)\/reference\/.+|(?:nodejs|python)-sdk(?:\/(?:quickstart|capabilities|examples))?|agent\/(?:integration|reference)|usage)$/;
+  const shared = /^\/(?:runtime\/capabilities(?:\/.*)?|web(?:fetch|extract|search)\/reference\/.+|agent\/(?:integration|reference))$/;
   const primaryOnly = new Set(['/runtime/quickstart', '/guides/session-lifecycle',
     '/guides/browser-agent-takeover', '/guides/extract-content']);
   const supplemental = {
-    '/plans': ['#web-fetch-request-packs', '#official-proxy-traffic'],
+    '/dashboard/packs': ['#web-fetch-request-packs', '#official-proxy-traffic'],
     '/guides/browser-modes': ['#bound-concurrency', '#playground'],
   };
 
@@ -53,19 +53,7 @@
         }
       }
     }
-    // Consecutive rows in the resource table share a scope.
-    const table = article.querySelector('table');
-    if (!table || table.classList.contains('scope-table')) return;
-    table.classList.add('scope-table');
-    let scope;
-    for (const row of table.tBodies[0].rows) {
-      const cell = row.cells[0];
-      if (cell.textContent.trim()) scope = cell;
-      else if (scope) {
-        scope.rowSpan++;
-        cell.hidden = true;
-      }
-    }
+
   }
 
   function copyButton(label, getText, signal) {
@@ -205,7 +193,7 @@
       if (path === '/cli-mcp') setupPrompts(title, article, events.signal);
     }
     if (api) linkSharedArticles(article);
-    if (path === '/organization') formatOrganization(article);
+    if (path === '/dashboard/members') formatOrganization(article);
 
   }
   init();

@@ -1,0 +1,42 @@
+---
+title: "Control a cloud browser"
+---
+
+Some web pages load content after scripts have finished. With `lexmount:browser`, you can take screenshots only after a specified text appears, preventing blank pages during loading from being mistaken for final results.
+
+## Create a browser and verify the page title {#section-1407}
+
+Select a project with cloud browser capabilities enabled. The browser uses the project identity for this task and does not require an API Key to be entered in the script.
+
+Run the following example on the instance's "Code" page. Set the maximum runtime of the task to 900 seconds to allow time for browser creation and closure. The 15-second wait in the code is for the main page title.
+
+```javascript JavaScript
+import browser from "lexmount:browser";
+
+const session = await browser.create({ browserMode: "normal" });
+try {
+  console.log("session ID", session.sessionId);
+  const page = await session.openUrl("https://example.com");
+  const heading = await session.waitText("Example Domain", {
+    selector: "h1",
+    exact: true,
+    timeoutMs: 15000
+  });
+  if (heading.timed_out) throw new Error("Expected title not found");
+
+  const png = await session.screenshot({ fullPage: true });
+  console.log(page.title, "PNG Bytes", png.byteLength);
+} finally {
+  await session.destroy();
+}
+```
+
+## Verify the screenshot result {#section-1411}
+
+After successful execution, the output log will show the session ID, page title `Example Domain`, and PNG byte count. If the specified title does not appear, the script will report an error and request session closure in the `finally` block.
+
+`session.screenshot()` returns PNG image data, `session.pdf()` returns PDF file data. The example only records screenshot size. To retain files, write the returned bytes to an associated object storage.
+
+## Use an existing session {#section-1414}
+
+If a page is already open in a cloud browser, access it via `browser.get(sessionId)`. First confirm that no other tasks are using this session. Accessing an existing session does not transfer closure responsibility; cleanup remains the responsibility of the original caller after the task ends.
