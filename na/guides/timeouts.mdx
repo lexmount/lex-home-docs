@@ -1,0 +1,29 @@
+---
+title: "Session timeouts"
+---
+
+First confirm whether the timeout occurs during session creation or during web page operations, then adjust the corresponding wait parameters.
+
+## Session activation timeout {#section-799}
+
+When creating a browser session, the SDK defaults to waiting up to 600 seconds before the session reaches the `active` state.
+
+You can adjust the wait time using the following parameters.
+
+| **SDK** | **Parameter** | **Default** |
+| --- | --- | --- |
+| Python | `poll_timeout_sec` | 600 seconds |
+| Node.js | `pollTimeoutMs` | 600000 milliseconds |
+
+If activation times out, first check in the Dashboard whether the session has already been created to avoid creating duplicate sessions.
+
+## Troubleshoot according to the error steps {#section-809}
+
+| **Error steps** | **Troubleshooting methods** |
+| --- | --- |
+| Cannot reach `active` after creating a session | Check if the session ID appears in the error message; look up the original session in [Sessions](https://www.webhops.io/settings/sessions). Even if the SDK has stopped waiting, the platform may have already assigned the session. |
+| Timeout when connecting to the browser | Confirm the session remains `active` and verify that your program can access the session's connection address through the current network. |
+| Timeout when opening a web page | Ensure the target website is reachable. When using a proxy, verify proxy configuration and access permissions to the target site. |
+| Cannot receive completion prompt after the web page loads | Check the [live view](/guides/live) to verify if the current page redirects to login, shows a popup, or indicates a task failure. If the script has exited, check the website for the original task record. |
+
+The activation wait limit only affects the SDK's waiting time for session readiness. Increasing this value does not extend session runtime. When the browser is ready, check the [web task wait conditions](/guides/long-sessions) and the automation framework's timeout settings.

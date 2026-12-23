@@ -1,0 +1,82 @@
+---
+title: "Browser regions"
+---
+
+The region determines which browser service the SDK connects to by default. To specify where website traffic exits the network, configure the [browser proxy](/guides/proxy).
+
+## Query available regions {#section-731}
+
+Open the [region catalog](https://api.webhops.io/v1/regions/catalog) and find your target region in `regions`. Your project may have access to only some of the listed regions.
+
+Use the `region_id` from the latest catalog response when configuring your client. The example below shows the response format.
+
+```json
+{
+  "region_id": "<REGION_ID>",
+  "display_name": "<DISPLAY_NAME>",
+  "host": "api.webhops.io",
+  "tags": [],
+  "probe_path": "/v1/region/probe"
+}
+```
+
+You can also query the same catalog through the SDK. In Python, use `client.catalog_info()`, and in Node.js, use `await client.catalogInfo()`.
+
+## Specify the runtime region {#section-736}
+
+First [configure project credentials](/api/sdks#section-1882) and confirm the service address is `https://api.webhops.io`. Replace `<REGION_ID>` with the copied region ID. Pass `region` when initializing the client, and use the same client to create sessions later.
+
+**Python**
+
+```python Python
+from lexmount import Lexmount
+
+region_id = "<REGION_ID>"
+with Lexmount(region=region_id) as client:
+    info = client.region_info()
+    if not info["using_region"] or info["selected_region"] != region_id:
+        raise RuntimeError("Requested region unavailable. Check the region ID and your network connection")
+    print(info["selected_region"])
+```
+
+**Node.js**
+
+```javascript Node.js
+import { Lexmount } from "lexmount";
+
+const regionId = "<REGION_ID>";
+const client = new Lexmount({ region: regionId });
+try {
+  const info = await client.regionInfo();
+  if (!info.usingRegion || info.selectedRegion !== regionId) {
+    throw new Error("Requested region unavailable. Check the region ID and your network connection");
+  }
+  console.log(info.selectedRegion);
+} finally {
+  client.close();
+}
+```
+
+## Verify the selected region {#section-742}
+
+The above code only checks the service region selected by the SDK and does not create a browser session. If the output matches the input region ID, the client has successfully selected that region.
+
+If the region directory is unavailable, the region ID does not match, or the region connectivity check fails, the SDK may fall back to the default service address. When a task requires a fixed region, stop session creation first, verify the region ID and network connectivity, then reinitialize the client.
+
+With a [local proxy](/guides/proxy), use the same project, API key, and region for the tunnel and browser session.
+
+## Check where a session runs {#session-region}
+
+After creating a session, use the same `client` and the returned `session` to read the session’s region ID before closing either one. Proxy settings determine the network exit used to reach websites.
+
+**Python**
+
+```python Python
+print(client.sessions.get(session.id).region_id)
+```
+
+**Node.js**
+
+```javascript Node.js
+console.log((await client.sessions.get(session.id)).regionId)
+```

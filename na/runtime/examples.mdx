@@ -1,0 +1,425 @@
+---
+title: "Runtime examples"
+---
+
+Each JavaScript block is a standalone task: paste it into the instance's **Code** tab and select **Run**. For remote examples, start the client, replace `<client-id>` with its full ID, and confirm the required [permissions](/api/runtime/capabilities/remote#permissions) are applied on Clients. Relative file paths use the client's startup directory.
+
+## Publish a public HTTP service {#public-http}
+
+```js
+export default {
+  async fetch(request, _env, ctx) {
+    const path = new URL(request.url).pathname;
+    if (path === '/health') return new Response('ok\n');
+    ctx.waitUntil(Promise.resolve().then(() => console.log('Handled', path)));
+    return Response.json({ method: request.method, path });
+  },
+};
+```
+
+After running, select **Visit** in the instance list to open the public entry. Change its path to `/health` to see `ok`. The URL allows anonymous access; implement authentication in your handler if needed. Use the address provided by Dashboard instead of deriving or hardcoding its domain.
+
+`env` is a frozen empty object. `ctx.waitUntil()` registers work after a response, but stop, replacement, or timeout can interrupt it; completion is not guaranteed. The service runs until you stop it, replace the code, or reach the maximum runtime set in the console. This public entry and the client-local `host.http.serve()` below are separate service interfaces.
+
+## Multiple files and images {#projects}
+
+In **Code**, use **Import files** or **Import directory** to upload a project, or create files in the editor. Directory imports retain relative paths and skip `.git` and `node_modules`. Select a JS/MJS entry; by default, the root `main.js` takes precedence over `main.mjs`. Both static and dynamic local imports work, for example `import { value } from './lib/value.mjs'`.
+
+Each file and the complete project must fit within **8 MiB of original bytes**. Images count by their original size. Loading an execution from history restores all its files and entry. Unsubmitted file edits are saved as local drafts for seven days, separately for each account and instance; restore them after reloading the page. A successful submission clears that draft.
+
+Import an uploaded image as a Binary Module and return its default `ArrayBuffer` export from your HTTP handler:
+
+```js
+import image from './assets/logo.png';
+export default {
+  fetch() {
+    return new Response(image, {
+      headers: { 'content-type': 'image/png' },
+    });
+  },
+};
+```
+
+Paths resolve relative to the importing file and must include extensions. Dynamic `import()` also works: `const { default: image } = await import('./assets/logo.png')`. Local files other than JS/MJS load as binary bytes, including text and JSON files; decode or parse them in your code. Uploading an image alone does not create a public URL.
+
+## Keep data across runs {#storage}
+
+1. Open [Storage management](https://www.webhops.io/runtime/storage) and select **Databases**, **Object storage**, or **KV storage**.
+2. Create a named resource. For the [KV example](/runtime/examples#kv-storage), select KV storage and create `cache`.
+3. Create an instance, or stop an existing one and wait for cleanup to finish.
+4. In its **Storage** tab, select the matching storage type, choose the resource, and select **Associate KV storage** (or the corresponding database/object storage action).
+5. Run the example using that exact resource name and inspect its output logs. Another instance with the same association can access the saved data.
+
+Each run has a fresh JavaScript environment, while associated storage persists. Removing an association or deleting an instance keeps the resource and data. Deleting a resource requires removing every association first. Read the [storage reference](/api/runtime/capabilities/storage) for sharing, size limits, TTL, and deletion behavior.
+
+## Persist structured records with IndexedDB {#indexeddb}
+
+In [Storage management](https://www.webhops.io/runtime/storage), create a database named `application`. While the instance is stopped, associate it under **Storage → Databases**. No remote client or database driver is required:
+
+```js
+import { IndexedDB } from 'lexmount:storage';
+
+function transactionDone(transaction) {
+  return new Promise((resolve, reject) => {
+    transaction.oncomplete = resolve;
+    transaction.onabort = () =>
+      reject(transaction.error ?? new Error('Transaction aborted'));
+  });
+}
+
+const opening = IndexedDB.open('application', 1);
+opening.onupgradeneeded = () => {
+  opening.result.createObjectStore('notes', { keyPath: 'id' });
+};
+await new Promise((resolve, reject) => {
+  opening.onsuccess = resolve;
+  opening.onerror = () => reject(opening.error);
+});
+
+const db = opening.result;
+try {
+  const write = db.transaction('notes', 'readwrite');
+  const committed = transactionDone(write);
+  write.objectStore('notes').put({ id: 'hello', title: 'Saved across runs' });
+  await committed;
+
+  const read = db.transaction('notes', 'readonly');
+  const finished = transactionDone(read);
+  const record = read.objectStore('notes').get('hello');
+  await finished;
+  console.log(JSON.stringify(record.result));
+} finally {
+  db.close();
+}
+```
+
+The initial open creates the object store inside the existing database. Repeated runs update the same primary key; another instance associated with `application` can read the committed record. To verify persistence, rerun with the write transaction removed. Wait for transaction completion before reporting success, and coordinate schema upgrades across instances. [Database behavior and restrictions](/api/runtime/capabilities/storage/indexeddb).
+
+## Store and serve a file {#object-storage}
+
+In [Storage management](https://www.webhops.io/runtime/storage), select **Object storage** and create `uploads`. Stop the instance and associate it under **Storage → Object storage**. Set a maximum runtime such as 120 seconds. This uploads a text file, lists it, and serves its body as a stream:
+
+```js
+import { ObjectStorage } from 'lexmount:storage';
+
+const uploads = await ObjectStorage.open('uploads');
+await uploads.put('examples/hello.txt', 'Hello persistent storage\n', {
+  httpMetadata: { contentType: 'text/plain; charset=utf-8' },
+  customMetadata: { source: 'runtime-example' },
+});
+
+let cursor;
+do {
+  const page = await uploads.list({ prefix: 'examples/', limit: 100, cursor });
+  for (const object of page.objects) console.log(object.key, object.size);
+  cursor = page.cursor ?? undefined;
+} while (cursor !== undefined);
+
+export default {
+  async fetch(request) {
+    if (new URL(request.url).pathname !== '/hello.txt') {
+      return new Response('Not found', { status: 404 });
+    }
+    const object = await uploads.get('examples/hello.txt');
+    if (!object) return new Response('Not found', { status: 404 });
+    const headers = new Headers();
+    object.writeHttpMetadata(headers);
+    headers.set('etag', object.httpEtag);
+    return new Response(object.body, { headers });
+  },
+};
+```
+
+Select **Visit** and open `/hello.txt`. The handler streams the downloaded body without reading it twice. The file remains after the instance stops. Use `await uploads.head('examples/hello.txt')` for metadata or `await uploads.delete('examples/hello.txt')` to remove only that file. Uploaded binary module bytes can also be passed to `put()`. [Object storage limits](/api/runtime/capabilities/storage/object-storage).
+
+## Save JSON with a TTL in KV storage {#kv-storage}
+
+In [Storage management](https://www.webhops.io/runtime/storage), select **KV storage** and create `cache`, then associate it with the stopped instance under **Storage → KV storage**:
+
+```js
+import { KVStorage } from 'lexmount:storage';
+
+const cache = await KVStorage.open('cache');
+await cache.put('user:1', JSON.stringify({ name: 'Ada' }), {
+  expirationTtl: 3600,
+});
+const text = await cache.get('user:1');
+console.log(text === null ? null : JSON.parse(text));
+
+let cursor;
+do {
+  const page = await cache.list({ prefix: 'user:', limit: 100, cursor });
+  for (const key of page.keys) console.log(key.name, key.expiration);
+  cursor = page.cursor ?? undefined;
+} while (cursor !== undefined);
+```
+
+The value expires one hour after the write; rerunning the put resets that TTL. Another associated instance can read it until expiry. Use `await cache.delete('user:1')` to delete the key, or put the value without expiry options to retain it indefinitely. Missing and expired values return null. [KV limits and expiry rules](/api/runtime/capabilities/storage/kv-storage).
+
+## Cloud browser navigation, screenshots, and snapshots {#browser}
+
+No remote client is required. Browser calls use the task submission's project credentials and require browser entitlements. Allow up to 900 seconds for this example to cover creation and cleanup:
+
+```js
+import browser from 'lexmount:browser';
+
+const session = await browser.create({ browserMode: 'normal' });
+try {
+  console.log('Session:', session.sessionId);
+  console.log(await session.openUrl('https://example.com'));
+  const { targets } = await session.targets();
+  const page = targets.find((target) => target.type === 'page');
+  if (!page) throw new Error('Page target was not found');
+  const options = { targetId: page.id, timeoutMs: 30000 };
+
+  await session.waitSelector('h1', options);
+  const result = await session.waitText('Example Domain', {
+    ...options,
+    selector: 'h1',
+    exact: true,
+  });
+  if (result.timed_out) throw new Error('Expected heading was not found');
+  console.log(await session.eval('document.title', options));
+  console.log('PNG bytes:', (await session.screenshot(options)).length);
+  console.log('Snapshot:', JSON.stringify(await session.snapshot(options)));
+} finally {
+  await session.destroy();
+}
+```
+
+Screenshots return PNG bytes; this logs their length. To retain a file, call `host.fs.writeFile(path, bytes)` on a client with write permission. Form interaction uses `session.fill(selector, value, options)` and `session.click(selector, options)`; PDF export uses `session.pdf(options)`.
+
+The example explicitly closes its created session in finally. Attach to an existing session with `browser.get(sessionId)` without taking automatic cleanup ownership. See [browser capabilities](/api/runtime/capabilities/browser) for additional options.
+
+## Discover clients {#hosts}
+
+```js
+import { getRemoteHosts, remoteHosts } from 'lexmount:remote';
+
+for (const info of await getRemoteHosts()) {
+  console.log(JSON.stringify(info));
+  console.log('Available handle:', remoteHosts[info.id].id);
+}
+```
+
+Host records include client ID, OS, CPU, and memory information. An empty list means no clients are currently available. Subsequent examples select a specific ID to target the intended computer.
+
+## Debug a client in Dashboard {#debug}
+
+1. Find an online, reachable client on [Clients](https://www.webhops.io/runtime/clients) and select **Debug**.
+2. Choose a module and operation. For example, use the file system's readDir operation with path `.` to inspect the client's startup directory.
+3. Select **Generate code**, review the generated JavaScript, and select **Run debug code**.
+4. The Dashboard creates an instance and opens its details. Read the result in Overview's output logs.
+
+The debug panel also supports HTTP requests, process queries and execution, TCP connections and listeners, and HTTP services. Before writing files or executing commands, confirm the relevant permissions are applied through the client's Configure dialog. Use the [examples](/runtime/examples) to compose several operations into your own task.
+
+## Read files and directories {#read-files-and-directories}
+
+```js
+import { getRemoteHosts, remoteHosts } from 'lexmount:remote';
+
+await getRemoteHosts();
+const host = remoteHosts['<client-id>'];
+if (!host) throw new Error('Client is offline or unavailable');
+
+let count = 0;
+for await (const entry of host.fs.readDir('.')) {
+  console.log(entry.name, entry.isDirectory);
+  if (++count >= 10) break;
+}
+const path = 'README.md'; // Replace with an existing file on the client.
+console.log(await host.fs.stat(path));
+console.log((await host.fs.readTextFile(path)).slice(0, 2000));
+```
+
+The output contains up to 10 directory entries, file metadata, and the first 2000 text characters. `readTextFile` still reads the whole file; truncating the displayed text does not limit read memory.
+
+## Write a file {#write-a-file}
+
+Enable `fs.allow_write` first. This example creates a dedicated directory and overwrites its `result.txt`:
+
+```js
+import { getRemoteHosts, remoteHosts } from 'lexmount:remote';
+
+await getRemoteHosts();
+const host = remoteHosts['<client-id>'];
+if (!host) throw new Error('Client is offline or unavailable');
+
+await host.fs.mkdir('runtime-docs-example', { recursive: true });
+await host.fs.writeTextFile('runtime-docs-example/result.txt', 'Hello runtime\n');
+await host.fs.writeTextFile('runtime-docs-example/result.txt', 'Second line\n', {
+  create: false,
+  append: true,
+});
+console.log(await host.fs.readTextFile('runtime-docs-example/result.txt'));
+```
+
+For bytes, use `writeFile(path, new TextEncoder().encode(text))`. To remove the example directory, call `remove('runtime-docs-example', { recursive: true })`.
+
+## Request a service on the client's local or private network {#request-a-service-on-the-clients-local-or-private-network}
+
+Replace the URL with an HTTP(S) service reachable by the client. This example expects an existing `/health` endpoint on the client's port 8080 and applies a five-second cancellation timer to both the request and body read:
+
+```js
+import { getRemoteHosts, remoteHosts } from 'lexmount:remote';
+
+await getRemoteHosts();
+const host = remoteHosts['<client-id>'];
+if (!host) throw new Error('Client is offline or unavailable');
+
+const controller = new AbortController();
+const timer = setTimeout(() => controller.abort(), 5000);
+try {
+  const response = await host.fetch('http://127.0.0.1:8080/health', {
+    signal: controller.signal,
+  });
+  const text = await response.text();
+  if (!response.ok) throw new Error(`HTTP ${response.status}: ${text}`);
+  console.log(response.status, text);
+} finally {
+  clearTimeout(timer);
+  controller.abort();
+}
+```
+
+Here, 127.0.0.1 refers to the client computer. Global `fetch` would originate in the cloud and would reject this local address.
+
+## Inspect and execute processes {#inspect-and-execute-processes}
+
+```js
+import { getRemoteHosts, remoteHosts } from 'lexmount:remote';
+
+await getRemoteHosts();
+const host = remoteHosts['<client-id>'];
+if (!host) throw new Error('Client is offline or unavailable');
+
+let count = 0;
+for await (const process of host.process.list()) {
+  console.log(process.pid, process.name);
+  if (++count >= 10) break;
+}
+const result = await host.process.exec('echo hello');
+console.log(new TextDecoder().decode(result.stdout));
+console.error(new TextDecoder().decode(result.stderr));
+if (result.exitCode !== 0) throw new Error(`Exit code: ${result.exitCode}`);
+```
+
+Queries require `process.enabled`; execution also requires `process.allow_exec`. Decode stdout and stderr from bytes. This example buffers the complete output before displaying it.
+
+### Streaming processes and stdin {#streaming-processes-and-stdin}
+
+This example requires a Linux / macOS client with `cat`. It consumes both output streams concurrently, writes input, and closes stdin so cat receives EOF and exits:
+
+```js
+import { getRemoteHosts, remoteHosts } from 'lexmount:remote';
+
+await getRemoteHosts();
+const host = remoteHosts['<client-id>'];
+if (!host) throw new Error('Client is offline or unavailable');
+
+const child = await host.process.spawn('cat');
+try {
+  const [, stdout, stderr, status] = await Promise.all([
+    (async () => {
+      const writer = child.stdin.getWriter();
+      try {
+        await writer.write(new TextEncoder().encode('Hello stdin\n'));
+        await writer.close();
+      } finally {
+        writer.releaseLock();
+      }
+    })(),
+    new Response(child.stdout).text(),
+    new Response(child.stderr).text(),
+    child.status,
+  ]);
+  console.log({ stdout, stderr, exitCode: status.exitCode });
+  if (status.exitCode !== 0) throw new Error(`Exit code: ${status.exitCode}`);
+} catch (error) {
+  await child.kill().catch(() => {});
+  throw error;
+}
+```
+
+The output should include `Hello stdin`. `Response.text()` collects the small sample output. For large output, use two concurrent reader loops to process chunks without retaining the full contents.
+
+## Connect and listen over TCP {#connect-and-listen-over-tcp}
+
+Allocate a temporary client-loopback port, connect to it, and echo some bytes. This requires `tcp.enabled`. Send write EOF, continue reading the echo, then close connections and the listener separately:
+
+```js
+import { getRemoteHosts, remoteHosts } from 'lexmount:remote';
+
+await getRemoteHosts();
+const host = remoteHosts['<client-id>'];
+if (!host) throw new Error('Client is offline or unavailable');
+
+const listener = await host.tcp.listen({ hostname: '127.0.0.1', port: 0 });
+const serving = (async () => {
+  const incoming = await listener.accept();
+  if (!incoming) return;
+  try {
+    await incoming.readable.pipeTo(incoming.writable);
+  } finally {
+    await incoming.close();
+  }
+})();
+
+try {
+  const connection = await host.tcp.connect(listener.addr);
+  try {
+    const writer = connection.writable.getWriter();
+    try {
+      await writer.write(new TextEncoder().encode('Hello TCP\n'));
+      await writer.close();
+    } finally {
+      writer.releaseLock();
+    }
+    console.log(await new Response(connection.readable).text());
+  } finally {
+    await connection.close();
+  }
+} finally {
+  await listener.close();
+  await serving;
+  await listener.finished;
+}
+```
+
+The output should include `Hello TCP`. To reach another service, replace the connect argument with `{ hostname, port }`. Listening addresses and reachability depend on the client's network.
+
+## Listen for HTTP on the client {#listen-for-http-on-the-client}
+
+Start a loopback HTTP service on a free port, then request it through the same client. This requires `http_server.enabled` and does not publish a public task URL.
+
+```js
+import { getRemoteHosts, remoteHosts } from 'lexmount:remote';
+
+await getRemoteHosts();
+const host = remoteHosts['<client-id>'];
+if (!host) throw new Error('Client is offline or unavailable');
+
+const server = await host.http.serve({
+  hostname: '127.0.0.1',
+  port: 0,
+  fetch(request) {
+    return Response.json({ path: new URL(request.url).pathname });
+  },
+});
+try {
+  const url = `http://${server.addr.hostname}:${server.addr.port}/hello`;
+  const response = await host.fetch(url);
+  console.log(await response.json());
+} finally {
+  await server.shutdown();
+  await server.finished;
+}
+```
+
+The output is `{"path":"/hello"}`. To keep serving, wait for `server.finished` instead and access its actual address from another program. Task cleanup releases the listener when execution ends.
+
+## Debug an instance {#inspect}
+
+While an instance is running and reachable, open its detail page and select **Inspect** to open DevTools. In Sources, open your entry file, such as `main.mjs`, and set a breakpoint, then trigger an HTTP request or an asynchronous callback. Use Console to evaluate expressions and inspect values. To use your own CDP client, select **Copy CDP** and connect to the copied WebSocket address. The address is fixed for the instance and has no expiry; anyone with it can debug the current execution without an API key or ticket, so keep it private.
+
+Stopping or running the instance again disconnects the debugger. Reconnect for the new execution; the instance address stays the same. Pausing still counts toward the maximum runtime. This is attach-to-running debugging: code that has already finished cannot be inspected. Synchronous Console evaluations skip breakpoints; to pause from Console, schedule a callback such as `setTimeout(() => { debugger; }, 50)`.

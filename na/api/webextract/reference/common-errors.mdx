@@ -1,0 +1,29 @@
+---
+title: "Web Extract errors"
+---
+
+## Check the response {#check-response}
+
+Keep the HTTP status and the full response body from the API call. If the body contains an `error` object, check `error.code`, `error.stage` and `error.message`.
+
+| HTTP | Error code | What to check |
+| --- | --- | --- |
+| 400 | `invalid_request` | Check the page source, `format` and the schema object. |
+| 422 | `json_extract_empty_html` | The page contains no HTML to extract from. Inspect the [captured HTML](/api/webfetch/snapshot). |
+| 502 | `json_extract_failed` | Retry with the [page heading example](/webextract/quickstart#send-your-first-request) to isolate a page or schema issue. |
+| 503 | `json_extract_unavailable` | JSON extraction is unavailable. Try again later or contact support if it persists. |
+| 504 | `json_extract_timeout` | Extraction timed out. Limit retries and increase the delay between attempts. |
+
+For authentication, access, quota and page fetch failures, see [Web Fetch errors](/api/webfetch/reference/common-errors).
+
+## Check the schema {#check-schema}
+
+- Place `format: "json"` inside `extract`. Omitting the format returns standard page fields such as `main_text`.
+- Pass `extract.options.schema` as an object. Check that your code serializes the complete request only once.
+- To return an array, use a schema with `"type": "array"` and `items`. See the [article list request](/api/webextract/extract#article-list).
+
+## Check the source page {#check-source}
+
+If records are missing, confirm that the captured HTML includes them. Remove the optional `instruction` to test whether it filters out those records. If you reused an old snapshot, send the URL alone to fetch the current page.
+
+When [contacting support](/contact), include the time, the request ID if available and a redacted example. Remove API keys and sensitive page content.

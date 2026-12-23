@@ -1,0 +1,164 @@
+Global `fetch` makes requests from the cloud runtime. Use it to call public APIs, upload data, and stream responses without importing a module. For services on a client's own machine or private network, use [host.fetch in lexmount:remote](/runtime/capabilities/remote/fetch).
+
+Use `export default { fetch }` to [create an HTTP service](#http-service), with your own `fetch` function handling incoming requests.
+
+```js
+const response = await fetch('https://example.com');
+if (!response.ok) throw new Error(`HTTP ${response.status}`);
+console.log(await response.text());
+```
+
+## 1\. fetch(input, init?) {#fetch}
+
+**Function:** sends a request and returns a response once its headers arrive. Reading the body is a separate asynchronous operation.
+
+```ts
+interface JsdFetchOptions extends RequestInit {
+  useProxy?: boolean;
+}
+
+declare function fetch(input: string | URL | Request, init?: JsdFetchOptions): Promise<Response>;
+```
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `input` | `string` / `URL` / `Request` | Yes | An absolute URL or an existing request |
+| `init` | `JsdFetchOptions` | No | Request options. Supplied fields override the corresponding settings in the input request |
+| `init.method` | `string` | No | Defaults to `GET`; GET / HEAD cannot carry a body |
+| `init.headers` | `HeadersInit` | No | A `Headers` object, string-valued record, or array of `[name, value]` pairs |
+| `init.body` | `BodyInit` / `null` | No | A string, Blob / File, ArrayBuffer / ArrayBufferView (including TypedArray and DataView), FormData, URLSearchParams, or byte ReadableStream |
+| `init.signal` | `AbortSignal` / `null` | No | Cancels waiting for a response or reading its body; no active cancellation by default |
+| `init.redirect` | `RequestRedirect` | No | `follow` (default), `manual`, or `error` |
+| `init.useProxy` | `boolean` | No | Use the runtime's [outbound proxy](#proxy). Defaults to `false` |
+
+**Return value:** `Promise<Response>`. HTTP 4xx / 5xx responses resolve normally; inspect `ok` or `status`. Network, DNS, TLS, or destination validation failures reject the promise. Invalid methods and already-used bodies can also cause `TypeError`.
+
+For FormData, let the runtime generate a Content-Type containing its boundary. For JSON, use `JSON.stringify()` and set the appropriate header. Upload ReadableStreams must yield byte chunks.
+
+These RequestInit fields are also accepted, but currently only retained on the request object. They do not implement the corresponding browser cache, cookie, CORS, or integrity facilities:
+
+| Field | Type / values | Default and description |
+| --- | --- | --- |
+| `referrer` | `string` | `about:client`; also accepts an empty string or absolute URL |
+| `referrerPolicy` | `ReferrerPolicy` | Defaults to an empty string; also accepts no-referrer, no-referrer-when-downgrade, same-origin, origin, strict-origin, origin-when-cross-origin, strict-origin-when-cross-origin, and unsafe-url |
+| `mode` | `'cors'` / `'same-origin'` / `'no-cors'` | `cors`; navigate is rejected |
+| `credentials` | `'omit'` / `'same-origin'` / `'include'` | `same-origin`; does not automatically attach login cookies |
+| `cache` | `'default'` / `'no-store'` / `'reload'` / `'no-cache'` / `'force-cache'` / `'only-if-cached'` | `default`; only-if-cached requires same-origin mode |
+| `integrity` | `string` | Empty string; no subresource integrity verification |
+| `keepalive` | `boolean` | false; does not guarantee requests survive task completion |
+| `priority` | `'auto'` / `'high'` / `'low'` | auto; no network scheduling priority guarantee |
+
+### (1) Network scope and request options {#network}
+
+HTTP(S) requests allow public destinations only. DNS results and every redirect target are checked. Loopback, private, and other non-public addresses are rejected. `data:` and `blob:` URLs can read inline data or objects in the current environment without HTTP networking.
+
+Server-side requests have no page-relative URL base, browser login Cookie Jar, or browser HTTP cache. Browser-side options such as `credentials`, `mode`, and `cache` do not establish those facilities. Set authentication headers explicitly. Host proxies and certificate trust are managed by the platform; application environment variables cannot reconfigure the request client.
+
+### (2) Outbound proxy {#proxy}
+
+Pass `useProxy: true` to send an HTTP(S) request through the outbound proxy configured for the runtime.
+
+```js
+const response = await fetch('https://example.com', { useProxy: true });
+console.log(await response.text());
+```
+
+Redirects followed by `fetch()` use the same proxy. Each destination must pass the [public network checks](#network). Omitting `useProxy` or setting it to `false` uses the default network configuration.
+
+If the current execution has no proxy configured, `useProxy: true` rejects the promise with a `TypeError` (`Fetch proxy is not configured for this execution`).
+
+## 2\. Response {#response}
+
+The response returned by `fetch()` exposes these properties:
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `ok` | `boolean` | Whether the status is 200–299 |
+| `status` | `number` | HTTP status code |
+| `statusText` | `string` | Status text, which can be empty |
+| `headers` | `Headers` | Response headers; `headers.get(name)` returns a string or `null`; also iterable |
+| `url` | `string` | Response URL |
+| `redirected` | `boolean` | Whether automatic redirection occurred |
+| `type` | `ResponseType` | Response type |
+| `body` | `ReadableStream<Uint8Array>` / `null` | A byte stream read on demand; null for bodyless responses such as HEAD |
+| `bodyUsed` | `boolean` | Whether body consumption has started |
+
+### Body methods {#body}
+
+These methods take no arguments. Except for `clone()`, each consumes the whole body and returns a promise. A body can be consumed only once.
+
+| Method | Function | Return value |
+| --- | --- | --- |
+| `response.text()` | Decode the body as UTF-8 | `Promise<string>` |
+| `response.json()` | Parse the body as JSON; invalid JSON rejects | `Promise<any>` |
+| `response.arrayBuffer()` | Read all original bytes | `Promise<ArrayBuffer>` |
+| `response.bytes()` | Read all bytes as a typed array | `Promise<Uint8Array>` |
+| `response.blob()` | Read a binary object with its media type | `Promise<Blob>` |
+| `response.formData()` | Parse a supported form-encoded body | `Promise<FormData>` |
+| `response.clone()` | Copy an unused, unlocked response and tee its body | `Response`, returned synchronously |
+
+For streaming reads, use `response.body.getReader()` and release the reader lock afterward. If you do not need the body, call `await response.body?.cancel()`; cancel through the reader if it holds the lock. Full-body reads require corresponding memory. Consume or cancel both branches of a clone as well.
+
+## 3\. Cancellation and timeouts {#abort}
+
+`fetch()` has no `timeoutMs` option. Pass `AbortSignal.timeout(milliseconds)` or call `AbortController.abort(reason?)`. Cancellation affects the request and its response body, rejecting the promise or a pending read.
+
+```js
+const response = await fetch('https://example.com', {
+  signal: AbortSignal.timeout(10000),
+});
+console.log(await response.text());
+```
+
+A timeout signal normally rejects with `TimeoutError`; a controller without a custom reason uses `AbortError`. Handle a supplied reason as that value. Task stop or expiry also cleans up network resources. Cancellation cannot undo an operation already performed by the destination service.
+
+## 4\. Create an HTTP service {#http-service}
+
+Default-export an object containing a `fetch` function from the entry module, and the runtime runs the instance as a public HTTP service. This `fetch` is your request handler, receiving incoming requests and returning responses:
+
+```js
+function fetch(request) {
+  const url = new URL(request.url);
+  return Response.json({
+    message: 'Hello from runtime',
+    method: request.method,
+    path: url.pathname,
+  });
+}
+
+export default { fetch };
+```
+
+You can also write `export default { fetch(request) { /* return a Response */ } }`. A named `export function fetch() {}` alone does not register a service. The example declares a module-level function named `fetch`; use `globalThis.fetch(url, options)` for outgoing requests to avoid calling your own handler again.
+
+### (1) Handler and parameters {#handler}
+
+The handler signature is `fetch(request, env, ctx)`. Unused parameters can be omitted. For ordinary functions and object methods, `this` is the default-exported object.
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `request` | `Request` | The incoming method, URL, headers, and body |
+| `env` | `Readonly<Record<string, never>>` | Frozen empty object; import [lexmount:env](/runtime/capabilities/env#http-handler) for instance environment variables |
+| `ctx` | `JsdExecutionContext` | Registers asynchronous work with `waitUntil()` that can continue after the response |
+
+Use `request.method`, `new URL(request.url)`, and `request.headers.get(name)` for the method, path, query parameters, and headers. Read the body with methods such as `request.text()` and `request.json()`. A body can be consumed only once.
+
+**Return value:** `Response` or `Promise<Response>`. Use `new Response(body, { status, headers })` for text, HTML, binary data, or byte streams, or `Response.json(data, init?)` for JSON. See [Response](#response) above for properties and body methods. If the handler throws, its promise rejects, or it returns a non-`Response` value, that request receives HTTP `500` and the error is logged. The service continues handling later requests.
+
+### (2) Background work {#wait-until}
+
+`ctx.waitUntil(promise: PromiseLike<unknown>): void` registers asynchronous work without blocking the response. Rejections are logged and do not change a response that has already been returned. Read any request body needed by background work before returning the response, rather than reading a closed request later.
+
+Stop, rerun, timeout, or runtime shutdown can interrupt requests and background work. `waitUntil()` does not guarantee completion. See the [public HTTP example](/runtime/examples#public-http) for a complete script with path routing and background work.
+
+### (3) Run and lifecycle {#lifecycle}
+
+1. Create or select an instance in [Instances](https://www.webhops.io/runtime/instances), open **Code**, and save the example as the entry JS/MJS file.
+2. Set the maximum runtime and select **Run**. `0` means no time limit; other values stop the service when the limit is reached.
+3. Wait for the service to become ready, then select **Visit** in the instance list to open the public URL provided by the console.
+
+The runtime starts the service automatically after the entry module finishes evaluating. You do not need to configure a listening port or write a keep-alive loop. Top-level initialization can use `await`, but must finish before requests can be served. The public URL allows anonymous access; validate requests in your handler if authentication is required, and use the service address provided by the console.
+
+The service keeps running until you stop it, rerun to replace the current execution, or reach the maximum runtime. Each rerun uses a new JavaScript environment. Write data that must survive across executions to associated [persistent storage](/runtime/capabilities/storage). Once stopped, the public entry no longer runs that handler.
+
+See <a href="/vendor/jsd/jsd.d.ts" download="jsd.d.ts">jsd.d.ts</a> for type declarations.

@@ -1,0 +1,19 @@
+---
+title: "Frequently asked questions"
+---
+
+**Why can my colleagues access resources that I can't see after logging in?**
+
+First verify the login site, organization, and project, then check member permissions. Projects with the same name should be distinguished by Project ID. See [Select Organization and Project](/organization) for details.
+
+**Why is the program still showing errors after just switching keys?**
+
+Check the actual environment variables and deployment configuration being read by the running program. Reload the configuration and then execute a read-only request. Never print the full key in logs.
+
+**The browser task is complete, but why aren't the files appearing on my computer?**
+
+Check the download file storage toggle and project entitlements. Files downloaded from the website are stored remotely and can be retrieved using the corresponding session ID as described in [File Downloads](/guides/downloads).
+
+**Can you continue using the login session after the session ends?**
+
+Use [Profiles](/guides/contexts) to save valid login data. Tabs and script progress from closed sessions must be repositioned in new tasks.

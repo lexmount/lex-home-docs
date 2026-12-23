@@ -1,0 +1,67 @@
+---
+title: "Web Fetch overview"
+---
+
+Provide a public web page URL to Web Fetch, and it will extract the title, body, and links. Results are returned in JSON format and do not require a prior browser session.
+
+<CardGroup cols={2}>
+<Card title="Fetch your first page" icon="arrow-right" href="/webfetch/quickstart">
+  Enter a URL in the Playground or send a cURL request to view the returned page title.
+</Card>
+<Card title="Read a Web Fetch response" icon="arrow-right" href="/webfetch/results">
+  Before saving an article to the knowledge base, verify the body is complete and save the source URL and author.
+</Card>
+<Card title="Retrieve and reuse web page snapshots" icon="arrow-right" href="/webfetch/snapshots">
+  View the captured HTML, then extract the body from the same snapshot without re-accessing the website.
+</Card>
+<Card title="Troubleshoot Web Fetch" icon="arrow-right" href="/webfetch/troubleshooting">
+  When the body is missing or the request fails, determine whether the issue lies with the page itself, project credentials, or request parameters.
+</Card>
+</CardGroup>
+
+## Read the body, extract specific fields, or operate on a web page? {#section-1133}
+
+- **Find a URL** — Use [Web Search](/websearch) to find pages by keyword. Pass a result URL to Web Fetch to read the page.
+- **Read a page** — Use Web Fetch to retrieve text, links, or HTML. Use Dump DOM to save a snapshot.
+- **Only needs specific fields** Use [Web Extract](/webextract) to define field names and types, and retrieve results in a specified JSON structure.
+- **Page requires login, clicking, or form filling** Use the [Cloud Browser](/guides/getting-started) to perform actions. Web Fetch requests do not inherit login sessions, profiles, or proxy settings from the browser.
+
+## How are requests counted? {#section-1135}
+
+When fetching article content with Web Fetch, directly call the Extract API. One successful call counts as 1 unit. First, use Dump DOM to get a snapshot, then use Extract to extract data. Two successful calls count as 2 units. Reusing a snapshot avoids re-accessing the site, but extraction still counts toward usage.
+
+You can view the remaining Web Fetch quota in [Plan & Usage](https://www.webhops.io/settings/billing). Updates may be delayed.
+
+[Check error responses and troubleshooting steps](/api/webfetch/reference/common-errors)
+
+## Typical Workflow {#typical-workflow}
+
+1. Call `POST /v1/extract` with `extract.url` for the normal production path.
+2. If you need workflow diagnostics, explicitly enable `trace.include_steps`.
+3. If extraction fails or you need to inspect captured HTML, call `POST /v1/dom/dump`.
+4. Reuse the returned `dom_id` in `/v1/extract` to separate fetch problems from extraction problems.
+
+## Common Output Fields {#common-output-fields}
+
+The most common `result` fields are:
+
+- `title`
+- `description`
+- `main_text`
+- `final_url`
+- `author`
+- `publish_time`
+- `links`
+- `images`
+- `engine`
+- `dom_id`
+
+## Integration Scope and Usage {#integration-scope-and-usage}
+
+The public API exposes the two POST endpoints above. Web Fetch targets public HTTP/HTTPS pages and does not inherit Cloud Browser session cookies, Contexts, or proxy settings. For login, clicks, or company-network access, use [Cloud Browser](/guides/browser-modes); see [SDK local proxy](/guides/local-proxy) for private-network access.
+
+Successful calls to either endpoint report Web Fetch usage. Dumping and then extracting are two calls; reusing `dom_id` does not make extraction free of usage. Reporting is asynchronous, so a client timeout alone does not prove that no usage was recorded. Included allowance is consumed before purchased balance. Check available requests in [Plans & Usage](https://www.webhops.io/settings/billing) and current offers on [Pricing](https://www.webhops.io/pricing).
+
+The [Web Fetch playground](https://www.webhops.io/playground/webfetch) runs both endpoints. Sign in to use your own project and API key. If you open the playground before signing in, you return to it after authentication.
+
+Free included Web Fetch allowance is shared across projects linked to the same account identity; replacing a key or deleting and recreating a project does not grant a fresh allowance. Purchased pack balance remains attached to the project it was bought for.

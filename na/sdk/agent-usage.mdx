@@ -1,0 +1,53 @@
+---
+title: "Agent runs and project usage"
+---
+
+Check the progress of a [Browser Agent](/agent) task by run ID, or look up Web Fetch usage by project.
+
+## Track Browser Agent tasks {#section-1964}
+
+Python calls via `client.browser_agent.v2.runs`, Node.js via `client.browserAgent.v2.runs`. The following uses `runs` to represent the corresponding object.
+
+| **Python** | **Node.js** | **Result** |
+| --- | --- | --- |
+| `runs.create(query=task, start_url=url)` | `runs.create({ query: task, start_url: url })` | Returns a `RunReceipt`. Save the `id` as the run ID. |
+| `runs.get(rid)` | `runs.get(rid)` | Returns a `RunV2`. Check the `status` and `output`. |
+| `runs.cancel(rid)` | `runs.cancel(rid)` | Request to cancel a task, returns a `RunV2`. Then check the status to confirm cancellation. |
+
+`task` is the task description, `url` is the starting URL, `rid` is the run ID for this run. Both languages use `start_url`. If only checking for timeout, use the original run ID to view the run status, avoiding duplicate task initiation.
+
+## Query Web Fetch usage {#section-1968}
+
+For projects with usage queries enabled, `client.usage.current()` returns `CurrentUsage`. The example reads the [Web Fetch](/webfetch) request count and remaining quota. Node.js also uses the `webfetch_count` field.
+
+### Python {#section-1970}
+
+Save as `usage.py` and run `python usage.py`.
+
+```python Python
+from lexmount import Lexmount
+
+with Lexmount() as client:
+    current = client.usage.current()
+    print("Used", current.usage.webfetch_count)
+    print("Remaining", current.remaining.webfetch_count)
+```
+
+### Node.js {#section-1973}
+
+Save as `usage.mjs` and run `node usage.mjs`.
+
+```javascript Node.js
+import { Lexmount } from "lexmount";
+
+const client = new Lexmount();
+try {
+  const current = await client.usage.current();
+  console.log("Used", current.usage.webfetch_count);
+  console.log("Remaining", current.remaining.webfetch_count);
+} finally {
+  client.close();
+}
+```
+
+The remaining quota may include gifted or purchased counts; directly read `remaining.webfetch_count`. Calling `client.usage.history()` returns `UsageHistory`. When iterating over `periods`, if a period's `usage` is empty, it indicates incomplete records and should not be treated as zero usage.

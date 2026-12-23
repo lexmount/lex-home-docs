@@ -1,0 +1,88 @@
+---
+title: "Browser time zone"
+---
+
+At the same moment, different time zones may correspond to different dates. When checking page times, first verify the time zones used by the browser and the target website.
+
+## Read the current page's time zone {#section-916}
+
+In a connected Playwright page, execute `Intl.DateTimeFormat().resolvedOptions().timeZone` to read the default time zone provided by the browser for that page. Use `page.evaluate()` to run this code in a cloud browser.
+
+Websites can use a time zone setting independent of the browser. Please also verify the website's time zone and the time zone of your current account.
+
+## Compare the display results of the same moment in different time zones {#section-919}
+
+On the same page, pass different `timeZone` values to `Intl.DateTimeFormat` to compare how the same moment appears in two different time zones. This only changes the display format and does not alter the cloud browser's default time zone.
+
+Follow the [Playwright quickstart](/guides/playwright) to configure credentials and install dependencies. Save the example as `timezone.py` or `timezone.mjs`, then run `python timezone.py` or `node timezone.mjs`.
+
+The example first reads the default timezone, then displays the same timestamp `2026-01-01T16:30:00Z` in both UTC and Shanghai time zones. The `Z` at the end indicates the time is recorded in UTC.
+
+**Python**
+
+```python Python
+from lexmount import Lexmount
+from playwright.sync_api import sync_playwright
+
+read_zone = "() => Intl.DateTimeFormat().resolvedOptions().timeZone"
+format_order = """zone => new Intl.DateTimeFormat("zh-CN", {
+    timeZone: zone, month: "long", day: "numeric",
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+}).format(new Date("2026-01-01T16:30:00Z"))"""
+
+with Lexmount() as client, sync_playwright() as pw:
+    with client.sessions.create(browser_mode="normal") as session:
+        browser = pw.chromium.connect_over_cdp(session.connect_url)
+        try:
+            ctx = browser.contexts[0]
+            page = ctx.pages[0] if ctx.pages else ctx.new_page()
+            print("Default time zone", page.evaluate(read_zone))
+            for zone in ("UTC", "Asia/Shanghai"):
+                print(zone, page.evaluate(format_order, zone))
+        finally:
+            browser.close()
+```
+
+**Node.js**
+
+```javascript Node.js
+import { Lexmount } from "lexmount";
+import { chromium } from "playwright";
+
+const readZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
+const formatOrder = zone => new Intl.DateTimeFormat("zh-CN", {
+  timeZone: zone, month: "long", day: "numeric",
+  hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+}).format(new Date("2026-01-01T16:30:00Z"));
+
+const client = new Lexmount();
+let session;
+let browser;
+try {
+  session = await client.sessions.create({ browserMode: "normal" });
+  browser = await chromium.connectOverCDP(session.connectUrl);
+  const ctx = browser.contexts()[0];
+  const page = ctx.pages()[0] ?? await ctx.newPage();
+  console.log("Default time zone", await page.evaluate(readZone));
+  for (const zone of ["UTC", "Asia/Shanghai"]) {
+    console.log(zone, await page.evaluate(formatOrder, zone));
+  }
+} finally {
+  try {
+    await browser?.close();
+  } finally {
+    try { await session?.close(); } finally { client.close(); }
+  }
+}
+```
+
+## Verify the displayed results {#section-927}
+
+The first line shows the current browser's default timezone. The next two lines display the date and time of the same moment in the two time zones.
+
+| **Time zone** | **Expected output** |
+| --- | --- |
+| `UTC` | January 1, 16:30 |
+| `Asia/Shanghai` | January 2, 00:30 |
+
+Before comparing times, convert the time values to the same timezone. When crossing days, the date must also be converted.

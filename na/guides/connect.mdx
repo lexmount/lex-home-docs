@@ -1,0 +1,186 @@
+---
+title: "Connect to and use a browser session"
+---
+
+## Connect to and control the browser in code {#section-460}
+
+First, configure project credentials and install required packages according to the [Playwright quickstart](/guides/playwright) or [Puppeteer quickstart](/guides/puppeteer). Run any one of the following three code snippets. Each snippet will create a Chromium session, connect to the browser, open a web page, read the title, and then close the session.
+
+### Retrieve the connection URL {#section-462}
+
+After creating a browser session with the SDK, obtain the connection URL from the returned session object. In Python, use `session.connect_url`; in Node.js, use `session.connectUrl`.
+
+The following example automatically retrieves the connection URL and does not require you to create a session manually or copy the URL in the console beforehand.
+
+<Note>
+Keep the browser connection URL secure and avoid exposing it in public logs, frontend code, or shared files.
+</Note>
+
+### Use Playwright {#section-466}
+
+Playwright connects to a cloud browser via CDP. In Python, call `connect_over_cdp()`, in Node.js, call `connectOverCDP()`.
+
+**Python** Save as `connect.py`, run `python connect.py`.
+
+```python Python
+from lexmount import Lexmount
+from playwright.sync_api import sync_playwright
+
+with Lexmount() as client:
+    # 1. Use the SDK to create Chromium session
+    with client.sessions.create(browser_mode="normal") as session:
+        print("Session ID:", session.id)
+
+        # 2. Use Playwright to connect to the cloud browser
+        with sync_playwright() as pw:
+            browser = pw.chromium.connect_over_cdp(session.connect_url)
+
+            try:
+                context = browser.contexts[0]
+                page = context.pages[0] if context.pages else context.new_page()
+
+                # 3. Open the page and read its title
+                page.goto("https://example.com")
+                print("Page title:", page.title())
+            finally:
+                browser.close()
+```
+
+**Node.js** Save as `connect.mjs`, run `node connect.mjs`.
+
+```javascript Node.js
+import { Lexmount } from "lexmount";
+import { chromium } from "playwright";
+
+const client = new Lexmount();
+let session;
+let browser;
+
+try {
+  // 1. Use the SDK to create Chromium session
+  session = await client.sessions.create({
+    browserMode: "normal"
+  });
+
+  console.log("Session ID:", session.id);
+
+  // 2. Use Playwright to connect to the cloud browser
+  browser = await chromium.connectOverCDP(session.connectUrl);
+
+  const context = browser.contexts()[0];
+  const page = context.pages()[0] ?? await context.newPage();
+
+  // 3. Open the page and read its title
+  await page.goto("https://example.com");
+  console.log("Page title:", await page.title());
+} finally {
+  try {
+    await browser?.close();
+  } finally {
+    try {
+      await session?.close();
+    } finally {
+      client.close();
+    }
+  }
+}
+```
+
+### Using Puppeteer {#section-472}
+
+In Node.js, call `puppeteer.connect()`, pass the session connection address to `browserWSEndpoint`. Save as `connect-puppeteer.mjs`, run `node connect-puppeteer.mjs`.
+
+```javascript Node.js
+import { Lexmount } from "lexmount";
+import puppeteer from "puppeteer-core";
+
+const client = new Lexmount();
+let session;
+let browser;
+
+try {
+  // 1. Use the SDK to create Chromium session
+  session = await client.sessions.create({
+    browserMode: "normal"
+  });
+
+  console.log("Session ID:", session.id);
+
+  // 2. Use Puppeteer to connect to the cloud browser
+  browser = await puppeteer.connect({
+    browserWSEndpoint: session.connectUrl
+  });
+
+  const page = (await browser.pages())[0] ?? await browser.newPage();
+
+  // 3. Open the page and read its title
+  await page.goto("https://example.com");
+  console.log("Page title:", await page.title());
+} finally {
+  try {
+    await browser?.disconnect();
+  } finally {
+    try {
+      await session?.close();
+    } finally {
+      client.close();
+    }
+  }
+}
+```
+
+### Connection precautions {#section-475}
+
+**Verify the connection result** After any example runs successfully, the terminal will display the session ID and page title.
+
+```plaintext Output
+Session ID: <your-session-id>
+Page title: Example Domain
+```
+
+**Connection timing**
+
+After the session enters the `active` state, you can use the connection address.
+
+**Session timeout**
+
+The SDK defaults to waiting 600 seconds for session activation. If activation times out, check the session list first to avoid creating duplicate browser sessions.
+
+**Using the default browser context**
+
+After connecting to the browser, use the default browser context and existing tabs first to preserve the current browser environment and login state.
+
+For file operations, see [File Download](/guides/downloads), [Web Screenshot](/guides/screenshots), and [File Upload](/guides/files#section-935).
+
+## Manual operations and takeover {#section-485}
+
+If the current Chromium session supports real-time interaction, pause the script's page operations while keeping the session running. Open the session's interactive page, complete login or authentication, then resume script execution within the same session.
+
+When using Browser Agent, you can also use the [human assistance](/agent/assistance) feature to intervene during task execution and return control to the Agent.
+
+## View browser in real time {#section-488}
+
+You can only view running sessions. In the previous example, the session closes after reading the title. To observe the page, set a breakpoint after reading the title and before closing the browser, then run the script in debugger mode. After viewing, continue the script to release resources.
+
+**View via Dashboard**
+
+Open the console and go to [session management](https://www.webhops.io/settings/sessions), find the running session, and click "Real-time View" in the row. To view multiple sessions simultaneously, click "View Real-time Sessions" in the session overview.
+
+**Retrieve view address via SDK**
+
+Connection address for automation frameworks. View the address to inspect the session in the browser. After script pause, view `session.inspect_url` (Python) or `session.inspectUrl` (Node.js) in the debugger and open the URL in the browser.
+
+For operation steps and common issues, see [Live View](/guides/live). After session ends, you can view saved [session replay](/guides/replay) in session details.
+
+## End browser session {#section-495}
+
+The above example includes cleanup steps; no additional session closure is needed after script execution. When writing your own scripts, handle these two steps separately.
+
+- **Disconnect framework** Playwright uses `browser.close()`, Puppeteer uses `browser.disconnect()`. In Node.js, use `await` to wait for the operation to complete.
+- **Close cloud session** Python example automatically closes the session when exiting the `with` block. Node.js example calls `await session?.close()` in a `finally` block, attempting to close the session even if web page operations fail.
+
+If your script is unexpectedly interrupted, check [Sessions](https://www.webhops.io/settings/sessions) to confirm whether the session has ended.
+
+For further troubleshooting, refer to [Session Lifecycle and Status](/guides/session-lifecycle), [Session Timeout](/guides/timeouts), or [Manually End Session](/guides/stop-session).
+
+[Connect to Chromium or Moli with Python](/python-sdk/quickstart) · [Connect to Chromium or Moli with Node.js](/nodejs-sdk/quickstart)

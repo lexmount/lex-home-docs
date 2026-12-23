@@ -1,0 +1,36 @@
+---
+title: Overview
+description: Web APIs and built-in lexmount modules available in the JavaScript runtime.
+---
+
+The runtime executes JavaScript in the cloud and provides web platform APIs including Fetch, Request, Response, Headers, and Streams. Code runs as an ES module with top-level `await`. Use global Web APIs directly or import built-in modules for network requests, data processing, and automation.
+
+Built-in `lexmount:` modules extend the runtime with instance configuration, persistent storage, remote clients, and cloud browsers. The following pages document their interfaces, parameters, and return values:
+
+- [fetch](/api/runtime/capabilities/fetch): Make HTTP requests from the cloud, read responses, and [create an HTTP service](/api/runtime/capabilities/fetch#http-service) with `export default { fetch }`.
+- [lexmount:env](/api/runtime/capabilities/env): Read the immutable environment variables for this execution.
+- [lexmount:storage](/api/runtime/capabilities/storage): Persist data across executions with [IndexedDB](/api/runtime/capabilities/storage/indexeddb), [object storage](/api/runtime/capabilities/storage/object-storage), and [KV storage](/api/runtime/capabilities/storage/kv-storage).
+- [lexmount:remote](/api/runtime/capabilities/remote): Use a client's files, processes, HTTP, and TCP capabilities, with configurable [client permissions](/api/runtime/capabilities/remote#permissions).
+- [lexmount:browser](/api/runtime/capabilities/browser): Manage cloud browser sessions, navigate, interact, capture screenshots, and export PDFs.
+
+Other global APIs include URLs, encoding, timers, WebCrypto, and WebSockets. See the [execution environment](#environment) for module support and task lifecycle, and [Examples](/runtime/examples) for complete scripts.
+
+For local development, use [jsd.d.ts](/vendor/jsd/jsd.d.ts), [remote.d.ts](/vendor/jsd/remote.d.ts), [browser.d.ts](/vendor/jsd/browser.d.ts), [env.d.ts](/vendor/jsd/env.d.ts), [binary.d.ts](/vendor/jsd/binary.d.ts), and [storage.d.ts](/vendor/jsd/storage.d.ts). Keep all six declarations together and reference `jsd.d.ts`. Completion does not enable TypeScript submissions or add APIs to the runtime.
+
+## Execution environment {#environment}
+
+Task code executes as an ES module, with top-level `await`, dynamic `import()`, and local JS/MJS modules. CommonJS, Node.js built-ins, `node_modules` resolution, and application TypeScript/JSX transpilation are unavailable. Editor completion does not enable TypeScript submissions.
+
+| Capability | Available interfaces |
+| --- | --- |
+| Requests and responses | `fetch`, `Request`, `Response`, `Headers`, `FormData`, `Blob`, `File` |
+| URLs | `URL`, `URLSearchParams`, `URLPattern` |
+| Encoding and streams | `TextEncoder`, `TextDecoder`, `ReadableStream`, `WritableStream`, `TransformStream`, `CompressionStream` |
+| Async work and cancellation | `setTimeout`, `setInterval`, `queueMicrotask`, `AbortController`, `AbortSignal` |
+| Other Web APIs | `crypto` / WebCrypto, WebSocket clients, `structuredClone`, `atob` / `btoa`, event basics |
+| Logs and arguments | `console.log/info/warn/error/debug`; `jsd.args` is empty in task mode |
+| Built-in modules | `lexmount:env`, `lexmount:storage`, `lexmount:remote`, `lexmount:browser` |
+
+Global fetch allows only public HTTP(S) destinations. Use host.fetch for services on a client's own machine or private network. See the [API Reference](/api/runtime/capabilities) for methods, parameters, and return values.
+
+Tasks finish when all active resources end. HTTP servers, timers, and network work can keep an execution active. An isolated, unawaited promise does not independently keep it alive. Every rerun uses a new JavaScript environment without prior globals; persist data in associated storage resources.

@@ -1,0 +1,21 @@
+---
+title: "Read structured results in your app"
+---
+
+Fill in a JSON Schema in the agent's output structure to define required fields, data types, and allowed values.
+
+```json JSON
+{
+  "type": "object",
+  "properties": {
+    "title": {"type": "string"},
+    "source": {"type": "string"},
+    "upgrade": {"type": "string", "enum": ["Required", "Optional", "Unspecified"]}
+  },
+  "required": ["title", "source", "upgrade"]
+}
+```
+
+In the task instruction, specify the source and judgment rules for each field. After running, verify that all returned fields are complete and cross-check content against the source URL. First confirm the page has loaded and access permissions are granted, then check whether the original content lacks relevant information.
+
+[Run a task and read the result with Python, Node.js, or HTTP](/api/agent/integration)

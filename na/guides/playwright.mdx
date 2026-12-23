@@ -1,0 +1,193 @@
+---
+title: "Playwright"
+---
+
+Run your first WebHops cloud browser session using Playwright. Your script runs locally and creates a Chromium session in the cloud via the `lexmount` SDK, then connects to the browser using Playwright to open a web page and retrieve the title.
+
+Do you already have a Playwright script? You can retain most web operations and only adjust the browser startup, connection, and shutdown methods. Want to start from an existing project? Choose one of the Python or Node.js example projects below.
+
+[Playwright · Python Example Project ↗](https://github.com/Lexmount/lexmount-python-sdk-quickstart) Run `demo.py` to open the page specified in the demo, read its title, and save a screenshot.
+
+[Playwright · Node.js Example Project ↗](https://github.com/Lexmount/lexmount-js-sdk-quickstart) Run `npm run demo` to perform the same operation using TypeScript.
+
+The tutorial below can run independently without downloading an example project. You'll open `https://example.com` and see the page title `Example Domain` in the terminal.
+
+## Get your API key and project ID {#section-271}
+
+Copy the API key from [Project keys](https://www.webhops.io/settings/api-keys). Then go to Settings → Project → Project details and copy the Project ID from the same project. [Find your credentials](/overview#section-69).
+
+![Use a project key from the same project as your session.](https://raw.githubusercontent.com/lexmount/lex-home-docs/7b51f94d5c5e6c9c2c784cf0121ecd29a26f5200/com/images/dashboard-en/keys.jpg)
+
+*Use a project key from the same project as your session.*
+
+![Open Settings → Project details and copy the Project ID for the same project.](https://raw.githubusercontent.com/lexmount/lex-home-docs/7b51f94d5c5e6c9c2c784cf0121ecd29a26f5200/com/images/dashboard-en/project-details.jpg)
+
+*Open Settings → Project details and copy the Project ID for the same project.*
+
+In Bash or zsh, replace both placeholders with credentials from the same WebHops project. Run the remaining commands in the same terminal. Keep your API key and session connection URL private.
+
+```bash Bash
+export LEXMOUNT_API_KEY='<your-api-key>'
+export LEXMOUNT_PROJECT_ID='<your-project-id>'
+export LEXMOUNT_BASE_URL='https://api.webhops.io'
+```
+
+
+## Download a runnable template {#templates}
+
+Unzip the template and follow its README to set the API key and project ID for the same WebHops project in a local `.env` file. Keep `LEXMOUNT_BASE_URL=https://api.webhops.io` and use a shell without settings from other regions. Keep that file out of version control. Use these commands for the ZIP files and skip the installation step in the next section.
+
+| Template | Install | Run |
+| --- | --- | --- |
+| [Python ZIP](https://raw.githubusercontent.com/lexmount/lex-home-docs/1a52e4bbe3b91e91e81a6024195ba8fc71410158/na/downloads/playwright-python.zip) | `python -m pip install -r requirements.txt` | `python -m dotenv run -- python example.py` |
+| [Node.js ZIP](https://raw.githubusercontent.com/lexmount/lex-home-docs/1a52e4bbe3b91e91e81a6024195ba8fc71410158/na/downloads/playwright-node.zip) | `npm install` | `node --env-file=.env example.mjs` |
+
+## Install Playwright and the `lexmount` SDK {#section-279}
+
+The SDK creates and closes WebHops cloud browser sessions. Playwright connects to the browser and interacts with web pages. Choose Python or Node.js and run the corresponding installation command. You can skip the local Chromium download.
+
+If you've already downloaded the official example project, install the version specified in the repository README, then proceed to [Step 3](/guides/playwright#section-286).
+
+**Python** Use Python 3.10 or later, and we recommend installing it in a virtual environment.
+
+```bash Bash
+python -m pip install lexmount==0.12.0 playwright==1.63.0
+```
+
+**Node.js** Use Node.js 20 or later and run the following command in your project directory.
+
+```bash Bash
+npm install lexmount@0.12.0 playwright@1.63.0
+```
+
+
+If your Node.js template uses `--env-file`, use Node.js 20.6 or later and follow the minimum version specified by the template.
+
+## Modify existing code or run the example project {#section-286}
+
+**Run the official example project** Complete the configuration in [Step 1](/guides/playwright#section-271), then run `python demo.py` (Python) or `npm run demo` (Node.js) in the project directory you cloned or downloaded. After successful execution, proceed to [Step 4](/guides/playwright#section-301).
+
+**Modify your existing script** If you're launching a local browser using `chromium.launch()`, replace this step with the following two steps.
+
+**Create a session.** Call `client.sessions.create()` to launch Chromium in the cloud, obtaining the session ID and connection address.
+
+**Connect the browser.** Pass the connection address to Playwright and connect to the newly created session via Chrome DevTools Protocol (CDP). In Python, use `connect_over_cdp()`, in Node.js use `connectOverCDP()`.
+
+After connection, retrieve the page in the browser to continue with existing operations like opening a web page, clicking, and inputting. When migrating existing scripts, retain the logic for releasing the cloud session as shown in the example.
+
+If you're starting from scratch, run the complete example below in the language selected in the previous step.
+
+### Python {#section-293}
+
+Save the following code as `example.py`. Here, `session.connect_url` is passed to `connect_over_cdp()`.
+
+```python Python
+from lexmount import Lexmount
+from playwright.sync_api import sync_playwright
+
+with Lexmount() as client:
+    # 1. Create a Chromium session on WebHops
+    with client.sessions.create(browser_mode="normal") as session:
+        print("Session ID:", session.id)
+
+        # 2. Use Playwright to connect to the cloud browser
+        with sync_playwright() as pw:
+            browser = pw.chromium.connect_over_cdp(session.connect_url)
+
+            try:
+                context = browser.contexts[0]
+                page = context.pages[0] if context.pages else context.new_page()
+
+                # 3. Open the page and read its title
+                page.goto("https://example.com")
+                print("Page title:", page.title())
+            finally:
+                browser.close()
+```
+
+```bash Bash
+python example.py
+```
+
+### Node.js {#section-297}
+
+Save the following code as `example.mjs`. Here, `session.connectUrl` is passed to `connectOverCDP()`.
+
+```javascript Node.js
+import { Lexmount } from "lexmount";
+import { chromium } from "playwright";
+
+const client = new Lexmount();
+let session;
+let browser;
+
+try {
+  // 1. Create a Chromium session on WebHops
+  session = await client.sessions.create({
+    browserMode: "normal"
+  });
+
+  console.log("Session ID:", session.id);
+
+  // 2. Use Playwright to connect to the cloud browser
+  browser = await chromium.connectOverCDP(session.connectUrl);
+
+  const context = browser.contexts()[0];
+  const page = context.pages()[0] ?? await context.newPage();
+
+  // 3. Open the page and read its title
+  await page.goto("https://example.com");
+  console.log("Page title:", await page.title());
+} finally {
+  try {
+    await browser?.close();
+  } finally {
+    try {
+      await session?.close();
+    } finally {
+      client.close();
+    }
+  }
+}
+```
+
+```bash Bash
+node example.mjs
+```
+
+## Inspect session details {#section-301}
+
+Open the Dashboard's [Sessions Management](https://www.webhops.io/settings/sessions). When running the examples in this document, locate the session by the `Session ID` displayed in the terminal output. If you're running the GitHub example project and no session ID appears in the terminal, locate it by the start time. Click Details to view the session status, start time, and duration.
+
+![Find the session in the list and open its details.](https://raw.githubusercontent.com/lexmount/lex-home-docs/7b51f94d5c5e6c9c2c784cf0121ecd29a26f5200/com/images/dashboard-en/sessions.jpg)
+
+*Find the session in the list and open its details.*
+
+![Check the final session status and recording.](https://raw.githubusercontent.com/lexmount/lex-home-docs/7b51f94d5c5e6c9c2c784cf0121ecd29a26f5200/com/images/dashboard-en/session-details.jpg)
+
+*Check the final session status and recording.*
+
+## Expected output {#section-307}
+
+After running `example.py` or `example.mjs`, the terminal will display the session ID and the web page title for the current session.
+
+```plaintext Output
+Session ID: <your-session-id>
+Page title: Example Domain
+```
+
+Seeing `Example Domain` indicates that Playwright has successfully connected to the cloud browser and retrieved the page title.
+
+If no session ID appears in the output when running the examples, check your project credentials and any error messages during session creation. If only a session ID is displayed, review the terminal error messages to determine whether the program stalled at browser connection or page opening.
+
+**GitHub example project** After successful execution, open the `screenshot.png` file in the project directory and verify that the screenshot shows the page specified in the demo. The Python example checks the page title and does not print it by default. The Node.js example prints the title in the terminal.
+
+## Close the session {#section-313}
+
+Both examples in this article automatically close the session at the end of execution, no manual intervention required.
+
+**Python** Call `browser.close()` to disconnect the Playwright connection. When exiting the `with` block, the SDK closes the cloud session.
+
+**Node.js** In `finally`, call `browser.close()` to disconnect, then call `session.close()` to end the cloud session.
+
+If the script unexpectedly stops, check the session status in [Sessions](https://www.webhops.io/settings/sessions). If the session is still running, follow the steps in [Manually End Session](/guides/stop-session) to stop it.

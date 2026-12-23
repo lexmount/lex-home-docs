@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="232" viewBox="0 0 1120 232" role="img" aria-labelledby="title desc">
+  <title id="title">Free plan usage example</title>
+  <desc id="desc">Remaining allowances for Cloud Browser, Web Fetch, Web Search and official proxy traffic on the Free plan.</desc>
+  <rect width="1120" height="232" rx="10" fill="#fff"/>
+  <rect x="4" y="4" width="1112" height="224" rx="7" fill="none" stroke="#cdd2d9"/>
+  <g font-family="Inter, Arial, sans-serif" font-size="13" fill="#252a32">
+    <text x="20" y="35" font-size="18" font-weight="600">Free</text>
+    <rect x="65" y="18" width="47" height="22" rx="4" fill="#eef7d9" stroke="#b0c585"/>
+    <text x="88.5" y="33" font-size="12" text-anchor="middle" fill="#456325">Active</text>
+    <circle cx="1090" cy="29" r="7" stroke="#565e6b" stroke-width="1.4" fill="none"/>
+    <path d="M1090 28v5m0-9v2" stroke="#565e6b" stroke-width="1.6"/>
+    <text x="20" y="68">3 concurrent browsers<tspan dx="19">0 profiles</tspan><tspan dx="19">0 CAPTCHA uses / month</tspan></text>
+    <g transform="translate(30 100)">
+      <text font-weight="600">Cloud Browser</text>
+      <text y="30" fill="#565e6b"><tspan fill="#252a32" font-size="18" font-weight="600">7.9</tspan> hours left</text>
+      <text y="53" fill="#565e6b">Used 2.083 / 10 hours</text>
+      <path d="M0 68h230" stroke="#e3e6ea" stroke-width="4"/><path d="M0 68h48" stroke="#262a28" stroke-width="4"/>
+    </g>
+    <g transform="translate(305 100)">
+      <text font-weight="600">Web Fetch</text>
+      <text y="30" fill="#565e6b"><tspan fill="#252a32" font-size="18" font-weight="600">992</tspan> requests left</text>
+      <text y="53" fill="#565e6b">Used 8 / 1,000 requests</text>
+      <path d="M0 68h230" stroke="#e3e6ea" stroke-width="4"/><path d="M0 68h2" stroke="#262a28" stroke-width="4"/>
+    </g>
+    <g transform="translate(580 100)">
+      <text font-weight="600">Web Search</text>
+      <text y="30" fill="#565e6b"><tspan fill="#252a32" font-size="18" font-weight="600">997</tspan> requests left</text>
+      <text y="53" fill="#565e6b">Used 3 / 1,000 requests</text>
+      <path d="M0 68h230" stroke="#e3e6ea" stroke-width="4"/><path d="M0 68h1" stroke="#262a28" stroke-width="4"/>
+      <text y="89" font-size="12" fill="#565e6b">Web Search usage period<tspan x="0" dy="16">Nov 24, 2026 – Dec 24, 2026</tspan></text>
+    </g>
+    <g transform="translate(855 100)">
+      <text font-weight="600">Official proxy traffic</text>
+      <text y="30" fill="#565e6b"><tspan fill="#252a32" font-size="18" font-weight="600">7.93</tspan> MB left</text>
+      <text y="53" fill="#565e6b">Used 22.07 / 30 MB</text>
+      <path d="M0 68h230" stroke="#e3e6ea" stroke-width="4"/><path d="M0 68h169" stroke="#262a28" stroke-width="4"/>
+    </g>
+  </g>
+</svg>

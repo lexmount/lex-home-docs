@@ -1,0 +1,142 @@
+---
+title: "Puppeteer"
+---
+
+Run your first WebHops cloud browser session with Puppeteer. Your local Node.js script creates a remote Chromium session with the `lexmount` SDK, connects using Puppeteer, opens a page, and reads its title.
+
+If you already use Puppeteer, keep your page interactions and update how you start, connect to, and close the browser. If you are new to Puppeteer, complete the setup and run the sample below.
+
+[Puppeteer sample for Node.js ↗](/guides/puppeteer#section-340) opens `https://example.com` and prints the session ID and the page title, `Example Domain`, in your terminal.
+
+## Get your API key and project ID {#section-322}
+
+Copy the API key from [Project keys](https://www.webhops.io/settings/api-keys). Then go to Settings → Project → Project details and copy the Project ID from the same project. [Find your credentials](/overview#section-69).
+
+![Use a project key from the same project as your session.](https://raw.githubusercontent.com/lexmount/lex-home-docs/7b51f94d5c5e6c9c2c784cf0121ecd29a26f5200/com/images/dashboard-en/keys.jpg)
+
+*Use a project key from the same project as your session.*
+
+![Open Settings → Project details and copy the Project ID for the same project.](https://raw.githubusercontent.com/lexmount/lex-home-docs/7b51f94d5c5e6c9c2c784cf0121ecd29a26f5200/com/images/dashboard-en/project-details.jpg)
+
+*Open Settings → Project details and copy the Project ID for the same project.*
+
+In Bash or zsh, replace both placeholders with credentials from the same WebHops project. Run the remaining commands in the same terminal. Keep your API key and session connection URL private.
+
+```bash Bash
+export LEXMOUNT_API_KEY='<your-api-key>'
+export LEXMOUNT_PROJECT_ID='<your-project-id>'
+export LEXMOUNT_BASE_URL='https://api.webhops.io'
+```
+
+
+## Download a runnable template {#templates}
+
+Unzip the template and follow its README to set the API key and project ID for the same WebHops project in a local `.env` file. Keep `LEXMOUNT_BASE_URL=https://api.webhops.io` and use a shell without settings from other regions. Keep that file out of version control. Use these commands for the ZIP files and skip the installation step in the next section.
+
+| Template | Install | Run |
+| --- | --- | --- |
+| [Node.js ZIP](https://raw.githubusercontent.com/lexmount/lex-home-docs/1a52e4bbe3b91e91e81a6024195ba8fc71410158/na/downloads/puppeteer-node.zip) | `npm install` | `node --env-file=.env example.mjs` |
+
+## Install Puppeteer and the `lexmount` SDK {#section-330}
+
+The SDK creates and closes WebHops cloud browser sessions. Puppeteer connects to the browser and interacts with web pages. This example uses `puppeteer-core`, and no Chromium installation is required on your local machine.
+
+**Node.js** Use Node.js 22.12 or a later version, and run the following command in your project directory.
+
+```bash Bash
+npm install lexmount@0.12.0 puppeteer-core@25.12.0
+```
+
+## Modify existing code or run the example {#section-334}
+
+**Modify your script** If your script uses `puppeteer.launch()` to start a local browser, replace this step with the two steps below.
+
+**Create a session.** Call `client.sessions.create()` to launch Chromium in the cloud, obtaining the session ID and connection address.
+
+**Connect to the browser.** Pass `session.connectUrl` as `browserWSEndpoint` to `puppeteer.connect()` to connect to the new session.
+
+After connection, use `browser.pages()` to retrieve existing pages. If no pages are available, call `browser.newPage()` to create a new one. You can then continue with original actions like clicking or typing. When the script ends, remember to disconnect and close the cloud session.
+
+### Run the full example {#section-340}
+
+Save the following code as `example.mjs`.
+
+```javascript Node.js
+import { Lexmount } from "lexmount";
+import puppeteer from "puppeteer-core";
+
+const client = new Lexmount();
+let session;
+let browser;
+
+try {
+  // 1. Create a Chromium session on WebHops
+  session = await client.sessions.create({
+    browserMode: "normal"
+  });
+
+  console.log("Session ID:", session.id);
+
+  // 2. Use Puppeteer to connect to the cloud browser
+  browser = await puppeteer.connect({
+    browserWSEndpoint: session.connectUrl
+  });
+
+  const page = (await browser.pages())[0] ?? await browser.newPage();
+
+  // 3. Open the page and read its title
+  await page.goto("https://example.com");
+  console.log("Page title:", await page.title());
+} finally {
+  try {
+    await browser?.disconnect();
+  } finally {
+    try {
+      await session?.close();
+    } finally {
+      client.close();
+    }
+  }
+}
+```
+
+Run the following command in the script's directory.
+
+```bash Bash
+node example.mjs
+```
+
+## Inspect session details {#section-343}
+
+Open [Sessions](https://www.webhops.io/settings/sessions) and find the `Session ID` printed in your terminal. Click Details to view the session status, start time, and duration.
+
+![Find the session in the list and open its details.](https://raw.githubusercontent.com/lexmount/lex-home-docs/7b51f94d5c5e6c9c2c784cf0121ecd29a26f5200/com/images/dashboard-en/sessions.jpg)
+
+*Find the session in the list and open its details.*
+
+![Check the final session status and recording.](https://raw.githubusercontent.com/lexmount/lex-home-docs/7b51f94d5c5e6c9c2c784cf0121ecd29a26f5200/com/images/dashboard-en/session-details.jpg)
+
+*Check the final session status and recording.*
+
+## Expected output {#section-349}
+
+After running `node example.mjs`, the terminal will display the session ID and the web page title.
+
+```plaintext Output
+Session ID: <your-session-id>
+Page title: Example Domain
+```
+
+If you see `Example Domain`, Puppeteer connected to the cloud browser and read the title successfully.
+
+If no session ID is displayed, verify your project credentials and any errors during session creation. If only a session ID appears, check the terminal output to determine whether the script stalled at browser connection or page loading.
+
+## Close the session {#section-354}
+
+The example executes the following actions in the `finally` block. Even if an error occurs when opening the page or reading the title, the script will attempt to release the session.
+
+**Disconnect.** `browser.disconnect()` disconnects Puppeteer from the browser. The cloud session may continue running.
+
+**Close the session.** Call `session.close()` in the SDK to end the cloud session, then call `client.close()` to release client resources.
+
+If the script unexpectedly stops, check the session status in [Sessions](https://www.webhops.io/settings/sessions). If the session is still running, follow the steps in [Manually End Session](/guides/stop-session) to stop it.

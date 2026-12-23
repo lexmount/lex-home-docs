@@ -1,0 +1,70 @@
+---
+title: "API overview and authentication"
+---
+
+Use the API from your server to search the web, fetch page content, [extract structured data](/api/webextract/extract), run an agent, or check Web Fetch usage. Choose the endpoint and authentication headers for your product and site.
+
+<CardGroup cols={2}>
+<Card title="Search the web" icon="search" href="/api/websearch/reference/search">
+  Find pages using a query and optional language, region, and domain filters.
+</Card>
+<Card title="Fetch page content" icon="arrow-right" href="/api/webfetch/read">
+  Send a URL or snapshot ID to get the page title, body, and source.
+</Card>
+<Card title="Capture a page snapshot" icon="arrow-right" href="/api/webfetch/snapshot">
+  Inspect the HTML returned by the website.
+</Card>
+<Card title="Extract structured data" icon="arrow-right" href="/api/webextract/extract">
+  Return a record or list that matches your JSON schema.
+</Card>
+<Card title="Manage agents" icon="arrow-right" href="/api/agent/manage">
+  Save task instructions and update the agent configuration using its revision number.
+</Card>
+<Card title="Create and query runs" icon="arrow-right" href="/api/agent/run">
+  Submit a task and check its progress and results by run ID.
+</Card>
+<Card title="Pause, resume, and request assistance" icon="arrow-right" href="/api/agent/assist">
+  Check the run status and use the current pause ID to resume the task.
+</Card>
+<Card title="Query current and historical usage" icon="arrow-right" href="/api/usage">
+  View remaining Web Fetch attempts and retrieve historical records by quota period.
+</Card>
+</CardGroup>
+
+## Select API endpoint {#section-1738}
+
+Use `https://api.webhops.io` as the base URL. Use credentials from the same project for each request.
+
+## Configure request headers {#section-1741}
+
+Copy the value in the Key column and get the Project ID from the same project. The Key ID identifies the key in the list and cannot authenticate requests. Open [Project keys](https://www.webhops.io/settings/api-keys) and [find the Project ID](/organization#section-1594).
+
+```bash Bash
+export LEXMOUNT_API_KEY='<your-api-key>'
+export LEXMOUNT_PROJECT_ID='<your-project-id>'
+```
+
+| **Product** | **API key header** | **Project ID header** |
+| --- | --- | --- |
+| [Web Search](/api/websearch/reference/search) | `X-API-Key` | `X-Project-Id` |
+| Web Fetch | `X-API-Key` | `X-Project-Id` |
+| [Web Extract](/api/webextract/extract) | X-API-Key | X-Project-Id |
+| Browser Agent, plan and usage inquiry | `API-Key` | `Project-Id` |
+
+Authentication headers are sent only once. The example JSON request uses `Content-Type: application/json`. Store credentials securely on a trusted backend to avoid including keys in URLs, frontend code, or public logs.
+
+## Browser sessions and Runtime {#section-1746}
+
+To create, connect to, and close a browser session, see [Create a browser session](/guides/getting-started).
+
+To run JavaScript in the cloud, start from [Runtime](/runtime). Built-in modules in scripts are provided by the runtime environment.
+
+## Browse by product {#products}
+
+- [Web Search](/api/websearch/reference/search)
+- [Web Fetch](/api/webfetch/read)
+- [Web Extract](/api/webextract/extract)
+- [Cloud browser sessions](/api/sessions)
+- [Runtime modules and type declarations](/api/runtime/capabilities)
+- [Browser Agent objects and methods](/api/agent/reference)
+- [SDKs and versions](/api/sdks)

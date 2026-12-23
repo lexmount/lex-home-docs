@@ -1,0 +1,88 @@
+---
+title: "Extract your first page title"
+---
+
+## Extract a page heading {#section-1203}
+
+The [request below](#send-your-first-request) extracts the main heading from `https://example.com`. The returned `result` object looks like this.
+
+```json JSON
+{
+  "heading": "Example Domain"
+}
+```
+
+![The example pairs a URL and JSON schema with the extracted heading.](https://raw.githubusercontent.com/lexmount/lex-home-docs/7b51f94d5c5e6c9c2c784cf0121ecd29a26f5200/com/images/dashboard-en/web-extract.jpg)
+
+*The example pairs a URL and JSON schema with the extracted heading.*
+
+## Understand the fields and extraction instructions {#section-1206}
+
+The JSON Schema defines the output structure. The following schema requires a returned object containing a string field named `heading`.
+
+```json JSON
+{
+  "type": "object",
+  "properties": {
+    "heading": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "heading"
+  ]
+}
+```
+
+Set `extract.options.instruction` to “Extract the main heading of the page.” to specify what belongs in `heading`. You can also specify the scope or sort order.
+
+## Use the results in your application {#section-1210}
+
+Read `result.heading` from the JSON response. Keep the request ID for troubleshooting. See the [Web Extract API reference](/api/webextract/extract) for all request and response fields.
+
+## Get credentials {#authentication}
+
+Get a read-write API key from [Project keys](https://www.webhops.io/settings/api-keys) and the Project ID from [Project details](/dashboard/keys#project-id). Use credentials from the same project. Run requests on your server and keep the key out of client-side code.
+
+## Send the first request {#send-your-first-request}
+
+Replace the two placeholders with your credentials. Set `extract.format` to `"json"` and pass the schema as an object in `extract.options.schema`. The `instruction` field is optional.
+
+```bash
+API_KEY='<your-api-key>'
+PROJECT_ID='<your-project-id>'
+
+curl -sS -X POST https://api.webhops.io/v1/extract \
+  -H 'Content-Type: application/json' \
+  -H "X-API-Key: $API_KEY" \
+  -H "X-Project-Id: $PROJECT_ID" \
+  -d '{
+    "extract": {
+      "url": "https://example.com",
+      "format": "json",
+      "options": {
+        "schema": {
+          "type": "object",
+          "properties": { "heading": { "type": "string" } },
+          "required": ["heading"]
+        },
+        "instruction": "Extract the main heading of the page."
+      }
+    }
+  }'
+```
+
+## Read the result {#read-the-result}
+
+On success, read `result.heading`. You can keep `request_id` to help diagnose a specific request. This response excerpt shows both fields.
+
+```json
+{
+  "request_id": "01964d0f-5f3a-7c3d-8a41-1234567890ab",
+  "result": {
+    "heading": "Example Domain"
+  }
+}
+```
+
+To extract multiple rows, use the [article list example](/api/webextract/extract#article-list). If the request fails, check the [error code](/api/webextract/reference/common-errors).

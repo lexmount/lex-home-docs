@@ -1,0 +1,146 @@
+---
+title: "Moli vs. Chromium"
+---
+
+WebHops offers two browser engines: Moli and Chromium. Choose an engine based on what your task requires, the sites you visit, and the resources available.
+
+## What is Moli? {#section-412}
+
+Moli is an open-source browser engine designed for AI agents.
+
+Moli prioritizes parsing web page structure, textual content, and interaction logic, and performs layout and rendering only when necessary, reducing unnecessary computation and memory usage.
+
+You can deploy Moli independently or create a hosted Moli browser session directly through WebHops.
+
+## How Moli and Chromium work {#section-416}
+
+Both Moli and Chromium can parse web page structure, execute JavaScript, and respond to user interactions. The key difference lies in when they calculate page layout and render the page.
+
+**Chromium**
+
+Chromium calculates element sizes and positions when loading a web page and renders the page. When content or styling changes, Chromium updates only the affected areas.
+
+**Moli**
+
+Moli prioritizes parsing web page structure, textual content, and interaction logic. It performs layout calculations or rendering only when a task requires element positioning or visual information.
+
+For tasks not relying on visual page elements, Moli reduces computational overhead from layout and rendering.
+
+## Feature and compatibility comparison {#section-423}
+
+| **Feature** | **Moli** | **Chromium** |
+| --- | --- | --- |
+| Product positioning | A lightweight browser engine designed specifically for AI Agents | General-purpose browser engine |
+| Page rendering | On-demand rendering | Standard browser rendering |
+| JavaScript execution | Supported | Supported |
+| Text and link extraction | Supported | Supported |
+| Form filling and web page interaction | Supported, requires verification of target web page | Supported |
+| Take screenshots | Supported with on-demand rendering, requires verification of screenshot results | Supported |
+| Reuse login state across sessions | For such tasks, we recommend selecting Chromium | Supported |
+| Browser extensions | Does not support Chromium extensions | Support available, subject to plan limits |
+| Download file storage | For such tasks, we recommend selecting Chromium | Supported |
+| Persistent session replay | Not supported | Supported |
+| CDP compatibility | Some commands may not be available | Broader compatibility |
+| SDK parameter values | `light` | `normal` |
+
+## Performance and resource consumption comparison {#section-425}
+
+Moli reduces resource consumption during browser operation through on-demand rendering and lightweight architecture, especially suitable for scenarios requiring the concurrent execution of numerous browser instances.
+
+The following results come from internal tests on reinforcement learning tasks.
+
+| **Performance metrics** | **Moli** | **Chromium** |
+| --- | --- | --- |
+| Browser debugging interface readiness time | 34.85 ms | 169.37 ms |
+| Peak memory usage | 102.46 MiB | 348.82 MiB |
+| Peak process count | 1 | 11 |
+| Peak thread count | 24 | 123 |
+
+In this test environment, Moli started about **5 times** as fast as Chromium and used about **1/3** of its peak memory.
+
+<Note>
+Actual performance may vary based on target websites, task complexity, network conditions, and rendering requirements. We recommend testing with your actual business scenarios.
+</Note>
+
+## How to choose the right browser engine {#section-431}
+
+### When to select Moli {#section-432}
+
+If your tasks primarily rely on web page content and structure, prioritize trying Moli.
+
+- Extracting web page text and links
+- Structured field data collection
+- Automatic form filling
+- AI Agent web browsing and interaction
+- Large-scale concurrent web page processing
+- Tasks sensitive to memory usage and startup speed
+
+### When to select Chromium {#section-435}
+
+If your tasks require broader web compatibility or full browser functionality, choose Chromium.
+
+- Complex web page interactions
+- Reusing website login states across sessions
+- Browser extensions
+- File download and storage
+- Session recording and replay
+- Screenshot tasks requiring high visual fidelity
+- Automation tasks dependent on specific CDP commands
+
+If you're unsure which browser engine to select, you can run the same task in the [Playground](https://www.webhops.io/playground) to compare execution results, performance, and compatibility.
+
+## How to specify the browser engine {#section-439}
+
+### Via the console {#section-440}
+
+1. Log in to the Dashboard and go to **Sessions**.
+2. Click “+ Create”.
+3. In the browser mode, select Moli or Chromium.
+4. Adjust other settings as needed, then click “Create”.
+
+### Via SDK {#section-442}
+
+When creating a browser session, you can specify the browser engine using the following parameters.
+
+| **Browser engine** | **Python** | **Node.js** |
+| --- | --- | --- |
+| Moli | `browser_mode="light"` | `browserMode: "light"` |
+| Chromium | `browser_mode="normal"` | `browserMode: "normal"` |
+
+**Python**
+
+```python Python
+# create Moli browser session
+session = client.sessions.create(browser_mode="light")
+```
+
+**Node.js**
+
+```javascript Node.js
+// create Moli browser session
+const session = await client.sessions.create({
+  browserMode: "light"
+});
+```
+
+To use Chromium, replace `light` with `normal` in the example. After the task completes, close the browser session.
+
+## Frequently asked questions {#section-450}
+
+### Can Moli execute JavaScript? {#section-451}
+
+Yes. Moli supports JavaScript execution and can handle dynamic web page content and interactive logic.
+
+### Can Moli take screenshots of web pages? {#section-453}
+
+Yes. Moli supports on-demand rendering and screenshotting. For tasks requiring high precision in page layout, typography, or visual fidelity, we recommend using Chromium instead.
+
+### Can Moli fully replace Chromium? {#section-455}
+
+It depends on your specific use case. Moli is best suited for tasks involving web page structure and content interaction. For tasks relying on browser extensions, persistent replay, or specific CDP commands, we recommend using Chromium.
+
+### Is Moli always faster in task execution? {#section-457}
+
+Not necessarily. While Moli offers advantages in browser startup speed and resource consumption, the total execution time also depends on website response time, page complexity, and the specific workflow.
+
+New Playground sessions default to Moli (`light`). Choose Chromium (`normal`) before starting if needed. Resuming an active session preserves its engine.

@@ -1,0 +1,23 @@
+---
+title: "Files and screenshots"
+---
+
+In the cloud browser, you can retrieve files provided by websites, or save the current web page as an image or PDF. For a complete record of your actions, see [session recording](/guides/recording).
+
+<CardGroup cols={2}>
+<Card title="Download files" icon="arrow-right" href="/guides/downloads">
+  Retrieve a single file or download a bundle from saved cloud browser files.
+</Card>
+<Card title="Take screenshots" icon="arrow-right" href="/guides/screenshots">
+  Capture the visible area or the entire web page.
+</Card>
+<Card title="Generate PDFs" icon="arrow-right" href="/guides/pdf">
+  Export the web page as PDF and save it to a specified location.
+</Card>
+</CardGroup>
+
+## Are files stored locally or in the cloud? {#section-935}
+
+- **Website-downloaded files** The browser runs in the cloud. Files downloaded from websites are first saved in the cloud session. Use the SDK to retrieve the files before opening them on your local computer or server.
+- **Playwright screenshot** After specifying a save path, the image is directly written to your local computer or server, without needing to retrieve it from the session.
+- **File upload** Some website forms require submitting files saved locally.

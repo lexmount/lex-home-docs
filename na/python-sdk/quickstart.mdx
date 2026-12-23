@@ -1,0 +1,135 @@
+---
+title: "Python SDK Quickstart"
+---
+
+Use the synchronous client `Lexmount` to manage browser sessions. The following example creates a Chromium session, accesses an example website, and reads the page title.
+
+**Prepare credentials first**
+
+Get an API key from [Project keys](https://www.webhops.io/settings/api-keys) in the Dashboard sidebar. Copy the same project's Project ID from Settings → Project → [Project details](/dashboard/keys#project-id). For a tour of the Dashboard, see [Dashboard Quick Start](/overview#section-31).
+
+## Install {#1-install}
+
+Use Python 3.10 or later for these pinned Playwright dependencies.
+
+Create and activate a virtual environment in your project directory. The following commands are suitable for macOS and Linux.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install lexmount==0.12.0 playwright==1.63.0 python-dotenv
+```
+
+## Configure credentials {#2-configure-credentials}
+
+```bash
+export LEXMOUNT_API_KEY='<your-api-key>'
+export LEXMOUNT_PROJECT_ID='<your-project-id>'
+
+# Set the API base URL explicitly
+export LEXMOUNT_BASE_URL=https://api.webhops.io
+```
+
+Use `https://api.webhops.io` as the API base URL. Never commit the API Key to source control.
+
+## Initialize the client {#section-1891}
+
+After configuring project environment variables, use `Lexmount()` to retrieve credentials. You can also pass the following keyword arguments as needed.
+
+| **Parameter** | **Purpose** |
+| --- | --- |
+| `api_key`, `project_id` | Specify the API Key and the corresponding project ID. |
+| `base_url` | Set the API address for your site. |
+| `region` | Select the browser runtime region by region ID. |
+| `timeout` | Set the timeout for a single request initiated by the browser client, in seconds, defaulting to `60`. |
+
+## Create and control Chromium {#3-create-and-control-chromium}
+
+Save the following as `example.py` and run `python example.py`.
+
+```python
+from lexmount import Lexmount
+from playwright.sync_api import sync_playwright
+
+with Lexmount() as client, sync_playwright() as pw:
+    with client.sessions.create(browser_mode="normal") as session:
+        print("Session ID:", session.id)
+        browser = pw.chromium.connect_over_cdp(session.connect_url)
+        try:
+            context = browser.contexts[0]
+            page = context.pages[0] if context.pages else context.new_page()
+            page.goto("https://example.com", wait_until="domcontentloaded")
+            print("Title:", page.title())
+        finally:
+            browser.close()
+```
+
+The terminal first prints the session ID, followed by `Title: Example Domain`. When exiting the inner `with` block, the SDK requests to close the cloud session. Retain the session ID for later verification of session status.
+
+In this version, `AsyncLexmount` provides asynchronous methods for Browser Agent and project usage. For regular browser sessions, use `Lexmount`.
+
+The outer `with` block also closes the HTTP client if the script raises an exception.
+
+## Create Moli {#4-create-moli}
+
+Moli is the product name for the stable SDK/API value `light`:
+
+```python
+from lexmount import Lexmount
+
+with Lexmount() as client:
+    with client.sessions.create(browser_mode="light") as session:
+        print(session.id)
+```
+
+Use Moli for lightweight agent browsing and content-oriented tasks. Persistent replay is always disabled for Moli. Use Chromium when a task depends on the full persistent-browser feature set.
+
+## Know the defaults {#5-know-the-defaults}
+
+| Behavior                   | Current default                                                          |
+| -------------------------- | ------------------------------------------------------------------------ |
+| Session create path        | Async create, polling until `active`                                     |
+| Activation timeout         | 600 seconds                                                              |
+| Stored downloads           | Enabled unless `downloads={"enabled": False}`                            |
+| Chromium persistent replay | Enabled by the current platform unless explicitly disabled               |
+| Moli persistent replay     | Always disabled                                                          |
+| Automatic CAPTCHA processing | Disabled; opt in with `enable_captcha` when creating a session |
+| Region                     | Default catalog region when available; otherwise the configured base URL |
+
+Explicitly disable artifacts that the task does not need:
+
+```python
+session = client.sessions.create(
+    browser_mode="normal",
+    downloads={"enabled": False},
+    recording={"persistent": False},
+)
+```
+
+To request automatic CAPTCHA processing, opt in for the new session. See [automatic CAPTCHA processing](/python-sdk/capabilities#automatic-captcha-processing) for the example and plan allowance requirements.
+
+## Select a region {#6-select-a-region}
+
+```python
+from lexmount import Lexmount
+
+client = Lexmount(region="<region-id>")
+print(client.region_info())
+print(client.catalog_info())
+client.close()
+```
+
+If catalog lookup or host probing is unavailable, the SDK falls back to `LEXMOUNT_BASE_URL`.
+
+## Troubleshooting {#troubleshooting}
+
+- **Authentication error:** confirm the API Key and Project ID come from the same project.
+- **Create timeout:** inspect the exception and Dashboard session list before retrying; async create may already have reserved a session ID.
+- **View works but Playwright does not connect:** confirm the session is still active and that your network can reach `session.connect_url`.
+- **Resources remain active:** use nested context managers or close the session in `finally`.
+
+Continue with [Python Capabilities](/python-sdk/capabilities) or run a script from [Python Examples](/python-sdk/examples).
+
+[Browser Agent guide](/python-sdk/capabilities#browser-agent): run a task from a natural-language instruction with SDK 0.12.0.
+
+- [PyPI · lexmount](https://pypi.org/project/lexmount/)

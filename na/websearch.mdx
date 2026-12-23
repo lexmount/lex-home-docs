@@ -1,0 +1,30 @@
+---
+title: Web Search
+description: Search the web and return ranked links, titles, and snippets for your application or agent.
+sidebarTitle: "Overview"
+---
+
+Web Search finds public web pages from a text query. `POST /v1/search` returns a ranked list of links, titles, and snippets, with optional language, region, and domain filters.
+
+## Try a search {#try-a-search}
+
+Open the [Web Search Playground](https://www.webhops.io/playground/websearch), enter a query, and click **Search**. Use **Visual** to review the pages or **JSON** to inspect the response. To repeat the search from your application, start with the **cURL** example.
+
+Choose the result limit next to **Reset** and **Search**. Under **Options**, set language and region preferences, include or exclude domains, and adjust the timeout.
+
+## Pricing and monthly allowance {#pricing-and-monthly-allowance}
+
+Every account includes **1,000 free requests per month**, shared across its projects and API keys on all Browser tiers. Each successful search counts once, even if the results are partial or empty. Searches do not consume your Web Fetch allowance. The monthly window follows the account's allowance start date, and unused requests do not carry over.
+
+The listed rate is **US$0.75 per 1,000 requests**. Additional requests are not available for purchase yet, including through Stripe, and there is no automatic overage charge. Exhaustion returns HTTP 429 with `websearch_quota_exhausted`; wait for the next monthly window. See [pricing](https://www.webhops.io/pricing) for accounting details.
+
+## Integrate the API {#integrate-the-api}
+
+- [Quick Start](/websearch/quickstart): try the Playground, get credentials, and send your first request to `POST https://api.webhops.io/v1/search`.
+- [Search API](/websearch/reference/search): request fields, domain filtering, response fields, and error handling.
+
+## Search, extract, or interact {#search-extract-or-interact}
+
+Use Web Search to **find pages** from a query. Its snippets are search summaries, not full page content. To retrieve a result's page content, pass its URL to [Web Fetch](/webfetch). To extract specific fields, pass the URL to [Web Extract](/webextract). To sign in, click, or interact with a page, use [Cloud Browser](/guides/browser-modes).
+
+Language and region are search preferences. They do not change API access restrictions. Domain filters restrict the returned links; the result count can be lower than the requested limit.

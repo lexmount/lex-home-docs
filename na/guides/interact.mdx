@@ -1,0 +1,30 @@
+---
+title: "Interact with a page"
+---
+
+To confirm form saving success, besides clicking a button, also verify the expected result appears on the page.
+
+## Fill out forms and check the page's response {#section-874}
+
+The following Python example uses an already connected Playwright page. Run this on a blank test page; `set_content` will replace the current page content. This example simulates page feedback and does not submit data to the website.
+
+```python Python
+page.set_content("""
+<label>Nickname<input id="name"></label>
+<button onclick="document.querySelector('output').textContent =
+'Saved: ' + document.querySelector('input').value">Save</button>
+<output></output>
+""")
+page.get_by_label("Nickname").fill("Alex")
+button = page.get_by_role("button", name="Save")
+button.scroll_into_view_if_needed()
+button.click()
+page.get_by_text("Saved: Alex", exact=True).wait_for(timeout=5000)
+print(page.locator("output").inner_text())
+```
+
+## Determine whether a real submission was successful {#section-877}
+
+On actual websites, before submission, record the object ID and original value. After submission, reopen the details page and verify the new value under the same ID. If a timeout occurs, first check the record before deciding whether to retry. Especially avoid duplicate submissions when handling payments or email operations.
+
+For the CLI, check input options with `browser-cli action fill --help` and wait conditions with `browser-cli action wait-text --help`.
