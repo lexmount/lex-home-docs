@@ -1,0 +1,35 @@
+---
+title: "Browser Agent overview"
+---
+
+Use natural language to instruct the Browser Agent on the task to complete. It will open the web page and perform actions in the cloud browser, returning results. You can view each step in the Dashboard.
+
+<CardGroup cols={2}>
+<Card title="Run your first task" icon="arrow-right" href="/agent/first-task">
+  Create a web reading assistant in the Dashboard to return the web page title and a one-sentence summary.
+</Card>
+<Card title="Write instructions and define outputs" icon="arrow-right" href="/agent/instructions">
+  Save the rules you must follow each time so you can rerun the task with a different URL or request.
+</Card>
+<Card title="View and manage runs" icon="arrow-right" href="/agent/runs">
+  Review the run history to see what the agent did, verify outputs, and identify failed steps.
+</Card>
+<Card title="Human assistance and takeover" icon="arrow-right" href="/agent/assistance">
+  When the agent requires your choice or login, handle the request and let the original task continue.
+</Card>
+</CardGroup>
+
+## When should you use the Browser Agent? {#section-1283}
+
+Choose the appropriate tool based on whether the task requires web interaction, the desired output format, and control over operation steps.
+
+- **Read web page content** When a public URL is available, use [Web Fetch](/webfetch) to extract the title, body, and links.
+- **Extract specific fields** Use [Web Extract](/webextract) to pull specified fields from public web pages and return results in a custom JSON structure.
+- **Execute tasks based on goals** Describe the task goal, operation scope, and output requirements in natural language, and let the Browser Agent operate the web page and return results.
+- **Control every step** Use the [Cloud Browser](/guides/getting-started) and Playwright to write scripts, specifying which button to click and what content to wait for.
+
+## What's the difference between an agent and a run? {#section-1286}
+
+**Agent** Saves a set of reusable task rules.
+
+**Run** Executes those rules once, with a unique identifier, operation logs, and results.

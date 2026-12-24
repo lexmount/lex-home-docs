@@ -1,0 +1,12 @@
+{
+  "source": "jsd/types",
+  "revision": "852b4bac6064a4cfb466d0463558f9fb86745ad7",
+  "files": {
+    "jsd.d.ts": "fd053b6c5587910ea1d38f350a8a92b583987b30e253287ea7f5914695174944",
+    "remote.d.ts": "1e1802e666a731a53d13908e46707116524643a257486126851dd6dd4a7a3415",
+    "browser.d.ts": "a8bd199ee9a9f6a31865308443e2ca131e56cf4a5652f316e8770b8894850df3",
+    "env.d.ts": "692c9ad94d9d0540350c3d23b232ddb19f59bd75e2eb665fb0ad78839837a590",
+    "binary.d.ts": "fc35e062d24b7152b54abd79afc9c7eebc87ac2b4e54872c50cb31f766494b3d",
+    "storage.d.ts": "0e3e690636e0c18e5283b0caefb95a1bf6b9d167a50cf2cae659e008b76b8b1c"
+  }
+}

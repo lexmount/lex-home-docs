@@ -1,0 +1,119 @@
+---
+title: "Identity and access"
+---
+
+Give browsers and AI agents access to protected sites, complete authentication, and reuse login state across sessions.
+
+Websites can restrict network access or require a CAPTCHA, sign-in, or multifactor authentication. A later task may need to sign in again if the previous login state was lost or has expired.
+
+WebHops combines proxies, automatic CAPTCHA handling, credential connections, and profiles to manage access and reuse signed-in sessions.
+
+## Access a website {#section-123}
+
+A website may restrict access based on the source network and its security policies.
+
+### Browser proxies {#section-125}
+
+Choose how the cloud browser connects to the site.
+
+- **WebHops proxy** routes traffic through a proxy provided by WebHops.
+- **External proxy** routes traffic through your existing proxy service.
+- **Local proxy** uses an SDK tunnel to reach authorized private networks, VPN resources, or development environments accessible from your machine.
+
+Learn how to configure [browser proxies](/guides/proxy).
+
+### Automatic CAPTCHA handling {#section-129}
+
+Enable automatic CAPTCHA handling when you create a Chromium session. When a supported challenge appears, WebHops attempts to solve it and enter the result on the page.
+
+Availability and quotas depend on your plan.
+
+See [Automatic CAPTCHA handling](/guides/captcha) for supported challenges and setup.
+
+## Manage site credentials {#section-133}
+
+To access content that requires a login, use an account with permission to access that content.
+
+### Sign in manually {#section-135}
+
+If the website asks you to sign in, check its address in the cloud browser, enter your credentials directly on the site, and complete any required verification.
+
+Save the login state in a profile to reuse the account for future tasks.
+
+### Credential connections {#section-138}
+
+In the dashboard, go to **Resources** → **Credential connections** to connect **1Password**.
+
+Use a 1Password service account to grant WebHops read access to login items in a specific vault. Limit access to the items the task needs.
+
+Once you add the connection, you still need to complete the website's sign-in flow.
+
+Set up a [credential connection](/guides/credentials-and-profiles).
+
+## Complete identity verification yourself {#section-143}
+
+Some websites require you to scan a QR code, enter an SMS code, complete multifactor authentication (MFA), or approve a security prompt.
+
+Browser Agent can pause for human assistance and resume the same task when you finish.
+
+### Human assistance {#section-146}
+
+When assistance is enabled, Browser Agent can request input or wait for you to complete an action.
+
+### Take over the browser {#section-148}
+
+Take control of the current browser to sign in or verify your identity on the website. Return control to the agent when you finish.
+
+You can also pause a running task through the API or SDK and resume it after completing the manual step.
+
+Enter passwords and verification codes directly on the website. Keep sensitive information out of task instructions and assistance replies.
+
+Learn about [human assistance and takeover](/agent/assistance).
+
+## Reuse login state across sessions {#section-153}
+
+A profile persists cookies and browser storage so that browser sessions and agent tasks can share a valid login.
+
+### Save login state {#section-155}
+
+Create a profile, sign in to the website in Chromium, and save the profile. The profile retains browser data after the session ends.
+
+### Reuse a profile in a browser session {#section-157}
+
+Load an existing profile when you create a Chromium session to restore its saved state.
+
+The SDK represents a profile as a persistent context. Choose read-only or read-write access for your task.
+
+Learn how to use [profiles](/guides/contexts).
+
+### Reuse a profile in Browser Agent {#section-161}
+
+Assign a signed-in profile to Browser Agent to reduce repeated logins and manual verification.
+
+Learn how to [reuse a signed-in profile](/agent/profiles).
+
+The website determines how long a login remains valid. If the session expires or the site requires verification, sign in again and update the profile.
+
+## Choose an access method {#section-165}
+
+Combine these options to meet your task requirements.
+
+| **Goal** | **Recommended feature** |
+| --- | --- |
+| Choose how the browser reaches the internet | [Browser proxies](/guides/proxy) |
+| Access an authorized private network or development environment | [Local proxy](/guides/proxy#section-682) |
+| Handle supported website challenges automatically | [Automatic CAPTCHA handling](/guides/captcha) |
+| Manage website credentials centrally | [Credential connections (1Password)](/guides/credentials-and-profiles) |
+| Scan a QR code, verify your identity, or approve an action during an agent run | [Human assistance and takeover](/agent/assistance) |
+| Reuse login state across browser sessions | [Profiles](/guides/contexts) |
+| Start an agent task with an existing login | [Reuse a signed-in profile](/agent/profiles) |
+
+## Protect identities and credentials {#section-168}
+
+Website credentials and signed-in browser data can contain sensitive information. Follow these practices when using WebHops.
+
+- Access only websites and accounts you have permission to use.
+- Use a separate profile for each account to keep login state isolated.
+- Grant the 1Password service account access only to the vaults the task requires.
+- Keep passwords, verification codes, API keys, and authenticated connection URLs out of public code, task instructions, and shared logs.
+- Assign project permissions according to each team member's responsibilities.

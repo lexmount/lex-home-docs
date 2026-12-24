@@ -1,0 +1,74 @@
+---
+title: "Run your first script"
+---
+
+The script below requests a public web page and outputs the HTTP status code and the character count of the page's HTML. This example does not require creating a browser or installing a local client.
+
+## Create an instance {#section-1382}
+
+Under Runtime Resources → [Instance Management](https://www.webhops.io/runtime/instances), click **Create instance** and name it `page-check`. The instance stores project code and execution records and starts computing resources the first time you click "Run".
+
+## Run the code {#section-1384}
+
+Open the **Code** tab and paste the following JavaScript into `main.js`. Set **Maximum runtime (seconds)** to `10` and click **Run**.
+
+```javascript JavaScript
+const response = await fetch("https://example.com");
+if (!response.ok) throw new Error("HTTP " + response.status);
+
+const html = await response.text();
+console.log(JSON.stringify({
+  status: response.status,
+  characters: html.length
+}));
+```
+
+![Edit the entry file and configure the execution timeout.](https://raw.githubusercontent.com/lexmount/lex-home-docs/7b51f94d5c5e6c9c2c784cf0121ecd29a26f5200/com/images/dashboard-en/runtime-code.jpg)
+
+*Edit the entry file and configure the execution timeout.*
+
+## Check the output {#section-1389}
+
+1. Open **Overview** → **Output**. A `status` of `200` indicates the website is responding normally. `characters` is the number of HTML characters returned, which varies with web page content.
+2. Open **History** and check the status of the latest execution.
+
+![Check the output logs in the instance overview.](https://raw.githubusercontent.com/lexmount/lex-home-docs/7b51f94d5c5e6c9c2c784cf0121ecd29a26f5200/com/images/dashboard-en/runtime-overview.jpg)
+
+*Check the output logs in the instance overview.*
+
+The Runtime's `fetch()` directly requests a web page and retrieves the content returned by the site. When you only need the web page title and body, use [Web Fetch](/webfetch). When you need to extract specific fields from public web pages, use [Web Extract](/webextract). If content is only visible after web page scripts execute, open a cloud browser in Runtime.
+
+## Stop, delete, and find instances {#manage}
+
+- **Stop:** select Stop in the instance list or on the detail page's Code tab. After cleanup, the instance shows as ended; its code, history, and logs remain available.
+- **Batch stop:** select instances in the list and use Stop selected, or stop all your active instances with **Stop all active**.
+- **Delete:** select Delete in the instance list and confirm. This stops and cleans up the instance before deleting code, execution history, and logs. Associated storage resources and their data are preserved. Deletion cannot be undone. If cleanup is still pending, retry later.
+- **Find:** filter by state or enter a full instance ID for an exact lookup. Open an instance's Overview to edit its name.
+
+## Where to go next {#4-where-to-go-next}
+
+See [Runtime examples](/runtime/examples) for runnable projects and debugging, or use the [CLI tools](/runtime/cli) to deploy a local project.
+
+- [Multiple files and images](/runtime/examples#projects)
+- [Keep data across runs](/runtime/examples#storage)
+- [Execution environment](/api/runtime/capabilities#environment)
+- [Debug an instance](/runtime/examples#inspect)
+- [Debug a client in Dashboard](/runtime/examples#debug)
+
+### Use your computer or server {#use-your-computer-or-server}
+
+In a separate terminal, [configure the CLI](/runtime/commands#configure) with the API key and ID from the same WebHops project. Then [connect your device](/runtime/commands#use-client).
+
+```bash
+export LEXMOUNT_API_KEY='<your-api-key>'
+export LEXMOUNT_PROJECT_ID='<your-project-id>'
+export LEXMOUNT_BASE_URL='https://api.webhops.io'
+```
+
+### Databases {#databases}
+
+Open [Databases](https://www.webhops.io/runtime/databases) in Dashboard and check the current project before selecting a database for your instance.
+
+### Storage {#storage-resources}
+
+Open [Storage management](https://www.webhops.io/runtime/storage) and select **Databases**, **Object storage**, or **KV storage**. Bind the resource to your instance before [reading or writing data](/api/runtime/capabilities/storage).

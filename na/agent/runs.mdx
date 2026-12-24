@@ -1,0 +1,76 @@
+---
+title: "View and manage runs"
+---
+
+After initiating a task, you can view progress in the [Run history](https://www.webhops.io/runs). An agent might have executed multiple times—first locate the current run based on task content and initiation time.
+
+![Search by task or Run ID and filter by agent and status.](/images/docs/run-history.png)
+
+*Search by task or Run ID and filter by agent and status.*
+
+## Confirm which step the agent reached {#section-1322}
+
+1. Open the run details and verify the input and starting URL.
+2. Review the operation log in sequence to confirm the agent opened the expected pages. When redirected to a login page, first verify the account used and login state.
+3. If real-time preview is available, view the current screen. After the task ends, if a recording exists, replay key steps. Without a recording, you can still view operation logs and outputs.
+
+## Decide on the next step based on the run status {#section-1324}
+
+The following lists v2 run status values for reference in your application.
+
+| **Status** | **What to do next** |
+| --- | --- |
+| `queued`, `running` | The task is being queued or executed. Continue monitoring the progress of the original run. |
+| `pausing`, `cancelling` | Pause or cancel request is being processed. Wait for status updates before taking further action. |
+| `paused` | The task has been paused. After completing manual operations, resume using the current pause ID. |
+| `waiting_for_human` | The agent is waiting for human assistance. Open the assistance request, complete the operation as prompted, and submit the result. |
+| `succeeded` | The task execution succeeded. Review the output and verify whether all required information is complete. |
+| `failed`, `timed_out` | Task failed or timed out. Check the error and last operation, and verify if the website produced actual results. |
+| `cancelled` | Task canceled. If a form was previously submitted, verify the submission result on the target website. |
+
+## Track runs within the app {#section-1327}
+
+Before accessing the v2 run interface, ensure the project has the corresponding permissions, and prepare read-write keys and Project ID from the same site and project. [API keys](/dashboard/keys)
+
+- **Repeat task** Save the Agent ID. Pass the Agent ID along with the current task and starting URL each time. For one-off tasks, you can omit `agent_id` and submit the full `query` directly.
+- **Check progress** After creation, immediately save the Run ID. Use this ID to query the same run, sorting and deduplicating by `seq` in the `actions`. Only treat `output` as a successful result when the status is `succeeded`.
+- **Request timeout** If a Run ID exists, first query the original run. When creation results are unclear, if the first request has an idempotency key, retry with the same key and identical request content to avoid duplicate task creation.
+- **Stop a task** Ending the local script does not cancel the remote task. To stop a task, submit a cancellation request, then query the original run until the status shows "cancelled" or the task has ended.
+
+## What should be recorded when a run fails? {#section-1330}
+
+Keep the Run ID, request number, and occurrence time. Verify `error.code`, `error.message`, and the last operation. Before sharing troubleshooting details, remove keys, preview URLs, and assistance links.
+
+## Pause, resume, and cancel {#3-pause-resume-and-cancel}
+
+To temporarily stop an active task, call pause and wait for paused. After the operator finishes, resume with the current pause.id, then keep querying the same Run.
+
+Save this as pause-resume.py. Set RUN_ID to an active v2 Run and run python pause-resume.py in an interactive terminal:
+
+```python
+# Use an existing running v2 Run; save its Run ID first.
+import os
+import time
+import uuid
+from lexmount import Lexmount
+with Lexmount() as client:
+    runs = client.browser_agent.v2.runs
+    run_id = os.environ["RUN_ID"]
+    runs.pause(run_id, idempotency_key=str(uuid.uuid4()))
+    for _ in range(60):
+        run = runs.get(run_id)
+        if run.status != "pausing" and run.status != "running":
+            break
+        time.sleep(1)
+    if run.status != "paused" or not run.pause:
+        raise SystemExit(f"Not paused: {run.status}; inspect before retrying")
+    # If needed, use the current preview_url privately while the Run is paused.
+    input("After the operator is finished, press Enter to return control: ")
+    current = runs.get(run_id)
+    if current.status != "paused" or not current.pause or current.pause.id != run.pause.id:
+        raise SystemExit("Pause changed; re-read the Run")
+    response = runs.resume(run_id, current.pause.id, idempotency_key=str(uuid.uuid4()), with_response=True)
+    print(response.data.status, response.request_id)
+```
+
+When a task is no longer needed, call `client.browser_agent.v2.runs.cancel(run_id)` and continue GET until terminal. cancelling means cancellation is in progress; cancelled means it has completed.

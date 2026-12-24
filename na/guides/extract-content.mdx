@@ -1,0 +1,38 @@
+---
+title: "Extract page content"
+---
+
+When reading public articles, use [Web Fetch](/webfetch) directly. When only specific fields from a public web page are needed, use [Web Extract](/webextract). If content requires login, filtering, or pagination to appear, fetch it after interacting with the web page from the current tab.
+
+## Extract title, body, and link {#section-907}
+
+Run the following code on an already connected Python Playwright page. The example pairs link text with the URL and retains the final URL for source verification.
+
+```python Python
+page.goto("https://example.com/")
+page.locator("h1").wait_for()
+result = {
+    "url": page.url,
+    "title": page.title(),
+    "text": page.locator("body").inner_text(),
+    "links": page.locator("a[href]").evaluate_all(
+        "items => items.map(a => ({text:a.innerText, url:a.href}))"
+    )
+}
+print(result)
+```
+
+## Read HTML or structured records {#section-910}
+
+`page.content()` returns the HTML of the current page. When reading tables, locate each row first, then extract by column to avoid merging fields from different records.
+
+```python Python
+rows = page.locator("table tbody tr")
+rows.first.wait_for(timeout=10000)
+records = [row.locator("td").all_inner_texts() for row in rows.all()]
+print(records[:3])
+```
+
+The second section applies only to web pages with data rows. When paginating, after clicking "next page," first verify that the page number or first record ID has changed, then deduplicate by unique ID. If results are empty, check the account, filters, and tab.
+
+If you read the raw `href` attribute, use `new URL(href, document.baseURI).href` to resolve a relative path against the document base URL.

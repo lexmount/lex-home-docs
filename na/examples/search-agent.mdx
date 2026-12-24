@@ -1,0 +1,23 @@
+---
+title: "Agent tasks"
+---
+
+## Let the Browser Agent verify the public service status {#section-1725}
+
+Enter the public status page `https://www.githubstatus.com/` in [Run your first task](/agent/first-task). Input the following task and run it once.
+
+```plaintext Task instructions
+Read only the current public status page. Record the page title, overall status, event title in progress, and source URL. Content not displayed is marked as "not shown." Do not log in, subscribe to notifications, or submit forms. If verification is required, stop and note the current prompt.
+```
+
+Save the run ID and check time. Open the original status page and cross-check the event title against the same timestamp. If the page is inaccessible, record "unable to confirm"—do not assume service is normal based on this. For structured aggregation, see [Structured Results](/agent/integration).
+
+### Where to check first if results are unexpected {#section-1729}
+
+| **Symptom** | **Check first** |
+| --- | --- |
+| Wrong web page or misinterpreted task | Start URL and task instructions. |
+| Page loads correctly, buttons have no response. | Current tab, element location, and wait conditions. |
+| Page requires re-login. | Profile, target account, and website verification prompts. |
+| Results not found after code execution. | File saved locally, in cloud browser session, or in Runtime storage. |
+| Notification desired when task completes. | Task status can be queried by run ID first. |

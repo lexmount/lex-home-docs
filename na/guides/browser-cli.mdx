@@ -1,0 +1,129 @@
+---
+title: "Browser CLI"
+---
+
+Using `browser-cli`, you can create a cloud browser session, operate web pages, and view results from the terminal.
+
+## Installation and authorization {#section-1524}
+
+Follow the steps in [Install CLI and Skill](/cli-mcp#section-175) to install the Cloud Browser tool and add the `bin` directory of the corresponding Skill to your `PATH`. If authorization has already been completed, run `browser-cli doctor` to check your current project.
+
+During first-time authorization, run the following command in the terminal, select a project and confirm authorization as prompted by the browser.
+
+```bash Bash
+browser-cli version
+browser-cli auth login --connect-base-url https://www.webhops.io
+browser-cli doctor
+```
+
+When `data.ready_for_browser_actions` is `true`, you can create a session.
+
+## Create and verify a session {#section-1529}
+
+Run the following command to create a Chromium session.
+
+```bash Bash
+browser-cli session create --browser-mode normal
+```
+
+Paste the returned session ID into the first line of the following example, and run the subsequent examples sequentially in the same Bash terminal. Use only the session ID—do not include authentication details or connection addresses.
+
+```bash Bash
+SESSION_ID='replace-with-returned-session-id'
+browser-cli session get --session-id "$SESSION_ID"
+```
+
+Confirm the returned session is the one just created. After the session enters the `active` state, begin interacting with web pages.
+
+## Interact with web pages {#section-1535}
+
+### Open a web page and verify the result {#section-1536}
+
+```bash Bash
+browser-cli action open-url --session-id "$SESSION_ID" --url https://example.com/
+browser-cli action wait-text --session-id "$SESSION_ID" --text "Example Domain" --timeout-ms 5000
+browser-cli action eval --session-id "$SESSION_ID" --expression "document.title"
+browser-cli action snapshot --session-id "$SESSION_ID"
+```
+
+The first command opens the web page; the second command waits up to 5 seconds for the page to display the specified text. The third command reads the page title, and the output should include `Example Domain`. The final command returns a page snapshot for inspecting current content.
+
+### Select the tab to operate {#section-1539}
+
+If clicking a link opens a new tab, first list all tabs in the current session and locate the target page by URL.
+
+```bash Bash
+browser-cli session targets --session-id "$SESSION_ID"
+```
+
+Enter the target tab's ID into `TARGET_ID`, then view the snapshot of that page.
+
+```bash Bash
+TARGET_ID='replace-with-target-id'
+browser-cli action snapshot --session-id "$SESSION_ID" --target-id "$TARGET_ID"
+```
+
+## Close the session {#section-1544}
+
+After completing operations, close the session and query its status.
+
+```bash Bash
+browser-cli session close --session-id "$SESSION_ID"
+browser-cli session get --session-id "$SESSION_ID"
+```
+
+When the status changes to `closed`, the session has ended. If the terminal unexpectedly exits, check and stop any running sessions by session ID in [Sessions](/guides/session-lifecycle).
+
+
+## Close the session when the script exits {#script-cleanup}
+
+Save the script as `inspect.sh`, insert the ID of a newly created session, and run `bash inspect.sh`. The EXIT trap closes the session if a command fails. If the process is killed, verify the session status in the Dashboard.
+
+```bash
+set -euo pipefail
+SESSION_ID='replace-with-returned-session-id'
+trap 'browser-cli session close --session-id "$SESSION_ID"' EXIT
+browser-cli action open-url --session-id "$SESSION_ID" --url https://example.com
+browser-cli action wait-text --session-id "$SESSION_ID" --text "Example Domain" --timeout-ms 5000
+browser-cli action eval --expression "document.title" --session-id "$SESSION_ID" | grep -F "Example Domain"
+browser-cli action snapshot --session-id "$SESSION_ID"
+browser-cli session close --session-id "$SESSION_ID"
+trap - EXIT
+```
+
+## Common commands and parameters {#section-1548}
+
+Commands all start with `browser-cli`. When operating web pages, specify the session with `--session-id`; add `--target-id` when selecting a tab.
+
+| **Command** | **Purpose** |
+| --- | --- |
+| `session list` | List sessions to find the session ID you need to check. |
+| `action open-url` | Use `--url` to specify the URL to open. |
+| `action wait-text` | Use `--text` to specify the text to wait for, and set the maximum wait time with `--timeout-ms`, in milliseconds. |
+| `action snapshot` | View the current page content to confirm changes before and after operations. |
+| `action fill` | Use `--selector` to specify an input field and `--value` to specify the content to fill. |
+| `action click` | Use `--selector` to specify a page element to click. |
+
+View command groupings, web page operations, and individual command parameters based on the locally installed version.
+
+```bash Bash
+browser-cli --help
+browser-cli action --help
+browser-cli action click --help
+```
+
+## Frequently asked questions {#section-1553}
+
+**What if the terminal cannot find `browser-cli`?**
+
+Navigate to the `bin` directory of the installed Cloud Browser Skill and run `./browser-cli version`. If a version number is displayed, verify that the terminal's `PATH` includes this directory.
+
+**Why is there no change after clicking?**
+
+First check the page snapshot, then use `session targets` to confirm a new tab is opened. If a submission times out, verify the submission record on the target website to avoid duplicate submissions.
+
+**Do you still need to create a session to just retrieve web page content?**
+
+If a public URL is available and no interaction is needed, directly extract content using [Web Fetch CLI](/webfetch/cli). To deploy a JavaScript project in the cloud, use [Runtime CLI](/runtime/cli).
+
+Run `browser-cli session --help` to list session commands. Replace `<command>` in `browser-cli action <command> --help` with an action name to check the flags in your installed version.

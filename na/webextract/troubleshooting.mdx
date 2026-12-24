@@ -1,0 +1,17 @@
+---
+title: "Troubleshoot Web Extract"
+---
+
+**Returned the body without specified fields.** Check that `extract.format` is set to `"json"`. Do not convert the Schema object into a string again.
+
+**Results are missing records.** First verify that the fetched HTML contains the target content, then check whether the extraction instruction limits the scope, and ensure that `items` fully describes each record.
+
+**Request failed.** Check `error.code`, `error.stage`, and `error.message` in the "Full Response". For credential, quota, or web scraping issues, see [Common Web Fetch Errors](/webfetch/troubleshooting).
+
+| **Error code** | **How to handle it** |
+| --- | --- |
+| 400 · invalid_request | Verify the web page URL or snapshot ID, ensure `format` is `"json"`, and pass the Schema object directly. |
+| 422 · json_extract_empty_html | Confirm the scraped HTML is not empty and that the target web page is publicly accessible. |
+| 502 · json_extract_failed | First run the "Web Page Title" example, then gradually replace it with your own URL and fields to identify the failure cause. |
+| 503 · json_extract_unavailable | The extraction service is currently unavailable. Try again later; if issues persist, contact support. |
+| 504 · json_extract_timeout | Request timeout. Limit retry count and gradually increase retry intervals. |

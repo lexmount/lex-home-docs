@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="314 165 643 643" width="64" height="64">
+  <defs>
+        <mask
+          id="wh-flight-gap"
+          maskUnits="userSpaceOnUse"
+          x="300"
+          y="275"
+          width="650"
+          height="426"
+        >
+          <rect x="300" y="275" width="650" height="426" fill="white" />
+          <path
+            d="M833.9 557.6 C847.06 548.08 864.41 536.17 872.5 527 L900 502 L920 545 L815 605 Z"
+            fill="black"
+          />
+        </mask>
+        <linearGradient
+          id="wh-lowerCloud"
+          gradientUnits="userSpaceOnUse"
+          x1="668.67"
+          y1="631.88"
+          x2="873.62"
+          y2="642.99"
+        >
+          <stop offset="0" stop-color="#056752" />
+          <stop offset="0.2" stop-color="#077d64" />
+          <stop offset="0.4" stop-color="#0c9a7c" />
+          <stop offset="0.6" stop-color="#2eb392" />
+          <stop offset="0.8" stop-color="#64c2a6" />
+          <stop offset="1" stop-color="#8ad0b9" />
+        </linearGradient>
+        <linearGradient
+          id="wh-rightCloud"
+          gradientUnits="userSpaceOnUse"
+          x1="783.24"
+          y1="447.70"
+          x2="849.46"
+          y2="542.44"
+        >
+          <stop offset="0" stop-color="#3ab696" />
+          <stop offset="0.3333" stop-color="#52bc9e" />
+          <stop offset="0.6667" stop-color="#5fc0a4" />
+          <stop offset="1" stop-color="#44b899" />
+        </linearGradient>
+        <linearGradient
+          id="wh-ice"
+          gradientUnits="userSpaceOnUse"
+          x1="744.20"
+          y1="373.08"
+          x2="545.07"
+          y2="536.50"
+        >
+          <stop offset="0" stop-color="#ddf1ea" />
+          <stop offset="0.1429" stop-color="#d2ece3" />
+          <stop offset="0.2857" stop-color="#bee4d7" />
+          <stop offset="0.4286" stop-color="#a5dac8" />
+          <stop offset="0.5714" stop-color="#80cbb4" />
+          <stop offset="0.7143" stop-color="#58bea1" />
+          <stop offset="0.8571" stop-color="#3ab696" />
+          <stop offset="1" stop-color="#0FAF8D" />
+        </linearGradient>
+        <linearGradient
+          id="wh-ribbon"
+          gradientUnits="userSpaceOnUse"
+          x1="448.27"
+          y1="292.59"
+          x2="448.68"
+          y2="676.54"
+        >
+          <stop offset="0" stop-color="#a1d8c6" />
+          <stop offset="0.1429" stop-color="#84cdb6" />
+          <stop offset="0.2857" stop-color="#5abfa2" />
+          <stop offset="0.4286" stop-color="#0FAF8D" />
+          <stop offset="0.5714" stop-color="#0c9c7e" />
+          <stop offset="0.7143" stop-color="#0a8f72" />
+          <stop offset="0.8571" stop-color="#088369" />
+          <stop offset="1" stop-color="#077d64" />
+        </linearGradient>
+        <linearGradient
+          id="wh-fold"
+          gradientUnits="userSpaceOnUse"
+          x1="443.41"
+          y1="586.05"
+          x2="688.44"
+          y2="648.34"
+        >
+          <stop offset="0" stop-color="#0c9a7c" />
+          <stop offset="0.25" stop-color="#0ea887" />
+          <stop offset="0.5" stop-color="#32b493" />
+          <stop offset="0.75" stop-color="#2eb392" />
+          <stop offset="1" stop-color="#29b291" />
+        </linearGradient>
+        <linearGradient
+          id="wh-arc"
+          gradientUnits="userSpaceOnUse"
+          x1="518.60"
+          y1="602.10"
+          x2="855.18"
+          y2="711.13"
+        >
+          <stop offset="0" stop-color="#07765e" />
+          <stop offset="0.1429" stop-color="#077a62" />
+          <stop offset="0.2857" stop-color="#09886d" />
+          <stop offset="0.4286" stop-color="#0fad8b" />
+          <stop offset="0.5714" stop-color="#86ceb7" />
+          <stop offset="0.7143" stop-color="#91d2bd" />
+          <stop offset="0.8571" stop-color="#88cfb8" />
+          <stop offset="1" stop-color="#a7dbc9" />
+        </linearGradient>
+        <radialGradient
+          id="wh-ember"
+          gradientUnits="userSpaceOnUse"
+          cx="919.29"
+          cy="446.63"
+          r="36"
+        >
+          <stop offset="0" stop-color="#97d4c0" />
+          <stop offset="0.25" stop-color="#69c3a8" />
+          <stop offset="0.5" stop-color="#0FAF8D" />
+          <stop offset="0.75" stop-color="#0a8f72" />
+          <stop offset="1" stop-color="#47b99a" />
+        </radialGradient>
+      </defs>
+      <path
+        d="M658.15 652.6 C734.56 700.42 818.74 689.26 860.4 633 C877.86 603.02 882.03 578.56 879.6 552.9 C867 559.5 843 574.5 832.5 583.3 C818.18 629.09 776.12 642.67 724.5 632 C702 636 674 646 658.15 652.6 Z"
+        fill="url(#wh-lowerCloud)"
+      />
+      <path
+        d="M758 459.8 C773.43 454.5 793.67 458.97 811.25 464.4 C840.22 477.09 860.14 496.65 872.5 527 L882 550 L834 581 L833.90 557.60 C829.14 525.96 804.54 504.21 775.9 500.2 C772.86 482.7 765.61 470.49 758 459.8 Z"
+        fill="url(#wh-rightCloud)"
+        mask="url(#wh-flight-gap)"
+      />
+      <path
+        d="M535.5 533 C535.48 520.5 541.5 507.34 547.11 498.48 L584.97 438.55 C605.1 406.74 656.41 375.83 692 378.5 C747.06 375.87 796.35 412.12 811.25 464.4 C793.67 458.97 773.43 454.5 758 459.8 C739.21 436.89 716.19 425.66 686.5 426.1 C618.33 429.9 573.05 504.07 577.95 549.65 L557 553 Q539 552 535.5 533 Z"
+        fill="url(#wh-ice)"
+      />
+      <path
+        d="M339.37 537.33 L459.59 329.06 C470.18 310.68 514.41 285.91 536.8 289.7 C577.49 287.15 598.24 319.39 584.22 343.36 L463.87 547.01 C456.02 560.44 462.52 604.5 505 604.5 L613.7 604.5 L668.1 641.5 L658.15 652.6 C616.52 662.02 531.17 679.54 490 679.47 L424 679.44 C365.24 676.08 332.05 634.69 330.8 582 C331.16 562.97 334.28 550.15 339.37 537.33 Z"
+        fill="url(#wh-ribbon)"
+      />
+      <path
+        d="M463.87 547.01 C456.02 560.44 462.52 604.5 505 604.5 L613.7 604.5 C594.07 572.09 577.29 567.77 556 563.6 C541.21 556.16 535.83 547.04 535.5 533 L578.1 533.0 L577.95 549.65 C644.57 550.22 645.29 600.96 705 624.2 C694.5 628.2 680.1 634.2 668.1 641.5 C616.25 647.41 560.65 665.37 502.8 664.3 C457.26 662.77 438.27 638.28 435.9 607.7 C437.71 578.5 458.55 563.27 463.87 547.01 Z"
+        fill="url(#wh-fold)"
+      />
+      <path
+        d="M668.1 641.5 C776.02 612.66 899.79 549.73 931.45 486.6 C939.06 526.29 808.78 616.48 658.15 652.6 C616.52 662.02 531.17 679.54 490 679.47 Q491 670 502.8 664.3 C560.65 665.37 616.25 647.41 668.1 641.5 Z"
+        fill="url(#wh-arc)"
+      />
+      <circle cx="919.90" cy="457.45" r="19.63" fill="url(#wh-ember)" />
+</svg>

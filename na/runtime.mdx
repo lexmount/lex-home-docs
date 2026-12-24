@@ -1,0 +1,48 @@
+---
+title: "Runtime overview"
+---
+
+Run JavaScript in the cloud using Runtime. You can perform a single web page check, save results for future retrieval, or run the code as an HTTP service.
+
+<CardGroup cols={2}>
+<Card title="Run your first script" icon="arrow-right" href="/runtime/quickstart">
+  Use a few lines of JavaScript to access public web pages and verify in the output logs whether the page loads correctly.
+</Card>
+<Card title="Manage instances and execution history" icon="arrow-right" href="/runtime/instances">
+  Distinguish between instance status and execution results to identify failure causes, then reload historical code and rerun.
+</Card>
+<Card title="Operate the cloud browser" icon="arrow-right" href="/runtime/browser">
+  Wait for the page title to appear, capture the page, and close the browser session before task completion.
+</Card>
+<Card title="Persist data across runs" icon="arrow-right" href="/runtime/storage">
+  Link to storage resources so the script can access previous check results on subsequent runs.
+</Card>
+<Card title="Deploy a project with the CLI" icon="arrow-right" href="/runtime/cli">
+  Upload code from a local directory, track cloud logs, and connect to your own devices as needed.
+</Card>
+<Card title="Publish an HTTP service" icon="arrow-right" href="/runtime/http">
+  Allow external applications to check service status via a URL, then stop the service after testing is complete.
+</Card>
+</CardGroup>
+
+## When to use Runtime? {#section-1376}
+
+- **Run existing JavaScript** in Runtime. Your code can use a cloud browser to click or type on a page.
+- **Run automation in your own application** by connecting directly to a [cloud browser](/guides/getting-started) and controlling the page from your code.
+- **Describe the goal in plain language** and let Browser Agent carry out the task.
+
+## Where to start? {#section-1378}
+
+Log in to Dashboard, expand "Runtime Resources" in the sidebar. For first-time users, run a small task at [instance management](https://www.webhops.io/runtime/instances). If you don't see the entry, confirm that your site and project have activated Runtime.
+
+## Instances and executions {#instances-and-executions}
+
+An instance has a stable instance ID and stores its name, latest code, and execution history. Each code submission produces a separate execution record and JavaScript environment. Creating an instance does not run code; compute resources start when you select Run for the first time.
+
+When a task ends with no pending execution, its instance stops automatically and shows as ended after cleanup. You can run the same instance again. Active HTTP services and timers keep a task running; set a maximum runtime or select Stop to end a long-running task.
+
+Instances, clients, and active-instance quotas are scoped to the user and shared across that user's API keys and projects. Cloud browser operations use the key and project from the current task submission. Instances and their latest code remain until manually deleted; older execution history and logs are retained for 30 days by default.
+
+Storage resources are scoped to the project and associated explicitly with instances. Their data survives execution completion, instance stops, and instance deletion; deleting an instance only removes its associations. Create and manage resources separately in [Storage management](https://www.webhops.io/runtime/storage), then follow [Keep data across runs](/runtime/examples#storage).
+
+To handle HTTP requests, export `export default { fetch() {} }` from the entry module and return a Response from the handler. See [HTTP services](/runtime/examples#public-http).

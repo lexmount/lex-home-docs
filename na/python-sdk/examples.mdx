@@ -1,0 +1,120 @@
+---
+title: "Python SDK Examples"
+---
+
+Use the [Python quickstart](https://github.com/lexmount/lexmount-python-sdk-quickstart) to connect to a cloud browser and capture your first screenshot. Then choose a task below. Each filename links to its source on GitHub.
+
+## Set up the project {#setup}
+
+Install Git and Python (3.11 or later recommended). Run these commands on macOS or Linux. The project pins the SDK to 0.11.0 in [requirements.txt](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/requirements.txt).
+
+```bash
+git clone https://github.com/lexmount/lexmount-python-sdk-quickstart.git
+cd lexmount-python-sdk-quickstart
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+cp .env.example .env
+```
+
+Edit `.env` in the project root. Set the API endpoint to `https://api.webhops.io` and replace the placeholders with the project ID and API key from the same project. Skip the copy command if `.env` already exists.
+
+```dotenv
+LEXMOUNT_BASE_URL=https://api.webhops.io
+LEXMOUNT_PROJECT_ID=YOUR_PROJECT_ID
+LEXMOUNT_API_KEY=YOUR_API_KEY
+```
+
+Keep `.env` and connection URLs containing credentials private. Run all commands from the project root.
+
+## Run your first example {#start-here}
+
+Run [demo.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/demo.py) to create a cloud browser session, open the example site with Playwright and check its page title.
+
+```bash
+python demo.py
+```
+
+Open `screenshot.png` in the current directory and check that it shows the page opened by the sample script. Press Enter at the terminal prompt to close the session.
+
+Run each example independently. Replace uppercase ID placeholders with values from your project. Replay requires a recorded session. If the video is still processing, query it again later.
+
+| Example and source | Command |
+| --- | --- |
+| [light_demo.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/light_demo.py) — Start a Moli session with layout and resource loading enabled and read page links. | `python light_demo.py` |
+| [inspect_url_demo.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/inspect_url_demo.py) — Open the printed live view URL while the session is running. | `python inspect_url_demo.py` |
+| [session_targets.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/session_targets.py) — List browser targets, titles, URLs and WebSocket endpoints. | `python session_targets.py` |
+| [session_list.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/session_list.py) — List active sessions by region with IDs, status and creation times. | `python session_list.py` |
+| [session_downloads.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/session_downloads.py) — Trigger a download, list the files and save a ZIP archive locally. | `python session_downloads.py` |
+| [session_replay.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/session_replay.py) — Check replay status and video URLs for an existing session. Append `--tab-id TAB_ID` to select a tab. | `python session_replay.py --session-id SESSION_ID` |
+| [usage_demo.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/usage_demo.py) — Read current and historical usage without starting a browser session. | `python usage_demo.py` |
+
+## Browser Agent {#browser-agent}
+
+Use a project with Browser Agent access. Set `BROWSER_AGENT_QUERY` and `BROWSER_AGENT_START_URL` to customize the basic task and starting URL.
+
+| Example and source | Command |
+| --- | --- |
+| [browser_agent.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/browser_agent.py) — Submit a task, wait for completion and inspect the run ID, status, output and usage. | `python browser_agent.py` |
+| [browser_agent_async.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/browser_agent_async.py) — Submit a task from an async application and await the result. | `python browser_agent_async.py` |
+| [browser_agent_advanced.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/browser_agent_advanced.py) — Create and run a reusable agent with structured output. | `python browser_agent_advanced.py` |
+| [browser_agent_recovery.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/browser_agent_recovery.py) — Save job details. After an interruption, rerun from the same directory to resume the saved job. | `python browser_agent_recovery.py` |
+| [browser_agent_takeover.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/browser_agent_takeover.py) — Set RUN_ID for an existing run. Use a private terminal to pause or assist the run and resume it. | `python browser_agent_takeover.py` |
+
+A run can continue after a wait timeout. Keep the run ID and idempotency key and check the existing run before submitting another. See [Browser Agent guide](/python-sdk/capabilities#browser-agent).
+
+## Persistent contexts and extensions {#persistent-state-and-extensions}
+
+| Example and source | Command |
+| --- | --- |
+| [context_basic.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/context_basic.py) — Create a context and use it in a read-write session. | `python context_basic.py` |
+| [context_list_get.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/context_list_get.py) — List contexts. Append --context-id CONTEXT_ID to inspect one context. | `python context_list_get.py` |
+| [context_fork.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/context_fork.py) — Fork an available context into an independent copy. | `python context_fork.py CONTEXT_ID` |
+| [extension_basic.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/extension_basic.py) — Put test_extension.zip in the parent directory of the repository. Upload, list and load the extension. | `python extension_basic.py` |
+| [extension_list_get.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/extension_list_get.py) — List extensions. Append --extension-id EXTENSION_ID for details. The script also supports uploads and deletion. | `python extension_list_get.py` |
+
+## Network, regions and connections {#network-region-and-connection}
+
+For an external proxy, set `LEXMOUNT_PROXY_SERVER` in `.env`. If the proxy requires authentication, set `LEXMOUNT_PROXY_USERNAME` and `LEXMOUNT_PROXY_PASSWORD`.
+
+| Example and source | Command |
+| --- | --- |
+| [catalog_info.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/catalog_info.py) — List available region IDs and service hosts. | `python catalog_info.py` |
+| [connection_demo.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/connection_demo.py) — Connect over WebSocket through /connection and save a screenshot. | `python connection_demo.py` |
+| [proxy_demo.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/proxy_demo.py) — Route traffic through your proxy and save a screenshot. | `python proxy_demo.py` |
+| [official_proxy_demo.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/official_proxy_demo.py) — Open a page through a WebHops proxy and capture a screenshot. | `python official_proxy_demo.py` |
+
+## Window size and diagnostics {#runtime-shape-and-diagnostics}
+
+Check that your project has access to the proxy, context or extension you plan to use. Load tests consume session and compute resources. Start with one session.
+
+| Example and source | Command |
+| --- | --- |
+| [window_size_demo.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/window_size_demo.py) — Open a page in a 1280 × 720 window and read its title. | `python window_size_demo.py --window_size 1280,720` |
+| [wpt_demo.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/wpt_demo.py) — Run Web Platform Tests. Set --path to select a test path. | `python wpt_demo.py --count 1` |
+| [cpu_load_demo.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/cpu_load_demo.py) — Generate CPU load on one page in one session for five seconds. | `python cpu_load_demo.py --count 1 --pages 1 --duration-seconds 5` |
+
+## Local network proxy {#local-network-proxy-demo}
+
+Check that your project has the `custom_proxy` permission. Run [local_proxy_demo.py](https://github.com/lexmount/lexmount-python-sdk-quickstart/blob/main/local_proxy_demo.py) on a computer that can reach the site. Replace the URL with one you have permission to access.
+
+```bash
+python local_proxy_demo.py --url 'https://your-internal-site.example/'
+```
+
+Set the region with `--region` or `LEXMOUNT_REGION` in `.env`. After the page opens, press any key to exit and release resources. See [local proxy guide](/guides/local-proxy).
+
+## Clean up resources {#safe-cleanup}
+
+If the script exits unexpectedly or session creation times out, check the dashboard for active test sessions and close them before retrying. Remove test contexts and extensions when you no longer need them.
+
+Use `with` in your own scripts to release the session on exit.
+
+```python
+from lexmount import Lexmount
+
+with Lexmount() as client:
+    with client.sessions.create() as session:
+        # Browser work
+        ...
+```

@@ -1,0 +1,109 @@
+---
+title: Dashboard guide
+description: Find help for Dashboard resources and account settings, then return to the matching page.
+---
+
+Use Docs in each page header to open its matching section. The links below take you back to the WebHops Dashboard. Sign in when prompted. The features you see depend on your plan and permissions.
+
+## Organizations and project keys {#organizations}
+
+Use the organization selector to choose a team before opening its resources. Owners and admins can manage the project, members, and API keys. Regular members need read-write access to open the resource Dashboard for an assigned project. They can use a personal debug key. Only the Owner can manage billing or transfer ownership.
+
+Create each project key as read-only or read-write. This choice cannot be changed later. Read-only keys can inspect resource metadata; browser control and Web Fetch require a read-write key. A new key becomes usable after regional synchronization completes. Reveal or copy it only when needed, and revoke it when no longer used. Revoking a key disconnects its browser connections while preserving the sessions and other keys.
+
+Leaving the organization or transferring ownership does not revoke its project keys. Do not share a key when access should end with membership. During the initial rollout, an existing persistent Context must still be opened using its original key; other keys receive an explicit compatibility error.
+
+[General](https://www.webhops.io/organizations) · [Project details](https://www.webhops.io/organizations?section=project) · [Members](https://www.webhops.io/organizations?section=members) · [Project keys](https://www.webhops.io/settings/api-keys)
+
+
+## Overview {#overview}
+
+The Dashboard opens **Sessions**. Check the running and completed counts under **Session overview**, or choose **View live sessions** to monitor active sessions.
+
+[Open Sessions](https://www.webhops.io/settings/sessions)
+
+## Web Search {#websearch}
+
+Open [Web Search](https://www.webhops.io/playground/websearch) under Build. Enter a query, review the results, and copy the request to use it in your application. See the [Web Search quickstart](/websearch/quickstart).
+
+## Browser extensions {#extensions}
+
+Upload and manage browser extension packages here. Select an extension when creating a compatible Chromium session. Availability and the number of extensions depend on the current plan; if Dashboard asks for an API key or an upgrade, complete that step before uploading.
+
+[Open in Dashboard: Browser extensions](https://www.webhops.io/settings/extensions)
+
+## Credential connections {#credential-connections}
+
+Open Resources → Credential connections. Enter a name and a 1Password service account token (`ops_…`); the form includes steps for creating the token and selecting readable vaults. The list shows connection names and status, with a confirmation before deletion. There is no separate connection key to copy.
+
+Adding a connection does not sign you in to a website. See [Credential connections](/guides/credentials-and-profiles) for vault permissions and troubleshooting.
+
+[Open in Dashboard: Credential connections](https://www.webhops.io/settings/credential-connections)
+
+## OAuth applications {#oauth-apps}
+
+Create an application with a name and its allowed redirect URIs, one URI per line. Copy the client ID into the integrating application. You can edit the name and redirect URIs or disable an application. Disabling requires confirmation and affects that application’s authorization flow.
+
+[Open in Dashboard: OAuth applications](https://www.webhops.io/settings/oauth-apps)
+
+## Plan & Usage {#billing}
+
+Review the current plan, usage period, remaining allowances, and purchased balances. If **Purchase & expand** is available, choose a product and quantity. Check the amount, currency, and payment method shown for your project before submitting. See [pricing](https://www.webhops.io/pricing) for plans and pricing.
+
+[Open in Dashboard: Plan & Usage](https://www.webhops.io/settings/billing)
+
+## Payment status {#payment}
+
+After checkout, wait for the payment result on the page opened for that order. A redirect or closed checkout window alone does not confirm payment. Return to [Plan & Usage](https://www.webhops.io/settings/billing) to verify the plan or balance for the selected project.
+
+## Credits {#credits}
+
+To check remaining browser hours, Web Fetch requests, Web Search requests, or proxy traffic, see [Usage and quotas](/usage). The Web Search allowance is shared across projects.
+
+## Profile {#profile}
+
+Update your display name, avatar, or phone number using the controls available for your account. Complete any verification requested by the form and wait for the save result before leaving.
+
+[Account & security](https://www.webhops.io/settings/profile)
+
+## Account security {#security}
+
+Manage the password options available to your sign-in method. Account deletion is a separate destructive action: read the confirmation carefully and export any needed data before continuing.
+
+[Change password](https://www.webhops.io/settings/security)
+
+## Notifications {#notifications}
+
+Read the payment and reward history available to your account. Newsletter preferences appear when enabled on your site. If a payment notification is delayed, check the order result and Plan & Usage rather than submitting another payment immediately.
+
+[Open in Dashboard: Notifications](https://www.webhops.io/settings/notifications)
+
+## Browser Agents {#agents}
+
+Define reusable browser tasks and open an agent to inspect its configuration or start a run. This area is available only to accounts with access; a documentation link does not enable the feature.
+
+[Open in Dashboard: Browser Agents](https://www.webhops.io/agents)
+
+## Create or edit an agent {#agent-editor}
+
+Enter a name and instructions, optionally a starting URL and structured output schema. Save the configuration before running. Editing a saved agent affects future runs; leaving with unsaved changes requires confirmation.
+
+[Open in Dashboard: Create or edit an agent](https://www.webhops.io/agents/new)
+
+## Agent details {#agent-detail}
+
+Open an agent from the list to review its saved definition, edit it, or start a run with task inputs. Select the intended agent in Dashboard; this guide does not assume a particular agent ID.
+
+[Open in Dashboard: Agent details](https://www.webhops.io/agents)
+
+## Runs {#runs}
+
+Review browser-agent executions and filter the list using the available controls. Open a run to inspect its status and output; creation or submission alone does not mean execution succeeded.
+
+[Open in Dashboard: Runs](https://www.webhops.io/runs)
+
+## Run details {#run-detail}
+
+Select a run from the list to inspect its progress, result, and error information. Stop a running task when appropriate and wait for the updated state. Use the reported failure to decide whether to retry.
+
+[Open in Dashboard: Run details](https://www.webhops.io/runs)

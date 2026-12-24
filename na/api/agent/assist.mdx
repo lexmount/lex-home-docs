@@ -1,0 +1,38 @@
+---
+title: "Pause, resume, and request assistance"
+---
+
+All paths begin with `/v2/browser-agent/runs/{id}`, where `{id}` is the run ID. First query the current status to confirm you're handling the same run.
+
+## Control interface {#section-1828}
+
+| **Methods and path suffixes** | **JSON request body** |
+| --- | --- |
+| `POST /pause` | Send `{}` and wait until the status changes to `paused`. |
+| `POST /resume` | Send `{"pause_id":"<pause-id>"}` using the current `data.pause.id`. |
+| `POST /interventions/{intervention_id}/complete` | Fill the path with `data.intervention.id` and send `outcome` in the body. Include `response` only when requested in the response. |
+| `POST /cancel` | Send `{}` and continue querying until the run reaches a terminal state. |
+
+Use a separate `Idempotency-Key` for each new pause, resume, or completion of human assistance. Reuse the same key for retries of the same operation. Pause numbers and assistance numbers serve different purposes—do not mix them.
+
+## Submit assistance result {#section-1831}
+
+When the run status is `waiting_for_human`, read `data.intervention.instructions`. After completing the required action, replace the placeholder below with the run ID and current assistance ID. The following request submits a text response, which must align with the current assistance request.
+
+```bash Bash
+export HELP_IDEMPOTENCY_KEY="$(uuidgen)"
+```
+
+```bash cURL
+curl -sS -X POST "https://api.webhops.io/v2/browser-agent/runs/<run-id>/interventions/<intervention-id>/complete" \
+  -H "API-Key: $LEXMOUNT_API_KEY" \
+  -H "Project-Id: $LEXMOUNT_PROJECT_ID" \
+  -H "Idempotency-Key: ${HELP_IDEMPOTENCY_KEY:?Set HELP_IDEMPOTENCY_KEY}" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "outcome": "resolved",
+    "response": "Write the summary in English."
+  }'
+```
+
+If the issue remains unresolved, report it as `unresolved`. A HTTP `202` response from the control interface only indicates acceptance. Check the run status again. If you receive a `409`, retrieve the current status and number to avoid submitting an expired operation.

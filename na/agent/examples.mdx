@@ -1,0 +1,34 @@
+---
+title: "Task examples"
+---
+
+## Structured page reading {#1-structured-page-reading}
+
+| Parameter | Value |
+| --- | --- |
+| Agent | Page reader |
+| query | Read the starting page. |
+| start_url | https://example.com/ |
+
+On success, output is an object containing title and summary. Check that the title is Example Domain and the summary matches the source page.
+
+## One-off summary {#2-one-off-summary}
+
+| Parameter | Value |
+| --- | --- |
+| agent_id | Omit |
+| query | Read the starting page and return its page title and a one-sentence summary in plain text. |
+| start_url | https://example.com/ |
+
+On success, output is free-form text.
+
+## Ask for a summary language {#3-ask-for-a-summary-language}
+
+| Parameter | Value |
+| --- | --- |
+| Agent | Page reader |
+| human_intervention_enabled | true |
+| start_url | https://example.com/ |
+| query | Before reading the page, use the runtime human-assistance mechanism to ask the operator which language to use for the summary: English or Spanish. Stop and wait for the response. After the operator answers, read the starting page and return its page title as title and a one-sentence summary in that language. |
+
+At [waiting_for_human](/agent/assistance), reply English and submit outcome=resolved, then query the same Run. On success, output contains title and summary, with the summary in English.

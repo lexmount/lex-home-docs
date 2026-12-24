@@ -1,0 +1,74 @@
+---
+title: "Deploy a project with the CLI"
+---
+
+When maintaining code locally, use `runtime-cli` to upload the project to the cloud. Regular deployments do not require a local proxy to be running.
+
+## Install and configure the connection {#section-1430}
+
+Open the [Client Management](https://www.webhops.io/runtime/clients) page, download the Runtime CLI for your system, and extract it. On macOS or Linux, open the terminal and navigate to the directory containing the executable. Replace the placeholders with your project's [project key](/dashboard/keys) and Project ID.
+
+```bash Bash
+chmod +x ./runtime-cli
+./runtime-cli version
+export PATH="$PWD:$PATH"
+
+export LEXMOUNT_API_KEY='<your-api-key>'
+export LEXMOUNT_PROJECT_ID='<your-project-id>'
+export LEXMOUNT_BASE_URL='https://api.webhops.io'
+```
+
+Confirm the terminal displays the version number. The environment variables are active in the current terminal session. Store credentials outside the project directory.
+
+## Deploy a local task {#section-1434}
+
+Switch to your working directory and initialize the project in a new or empty directory.
+
+```bash Bash
+runtime-cli init ./page-check --name page-check
+cd page-check
+```
+
+`init` creates a new cloud instance that hasn't been run yet, generating a `main.js` and `.runtime.config` file locally. The default `main.js` serves an HTTP service. If you only want to run a one-time web page check, replace it with the following code and save it first.
+
+```javascript JavaScript
+const response = await fetch("https://example.com");
+if (!response.ok) throw new Error("HTTP " + response.status);
+
+const html = await response.text();
+console.log(JSON.stringify({
+  status: response.status,
+  characters: html.length
+}));
+```
+
+Run the following command in the directory containing the `.runtime.config` file.
+
+```bash Bash
+runtime-cli deploy
+runtime-cli log
+```
+
+When you see `Submitted`, the cloud service has received your request. Wait for the status code and character count in the logs, then check the result in the Dashboard. Pressing `Ctrl+C` only stops log streaming.
+
+## Choose deploy, start, or stop {#section-1442}
+
+| **Command** | **When to use** |
+| --- | --- |
+| `runtime-cli deploy` | Local file has been modified. Uploading the current project and submitting a new execution will replace the existing execution. |
+| `runtime-cli start` | Restart the already-deployed cloud code. Local files will not be uploaded. |
+| `runtime-cli stop` | End the current task and wait for cleanup, retaining the code and history. |
+
+`deploy` and `start` both sync project configuration. Before making changes, verify the local `.runtime.config` to ensure existing settings aren't accidentally cleared.
+
+## If the project runs locally but the module is missing after deployment? {#section-1445}
+
+Runtime executes JavaScript in ES module format. Use `.js` or `.mjs` as entry points, and import modules within the project via relative paths. Code relying on Node.js built-in modules must be adjusted. When using TypeScript, JSX, or npm dependencies, first build locally into compatible JavaScript. Neither individual files nor the entire project can exceed 8 MiB in size.
+
+## When is a remote client required? {#section-1447}
+
+A remote client is needed only when a task requires access to resources on your own computer or server. Cloud `fetch()` accesses only public networks; to access authorized internal network services, use the client's `host.fetch()` method.
+
+On authorized devices, run `runtime-cli daemon start`, then verify device online and reachable in the "Client Management" section. The proxy runs as the system user that started it and by default allows file reading and command execution on first connection. Adjust permissions as needed in "Configuration" and confirm they take effect before running tasks. Use the full client ID when selecting a device, and stop the local proxy with `runtime-cli daemon stop` after completion.
+
+[Review project files, storage bindings, remote connections, and flags](/runtime/commands)

@@ -1,0 +1,45 @@
+---
+title: "Human assistance and takeover"
+---
+
+When an agent encounters a step requiring your decision, it can request human assistance. You may also proactively pause an executing task via API or SDK, complete the action, and then return control.
+
+## Handle human assistance requests in the Dashboard {#section-1334}
+
+Use projects with enabled human assistance. In task instructions, instruct the agent to first request a summary language, then proceed after receiving a response.
+
+Enable "human assistance" in run settings, retain the example URL, and submit the following task.
+
+```plaintext Run a task
+Before reading the page, request human assistance and ask whether to write the summary in Chinese or English.
+Wait for my reply, then keep the original page title and write a one-sentence summary in the language I choose.
+```
+
+When the status changes to `waiting_for_human`, follow these steps.
+
+1. Open [Run history](https://www.webhops.io/runs), select the run, and click **Open assistance**.
+2. Read the assistance request. If it asks for a text response, enter “English” and confirm. If you need to interact with the page, take control in the workspace and follow the instructions.
+3. Return to the run and check that it resumes. When it finishes, verify that the title is unchanged and the summary is in English.
+
+![Open the assistance request to take over.](/images/docs/assist-en.png)
+
+*Open the assistance request to take over.*
+
+To sign in, take over the browser and check the site address. Enter your password and one-time code only on the website, then return control to the agent. Do not send these details to the agent.
+
+If the project supports persistent Profile, first log in and save the [browser profile](/guides/contexts) in a Chromium session. Close the session and wait for the profile to be released, then select it when creating the agent. Whether the login completed during this assistance can be reused in the next run should be verified with a new task.
+
+## Return control to the application {#section-1344}
+
+Use the v2 run interface. When operating via SDK, the following applies to version 0.12.0 of the Python and Node.js SDKs.
+
+| **How to stop a task** | **How to resume** |
+| --- | --- |
+| The agent requests human assistance actively | Create runtime settings with `human_intervention_enabled` set to `true`. When entering `waiting_for_human`, read `intervention.instructions` and submit the result using the current `intervention.id`. |
+| You manually pause the task | Pause an ongoing task and wait for the status to become `paused` before proceeding. If a `preview_url` is available, open the preview to complete the operation. Resume using the current `pause.id`. |
+
+When handling assistance requests, submit `resolved` if the issue is resolved. If `response_required` is `true`, include a brief response. If unable to resolve, submit `unresolved` and the task will end—review the final error.
+
+Session and assistance IDs cannot be interchanged. An HTTP `202` response indicates the request has been accepted; check the original run status again. If a `409` is returned, first retrieve the latest status and ID before proceeding.
+
+[Handle requests for assistance and take over a run with the SDK](/guides/browser-agent-takeover)

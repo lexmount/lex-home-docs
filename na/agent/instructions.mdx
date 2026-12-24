@@ -1,0 +1,38 @@
+---
+title: "Write instructions and define outputs"
+---
+
+Save fixed rules in the agent. When initiating a run, provide only the specific requirements and settings to be replaced.
+
+## What content must be filled each time? {#section-1311}
+
+| **Settings** | **When should it be filled?** | **What are the filling requirements?** |
+| --- | --- | --- |
+| Instruction (`instruction`) | When saving the agent | Define the agent's operational scope, limitations, and stopping conditions. |
+| Starting URL (`start_url`) | You can save a default value, which can be overridden during a run | Enter the full URL to access at the start of the task. If no new URL is specified, the default value is retained. |
+| Task (`query`) | At run initiation | Describe the goal, content to process, and expected outcome of the task. |
+| Output schema (`output_schema`) | Set fixed fields when required | Define the name, type, and required status of returned fields. |
+
+## Clearly outline task boundaries {#section-1313}
+
+In the task description, specify allowed pages, content to process, and completion conditions.
+
+Specify which steps require your approval. Tell the agent whether to stop, ask for help, or return partial results when information or permissions are missing.
+
+<Note>Keep passwords and one-time codes out of instructions, task descriptions, and assistance replies. If you need to sign in, [take over the browser](/agent/assistance), sign in on the website, then return control to the agent.</Note>
+
+After modifying instructions, rerun the task using the same URL and task. Verify the execution scope, returned content, and handling of missing information align with requirements.
+
+## Choose text or JSON {#section-1317}
+
+- **Return readable text** — do not set an output structure; let the agent return plain text.
+- **Pass to application processing** — enable structured output with a JSON Schema defining fields and types. Use `object` as the root type. If multiple records are needed, define an array field `items` within the object.
+
+`required` only specifies which fields must appear. Agree in instructions on how to handle missing information; the application must still verify key facts upon receiving results.
+
+
+For list output, define the empty result as `{ "items": [], "note": "" }` and specify what to put in `note` when no records match.
+
+## Validate an instruction change {#4-validate-an-instruction-change}
+
+Create a new Run with the same query and starting URL, then compare the result with the source. Check completeness and correctness before comparing speed. A successful state still needs to meet your application’s acceptance criteria.

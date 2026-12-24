@@ -1,0 +1,68 @@
+---
+title: "Run your first task"
+---
+
+Create a Page reader agent to visit `https://example.com/` and return the page title and a one-sentence summary in English. You need a project with Browser Agent enabled. The sample site does not require a login.
+
+## Create an agent {#section-1291}
+
+Log in to the Dashboard, select a project, open [Browser Agent](https://www.webhops.io/agents), and click “Create Agent”.
+
+| **Settings** | **Fill in the details** |
+| --- | --- |
+| Name | Page reader |
+| Starting URL | `https://example.com/` |
+| Browser Profile | Select “No Profile · Temporary Browser”. |
+
+Enter the following rules in the “Instructions”.
+
+```plaintext Task instructions
+Only read publicly available content from the starting URL, preserve the original title, and provide a one-sentence summary of the body.
+Use only verifiable content visible on the page; do not open other links, log in, or submit forms.
+If login is required or no readable content is available, explain the reason in the summary; do not infer or speculate about the original content.
+```
+
+## Enable structured output {#section-1296}
+
+Turn on “Structured Output” and paste the following JSON in the “Output Schema” field, then click “Create Agent”. This configuration requires returning two text fields: title and summary.
+
+```json JSON
+{
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Original page title, verbatim"
+    },
+    "summary": {
+      "type": "string",
+      "description": "A one-sentence summary based only on visible content on the start page"
+    }
+  },
+  "required": ["title", "summary"],
+  "additionalProperties": false
+}
+```
+
+![Set the instructions and output schema when creating the agent.](/images/docs/agent-2-en.png)
+
+*Set the instructions and output schema when creating the agent.*
+
+## Initiate a run {#section-1301}
+
+Open the newly saved “Web Page Reading Example”, keep the default starting URL, enter and submit the task.
+
+**Read the start page. Keep the original title and write a one-sentence summary in English.**
+
+## View the results {#section-1304}
+
+Open this run from [Run history](https://www.webhops.io/runs) to view operation logs. After the status changes to "Completed," check the structured output under "Output Type" in the run details.
+
+```json JSON
+{
+  "title": "Example Domain",
+  "summary": "You can use this domain in documentation without prior permission."
+}
+```
+
+This is a sample result. Verify that `title` is `Example Domain`, and confirm that `summary` matches the original content. The phrasing of the summary may vary between generations.

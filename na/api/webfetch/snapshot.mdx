@@ -1,0 +1,148 @@
+---
+title: "Capture a page snapshot (Dump DOM)"
+---
+
+`POST /v1/dom/dump` returns the captured HTML and a snapshot ID for Extract. Pass both `url` and `options` at the top level of the request body.
+
+## Request parameters {#section-1776}
+
+| **Field** | **Type** | **Rule** |
+| --- | --- | --- |
+| `url` | String, required | The full URL of the public web page |
+| `options.engine_preference` | string | Default `auto`. Optional `http`, `chrome`, `chrome_cdp`, `lightmount_lite`, `lightmount_dcl`, or `lightmount_domstable`. |
+| `options.timeout_ms` | integer | Timeout for request capture, positive integer in milliseconds. Gateway has its own timeout limits. |
+| `options.user_agent` | string | Custom User-Agent for requests. |
+| `options.filter_scripts_styles` | boolean | After enabling, both returned HTML and saved snapshots will remove script and style tags. |
+
+## Request example {#section-1778}
+
+```bash cURL
+curl -sS -X POST "https://api.webhops.io/v1/dom/dump" \
+  -H "X-API-Key: $LEXMOUNT_API_KEY" \
+  -H "X-Project-Id: $LEXMOUNT_PROJECT_ID" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "url": "https://example.com",
+    "options": {
+      "engine_preference": "auto",
+      "timeout_ms": 15000
+    }
+  }'
+```
+
+## Response and reuse {#section-1780}
+
+First verify the top-level `status_code`, `final_url`, and `html`. Even if the API returns HTTP `200`, the target website might return `403` or `404`. `engine` indicates the actual engine used.
+
+If the response contains a non-empty string `dom_id`, you can directly include it in the request body and send it to `POST /v1/extract`.
+
+```json JSON
+{
+  "extract": {
+    "dom_id": "<dom-id>"
+  }
+}
+```
+
+Two successful requests each count toward Web Fetch usage. When encountering `dom_snapshot_not_found`, re-capture the URL in the original region and use the new ID. For long-term storage of body content, save it in your own application.
+
+## Engine Behavior {#engine-behavior}
+
+`auto` uses a matching service-side site-engine rule; without a match it currently selects `lightmount_dcl`. It does not guarantee HTTP first or a sequence through every browser. Choose an explicit engine when you need a fixed selection, and inspect the returned `engine`.
+
+| Engine | Behavior |
+| --- | --- |
+| `http` | Fetch HTML directly without running page JavaScript |
+| `chrome` / `chrome_cdp` | Chrome fetch paths |
+| `lightmount_lite` | Lightweight fetch path |
+| `lightmount_dcl` | LightMount, waiting for `DOMContentLoaded` |
+| `lightmount_domstable` | LightMount, waiting for DOM stability |
+
+Compatibility varies by engine. DOMContentLoaded or DOM stability does not guarantee that every asynchronously loaded section is present. Dump DOM fetches `url`; use the extraction endpoint to reuse a snapshot.
+
+## Select an engine and inspect the output with jq {#basic-example}
+
+```bash
+API_KEY='<your-api-key>'
+PROJECT_ID='<your-project-id>'
+
+curl -sS -X POST https://api.webhops.io/v1/dom/dump \
+  -H 'Content-Type: application/json' \
+  -H "X-API-Key: $API_KEY" \
+  -H "X-Project-Id: $PROJECT_ID" \
+  -d '{
+    "url": "https://example.com",
+    "options": {
+      "engine_preference": "lightmount_dcl",
+      "timeout_ms": 30000
+    }
+  }' \
+  | jq '{final_url, engine, dom_id, html_len:(.html|length)}'
+```
+
+## Response Fields {#response-fields}
+
+Common response fields:
+
+- `request_id`
+- `url`
+- `final_url`
+- `status_code`
+- `fetched_at`
+- `engine`
+- `dom_id`
+- `html`
+- `debug`
+
+`request_id` is the request correlation ID. The same value is also returned in the `X-Request-ID` response header.
+
+## Filter `script` / `style` {#filter-script--style}
+
+```bash
+curl -sS -X POST https://api.webhops.io/v1/dom/dump \
+  -H 'Content-Type: application/json' \
+  -H "X-API-Key: $API_KEY" \
+  -H "X-Project-Id: $PROJECT_ID" \
+  -d '{
+    "url": "https://example.com",
+    "options": {
+      "engine_preference": "lightmount_dcl",
+      "filter_scripts_styles": true
+    }
+  }' \
+  | jq '{dom_id, has_script:(.html|test("<script"; "i")), has_style:(.html|test("<style"; "i"))}'
+```
+
+Use this mode when you want a cleaner DOM for inspection or template work. Do not treat it as an exact browser snapshot.
+
+## Reuse `dom_id` {#reuse-dom_id}
+
+Capture a snapshot first, then pass `dom_id` into `/v1/extract`:
+
+```bash
+set -euo pipefail
+
+DOM_ID="$(curl --fail-with-body -sS -X POST https://api.webhops.io/v1/dom/dump \
+  -H 'Content-Type: application/json' \
+  -H "X-API-Key: $API_KEY" \
+  -H "X-Project-Id: $PROJECT_ID" \
+  -d '{"url":"https://example.com","options":{"engine_preference":"lightmount_dcl"}}' \
+  | jq -er '.dom_id | select(type == "string" and length > 0)')"
+
+curl -sS -X POST https://api.webhops.io/v1/extract \
+  -H 'Content-Type: application/json' \
+  -H "X-API-Key: $API_KEY" \
+  -H "X-Project-Id: $PROJECT_ID" \
+  -d "{\"extract\":{\"dom_id\":\"$DOM_ID\"}}" \
+  | jq '{title:.result.title, engine:.result.engine, dom_id:.metadata.dom_id}'
+```
+
+For troubleshooting, see [Common Errors](/api/webfetch/reference/common-errors).
+
+## Snapshot Reuse and Response Checks {#snapshot-reuse-and-response-checks}
+
+`dom_id` is a returned string identifier, such as `"123"`; preserve it exactly. An example ID is not a reusable real snapshot. Continue using the regional endpoint that captured it. A snapshot is not a cross-region browser Context, and no fixed retention period is guaranteed publicly. If `dom_snapshot_not_found` occurs, fetch the URL again. Store required content in your application for long-term retention.
+
+HTTP 200 from Dump DOM means the capture completed; the target page may still have returned 403 or 404. Check top-level `status_code`, `final_url`, and `html` as well. Handle empty HTML and absent `debug`. When filtering is enabled, the saved snapshot also contains the cleaned HTML.
+
+In production, check HTTP status and `dom_id` before sending the reuse request; do not send `null` as an ID after a failed dump. Both successful calls count toward Web Fetch usage.

@@ -1,0 +1,80 @@
+---
+title: "Browser Agent"
+---
+
+Use Browser Agent to read a page and return its title and a one-sentence summary in English. Your project must have Browser Agent enabled.
+
+## Create an Agent {#section-243}
+
+Log in to the Dashboard, select a project, open [Browser Agent](https://www.webhops.io/agents), and click “Create Agent”.
+
+![Open Browser Agent in the Dashboard.](https://raw.githubusercontent.com/lexmount/lex-home-docs/7b51f94d5c5e6c9c2c784cf0121ecd29a26f5200/com/images/dashboard-en/agents.jpg)
+
+*Open Browser Agent in the Dashboard.*
+
+| **Settings** | **Fill in the details** |
+| --- | --- |
+| Name | Page reader |
+| Starting URL | `https://example.com/` |
+| Browser Profile | Select “No Profile · Temporary Browser”. |
+
+Enter rules that must be followed during each run in the “Instructions” field.
+
+```plaintext Task instructions
+Only read publicly available content from the starting URL, preserve the original title, and provide a one-sentence summary of the body.
+Use only verifiable content visible on the page; do not open other links, log in, or submit forms.
+If login is required or no readable content is available, explain the reason in the summary; do not infer or speculate about the original content.
+```
+
+## Define the output {#section-250}
+
+Enable Structured output, paste the JSON below into Output schema, and click Create Agent. The title field holds the page title and summary holds the one-sentence summary.
+
+```json JSON
+{
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Original page title, verbatim"
+    },
+    "summary": {
+      "type": "string",
+      "description": "A one-sentence summary based only on visible content on the start page"
+    }
+  },
+  "required": ["title", "summary"],
+  "additionalProperties": false
+}
+```
+
+![Review the agent settings before saving.](/images/docs/agent-2-en.png)
+
+*Review the agent settings before saving.*
+
+## Run the task {#section-255}
+
+Open the newly created "Web Reading Example", keep the default starting URL, enter and submit the task. You can reuse the same Agent; each submission generates a separate run record.
+
+**Read the start page. Keep the original title and write a one-sentence summary in English.**
+
+## View the results {#section-258}
+
+Open the [Run history](/agent/runs) to access the details of this run, view the pages the Agent visited and actions performed. After completion, check the `title` and `summary` in the output.
+
+![Inspect the actions and output in the run details.](https://raw.githubusercontent.com/lexmount/lex-home-docs/7b51f94d5c5e6c9c2c784cf0121ecd29a26f5200/com/images/dashboard-en/agent-details.jpg)
+
+*Inspect the actions and output in the run details.*
+
+Sample result format shown below. The exact wording of the summary may vary.
+
+```json JSON
+{
+  "title": "Example Domain",
+  "summary": "You can use this domain in documentation without prior permission."
+}
+```
+
+If the title does not match, first verify the starting URL of this run. If a field is missing, ensure structured output is enabled and confirm both fields are in `required`. For human verification, refer to [Human Assistance and Takeover](/agent/assistance).
+
+[Compare structured output, one-off tasks, and human assistance](/agent/examples)

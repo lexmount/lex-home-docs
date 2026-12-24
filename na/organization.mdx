@@ -1,0 +1,104 @@
+---
+title: "Manage organizations and projects"
+---
+
+One account can join multiple organizations. Organizations manage members and plans. Projects contain sessions, profiles, and agents. If you don’t already have a project, WebHops creates an organization and an initial project for you when you get started.
+
+## Select a project and copy its Project ID {#section-1594}
+
+1. Open the organization switcher in the top-left corner and select the organization where your team is located.
+2. In the project selector, confirm the current project.
+3. Open Settings → Project → [Project details](https://www.webhops.io/organizations?section=project). Copy the **Project ID** for the selected project.
+
+![Project details in Settings with the Project ID field highlighted.](https://raw.githubusercontent.com/lexmount/lex-home-docs/7b51f94d5c5e6c9c2c784cf0121ecd29a26f5200/com/images/dashboard-en/project-details.jpg)
+
+*Copy the Project ID from Project details. The organization ID identifies the team.*
+
+After switching organizations, previous resource details and filters will be cleared. Please reopen the target record from the new organization's list.
+
+## Where are the three IDs used? {#section-1587}
+
+To invite a member, enter their User ID. Use the Project ID for API requests and the organization ID for team and billing inquiries.
+
+| **Identifier** | **Where can you view it?** |
+| --- | --- |
+| User ID | Settings → Personal → Account & security |
+| Project ID | Settings → Project → Project details |
+| Organization ID | Settings → Organization → General |
+
+## When do you need to create a new organization? {#section-1599}
+
+If two teams need separate management of members, plans, and billing, open the organization switcher and select "Create Organization." After creation, you'll be directed to the initial project of the new organization and will become its owner.
+
+To use a colleague's existing resources, request that your administrator add you to the original organization and assign the corresponding project. The new organization will not show sessions or profiles from the original project.
+
+## Isolation and sharing at each level {#2-isolation-and-sharing-at-each-level}
+
+| Level | What it manages | Isolation and sharing |
+| --- | --- | --- |
+| Personal account | Profile and sign-in security | Belongs to the individual. Creating, joining, or switching organizations does not change your account identity. |
+|  | Personal debug key | Belongs to the individual and works across organizations they have joined. If they leave an organization, the key automatically loses debugging access to it. |
+| Organization | Member roles and audit logs | Isolated by organization. Member lists, role settings, and audit logs in one organization do not affect another. |
+|  | Plans, allowances, and billing | Plans and billing are managed separately by each organization. Project members in the same organization share its available allowance. |
+| Project | Project resources | Isolated by project. Members of the same project share access and can act within their permissions. See Roles and permissions for the access rules. |
+|  | Project keys | Isolated by project. A project key works only for its project and remains active when an individual member leaves the organization. |
+
+## Where to find controls in the Dashboard {#4-where-to-find-controls-in-the-dashboard}
+
+### Dashboard locations {#1-dashboard-locations}
+
+Personal settings, project resources, and organization management appear in different areas of the Dashboard. Access depends on your organization role. For details, see [Roles and permissions](/dashboard/members#matrix):
+
+| Location | Control | What you can do |
+| --- | --- | --- |
+| Top of the sidebar | Organization switcher | See the current organization, plan badge, and your role. Switch organizations or create one. |
+| Top of the sidebar | Project selector | See the current project and return to its landing page. |
+| Top of the main sidebar | Project keys | Manage production and team API Keys for the current project. |
+| Main sidebar | Monitor / Build / Resources | Open the Browser, Web Fetch, and Web Search playgrounds. Manage sessions, agents, Runtime resources, profiles, and extensions. |
+| Bottom of the main sidebar | Organization → Plan & Usage | View usage, billing, and available plans. |
+| Lower left: Settings → Personal | Account & security | Manage your profile, sign-in security, and account deletion. View your User ID. |
+| Lower left: Settings → Personal | Personal debug key | Request, view, copy, or revoke a personal debug key. |
+| Lower left: Settings → Project | Project details | Rename the project or view its Project ID. |
+| Lower left: Settings → Organization | General | Rename the organization, transfer ownership, leave or delete the organization, and view its basic information. |
+| Lower left: Settings → Organization | [Members](https://www.webhops.io/organizations?section=members) | View and manage members and export the audit log. |
+
+### What happens when you switch organizations {#2-what-happens-when-you-switch-organizations}
+
+When you use the organization switcher in the upper-left corner, the Dashboard drops the previous organization’s resource-detail path, filters, and query parameters. This helps prevent operations from affecting a resource in the wrong organization:
+
+- If you are on Personal settings, Project details, or the organization’s General or Members page, the Dashboard keeps you on the corresponding page and refreshes its data for the new organization.
+- If you lack access to the current page in the new organization, the Dashboard automatically takes you to a page you can access there.
+
+## Transfer ownership, leave, or delete an organization {#transfer}
+
+### Transfer ownership {#1-transfer-ownership}
+
+Only the organization owner can [transfer ownership](#transfer). Follow these steps:
+
+1. Make sure the organization has at least two members. If you are the only member, go to Settings → Organization → Members and add the incoming owner first.
+2. Go to Settings → Organization → General and select Transfer ownership.
+3. Select the new owner. Enter the confirmation phrase exactly as shown in the dialog, then confirm the transfer.
+
+The new owner immediately takes over organization management and billing. By default, the former owner stays as a regular member and retains access to projects. The former owner can then leave the organization if they no longer need to stay.
+
+### Leave an organization {#2-leave-an-organization}
+
+- Administrators and regular members can go to Settings → Organization → General, select Leave organization, and enter the confirmation phrase exactly as shown in the dialog. Confirm to leave immediately.
+- The organization owner must transfer ownership or delete the organization before leaving.
+
+### Delete an organization {#3-delete-an-organization}
+
+Only the organization owner can delete it. Follow these steps:
+
+1. Go to Settings → Organization → General and select Delete organization.
+2. The system automatically checks whether the organization can be deleted. Resolve any of the following conditions first:
+   - A paid plan has not expired.
+   - Some purchased allowance remains unused.
+   - An order is incomplete or has an issue.
+   - Other members still belong to the organization. Remove all of them under Settings → Organization → Members.
+   - A billing operation is in progress. Wait for it to finish before trying again.
+3. After the checks pass, enter the confirmation phrase exactly as shown in the dialog. For an organization named Acme, enter `I confirm deletion of Acme`. Select Delete organization.
+
+> Warning: Deleting an organization is irreversible. The system starts cleanup in the background after you submit the request. Select View deletion progress at the same location to check its status. Once cleanup finishes, the organization’s projects and all business resources are permanently deleted, all project keys are revoked immediately, and any remaining complimentary allowance is cleared.
+
+[Manage members](/dashboard/members) · [Compare roles](/dashboard/members#matrix) · [Manage keys](/dashboard/keys)

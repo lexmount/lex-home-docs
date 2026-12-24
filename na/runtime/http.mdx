@@ -1,0 +1,33 @@
+---
+title: "Publish an HTTP service"
+---
+
+If other applications need to query service status via URL, provide a public HTTP endpoint in Runtime. The following example returns static text for easy validation of service reachability.
+
+## Create a health check endpoint {#section-1452}
+
+Paste the following code into a new test instance. Set the maximum runtime to 300 seconds and click "Run". The 300 seconds is the configured runtime for this test.
+
+```javascript JavaScript
+export default {
+  fetch(request) {
+    const path = new URL(request.url).pathname;
+    if (path === "/health") return new Response("ok");
+    return new Response("Not found", { status: 404 });
+  }
+};
+```
+
+## Verify access results {#section-1455}
+
+1. In the instance list, find the running test instance and click "Access".
+2. Keep the same domain and change the path to `/health`. A response of `ok` confirms that the script handled the request.
+3. Accessing other paths should return HTTP `404`. If the homepage displays `Not found`, verify the access path first.
+
+**This entry can be accessed anonymously.** To retrieve business data, validate the caller's identity before processing requests to prevent exposure of public keys, logs, or internal information.
+
+## Debug and stop service {#section-1458}
+
+When the instance is running and reachable, click “Debug” on the details page, open the entry file in the Sources panel of DevTools, set breakpoints on path judgment statements, then access `/health`. Runtime calculation continues during debugging.
+
+After testing, click “Stop” in the instance list. If the service has reached its runtime limit, restart it to continue testing.

@@ -1,0 +1,185 @@
+---
+title: "Access restricted sites and private networks"
+---
+
+Cloud browsers may not be able to access websites directly from local machines. First determine whether the website restricts access by source or only allows connections from within a corporate network.
+
+## The website allows access only from specific IP addresses {#section-1108}
+
+When the target website restricts source IP, use an authorized proxy with a fixed export IP, and have the website administrator add that IP to the allowed list.
+
+1. Confirm with your network administrator the proxy address, authentication method, and permitted export IP.
+2. Create a session using the external proxy example in [Using Official or External Proxies](/guides/proxy#section-666). For stable export, verify that the proxy service provider can provide a fixed IP. The WebHops official proxy pool does not guarantee exclusive or permanent fixed IPs.
+3. Within the same cloud session, open a company-approved IP check page. Compare the browser-displayed export IP with the address registered by the administrator, then access the target website.
+4. If the check page loads normally but access is still denied, have the administrator verify the actual source IP received by the target website and the reason for denial based on access time.
+
+The IP allowlist rules here are managed by the target website or corporate gateway. Setting a browser proxy only changes the traffic path for that browser.
+
+## The website can only be accessed via the internal network or VPN {#section-1112}
+
+1. On the computer running the SDK, connect to the company's VPN and verify it can access authorized internal test pages.
+2. Check if the project has `custom_proxy` permissions and whether the target region has local proxy enabled.
+3. Establish a tunnel as described in [Accessing internal websites via local proxy](/guides/proxy#section-682), and create a Chromium session in the same project, key, and region. Keep the SDK process and VPN active throughout the task.
+4. Open the same test page in the cloud browser. Proceed with business operations only after seeing the expected page or website login page.
+
+The local proxy resolves domain names and initiates network connections from the computer running the SDK. Login state and certificate trust on the local machine are not automatically copied to the cloud browser.
+
+## Troubleshoot based on error messages {#section-1115}
+
+| **Symptom** | **What to do** |
+| --- | --- |
+| Cannot resolve internal domain names | Verify that the computer running the SDK is connected to the VPN, confirm it can resolve the target domain, and then check the tunnel status. |
+| Proxy returns `407` | Check the upstream proxy account, password, and source restrictions. Do not paste the proxy password into troubleshooting records. |
+| Page displays certificate trust issues | Verify the URL, certificate validity, and certificate chain. When using private certificates, confirm with the administrator a trusted access method compatible with the cloud browser. |
+| The website requires re-login | Network connectivity is established. Verify the website account and login state; if needed, complete manual login in an interactive session [here](/guides/live#section-1005). |
+
+## Requirements {#5-requirements}
+
+- These examples use the Node.js or Python SDK **0.12.0** and Playwright **1.63.0**. Set `LEXMOUNT_API_KEY` and `LEXMOUNT_PROJECT_ID` as described in the [Node.js](/nodejs-sdk/quickstart) or [Python quickstart](/python-sdk/quickstart).
+- The project must have `custom_proxy` capability, and the selected region must have local proxy enabled.
+- Use `browserMode: 'normal'` / `browser_mode="normal"`. Light/Moli sessions do not support this mode.
+- Keep the tunnel and browser in the same project, API key, and region. Reuse the same client; optionally set `LEXMOUNT_REGION` to a region ID from `catalogInfo()` / `catalog_info()`.
+- The SDK machine needs outbound access to the service's HTTPS and WSS endpoints and to the target site. No inbound listening port, public IP, or cloud-side hosts entry is needed. Keep the SDK process and VPN running throughout the session.
+
+## Node.js Example {#6-nodejs-example}
+
+Install dependencies and save the TypeScript example as `local-proxy.ts`:
+
+```bash
+npm install lexmount@0.12.0 playwright@1.63.0
+npm install --save-dev tsx
+export LEXMOUNT_BASE_URL='https://api.webhops.io'
+export TARGET_URL='https://your-internal-site.example/'
+npx tsx local-proxy.ts
+```
+
+Use an ESM project (`"type": "module"` in `package.json`) for the top-level `await` example. Replace the target with an HTTP(S) URL reachable from the SDK machine and export your credentials first.
+
+```ts
+import { Lexmount } from 'lexmount';
+import { chromium } from 'playwright';
+
+const target = process.env.TARGET_URL;
+if (!target) throw new Error('Set TARGET_URL to a reachable HTTP(S) URL');
+const client = new Lexmount({ region: process.env.LEXMOUNT_REGION });
+try {
+  const tunnel = await client.tunnels.open();
+  try {
+    const session = await client.sessions.create({
+      browserMode: 'normal',
+      proxy: { type: 'local', tunnelId: tunnel.id },
+    });
+    try {
+      const browser = await chromium.connectOverCDP(session.connectUrl);
+      try {
+        const context = browser.contexts()[0];
+        if (!context) throw new Error('No browser context');
+        const page = context.pages()[0] ?? await context.newPage();
+        await page.goto(target, { waitUntil: 'domcontentloaded', timeout: 60_000 });
+        console.log(await page.title());
+      } finally {
+        await browser.close();
+      }
+    } finally {
+      await session.close();
+    }
+  } finally {
+    await tunnel.close();
+  }
+} finally {
+  client.close();
+}
+```
+
+## Python Example {#7-python-example}
+
+```bash
+python3 -m pip install lexmount==0.12.0 playwright==1.63.0
+export LEXMOUNT_BASE_URL='https://api.webhops.io'
+export TARGET_URL='https://your-internal-site.example/'
+python3 local_proxy.py
+```
+
+Save this as `local_proxy.py` and export your credentials first:
+
+```python
+import os
+from lexmount import Lexmount
+from playwright.sync_api import sync_playwright
+
+target = os.environ["TARGET_URL"]
+with Lexmount(region=os.getenv("LEXMOUNT_REGION") or None) as client:
+    with client.tunnels.open() as tunnel:
+        with client.sessions.create(
+            browser_mode="normal",
+            proxy={"type": "local", "tunnel_id": tunnel.id},
+        ) as session:
+            with sync_playwright() as playwright:
+                browser = playwright.chromium.connect_over_cdp(session.connect_url)
+                try:
+                    if not browser.contexts:
+                        raise RuntimeError("No browser context")
+                    context = browser.contexts[0]
+                    page = context.pages[0] if context.pages else context.new_page()
+                    page.goto(target, wait_until="domcontentloaded", timeout=60_000)
+                    print(page.title())
+                finally:
+                    browser.close()
+```
+
+The browser runs in the cloud; these examples connect to it over CDP. A local Chromium installation is not needed for this connection.
+
+## Tunnel Options and Lifecycle {#8-tunnel-options-and-lifecycle}
+
+| Node.js | Python | Behavior |
+| --- | --- | --- |
+| `client.tunnels.open()` | `client.tunnels.open()` | Return after the connector is ready |
+| `tunnel.id` | `tunnel.id` | Pass into the session proxy configuration |
+| `tunnel.regionId` | `tunnel.region_id` | Region selected for the tunnel |
+| `tunnel.ready` | `tunnel.ready` | Whether the connector is currently ready |
+| `reconnect` | `reconnect` | Open option; defaults to enabled |
+| `connectTimeoutMs` | `connect_timeout` | Open option; local DNS/TCP timeout, default 15,000 ms / 15 seconds |
+| `await tunnel.close()` | `tunnel.close()` | Close connections and revoke the tunnel |
+
+For example, `client.tunnels.open({ connectTimeoutMs: 20_000 })` or `client.tunnels.open(connect_timeout=20.0)`. These are connection deadlines, not page-navigation timeouts. Python options use seconds; Node.js uses milliseconds.
+
+Close the browser connection, then the cloud session, then the tunnel, and finally the SDK client. The examples preserve this order when navigation fails. Closing a tunnel alone does not close the browser session or stop its billing.
+
+Reconnect is enabled by default. A disconnect fails existing TCP streams; after reconnection only new connections use the restored tunnel. The connector does not replay requests or form submissions, and does not fall back to cloud DNS or another proxy. Verify the outcome of a write before retrying it. A tunnel expires after seven days and supports up to 128 concurrent TCP streams; that is a tunnel connection limit, not a browser-session quota.
+
+## Scope and Billing {#9-scope-and-billing}
+
+- Supported browser traffic includes HTTP, HTTPS, WS, and WSS over TCP. This is not a general UDP/VPN interface, and browser restrictions still apply.
+- Select one of local proxy, external proxy, or `officialProxy` / `official_proxy`; they are mutually exclusive.
+- The tunnel provides network reachability, not a copy of local cookies, logged-in browser state, or certificate trust. Login and private CA handling remain part of the cloud browser workflow.
+- Local egress is accounted for separately from official-proxy traffic. Normal browser time, concurrency, and project capability limits still apply.
+
+## Troubleshooting {#10-troubleshooting}
+
+| Symptom | Check |
+| --- | --- |
+| `tunnels` is missing | Check the installed SDK version and use 0.12.0 for these examples |
+| `403` when opening a tunnel | Project capability and the matching Key/Project ID |
+| `503` / local proxy unavailable | Whether local proxy is enabled in the selected region |
+| Tunnel and browser region mismatch | Use the same client/region and a newly opened tunnel |
+| Tunnel never becomes ready | Outbound WSS access, VPN/firewall restrictions, and current credentials |
+| Navigation timeout / `ERR_TUNNEL_CONNECTION_FAILED` | Keep the connector alive; verify the target's DNS and port from the SDK machine, then check tunnel readiness |
+| Certificate or login error | Cloud browser trust and authentication; local network access does not import these |
+
+A ready tunnel or created session proves only that stage succeeded; validate access to the actual target. When a tunnel expires, create a new tunnel and new sessions using its ID.
+
+## Maintained Demos {#11-maintained-demos}
+
+After the [Node.js examples setup](/nodejs-sdk/examples), run:
+
+```bash
+npm run local-proxy-demo -- --url 'https://your-internal-site.example/'
+```
+
+After the [Python examples setup](/python-sdk/examples), run:
+
+```bash
+python3 local_proxy_demo.py --url 'https://your-internal-site.example/'
+```
+
+Both demos accept `--region` or read `LEXMOUNT_REGION` from `.env`. Pass the target through `--url`; these demo scripts do not read `TARGET_URL`. They save `local_proxy_demo.png` and wait for a keypress before cleanup.

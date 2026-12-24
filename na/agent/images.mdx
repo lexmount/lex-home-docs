@@ -1,0 +1,17 @@
+---
+title: "Use reference images"
+---
+
+To confirm which buttons remain after the redesign, include a de-identified reference image when creating a v2 runtime, so the agent can compare it with the current page. Ensure the project and backend services support image input before use.
+
+## Prepare images and tasks {#section-1357}
+
+We recommend PNG or JPEG for reference images. Up to 20 images per batch, each no larger than 5 MiB. Remove names, account details, tokens, and unnecessary page content. Number multiple images in upload order and specify the purpose of each in the instruction.
+
+```plaintext Task instructions
+The first image is the pre-redesign help page. Compare it with the current help page and check only the "Contact Us" and "Submit Feedback" links. Return the current names and positions of these elements. If not found, write "not found"—do not click to submit.
+```
+
+## Verify the results {#section-1360}
+
+First test with an image to confirm the returned text describes both the reference image and the current page. Image input and web page form attachment upload are two distinct operations.
