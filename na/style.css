@@ -10,6 +10,7 @@
   --lex-marker: #066a56;
   --webhops-accent: #0faf8d;
   --webhops-accent-hover: #0da584;
+  --webhops-on-accent: #fff;
 }
 html.dark {
   --lex-paper: #111316;
@@ -22,6 +23,7 @@ html.dark {
   --lex-marker: #60cbb2;
   --webhops-accent: #29e8bd;
   --webhops-accent-hover: #55edca;
+  --webhops-on-accent: #0f1917;
 }
 
 /* Keep small navigation labels legible on white while using mint for accents. */
@@ -49,7 +51,7 @@ html:not(.dark) :is(.text-primary, #sidebar a[aria-current="page"]) {
     height: 34px;
     border-radius: 8px;
     background: var(--webhops-accent);
-    color: #0f1917;
+    color: var(--webhops-on-accent);
   }
   #navbar-transition-maple a[href$="/dashboard"]:hover { background: var(--webhops-accent-hover); }
   #navbar-transition-maple a[href$="/dashboard"] > div { display: none; }
@@ -129,7 +131,7 @@ html:not(.dark) :is(.text-primary, #sidebar a[aria-current="page"]) {
 #content :is(.docs-partnership, .account-notice) a.link {
   display: inline-block;
   background: var(--webhops-accent);
-  color: #0f1917;
+  color: var(--webhops-on-accent);
   padding: 7px 14px;
   border-radius: 8px;
   text-decoration: none;

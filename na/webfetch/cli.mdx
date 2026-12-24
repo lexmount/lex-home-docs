@@ -6,35 +6,15 @@ When a public URL is available, extract content or save a page snapshot using `w
 
 ## Installation and authorization {#section-1562}
 
-Select Web Fetch in [Install the CLI and Skill](/cli-mcp#section-175) and add the Skill’s `bin` directory to your `PATH`. These examples use Web Fetch CLI 0.1.5. Start a child shell with `bash --noprofile --norc` and run all examples in that shell. Type `exit` when you finish to return to your usual environment.
-
-Select a separate credentials file for WebHops. If the installation prompt chose a different filename, use that path here.
+In [installing the CLI and Skill](/cli-mcp#section-175), select Web Fetch. Add the `bin` directory of the corresponding Skill to your `PATH`. The following commands are for Web Fetch CLI 0.1.5.
 
 ```bash Bash
-unset LEXMOUNT_PROJECT_ID LEXMOUNT_API_KEY LEXMOUNT_WEBFETCH_BASE_URL LEXMOUNT_WEBFETCH_CONNECT_BASE_URL
-export LEXMOUNT_WEBFETCH_CREDENTIALS_FILE="$HOME/.config/lexmount/webfetch-cli/credentials-webhops-na.json"
 webfetch-cli version
-webfetch-cli auth status
-```
-
-Reuse the file only when `authenticated` is `true`, `api_base_url` is exactly `https://api.webhops.io`, and `sources.project_id`, `sources.api_key` and `sources.api_base_url` all equal `credentials_file`. If an existing file fails these checks, leave it in place and repeat the block with an unused filename such as `credentials-webhops-na-1.json`.
-
-For a new file, run the following block and approve access on `www.webhops.io`.
-
-```bash Bash
-if [[ -n "$LEXMOUNT_WEBFETCH_CREDENTIALS_FILE" && ! -e "$LEXMOUNT_WEBFETCH_CREDENTIALS_FILE" && ! -L "$LEXMOUNT_WEBFETCH_CREDENTIALS_FILE" ]]; then
-  webfetch-cli auth login --open --connect-base-url https://www.webhops.io
-fi
-webfetch-cli auth status
-```
-
-Verify the same status fields before continuing. Stop if any source or the API address differs. Never change the API address to reuse an existing key.
-
-```bash Bash
+webfetch-cli auth login --connect-base-url https://www.webhops.io --open
 webfetch-cli doctor --json
 ```
 
-Confirm `ok` is `true`, `status` is `pass`, and both the `credentials` and `agent_skill` checks report `pass`.
+Complete authorization in the browser. The `ok` field in the result should be `true`, and the `status` should be `pass`. Confirm both `credentials` and `agent_skill` checks pass.
 
 ## Extract the web page body {#section-1566}
 
@@ -50,7 +30,7 @@ The output should include `Example Domain`. To continue processing, replace `--f
 webfetch-cli dump-dom --url https://example.com/ --format json-full
 ```
 
-Copy the returned `dom_id` and run the following command in the same shell with the same WebHops project to read the saved snapshot.
+Copy the returned `dom_id` and execute the following command in the same area to extract content from a saved snapshot.
 
 ```bash Bash
 webfetch-cli extract --dom-id 'replace-with-dom-id' --format md

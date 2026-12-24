@@ -27,7 +27,7 @@
               "home",
               "overview",
               "features",
-              "why-lexmount",
+              "why-webhops",
               "identity",
               {
                 "group": "Quickstarts",
@@ -412,6 +412,11 @@
     "library": "lucide"
   },
   "redirects": [
+    {
+      "source": "/why-lexmount",
+      "destination": "/why-webhops",
+      "permanent": false
+    },
     {
       "source": "/dashboard/resources",
       "destination": "/overview#section-31",

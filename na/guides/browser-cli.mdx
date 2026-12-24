@@ -6,35 +6,17 @@ Using `browser-cli`, you can create a cloud browser session, operate web pages, 
 
 ## Installation and authorization {#section-1524}
 
-Follow [Install the CLI and Skill](/cli-mcp#section-175) and add the Cloud Browser Skill’s `bin` directory to your `PATH`. Start a child shell with `bash --noprofile --norc`. Run all examples in that shell so your usual credentials stay unchanged. Type `exit` when you finish.
+Follow the steps in [Install CLI and Skill](/cli-mcp#section-175) to install the Cloud Browser tool and add the `bin` directory of the corresponding Skill to your `PATH`. If authorization has already been completed, run `browser-cli doctor` to check your current project.
 
-Select a separate credentials file for WebHops. If the installation prompt chose a different filename, use that path here.
+During first-time authorization, run the following command in the terminal, select a project and confirm authorization as prompted by the browser.
 
 ```bash Bash
-unset LEXMOUNT_PROJECT_ID LEXMOUNT_API_KEY LEXMOUNT_BASE_URL LEXMOUNT_REGION
-export LEXMOUNT_BROWSER_CREDENTIALS_FILE="$HOME/.config/lexmount/browser-cli/credentials-webhops-na.json"
 browser-cli version
-browser-cli auth status
-```
-
-Reuse the file only when `data.valid` is `true`, `data.source` is `credential_file` and `data.api_base_url` is exactly `https://api.webhops.io`. If an existing file fails these checks, leave it in place and repeat the block with an unused filename such as `credentials-webhops-na-1.json`.
-
-For a new file, run the following block and approve the requested project on `www.webhops.io`. For SSH or headless Linux, add `--device` to the login command.
-
-```bash Bash
-if [[ -n "$LEXMOUNT_BROWSER_CREDENTIALS_FILE" && ! -e "$LEXMOUNT_BROWSER_CREDENTIALS_FILE" && ! -L "$LEXMOUNT_BROWSER_CREDENTIALS_FILE" ]]; then
-  browser-cli auth login --connect-base-url https://www.webhops.io
-fi
-browser-cli auth status
-```
-
-Verify the same three status fields before continuing. Stop if the source or API address differs. Never change the API address to reuse a key from another account.
-
-```bash Bash
+browser-cli auth login --connect-base-url https://www.webhops.io
 browser-cli doctor
 ```
 
-When `data.ready_for_browser_actions` is `true`, you can create a session. If the API check reports an authentication failure, sign in once more using the verified WebHops file, then repeat the status and diagnostic checks.
+When `data.ready_for_browser_actions` is `true`, you can create a session.
 
 ## Create and verify a session {#section-1529}
 
@@ -95,11 +77,10 @@ When the status changes to `closed`, the session has ended. If the terminal unex
 
 ## Close the session when the script exits {#script-cleanup}
 
-Save the script as `inspect.sh`, insert the ID of a newly created session, and run `bash inspect.sh` from the same shell where you verified the WebHops profile. The EXIT trap closes the session if a command fails. If the process is killed, verify the session status in the Dashboard.
+Save the script as `inspect.sh`, insert the ID of a newly created session, and run `bash inspect.sh`. The EXIT trap closes the session if a command fails. If the process is killed, verify the session status in the Dashboard.
 
 ```bash
 set -euo pipefail
-: "${LEXMOUNT_BROWSER_CREDENTIALS_FILE:?Select the verified WebHops profile first}"
 SESSION_ID='replace-with-returned-session-id'
 trap 'browser-cli session close --session-id "$SESSION_ID"' EXIT
 browser-cli action open-url --session-id "$SESSION_ID" --url https://example.com
